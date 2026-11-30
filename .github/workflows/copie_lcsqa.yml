@@ -16,6 +16,8 @@
 #    PM2,5 et SO2, pour caler le modèle sur un historique.
 # 6. Prévision jusqu'à minuit aux stations de fond de métropole (depuis le 26/11/2026) : script prevision.py et modèles prevision_modeles.npz
 #    de la branche principale, appliqués aux mesures de l'archive et à la météo AROME copiée ; prevision/derniere.json, lu par la carte.
+# 7. Morphologie autour des stations trafic (depuis le 30/11/2026) : script morpho_stations.py de la branche principale, BD TOPO de l'IGN
+#    (service WFS de la Géoplateforme), calcul unique gardé dans stations/morpho.json.
 # À enregistrer dans le dépôt sous le nom .github/workflows/copie_lcsqa.yml
 # La branche « donnees » ne garde qu'un seul état (poussée forcée) : l'historique du dépôt ne grossit pas.
 name: Copie des mesures LCSQA et du trafic
@@ -998,6 +1000,29 @@ jobs:
           python3 -c "import sklearn" 2>/dev/null || python3 -m pip install -q --user --break-system-packages scikit-learn >/dev/null 2>&1 || python3 -m pip install -q --user scikit-learn >/dev/null 2>&1 || echo "scikit-learn non installé"
           python3 /tmp/ref/historique.py . /tmp/ref
 
+      - name: Morphologie autour des stations trafic (BD TOPO de l'IGN, calcul unique)
+        id: morpho
+        continue-on-error: true
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Descripteurs de la thèse de J. Rude (2008) dans un carré de 100 m autour de chaque station trafic (parts de bâti, de chaussée et
+          # d'espace ouvert, hauteur du bâti, distance à la chaussée, obstacle), lus sur le service WFS de la Géoplateforme (IGN).
+          # Calculé une fois, par tranches de 5 minutes au plus, puis gardé (stations/morpho.json) ; recalculé seulement si le script
+          # morpho_stations.py de la branche principale change. Script absent de la branche principale : étape sans effet.
+          B="https://raw.githubusercontent.com/${REPO}/main"
+          if ! curl -fsSL --retry 2 --max-time 60 -o /tmp/morpho_stations.py "$B/morpho_stations.py"; then echo "morpho_stations.py absent de la branche principale"; exit 0; fi
+          SIG="$(sha1sum /tmp/morpho_stations.py | cut -c1-12)"
+          if [ -f out/stations/morpho.json ] && grep -q "\"script\":\"$SIG\"" out/stations/morpho.json && grep -q '"complet":true' out/stations/morpho.json; then
+            echo "Morphologie déjà calculée ($SIG)."; exit 0
+          fi
+          [ -f out/archive/lcsqa/stations.csv ] || { echo "Table des stations absente : morphologie remise au passage suivant"; exit 0; }
+          mkdir -p /tmp/morpho_ref
+          curl -fsSL --retry 2 --max-time 60 -o /tmp/morpho_ref/stations_ref.json "$B/stations_ref.json"
+          python3 -c "import numpy" 2>/dev/null || python3 -m pip install -q --user --break-system-packages numpy >/dev/null 2>&1 || python3 -m pip install -q --user numpy >/dev/null
+          MORPHO_BUDGET=300 python3 /tmp/morpho_stations.py out /tmp/morpho_ref
+
       - name: Publier sur la branche donnees
         if: steps.lcsqa.outcome == 'success' || steps.trafic.outcome == 'success' || steps.paris.outcome == 'success' || steps.arome.outcome == 'success'
         shell: bash
@@ -1005,7 +1030,7 @@ jobs:
           set -euo pipefail
           cd out
           printf '%s\n' "Copie automatique de données publiques pour IATMO." \
-            "Licences : Licence Ouverte (Etalab), sauf trafic/paris.json, base dérivée du jeu « Comptage routier – Données trafic issues des capteurs permanents » de la Ville de Paris, diffusée sous ODbL (Open Database License) : toute réutilisation cite « Ville de Paris » et reste sous ODbL. Sources à citer : Météo-France (arome/), LCSQA – Geod'air (lcsqa/, archive/), Bison Futé (trafic/points.json)." \
+            "Licences : Licence Ouverte (Etalab), sauf trafic/paris.json, base dérivée du jeu « Comptage routier – Données trafic issues des capteurs permanents » de la Ville de Paris, diffusée sous ODbL (Open Database License) : toute réutilisation cite « Ville de Paris » et reste sous ODbL. Sources à citer : Météo-France (arome/), LCSQA – Geod'air (lcsqa/, archive/), Bison Futé (trafic/points.json), IGN – BD TOPO (stations/morpho.json)." \
             "Contenu :" \
             "- lcsqa/ : fichiers temps réel du LCSQA (data.gouv.fr), jour et veille ;" \
             "- trafic/ : débits et vitesses Bison Futé sur le réseau national non concédé (data.gouv.fr) : fichiers bruts du moment, dernier état par point, points.json pour IATMO, archive horaire de 60 jours ; paris.json : débits horaires des capteurs permanents de la Ville de Paris (opendata.paris.fr, ODbL), profil type par jour de la semaine et par heure (médiane des 4 derniers jours de ce type publiés, hors jours fériés et vacances scolaires de la zone C), tiré de l'archive quotidienne paris_jours/ (56 jours) ;" \
@@ -1015,7 +1040,8 @@ jobs:
             "- prevision/ : prévision d'IATMO jusqu'à minuit aux stations de fond de métropole (derniere.json, lu par la carte ; archive/ : prévisions telles qu'émises, une par heure, 60 jours ; modeles.npz : copie des modèles de la branche principale) ;" \
             "- archive/lcsqa/ : mesures horaires du LCSQA par station (NO, NO2, NOx, O3, PM10, PM2,5, SO2), un fichier compressé par jour sur 180 jours, et table des stations ;" \
             "- suivi/ : journal des passages (3 jours), première apparition de chaque heure du LCSQA (30 jours) et performances quotidiennes du krigeage (90 jours), progression du calage (calage_jours.json, 400 jours), lus par l'onglet Évaluation ;" \
-            "- calage/ : calage de l'effet routier sur les 30 derniers jours (incrément, profil horaire, vent, pluie, trafic et confinement), lu par la carte." \
+            "- calage/ : calage de l'effet routier sur les 30 derniers jours (incrément, profil horaire, vent, pluie, trafic et confinement), lu par la carte ;" \
+            "- stations/morpho.json : morphologie dans un carré de 100 m et de 200 m autour de chaque station trafic (parts de bâti, de chaussée et d'espace ouvert, hauteur du bâti, distance à la chaussée, obstacle), d'après la BD TOPO de l'IGN (Licence Ouverte)." \
             "Branche réécrite à chaque passage par la tâche .github/workflows/copie_lcsqa.yml : ne pas y travailler." > LISEZMOI.txt
           # Journal des passages (3 jours) : heure, durée, déclencheur et résultat de chaque partie, lu par l'onglet Évaluation
           mkdir -p suivi
