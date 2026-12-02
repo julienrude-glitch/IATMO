@@ -498,7 +498,7 @@
 <h3>2.2 Prev'air</h3>
 <ul>
 <li><b>Dans IATMO : utilisé si les fichiers sont chargés.</b> Prévisions journalières publiées sur data.gouv.fr (Licence Ouverte 2.0, mention « Données issues de la plateforme nationale de prévision de la qualité de l'air www.prevair.org ») : un fichier NetCDF 4 par polluant (O₃, NO₂, PM₁₀, PM₂,₅), par statistique (maximum horaire ou moyenne du jour) et par échéance (J à J+5), mis à disposition chaque jour à 9 h. Grille régulière de 534 × 755 mailles sur la métropole (pas de 0,03125° en longitude et 0,015625° en latitude, soit environ 2 km), sans les DROM. Aucune valeur horaire.</li>
-<li><b>Lecture.</b> Lecture automatique à l'ouverture de la page, sur data.gouv.fr (vérifiée le 17 novembre), signalée par la barre de chargement ; les champs lus sont gardés dans le navigateur (IndexedDB) pour la journée, et relus si la prévision gardée a été émise la veille et date de plus de trois heures. Quand la carte montre demain (onglet Indice ATMO, ou « Demain » dans l'onglet Indice IATMO), la page lit à la demande les fichiers J+1 émis le jour même (maximum pour O₃ et NO₂, moyenne pour les particules), gardés de même, et les utilise pour la répartition sous la commune et la dérive externe du krigeage ; auparavant, la prévision J0 servait aussi pour le lendemain (depuis le 27 novembre). Le bouton est masqué. Les fichiers <code>.nc</code> téléchargés à la main se chargent encore par « Autres sources », puis « Charger des fichiers… ». Le lecteur est écrit pour ces fichiers précis (un seul champ, stocké d'un bloc) et vérifié sur le fichier PM₂,₅ du 16 novembre 2026 ; ce n'est pas un lecteur NetCDF général.</li>
+<li><b>Lecture.</b> Lecture automatique à l'ouverture de la page, sur data.gouv.fr (vérifiée le 17 novembre), signalée par la barre de chargement ; les champs lus sont gardés dans le navigateur (IndexedDB) pour la journée, et relus si la prévision gardée a été émise la veille et date de plus de trois heures. Quand la carte montre demain (onglet Indice ATMO, ou « Demain » dans l'onglet Indice IATMO), la page lit à la demande les fichiers J+1 émis le jour même (maximum pour O₃ et NO₂, moyenne pour les particules), gardés de même, et les utilise pour la répartition sous la commune et la dérive externe du krigeage ; auparavant, la prévision J0 servait aussi pour le lendemain (depuis le 27 novembre). Le bouton est masqué ; depuis le 2 décembre, l'échéance en usage (J0 ou J+1) et sa date d'émission figurent dans la fiche au clic (« Détails du calcul ») et dans l'onglet Sources, qui donne aussi l'état des grilles du jour et du lendemain. Les fichiers <code>.nc</code> téléchargés à la main se chargent encore par « Autres sources », puis « Charger des fichiers… ». Le lecteur est écrit pour ces fichiers précis (un seul champ, stocké d'un bloc) et vérifié sur le fichier PM₂,₅ du 16 novembre 2026 ; ce n'est pas un lecteur NetCDF général.</li>
 <li><b>Choix du fichier.</b> La liste des fichiers publiée sur data.gouv.fr peut avoir plusieurs jours de retard. IATMO retient donc, pour chaque polluant, la prévision valable pour le jour même, émise le plus récemment (J0 du jour, J+1 de la veille, J+2 de l'avant-veille…), avec le maximum horaire pour l'O₃ et le NO₂ et la moyenne journalière pour les particules. La date de validité est calculée à partir du nom du fichier (date d'émission + échéance). Une prévision qui ne vaut pas pour le jour affiché est signalée sous le bouton.</li>
 <li><b>Usages.</b> Répartition des concentrations sous la commune (§ 5.3) et dérive externe du krigeage de l'onglet Indice IATMO (§ 7.5).</li>
 <li><b>Rôle prévu.</b> (a) Champ de fond à la maille de 2 km en entrée de la descente d'échelle, là où l'AASQA ne diffuse que l'indice communal ; (b) source de secours si un flux régional manque ; (c) accès à des concentrations, que le flux d'indice ne fournit pas.</li>
@@ -2381,6 +2381,11 @@ function prevVal(p,lon,lat){
 
 var PREV_OCC = false;
 function prevCles(){ return Object.keys(PREV); }
+function prevEchTxt(P){                                  // « J+1 émis le 02/12/2026 » : échéance et date d'émission des grilles en usage
+  P = P || PREV; var k = Object.keys(P); if(!k.length) return "";
+  var g = P[k[0]], n = g.date && g.emis ? Math.round((Date.parse(g.date)-Date.parse(g.emis))/864e5) : 0;
+  return "J"+(n>0 ? "+"+n : "0")+(g.emis ? " émis le "+frDate(g.emis) : "");
+}
 function plusJours(iso,n){ var a = iso.split("-"); return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10); }
 function prevTxt(){
   var k = prevCles(); if(!k.length) return "";
@@ -3285,7 +3290,7 @@ function geoPopup(e){
       (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : "Tous les polluants disponibles y sont mesurés."));
     if(abs.length) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
   }
-  det.push((r.derive.length ? "Krigeage avec dérive externe Prev'air : "+r.derive.join(", ")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+" Heure de Paris ; grille européenne révisée en 2025.");
+  det.push((r.derive.length ? "Krigeage avec dérive externe Prev'air "+prevEchTxt()+" : "+r.derive.join(", ")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+" Heure de Paris ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "bornes de l'indice ATMO (grille de 2020) appliquées aux valeurs horaires."));
   h += '<div class="maj">'+(GEO.sim ? "Valeurs fictives de démonstration." : prv ? (GEO.prevDemain ? "Prévision expérimentale, " : "Prévision, ")+"à partir de données temps réel non validées." : "Données temps réel, non validées.")+"</div>"+details(det)+"</div>";
   ficheMontrer(e.lngLat,h,"340px");
 }
@@ -3895,7 +3900,7 @@ function onClick(e){
         (g.th>0.02 ? '<div class="sub">Près d\'un axe routier : '+incTxt(g.inc)+"</div>" : "")+"</div>";
       if(g.th>0.02) det.push("Effet routier : "+effetTxt(g.K));
       var tp = g.th>0.02 ? trafPres(e.lngLat.lng,e.lngLat.lat) : null; if(tp) det.push(trafTxt(tp));
-      det.push("Répartition sous la commune : "+(g.reels && g.reels.length ? "Prev'air ("+g.reels.map(function(p){ return POL[p][1]; }).join(", ")+")" : "champ fictif")+
+      det.push("Répartition sous la commune : "+(g.reels && g.reels.length ? "Prev'air "+prevEchTxt()+" ("+g.reels.map(function(p){ return POL[p][1]; }).join(", ")+")" : "champ fictif")+
         (g.dom>=0 && state.pol==="idx" ? " ; polluant déterminant au point : "+POL[g.dom][1] : "")+".");
     }
     if(rec.maj){ var dm = new Date(rec.maj); if(!isNaN(dm)) h += '<div class="maj">Mis à jour par l\'AASQA le '+
@@ -3981,8 +3986,9 @@ var SRC_LISTE = [
    e:function(){ return srcLu("Mesures du LCSQA (copie GitHub)",GEO.copieMaj ? "copie du "+srcHeure(GEO.copieMaj) : null); }},
   {d:"Prévisions à 2 km (sous la commune, dérive du krigeage)", l:[["jeu de données (data.gouv.fr)", "https://www.data.gouv.fr/datasets/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france"], ["Prev'air", "https://www.prevair.org/"]], p:"Ineris, plateforme Prev'air ; Licence Ouverte 2.0, mention « Données issues de la plateforme nationale de prévision de la qualité de l'air www.prevair.org »",
    b:"Fichiers NetCDF publiés sur data.gouv.fr, trouvés par l'API du jeu de données et lus par le navigateur",
-   a:"Source : une fois par jour, vers 9 h<br>Page : à l'ouverture",
-   e:function(){ var n = Object.keys(PREV).length; return srcLu("Prévisions Prev'air (data.gouv.fr)",n ? n+" polluant"+(n>1?"s":"") : null); }},
+   a:"Source : une fois par jour, vers 9 h<br>Page : à l'ouverture (J0) ; J+1 quand la carte montre demain",
+   e:function(){ var f = function(P){ var n = Object.keys(P).length; return n+" polluant"+(n>1?"s":"")+", "+prevEchTxt(P); }, n0 = Object.keys(PREVJ[0]).length, n1 = Object.keys(PREVJ[1]).length;
+     return srcLu("Prévisions Prev'air (data.gouv.fr)",n0 ? "aujourd'hui : "+f(PREVJ[0])+" ; demain : "+(n1 ? f(PREVJ[1]) : "lu dès que la carte montre demain")+" ; en usage : "+(PREV===PREVJ[1] ? "demain" : "aujourd'hui") : null); }},
   {d:"Vent et pluie (effet routier)", l:[["AROME 0,01°", "https://www.data.gouv.fr/datasets/paquets-arome-resolution-0-01deg"], ["Antilles", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-antilles-resolution-0-025deg"], ["Guyane", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-guyane-resolution-0-025deg-1"], ["Réunion-Mayotte", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-reunion-mayotte-resolution-0-025deg"]], p:"Météo-France (AROME, AROME Outre-Mer) ; Licence Ouverte",
    b:"Paquets GRIB2 à 0,01° (métropole) et 0,025° (DROM) de data.gouv.fr, décodés par la tâche GitHub (<code>arome/</code> : grilles de 0,1° et 0,05°)",
    a:"Source : un calcul toutes les 3 h (métropole) ou 6 h (outre-mer), publié environ 2 h après<br>Copie : toutes les 10 minutes, pour aujourd'hui et demain<br>Page : à l'ouverture",
@@ -5305,7 +5311,7 @@ var BOT_FAQ = [
  {q:"Qu'est-ce que le krigeage ?",k:"krigeage interpolation variogramme geostatistique spatialisation",re:/\b(quel\w*|methode|type|variante|comment)\b.{0,25}\bkrig\w*/,s:"7.4",
   r:"Le krigeage est une interpolation géostatistique : à chaque heure, IATMO ajuste un variogramme sur les mesures des stations de fond, puis estime la concentration en tout point par une moyenne pondérée des stations voisines. En métropole, la prévision Prev'air sert de dérive externe pour guider la carte entre les stations. La validation croisée en mesure l'erreur."},
  {q:"À quoi sert Prev'air ?",k:"prevair ineris prevision modele derive repartition",s:"2.2",
-  r:"Les prévisions <b>Prev'air</b> (Ineris, fichiers de data.gouv.fr) servent à répartir les concentrations sous la commune dans l'onglet Indice ATMO, et de <b>dérive externe</b> au krigeage dans l'onglet Indice IATMO. Pour l'affichage de demain, la page utilise les grilles J+1."},
+  r:"Les prévisions <b>Prev'air</b> (Ineris, fichiers de data.gouv.fr) servent à répartir les concentrations sous la commune dans l'onglet Indice ATMO, et de <b>dérive externe</b> au krigeage dans l'onglet Indice IATMO. Pour l'affichage de demain, la page lit à la demande les grilles J+1 émises le jour même. La fiche au clic (« Détails du calcul ») et l'onglet Sources indiquent l'échéance en usage et sa date d'émission."},
  {q:"Et l'outre-mer (DROM) ?",k:"outre mer drom dom martinique guadeloupe reunion guyane mayotte prevision vignettes",re:/\b(martinique|guadeloupe|guyane|la reunion|mayotte|outre-mer|outre mer|drom)\b/,nre:/\bprevision\b.{0,20}\bdrom\b/,s:"",
   r:"La Martinique, la Guadeloupe, La Réunion, la Guyane et Mayotte apparaissent en vignettes en vue nationale (boutons « Outre-mer » sur smartphone). La mention « Indice non diffusé » apparaît quand le flux ne couvre pas un territoire. Il n'y a pas de prévision IATMO outre-mer."},
  {q:"Pourquoi certaines heures ou stations manquent-elles ?",k:"manque absent vide nuit blanc heures stations manquantes trou pas donnees retard",s:"7.1",
