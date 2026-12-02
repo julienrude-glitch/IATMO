@@ -7,7 +7,7 @@
 #                             P5 (clé « p5 ») : incrément de NOx et son profil (clés D, g « NOX »), exposant du vent et coefficient de
 #                             température des NOx ; conversion en NO2 selon l'ozone de fond (valeurs pluriannuelles, estimation sur 30 jours en suivi) ;
 #   suivi/performances.json : pour chaque jour complet, validation croisée du krigeage ordinaire (station retirée tour à tour) par
-#                             polluant, taux de bonne classe, MQI de FAIRMODE sur 7 et 30 jours glissants, et bilan des copies (90 jours) ;
+#                             polluant, taux de bonne classe (grilles AEE 2025 et indice ATMO 2020), MQI de FAIRMODE sur 7 et 30 jours glissants, et bilan des copies (90 jours) ;
 #   suivi/mqi_jours.json    : sommes quotidiennes par station et par polluant pour le MQI (30 jours) ;
 #   suivi/mqi_fenetres.json : MQI par station et MQI du 90e centile sur les 7 et 30 derniers jours (diagramme cible de la page).
 #   suivi/calage_jours.json : progression du calage, jour après jour (400 jours) : paramètres calés sur les 30 jours précédant
@@ -27,6 +27,8 @@ PARIS = ZoneInfo("Europe/Paris"); UTC = dt.timezone.utc
 AUJ = dt.date.fromisoformat(os.environ["IATMO_JOUR"]) if os.environ.get("IATMO_JOUR") else dt.datetime.now(PARIS).date()   # IATMO_JOUR : essais
 POLS = ["NO2", "O3", "PM10", "PM25"]
 GRILLE_AEE = {"NO2": [10, 25, 60, 100, 150], "O3": [60, 100, 120, 160, 180], "PM10": [15, 45, 120, 195, 270], "PM25": [5, 15, 50, 90, 140]}
+# Grille de l'indice ATMO (arrêté du 10 juillet 2020), grille par défaut de l'onglet Indice IATMO depuis le 2 décembre 2026
+GRILLE_2020 = {"NO2": [40, 90, 120, 230, 340], "O3": [50, 100, 130, 240, 380], "PM10": [20, 40, 50, 100, 150], "PM25": [10, 20, 25, 50, 75]}
 # FAIRMODE 4.1, tableau 1 : valeur limite LV (µg/m³), U_r,fix, β court terme, plancher U∅ (µg/m³), période d'évaluation
 FM4 = {"NO2": (200, 0.15, 3.2, 3, "h"), "O3": (120, 0.15, 2.2, 10, "8h"), "PM10": (45, 0.25, 2.2, 4, "j"), "PM25": (25, 0.25, 2.5, 3, "j")}
 def u_obs(p, O):
@@ -71,9 +73,9 @@ def norm(s): return "".join(c for c in unicodedata.normalize("NFD", str(s or "")
 def decalage(org):
     o = norm(org)
     return -4 if ("madininair" in o or "gwad" in o) else -3 if "guyane" in o else 4 if "reunion" in o else 3 if ("mayotte" in o or "hawa" in o) else 0
-def classe(p, v):
+def classe(p, v, grille=GRILLE_AEE):
     c = 1
-    for b in GRILLE_AEE[p]:
+    for b in grille[p]:
         if v > b: c += 1
     return c
 def lire_json(f, defaut):
@@ -159,7 +161,8 @@ def krige_loo(x, y, z):
 # ---------- Performances quotidiennes ----------
 fperf = os.path.join(OUT, "suivi/performances.json"); PERF = lire_json(fperf, [])
 fmj = os.path.join(OUT, "suivi/mqi_jours.json"); MQJ = lire_json(fmj, {})
-faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ}               # jours à refaire : antérieurs au format FAIRMODE 4 (v = 4)
+faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ                 # jours à refaire : antérieurs au format FAIRMODE 4 (v = 4)
+         and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())}         # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
 journal = lire_json(os.path.join(OUT, "suivi/journal.json"), [])
 DOM0 = (2.5, 46.5); KX = 111.32 * math.cos(math.radians(DOM0[1]))
 FM = [c for c in FONDS if metro(coord(c))]
@@ -169,7 +172,7 @@ for jour in [j for j in complets if j not in faits][-5:]:
     hs = [hk for hk in heures if cnt[hk] >= max(20, 0.4 * mx)]
     res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4}; MQJ[jour] = {}
     for p in POLS:
-        series = {}; se = sb = n = ok = 0
+        series = {}; se = sb = n = ok = ok20 = 0
         for hk in hs:
             cs = [c for c in FM if p in V.get((c, hk), {})]
             if len(cs) < 12: continue
@@ -179,13 +182,14 @@ for jour in [j for j in complets if j not in faits][-5:]:
             for c, o, ei in zip(cs, z, e):
                 est = max(0.0, o - ei); se += (est - o) ** 2; sb += est - o; n += 1
                 if classe(p, o) == classe(p, est): ok += 1
+                if classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020): ok20 += 1
                 series.setdefault(c, []).append((int(hk[-2:]), float(o), float(est)))
         MQJ[jour][p] = {}
         for c, serie in series.items():
             S = sommes(p, serie)
             if S: MQJ[jour][p][c] = [round(x, 3) for x in S]
         res["pol"][p] = {"rmse": round(math.sqrt(se / n), 2) if n else None, "biais": round(sb / n, 2) if n else None, "n": n,
-                         "nst": len(series), "classe": round(ok / n, 3) if n else None}
+                         "nst": len(series), "classe": round(ok / n, 3) if n else None, "classe20": round(ok20 / n, 3) if n else None}
     jj = [x for x in journal if str(x.get("t", "")).startswith(jour)]
     res["copies"] = {"n": len(jj), "complets": sum(1 for x in jj if x.get("lcsqa") == x.get("trafic") == x.get("arome") == "success"),
                      "lcsqa": sum(1 for x in jj if x.get("lcsqa") == "success")} if jj else None
