@@ -271,7 +271,7 @@
   #accueil .by{font-size:16.5px;color:var(--txt);margin:2px 0 18px}
   .accCartes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 6px}
   .accC{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-  .accC h3{margin:0 0 6px;color:var(--accent);font-size:15.5px}
+  .accC h3{margin:0 0 6px;color:#fff;font-size:15.5px}
   .accC p{margin:0;font-size:14px;line-height:1.5}
   .accL{display:grid;grid-template-columns:150px 1fr 1fr;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
   .accL:last-child{border-bottom:1px solid var(--line)}
@@ -280,6 +280,7 @@
   .accBoutons{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
   #accGo{background:var(--accent);color:#06222b;font-weight:650;border:0;padding:9px 18px;font-size:15px}
   #accMeth{padding:9px 14px;font-size:15px}
+  #accueil .accEd{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
   @media (max-width:640px){.accCartes{grid-template-columns:1fr}.accL{grid-template-columns:1fr;gap:2px}.accTete{display:none}.accL b{color:var(--accent)}}
 
   /* ---------- Version smartphone (body.m) ---------- */
@@ -385,6 +386,7 @@
   <ul class="legend" id="legPts"></ul>
 
   <details id="optBox"><summary>Options</summary>
+  <label class="row" title="Indice ATMO et indice IATMO classés avec la grille européenne révisée en 2025 (l'indice ATMO est alors un reclassement estimé, pas l'indice officiel)"><input type="checkbox" id="g25Toggle"> Bornes 2025 de l'AEE pour les deux indices</label>
   <label class="row"><input type="checkbox" id="iaToggle" checked> Estimation IA (simulée)</label>
   <div class="row"><label><input type="checkbox" id="ruleOn" checked> Cohérence</label> <select id="rule" aria-label="Règle de cohérence avec la commune">
     <option value="p90">Percentile 90 des mailles</option><option value="max">Maximum des mailles</option></select></div>
@@ -415,7 +417,7 @@
 <p class="by">La qualité de l'air sur une seule carte, de la France entière jusqu'à la rue, heure par heure, en métropole et dans les DROM.</p>
 <div class="accCartes">
  <div class="accC"><h3>Indice ATMO</h3><p>L'indice <b>officiel</b> du jour et du lendemain, publié par les AASQA pour chaque commune, repris tel quel.</p></div>
- <div class="accC"><h3>Indice IATMO</h3><p>Heure par heure, les mesures des stations de fond, copiées toutes les 10 minutes et interpolées sur toute la carte, puis prévues jusqu'à minuit et pour le lendemain, avec une animation horaire.</p></div>
+ <div class="accC"><h3>Indice <span class="ia">IA</span>TMO</h3><p>Heure par heure, les mesures des stations de fond, copiées toutes les 10 minutes et interpolées sur toute la carte, puis prévues jusqu'à minuit et pour le lendemain, avec une animation horaire.</p></div>
  <div class="accC"><h3>Zoom au quartier</h3><p>Une estimation sous la commune, jusqu'à la rue, qui tient compte du trafic, du bâti et de la météo. Expérimentale.</p></div>
 </div>
 <h2>En quoi IATMO diffère des outils existants</h2>
@@ -431,6 +433,7 @@
 </ul>
 <div class="accBoutons"><button type="button" id="accGo">Découvrir la carte</button><button type="button" id="accMeth">Lire la méthodologie</button></div>
 <p class="hint">Cette présentation s'affiche à la première visite ; le bouton « Présentation » du panneau la rouvre.</p>
+<p class="accEd">Éditeur : Julien Rude (<a href="https://www.linkedin.com/in/julien-rude-17196563/" target="_blank" rel="noopener">LinkedIn</a>)</p>
 </article></div>
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1><span class="ia">IA</span>TMO – Méthodologie</h1>
@@ -449,8 +452,8 @@
 <p>Règles d'interface :</p>
 <ul><li>Un clic sur une commune donne l'indice, les cinq sous-indices (NO₂, O₃, PM₁₀, PM₂,₅, SO₂) et l'AASQA productrice. La fiche est hiérarchisée : la classe en tête, puis le polluant responsable, les sous-indices et l'estimation au point, enfin un volet replié « Détails du calcul » (méthode, station la plus proche, incertitude), qui reste ouvert d'un clic à l'autre une fois ouvert.</li><li>En haut de la carte, un bandeau d'une ligne rappelle ce qui est affiché : contour vert pour l'indice officiel des AASQA (onglet Indice ATMO) et pour le fond krigé (onglet Indice IATMO), contour orange pour les rendus simulés ou fictifs. Au niveau quartier, il signale qu'il s'agit d'une estimation et non de l'indice officiel ; le contour de la commune reste visible.</li><li>La transition commune → quartier est un fondu, pour que l'on voie de quelle valeur communale part l'estimation.</li><li>L'estimation peut être désactivée : la carte reste alors à la commune à tous les zooms.</li></ul>
 <p>Commandes d'IATMO :</p>
-<ul><li><b>Présentation</b> (depuis le 2 décembre, d'après un premier retour d'utilisateur) : à la première visite, une page présente IATMO et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu.</li><li><b>Aujourd'hui ou demain</b> : les deux échéances du flux Atmo Data. Dans l'onglet Indice IATMO, « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 7.9) ; le choix y est masqué tant qu'elle n'est pas disponible.</li><li><b>Onglet Indice ATMO</b> (nommé « Indice actuel » jusqu'au 26 novembre) <b>ou aperçu 2027</b> (onglet Aperçu 2027 masqué depuis le 24 novembre ; son calcul est conservé) : l'aperçu ajoute un curseur horaire, une animation des 24 heures, ou la pire heure de la journée, et classe des concentrations simulées avec la grille européenne révisée en 2025.</li><li><b>Onglet Indice IATMO</b> (nommé « Geod'air » jusqu'au 24 novembre, d'après la source de ses mesures, puis « IATMO » jusqu'au 26 novembre) : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille européenne, avec animation des heures et estimation de l'incertitude (§ 7) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision d'IATMO (§ 7.9).</li><li><b>Indice ou polluant</b> : NO₂, O₃, PM₁₀ ou PM₂,₅, à la commune comme au quartier.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Indice non diffusé » quand le flux ne couvre pas le territoire.</li><li><b>Rendu lissé ou en mailles</b> au niveau quartier.</li><li><b>Options</b> (menu replié par défaut) : estimation sous la commune, règle de cohérence avec l'indice communal (case à cocher, puis percentile 90 ou maximum des mailles ; décochée, aucune contrainte), rendu lissé, axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), effet routier modulé et trafic réel (§ 5 et § 6).</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources, les calculs et les règles de cohérence. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 8).</li><li><b>Assistant</b> (en bas à droite, depuis le 27 novembre) : il apparaît quelques secondes après l'ouverture et répond aux questions sur IATMO en cherchant dans cette méthodologie (plus de 170 questions fréquentes, puis recherche plein texte, sans IA générative, avec correction des fautes de frappe courantes) ; il cite le passage, propose de l'ouvrir et suggère des questions proches. Depuis le 2 décembre, il donne aussi l'indice ATMO du jour ou du lendemain pour la France (répartition des classes, AASQA concernées, polluant le plus souvent responsable) ou pour une commune : une grande ville, une commune des tuiles affichées ou celle du centre de la carte, à partir des seules données déjà chargées ; une commune inconnue de la page est proposée à la recherche, que l'utilisateur lance lui-même. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
-<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ (grille 2020 pour l'onglet Indice ATMO, grille européenne révisée en 2025 pour l'aperçu 2027 et l'onglet Indice IATMO). Sous le choix de l'onglet, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués au pas journalier, pour l'indice ATMO ; grille européenne révisée en 2025 pour l'indice IATMO. À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, onglet, polluant, heure). Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes (depuis le 2 décembre) : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà ; le panneau n'a plus de rubriques « Échelle affichée » ni « Réglages » depuis le 18 novembre. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche et l'état du flux, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ou d'un onglet, et au passage à l'onglet Indice IATMO (ou à l'Aperçu 2027, masqué) ; dans ces vues, le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : lecture de l'indice ATMO des AASQA du jour, puis des prévisions Prev'air.</li></ul>
+<ul><li><b>Présentation</b> (depuis le 2 décembre, d'après un premier retour d'utilisateur) : à la première visite, une page présente IATMO et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu.</li><li><b>Aujourd'hui ou demain</b> : les deux échéances du flux Atmo Data. Dans l'onglet Indice IATMO, « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 7.9) ; le choix y est masqué tant qu'elle n'est pas disponible.</li><li><b>Onglet Indice ATMO</b> (nommé « Indice actuel » jusqu'au 26 novembre) <b>ou aperçu 2027</b> (onglet Aperçu 2027 masqué depuis le 24 novembre ; son calcul est conservé) : l'aperçu ajoute un curseur horaire, une animation des 24 heures, ou la pire heure de la journée, et classe des concentrations simulées avec la grille européenne révisée en 2025.</li><li><b>Onglet Indice IATMO</b> (nommé « Geod'air » jusqu'au 24 novembre, d'après la source de ses mesures, puis « IATMO » jusqu'au 26 novembre) : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec les bornes de l'indice ATMO (grille de 2020, depuis le 2 décembre ; grille européenne révisée en 2025 auparavant, et désormais en option), avec animation des heures et estimation de l'incertitude (§ 7) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision d'IATMO (§ 7.9).</li><li><b>Indice ou polluant</b> : NO₂, O₃, PM₁₀ ou PM₂,₅, à la commune comme au quartier.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Indice non diffusé » quand le flux ne couvre pas le territoire.</li><li><b>Rendu lissé ou en mailles</b> au niveau quartier.</li><li><b>Options</b> (menu replié par défaut) : bornes 2025 de l'AEE pour les deux indices (depuis le 2 décembre, voir ci-dessous), estimation sous la commune, règle de cohérence avec l'indice communal (case à cocher, puis percentile 90 ou maximum des mailles ; décochée, aucune contrainte), rendu lissé, axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), effet routier modulé et trafic réel (§ 5 et § 6).</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources, les calculs et les règles de cohérence. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 8).</li><li><b>Assistant</b> (en bas à droite, depuis le 27 novembre) : il apparaît quelques secondes après l'ouverture et répond aux questions sur IATMO en cherchant dans cette méthodologie (plus de 170 questions fréquentes, puis recherche plein texte, sans IA générative, avec correction des fautes de frappe courantes) ; il cite le passage, propose de l'ouvrir et suggère des questions proches. Depuis le 2 décembre, il donne aussi l'indice ATMO du jour ou du lendemain pour la France (répartition des classes, AASQA concernées, polluant le plus souvent responsable) ou pour une commune : une grande ville, une commune des tuiles affichées ou celle du centre de la carte, à partir des seules données déjà chargées ; une commune inconnue de la page est proposée à la recherche, que l'utilisateur lance lui-même. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
+<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille 2020 pour les onglets Indice ATMO et Indice IATMO, grille européenne révisée en 2025 pour l'aperçu 2027 et pour les deux onglets quand l'option « Bornes 2025 de l'AEE » est cochée. Sous le choix de l'onglet, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués au pas journalier pour l'indice ATMO et aux valeurs horaires pour l'indice IATMO.</li><li><b>Bornes 2025 de l'AEE</b> (option, depuis le 2 décembre) : les deux onglets sont classés avec la grille européenne révisée en 2025, pour en montrer l'effet. Onglet Indice IATMO : les concentrations horaires krigées sont classées avec cette grille. Onglet Indice ATMO : le flux ne donne que des classes ; la concentration journalière de chaque polluant (maximum horaire pour NO₂, O₃ et SO₂, moyenne du jour pour les particules) est estimée dans l'intervalle de la classe publiée, à la valeur Prev'air de la commune quand elle existe (métropole, hors SO₂), sinon à la borne basse de l'intervalle, ce qui donne la classe 2025 la plus favorable compatible avec l'indice publié ; elle est ensuite classée avec la grille de 2025. C'est un reclassement estimé, pas l'indice officiel : le bandeau le signale et la fiche au clic garde l'indice publié, avec la classe reclassée en dessous. L'onglet Évaluation donne alors le taux de bonne classe sur la grille de 2025. L'option est gardée dans le lien de la vue (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, onglet, polluant, heure). Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes (depuis le 2 décembre) : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà ; le panneau n'a plus de rubriques « Échelle affichée » ni « Réglages » depuis le 18 novembre. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche et l'état du flux, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ou d'un onglet, et au passage à l'onglet Indice IATMO (ou à l'Aperçu 2027, masqué) ; dans ces vues, le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : lecture de l'indice ATMO des AASQA du jour, puis des prévisions Prev'air.</li></ul>
 <h2>Données</h2>
 <p>Toutes les sources d'IATMO sont ouvertes ; seule l'API de Geod'air, utilisée en secours, demande une inscription et une clé personnelle. Leur liste complète (producteur, licence, branchement, fréquence d'actualisation) est dans l'onglet Sources ; leur lecture et leurs limites sont décrites au § 2, leur acheminement jusqu'à la page au § 3.</p>
 <p><b>Bascule 2027.</b> Le futur indice est horaire, calculé au minimum à la commune, avec un constat publié en règle générale trois heures après. Trois points, relevés dans les documents de travail sur le futur indice, conditionnent IATMO et restent ouverts :</p>
@@ -477,7 +480,7 @@
 <tr><td>Indice et sous-indices par commune, jour J et J+1</td><td>Réel</td><td>Flux Atmo Data, repris sans recalcul</td></tr>
 <tr><td>Aperçu 2027 (indice horaire)</td><td>Simulé</td><td>Concentrations reconstituées à partir du sous-indice du jour, placées dans la classe par Prev'air quand il est chargé ; seule la grille de classement est réelle</td></tr>
 <tr><td>Onglet Indice IATMO</td><td>Réel si des mesures sont lues, fictif sinon</td><td>Mesures horaires des stations de fond (API Geod'air, fichiers exportés ou fichiers temps réel du LCSQA), spatialisées par krigeage ordinaire, ou avec dérive externe Prev'air si les fichiers sont chargés ; heures suivantes jusqu'à 23 h : valeurs prévues aux stations (§ 7.9) ; valeurs fictives aux stations pour les polluants non mesurés</td></tr>
-<tr><td>Estimation sous la commune</td><td>Simulé</td><td>Règles explicites (distance aux axes, bâti, trafic, météorologie), sans modèle d'apprentissage automatique appliqué ni physique de dispersion. Si Prev'air est chargé, la répartition spatiale du polluant concerné est réelle (2 km), le niveau restant celui de l'indice communal</td></tr>
+<tr><td>Indice ATMO avec les bornes 2025 de l'AEE (option)</td><td>Estimé</td><td>Classe publiée reclassée : concentration journalière estimée dans l'intervalle de la classe (Prev'air, sinon borne basse), puis classée avec la grille européenne révisée en 2025</td></tr> <tr><td>Estimation sous la commune</td><td>Simulé</td><td>Règles explicites (distance aux axes, bâti, trafic, météorologie), sans modèle d'apprentissage automatique appliqué ni physique de dispersion. Si Prev'air est chargé, la répartition spatiale du polluant concerné est réelle (2 km), le niveau restant celui de l'indice communal</td></tr>
 <tr><td>Modulation de l'effet routier</td><td>Entrées réelles, calage partiel</td><td>Incrément trafic − fond, profil horaire et exposant du vent : calés sur les couples de stations trafic / fond du jour quand Geod'air est lu, et sur les 30 derniers jours d'archive (§ 5.10). Trafic (stations de comptage Bison Futé, capteurs de la Ville de Paris) et confinement par le bâti : calés sur les stations trafic documentées (§ 5.9). Pluie : effet calé sur l'archive dès 7 jours complets. Vent et pluie AROME, bâti du Plan IGN : entrées réelles. Titration de l'ozone et coefficients du modèle de rue : hypothèses non calées</td></tr>
 </tbody></table>
 <p>La carte n'utilise ni modèle de chimie-transport, ni modèle d'apprentissage automatique ; ses règles sont calées statistiquement sur les mesures (§ 5.6, 5.9 et 5.10), et les deux corrections apprises du § 5.11 (gradient boosting et perceptron) sont évaluées à part, sans être appliquées. Les paragraphes qui suivent décrivent exactement les calculs effectués, pour qu'ils puissent être critiqués, puis ce que devrait être la version réelle.</p>
@@ -825,7 +828,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h3>7.7 De la concentration à la carte</h3>
 <ul>
-<li>Calcul sur une grille d'un nœud tous les douze à vingt-quatre pixels, interpolation bilinéaire des concentrations, puis classement pixel par pixel avec la grille de l'AEE (valeurs horaires) ; l'indice est le plus mauvais sous-indice disponible.</li>
+<li>Calcul sur une grille d'un nœud tous les douze à vingt-quatre pixels, interpolation bilinéaire des concentrations, puis classement pixel par pixel, avec les bornes de l'indice ATMO (grille de 2020) depuis le 2 décembre, ou avec la grille européenne révisée en 2025 si l'option « Bornes 2025 de l'AEE » est cochée (grille par défaut jusqu'au 1er décembre) ; les bornes sont appliquées aux valeurs horaires, particules comprises. L'indice est le plus mauvais sous-indice disponible.</li>
 <li>La carte est découpée au pixel par les contours des départements, avec un bord lissé. Le krigeage est calculé sur tout le rectangle affiché, donc jusqu'au trait de côte et aux frontières ; au-delà de la dernière station, il s'agit d'une extrapolation, qui tend vers la moyenne du domaine.</li>
 <li>Le bouton ▶ placé à côté du curseur d'heure fait défiler les heures : dans l'onglet Indice IATMO, de la première à la dernière heure lue, chacune avec son propre krigeage et son propre calage horaire ; dans l'aperçu 2027, de 0 h à 23 h. Un clic met en pause sur l'heure affichée, le suivant reprend ; arrivée à 23 h, l'animation s'arrête sur cette heure, et un nouveau clic la relance à 0 h du jour affiché ; le bouton voisin choisit la vitesse : ×1 par défaut, une heure toutes les 0,9 s, ou ×2, une heure toutes les 0,45 s (vitesse fixe ×2 du 26 novembre au 1er décembre) ; changer de vitesse en cours de lecture garde la position dans l'heure. Dans l'onglet Indice IATMO, l'animation est fluide (depuis le 26 novembre) : au premier clic, la page calcule d'avance les grilles des heures à venir pour la vue affichée, par tranches qui laissent la carte utilisable ; la lecture démarre dès que les deux premières heures sont prêtes (le bouton affiche l'avancement) et le calcul se poursuit pendant la lecture. La lecture suit l'horloge de l'écran : à chaque image (jusqu'à 30 par seconde, 20 sur smartphone, moins si l'appareil ne suit pas), la position dans l'heure fixe l'interpolation linéaire des concentrations entre deux heures pleines, et l'image est dessinée dans un canevas lu directement par la carte, sans passer par une image PNG : les limites de classes glissent au lieu de sauter, au rythme choisi. Ces images intermédiaires ne sont pas des données : l'heure affichée, les fiches et la pause restent calées sur les heures pleines. Déplacer ou zoomer la carte, changer de polluant ou de jour arrête l'animation ; les grilles calculées sont gardées tant que la vue et les données ne changent pas, et la reprise après une pause est immédiate. Tout changement d'onglet ou d'heure l'arrête. À l'ouverture de l'onglet, la carte se place sur la dernière heure renseignée par au moins 40 % des stations de l'heure la plus fournie ; les heures suivantes, publiées par les seuls DROM de l'océan Indien datés à leur heure locale, restent accessibles au curseur. Avec « Demain » (prévision expérimentale du lendemain), la carte s'ouvre sur 0 h. Le lien copié garde l'heure et la date affichées ; un simple rechargement de la page revient à la dernière heure, pour ne pas masquer les heures publiées depuis. Les mesures lues sont aussi gardées par le navigateur pour la journée : elles s'affichent tout de suite à l'ouverture, mais la copie GitHub est relue à chaque fois et les remplace dès qu'elle répond ; la mémoire ne sert seule que si la copie est injoignable, et le bandeau le signale.</li>
 <li>Outre-mer, les mesures arrivent avec plusieurs heures de décalage. Quand un territoire n'a aucune mesure de fond à l'heure choisie, la carte y utilise la dernière heure antérieure disponible, dans la limite de vingt-quatre heures, et la fiche l'indique. Les vignettes des DROM montrent le même fond krigé, sans effet de proximité routière.</li>
@@ -854,7 +857,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <p>L'onglet mesure la justesse des calculs : ceux de l'onglet Indice IATMO sur les mesures du jour en métropole, pour un polluant au choix, et ceux de la descente d'échelle sur l'historique. Il ne retient que les heures renseignées par au moins 40 % des stations de l'heure la plus fournie (et au moins vingt) ; les DROM, avec trop peu de stations, n'entrent que dans la cohérence avec l'indice. Chaque bloc de l'onglet porte sa légende ; ce paragraphe en donne les définitions.</p>
 <ul>
 <li><b>Validation croisée.</b> Chaque station de fond est retirée tour à tour (formule de Dubrule, § 7.6) : l'erreur e<sub>i</sub> = z<sub>i</sub> − ẑ<sub>−i</sub> est celle d'une estimation faite sans la station. Deux méthodes sont comparées : celle de la carte (krigeage des résidus de la dérive Prev'air quand elle existe, krigeage ordinaire sinon) et le krigeage ordinaire seul. Les coefficients de la dérive ne sont pas réajustés à chaque retrait, ce qui rend son score un peu optimiste. Indicateurs : erreur quadratique moyenne, biais, gain relatif de Prev'air.</li>
-<li><b>Bonne classe.</b> Part des couples station-heure où l'estimation sans la station tombe dans la même classe de la grille européenne que la mesure.</li>
+<li><b>Bonne classe.</b> Part des couples station-heure où l'estimation sans la station tombe dans la même classe que la mesure, sur la grille affichée : celle de l'indice ATMO (2020) par défaut, la grille européenne révisée en 2025 avec l'option. La tâche GitHub calcule les deux depuis le 2 décembre (champs classe20 et classe de suivi/performances.json) ; les jours antérieurs sont recalculés au fil des passages, cinq au plus par passage, et l'onglet indique sur combien de jours porte la moyenne en attendant.</li>
 <li><b>Indicateur MQI de FAIRMODE.</b> Guide FAIRMODE sur les objectifs de qualité des modèles, version 4.1 (septembre 2026, JRC146736, alignée sur la directive 2024/2881), tableau 1, inchangé depuis la version 4.0 de mai 2026. Pour chaque station, MQI = RMSE / (√(1 + β²) · RMS<sub>U</sub>), l'incertitude de mesure U(O) valant U<sub>∅</sub> à concentration nulle, croissant linéairement jusqu'à U<sub>r</sub> · LV à la valeur limite, puis restant proportionnelle à la concentration. Paramètres (LV, U<sub>r</sub>, β, U<sub>∅</sub>) : NO₂ horaire 200 µg/m³, 15 %, 3,2, 3 ; O₃ (maximum journalier sur 8 h) 120, 15 %, 2,2, 10 ; PM₁₀ journalier 45, 25 %, 2,2, 4 ; PM₂,₅ journalier 25, 25 %, 2,5, 3. L'objectif est atteint si 90 % des stations ont un MQI ≤ 1 : l'onglet donne le MQI du 90<sup>e</sup> centile (au moins 10 stations). Le jour même, seul le NO₂ est évalué ; l'O₃ et les particules, à une valeur par jour, le sont sur 7 et 30 jours par la tâche GitHub (couverture d'au moins 75 %). Diagramme cible : biais en ordonnée et erreur centrée en abscisse, sur la même échelle ; la distance au centre est le MQI. La version 4.1 ne modifie que le tableau 6 de l'annexe (paramètres du CEN, alignés sur ceux du comité technique), qu'IATMO n'utilise pas ; ces paramètres, encore en validation, doivent être mis à jour fin 2026. Une analyse de VITO (2024), citée par le guide, suggère que le MQI du 90<sup>e</sup> centile n'est stable qu'au-delà de 20 stations. FAIRMODE évalue des séries annuelles : sur quelques jours et pour une interpolation, le MQI est un repère, pas une évaluation réglementaire.</li>
 <li><b>Cohérence avec l'indice ATMO publié par les AASQA.</b> Le sous-indice publié pour la commune de chaque station (géocodage inverse de la Géoplateforme ; arrondissements rapportés à la commune) est comparé à la classe, sur la grille de 2020, de la carte de l'onglet Indice IATMO au droit de la station : maximum horaire pour le NO₂ et l'O₃, moyenne pour les particules, sur les heures déjà mesurées. La journée n'étant pas finie et l'indice publié étant une prévision, un écart n'est pas une erreur de l'un ou de l'autre. Les communes couvertes par un indice d'intercommunalité sont écartées.</li>
 <li><b>Effet routier aux stations documentées.</b> Incrément du NO₂ observé contre celui du modèle calé (§ 5.9) et de l'ancien modèle, avec a, c et les erreurs en validation croisée.</li>
@@ -1090,7 +1093,7 @@ var DROM = [["972","Martinique",[-61.25,14.37,-60.78,14.9]],["971","Guadeloupe",
 var state = {
   mode:"loading", day:0, dates:[], store:{},
   rec:new Map(), epci:new Map(),
-  trafReel:true, view:"actuel", hour:8, pire:false, geoI:null, pol:"idx", rule:"p90", smooth:true, ia:true, mod:true, incert:false, opacity:.6,
+  trafReel:true, g25:false, view:"actuel", hour:8, pire:false, geoI:null, pol:"idx", rule:"p90", smooth:true, ia:true, mod:true, incert:false, opacity:.6,
   version:0, fine:null, fineKey:"", cellSize:0, check:null
 };
 
@@ -1184,7 +1187,7 @@ function prevCommunes(){
   if(!n) return;
   clearTimeout(prevCommunes.t); prevCommunes.t = setTimeout(prevCommunesFin,400); }
 function prevCommunesFin(){
-  if(state.view==="2027") refresh();
+  if(state.view==="2027" || g25Atmo()) refresh();
   else if(map.getZoom()>=IA_ZOOM-0.4){ state.version++; updateFine(true); }
 }
 /* Vue inscrite dans l'adresse de la page (après #), pour envoyer un lien qui rouvre la même vue */
@@ -1200,6 +1203,7 @@ function majAdresse(){
     if(geoOn() && geoHour()) o.push("h="+(+geoHour().slice(11,13)), "j="+geoHour().slice(0,10).replace(/\//g,"-"));
     if(FOND==="plan") o.push("f=plan");
     if(!state.ia) o.push("ia=0");
+    if(state.g25) o.push("g=25");
     try{ history.replaceState(null,"",location.pathname+location.search+"#"+o.join("&")); }catch(e){}
   },300);
 }
@@ -1216,19 +1220,33 @@ function appliquerAdresse(){
     if(state.view==="geodair"){ if(/^\d{4}-\d{2}-\d{2}$/.test(a.j||"") && !(nav && nav.type==="reload")) ADR_GEOH = {h:+a.h,j:a.j.replace(/-/g,"/")}; }
     else state.hour = Math.min(23,+a.h); }
   if(a.ia==="0"){ state.ia = false; document.getElementById("iaToggle").checked = false; }
+  if(a.g==="25"){ state.g25 = true; document.getElementById("g25Toggle").checked = true; }
   if(a.c && a.z){ var cc = a.c.split(",").map(Number), zz = +a.z; if(isFinite(cc[0]) && isFinite(cc[1]) && isFinite(zz)) map.jumpTo({center:cc,zoom:zz}); }
 }
 function classe2020(p,v){ var c=1, g=GRILLE_2020[p]; while(c<6 && v>g[c-1]) c++; return c; }
 function classeAEE(p,v){ var c=1, g=GRILLE_AEE[p]; while(c<6 && v>g[c-1]) c++; return c; }
+/* Grille de l'onglet Indice IATMO : celle de l'indice ATMO (2020) par défaut ; grille européenne révisée en 2025 avec l'option « Bornes 2025 de l'AEE » */
+function grilleIATMO(){ return state.g25 ? GRILLE_AEE : GRILLE_2020; }
+function classeG(p,v){ var c=1, g=grilleIATMO()[p]; while(c<6 && v>g[c-1]) c++; return c; }
+/* Onglet Indice ATMO avec les bornes 2025 : concentration journalière estimée dans l'intervalle de la classe publiée (grille 2020),
+   à la valeur Prev'air de la commune quand elle existe, sinon à la borne basse de l'intervalle (classe 2025 la plus favorable compatible) */
+function g25Atmo(){ return state.g25 && state.view==="actuel"; }
+function concJour25(rec,code,p){
+  if(rec.conc) return rec.conc[p];
+  var c = subsJour(rec,code)[p]; if(!c) return null;
+  var g = GRILLE_2020[p], lo = c>1 ? g[c-2] : 0, hi = c<6 ? g[c-1] : lo*1.3;
+  var pc = PREVC[String(code)], pv = pc ? pc[p] : null;
+  return pv!=null ? Math.min(hi,Math.max(lo+0.02*(hi-lo),pv)) : lo+0.01;
+}
 function subsCourants(rec,code){
-  if(state.view!=="2027") return subsJour(rec,code);
+  if(state.view!=="2027" && !g25Atmo()) return subsJour(rec,code);
   var out=[0,0,0,0,0];
-  for(var p=0;p<5;p++){ var v=concentration(rec,code,p,heureChoisie()); out[p] = v==null?0:classeAEE(p,v); }
+  for(var p=0;p<5;p++){ var v = state.view==="2027" ? concentration(rec,code,p,heureChoisie()) : concJour25(rec,code,p); out[p] = v==null?0:classeAEE(p,v); }
   return out;
 }
 function classeAffichee(rec,code){
   if(state.pol!=="idx") return subsCourants(rec,code)[+state.pol]||0;
-  if(state.view!=="2027") return rec.q;
+  if(state.view!=="2027" && !g25Atmo()) return rec.q;
   return Math.max.apply(null,subsCourants(rec,code));
 }
 
@@ -2177,7 +2195,7 @@ function cholSolve(L,n,b){                  // résout L·Lᵀ·x = b (b = 1 si 
 function phi(x){ var t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2), pr = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return x>0 ? 1-pr : pr; }
 function probClasse(p,q,v,sg){
   if(!(sg>0)) return 1;
-  var g = GRILLE_AEE[p], lo = q>1 ? g[q-2] : null, hi = q<6 ? g[q-1] : null;
+  var g = grilleIATMO()[p], lo = q>1 ? g[q-2] : null, hi = q<6 ? g[q-1] : null;
   return (hi==null ? 1 : phi((hi-v)/sg))-(lo==null ? 0 : phi((lo-v)/sg));
 }
 // Écart-type de krigeage au point (forme duale : σ² = C(0) − vᵀ Q v, avec v = [k(x) ; 1]) ; null sans matrice inverse
@@ -2969,7 +2987,7 @@ function geoPoint(lon,lat,T,geom){
     fond[p] = geoVal(gm,p,x,y,lon,lat); if(gm.drift && prevVal(p,lon,lat)!=null) derive.push(POL[p][1]+" (R² "+f2(gm.drift.r2)+")");
   }
   var rt = routier(fond,th,K), inc = rt.inc;
-  for(p=0;p<5;p++){ if(fond[p]==null) continue; val[p] = rt.val[p]; subs[p] = classeAEE(p,val[p]); }
+  for(p=0;p<5;p++){ if(fond[p]==null) continue; val[p] = rt.val[p]; subs[p] = classeG(p,val[p]); }
   var q = 0, domp = -1;
   if(state.pol==="idx"){ for(p=0;p<5;p++) if(subs[p]>q){ q = subs[p]; domp = p; } } else { q = subs[+state.pol]; domp = +state.pol; }
   return {dom:dom,x:x,y:y,fond:fond,val:val,subs:subs,q:q,domp:domp,th:th,inc:inc,K:K,derive:derive};
@@ -3016,7 +3034,7 @@ function geoPeindre(canvas,g,pieces){
       var pd = -1, vd = 0;
       for(p=0;p<5;p++) GP_FV[p] = g.has[p] ? bilin(g.C[p],nx,ny,gx,gy) : null;
       routierEcrit(GP_FV,th,K,GP_OUT,GP_INC);
-      for(p=0;p<5;p++){ if(!g.has[p]) continue; var vv = GP_OUT[p], cq = classeAEE(p,vv); if(cq>q){ q = cq; pd = p; vd = vv; } }
+      for(p=0;p<5;p++){ if(!g.has[p]) continue; var vv = GP_OUT[p], cq = classeG(p,vv); if(cq>q){ q = cq; pd = p; vd = vv; } }
       if(!q) continue;
       if(g.U && pd>=0 && g.U[pd]){                                             // classe incertaine : couleur estompée
         var u = bilin(g.U[pd],nx,ny,gx,gy);
@@ -3343,8 +3361,8 @@ function communePieces(){
   feats.forEach(function(f){
     var rec = f.id!=null ? state.rec.get(f.id) : null; if(!rec) return;
     var cible = classeAffichee(rec,f.id); if(!CLASSES[cible]) return;
-    var subs = subsCourants(rec,f.id), g27 = state.view==="2027";
-    var conc = [0,1,2,3,4].map(function(p){ return concentration(rec,f.id,p,g27 ? heureChoisie() : "jour"); });
+    var subs = subsCourants(rec,f.id), g27 = state.view==="2027" || g25Atmo();
+    var conc = [0,1,2,3,4].map(function(p){ return state.view==="2027" ? concentration(rec,f.id,p,heureChoisie()) : g25Atmo() ? concJour25(rec,f.id,p) : concentration(rec,f.id,p,"jour"); });
     var polys = f.geometry.type==="Polygon" ? [f.geometry.coordinates] : f.geometry.type==="MultiPolygon" ? f.geometry.coordinates : [];
     polys.forEach(function(p){
       var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9, r=p[0];
@@ -3723,10 +3741,11 @@ var COURTS = {1:"Bon",2:"Moyen",3:"Dégradé",4:"Mauvais",5:"Très mauv.",6:"Ext
 function buildLegend(){
   document.getElementById("mleg").innerHTML = Object.keys(CLASSES).map(function(k){
     return '<div><i style="background:'+CLASSES[k].col+'"></i>'+COURTS[k]+'</div>'; }).join("");
-  var p = state.pol==="idx" ? -1 : +state.pol, aee = state.view==="2027" || geoOn(), g = p>=0 ? (aee ? GRILLE_AEE : GRILLE_2020)[p] : null;
+  var p = state.pol==="idx" ? -1 : +state.pol, aee = state.view==="2027" || state.g25, g = p>=0 ? (aee ? GRILLE_AEE : GRILLE_2020)[p] : null;
+  var stat = geoOn() || state.view==="2027" ? "valeur horaire" : (p===2||p===3 ? "moyenne journalière" : "maximum horaire du jour");
   var fr = function(v){ return v.toLocaleString("fr-FR"); };
   var seuil = function(k){ k = +k; return k===1 ? "≤ "+fr(g[0]) : k===6 ? "> "+fr(g[4]) : fr(g[k-2])+" – "+fr(g[k-1]); };
-  document.getElementById("legend").innerHTML = (g ? "<li class='leg-t'>"+POL[p][1]+" en µg/m³ · "+(aee ? "grille européenne 2025, valeur horaire" : "grille 2020, "+(p===2||p===3 ? "moyenne journalière" : "maximum horaire"))+"</li>" : "")+
+  document.getElementById("legend").innerHTML = (g ? "<li class='leg-t'>"+POL[p][1]+" en µg/m³ · "+(aee ? "grille européenne 2025" : "grille 2020")+", "+stat+"</li>" : "")+
     Object.keys(CLASSES).map(function(k){
       return '<li><span class="sw" style="background:'+CLASSES[k].col+'"></span>'+CLASSES[k].lib+(g ? "<small>"+seuil(k)+"</small>" : "")+'</li>'; }).join("");
 }
@@ -3751,14 +3770,16 @@ function updateScale(){
   var sub = lvl<3 ? quoi : "Estimation IATMO simulée"+(state.cellSize?" — résolution d'environ "+state.cellSize+" m":"")+". Zoomez pour affiner.";
   if(lvl===2 && state.ia) sub += " Zoomez encore pour passer sous la commune.";
   var ge = geoOn();
-  if(ge){ sub = "Concentrations de fond krigées à partir des stations, classées avec la grille européenne"+(state.pol==="idx"?"":" — "+POL[+state.pol][1])+"."+
+  if(ge){ sub = "Concentrations de fond krigées à partir des stations, classées avec "+(state.g25 ? "la grille européenne de 2025" : "la grille de l'indice ATMO")+(state.pol==="idx"?"":" — "+POL[+state.pol][1])+"."+
     (lvl===3 ? " Rapports trafic / fond du bilan 2024 appliqués près des axes." : state.ia ? " Zoomez pour faire apparaître l'effet des axes routiers." : ""); }
-  var ban = document.getElementById("ia-banner"), msg = [];
+  var ban = document.getElementById("ia-banner"), msg = [], court = "";
   if(lvl===3) msg.push("<b>Estimation IATMO simulée</b> — le rendu fin illustre le principe de la descente d'échelle ; ce n'est pas l'indice ATMO officiel.");
   if(state.mode==="cas") msg.push("<b>Cas typique fictif</b> — "+esc(CAS[state.cas].nom)+" : concentrations construites autour des seuils réglementaires, sans lien avec une situation observée.");
   if(state.view==="2027") msg.push("<b>Aperçu 2027 simulé</b> — concentrations horaires fictives, déduites de l'indice du jour et classées avec la grille européenne.");
+  if(g25Atmo() && state.mode==="reel"){ msg.push("<b>Indice ATMO reclassé avec les bornes 2025 de l'AEE</b> — estimation : concentrations reconstituées dans la classe publiée (Prev'air), puis classées avec la grille européenne révisée. Ce n'est pas l'indice officiel.");
+    court = "<b>Indice ATMO reclassé, bornes 2025 de l'AEE</b> — estimation, pas l'indice officiel."; }
   // Bandeau d'une ligne, à contour vert pour l'onglet Indice IATMO et pour l'indice officiel ; orange pour les rendus simulés ou fictifs
-  var vert = false, court = "", NOM = '<b class="nm"><span>IA</span>TMO</b>';            // court : version abrégée si la fenêtre est étroite
+  var vert = false, NOM = '<b class="nm"><span>IA</span>TMO</b>';            // court : version abrégée si la fenêtre est étroite
   if(state.mode==="simulation" && !ge) msg.push("<b>Valeurs fictives</b> — le flux Atmo Data n'a pas pu être lu ; ce n'est pas l'indice ATMO.");
   if(!msg.length && !ge && state.view==="actuel" && state.mode==="reel"){ vert = true;
     msg.push('<b class="nm">Indice ATMO</b> — classe publiée par l\'AASQA pour chaque commune'+(state.day ? " pour demain" : "")+", calculée par elle sur le point le plus dégradé de sa modélisation régionale de fond.");
@@ -3771,7 +3792,7 @@ function updateScale(){
   else if(ge){ vert = true; msg = [NOM+" — fond krigé à partir des stations de fond urbaines, périurbaines et rurales ; "+
     (GEO.sim ? "<b>stations fictives</b>, faute de fichiers lus." : "mesures temps réel.")+" Ce n'est pas l'indice ATMO."];
     court = NOM+" — fond krigé"+(GEO.sim ? ", <b>stations fictives</b>" : ", mesures temps réel")+". Ce n'est pas l'indice ATMO."; }
-  if(MOBILE){ msg = []; vert = ge; court = ""; if(ge) msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); else if(lvl===3) msg.push("<b>Estimation simulée</b> sous la commune"); if(state.view==="2027" && !ge) msg.push("<b>Aperçu 2027 simulé</b>"); if(state.mode==="cas") msg.push("<b>Cas fictif</b>"); }
+  if(MOBILE){ msg = []; vert = ge; court = ""; if(ge) msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); else if(lvl===3) msg.push("<b>Estimation simulée</b> sous la commune"); if(state.view==="2027" && !ge) msg.push("<b>Aperçu 2027 simulé</b>"); if(g25Atmo() && !ge) msg.push("<b>Bornes 2025 de l'AEE</b> (estimation)"); if(state.mode==="cas") msg.push("<b>Cas fictif</b>"); }
   ban.innerHTML = msg.join(MOBILE?" · ":"<br>"); ban.classList.toggle("vert",vert); ban.style.display = msg.length ? "block" : "none";
   if(msg.length) bandeauAjuste(ban, msg.length===1 ? court : "");
   document.getElementById("insets").className = z<7 ? "" : "off";
@@ -3789,8 +3810,9 @@ function updateScale(){
   if(MOBILE) document.body.classList.toggle("mh",state.view==="2027" || ge);            // téléphone : curseur horaire posé sur la carte
   document.getElementById("pireRow").style.display = state.view==="2027" ? "flex" : "none";
   document.getElementById("viewHint").textContent = ge ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"IATMO pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
-    : "Mesures horaires du "+geoHeureTxt()+" (heure de Paris).")+" Indice calculé avec la grille européenne révisée en 2025." : state.view==="2027"
+    : "Mesures horaires du "+geoHeureTxt()+" (heure de Paris).")+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec les bornes de l'indice ATMO (grille de 2020), appliquées aux valeurs horaires.") : state.view==="2027"
     ? "Indice horaire, grille européenne révisée en 2025. Libellés officiels français à arbitrer."
+    : state.g25 ? "Indice journalier reclassé avec les bornes 2025 de l'AEE (option) : concentration du jour estimée dans la classe publiée, à la valeur Prev'air de la commune, sinon à la borne basse de la classe. Ce n'est pas l'indice officiel."
     : "Indice journalier en vigueur (arrêté du 10 juillet 2020), calculé avec la grille européenne de l'AEE d'avant sa révision de 2025 : maximum horaire du jour pour NO₂, O₃ et SO₂, moyenne du jour pour les particules.";
 }
 /* Le bandeau tient sur une ligne : la police descend par demi-points (jusqu'à 10,5 px) si le texte dépasse la largeur disponible */
@@ -3856,6 +3878,16 @@ function onClick(e){
       h += '<div class="ia"><div class="lbl">Aperçu 2027 '+quand()+"</div>"+sw(q27)+"<b>"+lib(q27)+"</b> <span class=\"sim\">simulation</span>"+
         (q27>1 && r27.length ? '<div class="sub">Polluant'+(r27.length>1?"s":"")+" responsable"+(r27.length>1?"s":"")+" : <b>"+r27.join(", ")+"</b></div>" : "")+"</div>";
       det.push("Aperçu 2027, concentrations simulées : "+POL.slice(0,4).map(function(a,i){ var v = concentration(rec,f.id,i,heureChoisie()); return a[1]+" "+(v==null ? "—" : Math.round(v))+" µg/m³"; }).join(" · ")+".");
+    }
+    if(g25Atmo()){
+      var s25 = subsCourants(rec,f.id), q25 = Math.max.apply(null,s25), r25 = []; for(var i3=0;i3<5;i3++) if(s25[i3]===q25) r25.push(POL[i3][1]);
+      h += '<div class="ia"><div class="lbl">Avec les bornes 2025 de l\'AEE</div>'+sw(q25)+"<b>"+lib(q25)+"</b> <span class=\"sim\">reclassement estimé</span>"+
+        (q25>1 && r25.length && r25.length<3 ? '<div class="sub">Polluant'+(r25.length>1?"s":"")+" responsable"+(r25.length>1?"s":"")+" : <b>"+r25.join(", ")+"</b></div>" : "")+"</div>";
+      det.push("Bornes 2025 de l'AEE : concentration journalière estimée dans la classe publiée (valeur Prev'air de la commune, sinon borne basse de la classe) : "+
+        POL.map(function(a,i){ var v = concJour25(rec,f.id,i), pc = PREVC[String(f.id)], c = sj[i], gg = GRILLE_2020[i];
+          if(v==null) return a[1]+" —";
+          if(pc && pc[i]!=null) return a[1]+" "+Math.round(v)+" µg/m³";
+          return a[1]+" "+(c>1 ? gg[c-2] : 0)+(c<6 ? " à "+gg[c-1] : " et plus")+" µg/m³ (borne basse retenue)"; }).join(" · ")+".");
     }
     var g = pointFin(e.lngLat.lng,e.lngLat.lat);
     if(g){
@@ -4073,7 +4105,7 @@ function perfAgreger(H,pols){
   var stOf = {}; (GEO.stations||[]).forEach(function(s){ stOf[s.code] = s; });
   var R = {heures:H, pol:[null,null,null,null], n:H.length};
   (pols||[0,1,2,3]).forEach(function(p){
-    var parH = [], series = {}, sm = 0, sb = 0, cm = 0, ok = 0, s1 = 0, c1 = 0;
+    var parH = [], series = {}, sm = 0, sb = 0, cm = 0, ok = 0, ok25 = 0, s1 = 0, c1 = 0;
     H.forEach(function(hk){
       var gm = geoModel(p,hk,"metro"); if(!gm || gm.hk!==hk){ parH.push({hk:hk}); return; }
       var a1 = 0, n1 = 0, m1 = gm.m1;
@@ -4082,7 +4114,7 @@ function perfAgreger(H,pols){
       if(gm.drift && gm.drift.mod && gm.drift.mod.e){ var d = gm.drift; for(var j=0;j<d.codes.length;j++) if(d.reel[j]) paires.push([d.codes[j],d.z[j],d.z[j]-d.mod.e[j]]); }
       else if(m1 && m1.e) for(var k=0;k<gm.codes1.length;k++) paires.push([gm.codes1[k],gm.z1[k],gm.z1[k]-m1.e[k]]);
       var a = 0;
-      paires.forEach(function(q){ var e = q[2]-q[1]; a += e*e; sb += e; if(classeAEE(p,q[1])===classeAEE(p,Math.max(0,q[2]))) ok++; (series[q[0]] || (series[q[0]] = [])).push([q[1],Math.max(0,q[2])]); });
+      paires.forEach(function(q){ var e = q[2]-q[1]; a += e*e; sb += e; if(classe2020(p,q[1])===classe2020(p,Math.max(0,q[2]))) ok++; if(classeAEE(p,q[1])===classeAEE(p,Math.max(0,q[2]))) ok25++; (series[q[0]] || (series[q[0]] = [])).push([q[1],Math.max(0,q[2])]); });
       sm += a; cm += paires.length; s1 += a1; c1 += n1;
       parH.push({hk:hk, carte:paires.length ? Math.sqrt(a/paires.length) : null, seul:n1 ? Math.sqrt(a1/n1) : null, n:paires.length, derive:!!gm.drift, r2:gm.drift ? gm.drift.r2 : null});
     });
@@ -4103,7 +4135,7 @@ function perfAgreger(H,pols){
     });
     var mqis = pts.map(function(q){ return q.mqi; }), m90 = mqi90(mqis);
     var p90 = null; pts.forEach(function(q){ if(m90!=null && (!p90 || Math.abs(q.mqi-m90)<Math.abs(p90.mqi-m90))) p90 = q; });
-    R.pol[p] = ({p:p, rmse:cm ? Math.sqrt(sm/cm) : null, biais:cm ? sb/cm : null, n:cm, nst:Object.keys(series).length, classe:cm ? ok/cm : null,
+    R.pol[p] = ({p:p, rmse:cm ? Math.sqrt(sm/cm) : null, biais:cm ? sb/cm : null, n:cm, nst:Object.keys(series).length, classe20:cm ? ok/cm : null, classe25:cm ? ok25/cm : null,
       rmseSeul:c1 ? Math.sqrt(s1/c1) : null, parH:parH, pts:pts, mqi90:m90, p90:p90, unite:"h"});
   });
   return R;
@@ -4195,7 +4227,7 @@ function perfAfficher(){
   var copie = GEO.copieMaj ? new Date(GEO.copieMaj) : null;
   var tuiles = [
     ["Erreur de krigeage", P && P.rmse!=null ? pfr(P.rmse)+" µg/m³" : "—", P ? "validation croisée · "+P.nst+" stations · "+R.n+" h · biais "+pfr(P.biais) : "", ""],
-    ["Bonne classe", P && P.classe!=null ? Math.round(100*P.classe)+" %" : "—", "grille européenne, valeurs horaires", ""],
+    ["Bonne classe", P && P[state.g25 ? "classe25" : "classe20"]!=null ? Math.round(100*P[state.g25 ? "classe25" : "classe20"])+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille de l'indice ATMO")+", valeurs horaires", ""],
     ["Indicateur MQI (90 %)", P && P.mqi90!=null ? pfr(P.mqi90,2) : "—", PERF.pol!==0 ? FAIRMODE.per[PERF.pol]+" : voir 7 et 30 jours" : P && P.mqi90!=null ? "objectif ≤ 1 (FAIRMODE 4.1) · "+P.pts.length+" stations" : "au moins 6 heures par station", P && P.mqi90!=null ? (P.mqi90<=1 ? "bon" : "mauvais") : ""],
     ["Fraîcheur des mesures", dern!=null ? dern+" h" : "—", (copie ? "copie de "+hm(copie) : "copie non lue")+(ok24!=null ? " · "+ok24+" copies sur 24 h"+(debutJ && Date.now()-debutJ<864e5 ? " (suivi depuis "+hm(debutJ)+")" : "") : ""), ""]];
   document.getElementById("perfKpi").innerHTML = tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("");
@@ -4643,8 +4675,8 @@ function xlsxEvaluation(){
   } else {
     var jj = perfJours();
     if(jj.length){
-      var L4 = [[H("Date"),H("Erreur de krigeage (µg/m³)"),H("Biais (µg/m³)"),H("Bonne classe (%)"),H("MQI90, 7 jours"),H("MQI90, 30 jours"),H("Stations"),H("Heures"),H("Copies complètes")]];
-      jj.forEach(function(d){ var q = d.pol[["NO2","O3","PM10","PM25"][p]] || {}; L4.push([dfr(d.jour), n2(q.rmse), n2(q.biais), n1(q.classe!=null ? 100*q.classe : null), n2(q.mqi90), n2(q.mqi90_30), ent(q.nst), ent(d.heures), d.copies ? ent(d.copies.complets) : null]); });
+      var L4 = [[H("Date"),H("Erreur de krigeage (µg/m³)"),H("Biais (µg/m³)"),H("Bonne classe (%, grille "+(state.g25 ? "AEE 2025" : "2020")+")"),H("MQI90, 7 jours"),H("MQI90, 30 jours"),H("Stations"),H("Heures"),H("Copies complètes")]];
+      jj.forEach(function(d){ var q = d.pol[["NO2","O3","PM10","PM25"][p]] || {}; L4.push([dfr(d.jour), n2(q.rmse), n2(q.biais), n1(q[state.g25 ? "classe" : "classe20"]!=null ? 100*q[state.g25 ? "classe" : "classe20"] : null), n2(q.mqi90), n2(q.mqi90_30), ent(q.nst), ent(d.heures), d.copies ? ent(d.copies.complets) : null]); });
       F.push({nom:"Jours", lignes:L4, larg:[12,16,12,12,12,12,9,9,12], fige:0, graphiques:[
         {type:"line", titre:"Erreur de krigeage jour par jour, "+nom, r0:0, r1:1, r2:L4.length-1, cat:0, series:[{col:1},{col:2, couleur:"7F7F7F", tirets:true}], ty:"µg/m³", pos:place(9,0)},
         {type:"line", titre:"MQI du 90e centile (objectif ≤ 1), "+nom, r0:0, r1:1, r2:L4.length-1, cat:0, series:[{col:4, couleur:"E0A800"},{col:5, couleur:"8E6CC9", tirets:true}], ty:"MQI", pos:place(9,1)}]});
@@ -4765,15 +4797,15 @@ function perfHisto(nom){
     hm.innerHTML = ""; el.innerHTML = '<p class="muted">'+(PERF.histoErr===404 || !PERF.histo ? "Historique pas encore disponible : la tâche GitHub calcule chaque jour, après 4 h, les performances de la veille (fichier suivi/performances.json). Le premier jour complet apparaîtra demain matin." : "Aucun jour complet dans l'historique.")+'</p>';
     return;
   }
-  var sn = 0, se = 0, sc = 0, mq = [], cp = 0, cn = 0;
-  j.forEach(function(d){ var q = d.pol[K]; if(q && q.n){ sn += q.n; se += q.n*q.rmse*q.rmse; sc += q.n*q.classe; if(q.mqi90!=null) mq.push(q.mqi90); } if(d.copies){ cp += d.copies.complets; cn += 144; } });
+  var sn = 0, se = 0, sc = 0, scn = 0, scj = 0, mq = [], cp = 0, cn = 0, CK = state.g25 ? "classe" : "classe20";   // bonne classe : grille 2025 (classe) ou 2020 (classe20, depuis le 2 décembre)
+  j.forEach(function(d){ var q = d.pol[K]; if(q && q.n){ sn += q.n; se += q.n*q.rmse*q.rmse; if(q[CK]!=null){ sc += q.n*q[CK]; scn += q.n; scj++; } if(q.mqi90!=null) mq.push(q.mqi90); } if(d.copies){ cp += d.copies.complets; cn += 144; } });
   var stOf = {}; (GEO.stations||[]).forEach(function(s){ stOf[s.code] = s; }); Object.keys(STATIONS_REF||{}).forEach(function(c){ if(!stOf[c]){ var r = STATIONS_REF[c]; stOf[c] = {nom:r.nom||r[2]||c, lon:r.lon||r[0], lat:r.lat||r[1]}; } });
   var Fw = PERF.fen && PERF.fen[String(PERF.per)] ? PERF.fen[String(PERF.per)][K] : null, m90 = Fw ? Fw.mqi90 : (mq.length ? centile(mq,0.5) : null);
   var Pw = Fw && Fw.pts ? {pts:Fw.pts.map(function(a){ var s = stOf[a[0]] || {}; return {code:a[0], nom:s.nom||a[0], lon:s.lon, lat:s.lat, x:a[1], y:a[2], mqi:a[3], n:a[4], rmse:a[5], biais:a[6], r:a[7]}; }), unite:FAIRMODE.per[PERF.pol]==="valeurs horaires" ? "h" : "j"} : {pts:[], unite:"j"};
   Pw.p90 = null; Pw.pts.forEach(function(q){ if(m90!=null && (!Pw.p90 || Math.abs(q.mqi-m90)<Math.abs(Pw.p90.mqi-m90))) Pw.p90 = q; });
   var tuiles = [
     ["Erreur de krigeage", sn ? pfr(Math.sqrt(se/sn))+" µg/m³" : "—", "krigeage ordinaire, station retirée · "+j.length+" jour"+(j.length>1?"s":""), ""],
-    ["Bonne classe", sn ? Math.round(100*sc/sn)+" %" : "—", "grille européenne, valeurs horaires", ""],
+    ["Bonne classe", scn ? Math.round(100*sc/scn)+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille de l'indice ATMO")+", valeurs horaires"+(scj<j.length ? " · "+scj+" jour"+(scj>1?"s":"")+" sur "+j.length+" (calcul en cours de rattrapage)" : ""), ""],
     ["MQI du 90e centile", m90!=null ? pfr(m90,2) : "—", Fw ? FAIRMODE.per[PERF.pol]+" · "+Fw.ns+" stations · "+Fw.nd+" jour"+(Fw.nd>1?"s":"")+" · objectif ≤ 1" : "FAIRMODE 4.1 · pas encore calculé", m90!=null ? (m90<=1 ? "bon" : "mauvais") : ""],
     ["Copies complètes", cn ? Math.round(100*cp/cn)+" %" : "—", cn ? cp+" sur "+cn+" attendues (144 par jour)" : "journal antérieur au suivi", ""]];
   hm.innerHTML = tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("");
@@ -4787,7 +4819,7 @@ function perfHisto(nom){
   for(var g=0;g<=4;g++){ h += '<line x1="'+x0+'" x2="'+xR+'" y1="'+Y(mx*g/4)+'" y2="'+Y(mx*g/4)+'" stroke="rgba(255,255,255,'+(g?0.08:0.3)+')"/><text x="'+(x0-6)+'" y="'+(Y(mx*g/4)+4)+'" class="ax" text-anchor="end">'+pfr(mx*g/4,0)+'</text><text x="'+(xR+4)+'" y="'+(Y2(2*g/4)+4)+'" class="ax">'+pfr(2*g/4,1)+'</text>'; }
   h += '<line x1="'+x0+'" x2="'+xR+'" y1="'+Y2(1)+'" y2="'+Y2(1)+'" stroke="#50CCAA" stroke-dasharray="5 4"/>';
   var pr = [], pm = [];
-  j.forEach(function(d,i){ var q = d.pol[K]; if(!q) return; var tx = d.jour.split("-").reverse().join("/")+" : erreur "+pfr(q.rmse)+" µg/m³, biais "+pfr(q.biais)+", bonne classe "+Math.round(100*(q.classe||0))+" %, MQI90 sur 7 jours glissants "+pfr(q.mqi90,2)+" · "+q.nst+" stations, "+d.heures+" h"+(d.copies ? "\\ncopies : "+d.copies.complets+" complètes sur "+d.copies.n : "");
+  j.forEach(function(d,i){ var q = d.pol[K]; if(!q) return; var tx = d.jour.split("-").reverse().join("/")+" : erreur "+pfr(q.rmse)+" µg/m³, biais "+pfr(q.biais)+", bonne classe "+(q[state.g25 ? "classe" : "classe20"]!=null ? Math.round(100*q[state.g25 ? "classe" : "classe20"])+" %" : "—")+", MQI90 sur 7 jours glissants "+pfr(q.mqi90,2)+" · "+q.nst+" stations, "+d.heures+" h"+(d.copies ? "\\ncopies : "+d.copies.complets+" complètes sur "+d.copies.n : "");
     if(q.rmse!=null){ pr.push(X(i).toFixed(1)+","+Y(q.rmse).toFixed(1)); h += '<circle class="pt" cx="'+X(i)+'" cy="'+Y(q.rmse)+'" r="4.5" fill="'+COUL_POL[PERF.pol]+'"'+tipAttr(tx)+'/>'; }
     if(q.mqi90!=null){ pm.push(X(i).toFixed(1)+","+Y2(q.mqi90).toFixed(1)); h += '<rect x="'+(X(i)-3.5)+'" y="'+(Y2(q.mqi90)-3.5)+'" width="7" height="7" fill="#F0E641"'+tipAttr(tx)+'/>'; }
     if(n<=10 || i%Math.ceil(n/8)===0) h += '<text x="'+X(i)+'" y="'+(y0+18)+'" class="ax" text-anchor="middle">'+d.jour.slice(8,10)+'/'+d.jour.slice(5,7)+'</text>'; });
@@ -5179,6 +5211,7 @@ function ruleMaj(){ var on = document.getElementById("ruleOn").checked, sel = do
 document.getElementById("rule").addEventListener("change",ruleMaj);
 document.getElementById("ruleOn").addEventListener("change",ruleMaj);
 document.getElementById("smoothToggle").addEventListener("change",function(){ state.smooth = this.checked; updateFine(true); });
+document.getElementById("g25Toggle").addEventListener("change",function(){ state.g25 = this.checked; refresh(); if(perfOuvert()) perfAfficher(); });   // bornes 2025 de l'AEE pour les deux onglets
 document.getElementById("iaToggle").addEventListener("change",function(){
   state.ia = this.checked;
   map.setPaintProperty("commune-fill","fill-opacity",communeOpacity());
@@ -5248,7 +5281,7 @@ var BOT_FAQ = [
   re:/\bnoms?\b.{0,30}\b(villes?|communes?|lieux)\b|\b(villes?|communes?)\b.{0,30}\b(affichee?s?|n apparai\w*|manqu\w*)\b/,
   r:"Pour ne pas surcharger la carte, la vue nationale ne nomme qu'une ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM. En zoomant, les chefs-lieux de département apparaissent (à partir du zoom 6,5), puis les communes (à partir du zoom 9,5)."},
  {q:"Quelle différence entre l'indice ATMO et l'indice IATMO ?",k:"difference onglet onglets indice atmo iatmo comparer deux",s:"7. Onglet",
-  r:"<b>Indice ATMO</b> : l'indice officiel publié par chaque AASQA pour chaque commune, repris tel quel (indice journalier, aujourd'hui et demain). <b>Indice IATMO</b> : une carte <b>horaire</b> des concentrations de fond, krigées à partir des mesures des stations de fond et classées avec la grille européenne révisée en 2025 ; après la dernière heure mesurée, la prévision d'IATMO prend le relais. Ce n'est pas l'indice ATMO."},
+  r:"<b>Indice ATMO</b> : l'indice officiel publié par chaque AASQA pour chaque commune, repris tel quel (indice journalier, aujourd'hui et demain). <b>Indice IATMO</b> : une carte <b>horaire</b> des concentrations de fond, krigées à partir des mesures des stations de fond et classées avec les mêmes bornes que l'indice ATMO (grille de 2020) ; après la dernière heure mesurée, la prévision d'IATMO prend le relais. Ce n'est pas l'indice ATMO."},
  {q:"D'où viennent les données ?",k:"donnees sources origine fournisseur provenance atmo data lcsqa geodair prevair arome ign",re:/\bonglet sources?\b/,s:"2. Sources",
   r:"Indice officiel : flux <b>Atmo Data</b> des AASQA. Mesures horaires : fichiers temps réel du <b>LCSQA</b> (Geod'air), copiés toutes les 10 minutes par une tâche GitHub. Prévisions : <b>Prev'air</b> (Ineris, data.gouv.fr). Météo : <b>AROME</b> (Météo-France). Trafic : <b>Bison Futé</b> et capteurs de la <b>Ville de Paris</b>. Fonds de carte et bâti : <b>IGN</b>. Le bouton « Sources » détaille le producteur, la licence et la fraîcheur de chacune."},
  {q:"À quelle fréquence la carte est-elle mise à jour ?",k:"frequence mise jour actualisation rafraichissement delai temps reel minutes",re:/\bcarte\b.{0,15}\ba jour\b|\b(quand|a quelle heure)\b.{0,25}\bdonnees\b.{0,15}\b(arrivent|arrivees?|mises? a jour)\b/,s:"3.1",
@@ -5262,9 +5295,9 @@ var BOT_FAQ = [
  {q:"Quelle est la fiabilité de la carte ?",k:"fiabilite fiable precision erreur qualite confiance juste exactitude estimation carte",re:/\b(es-tu|es tu|est-il|est-elle|est il|est elle|c est) (fiable|precis\w*|juste)\b/,nre:/\bprevision\b/,s:"8.",
   r:"L'onglet <b>Évaluation</b> donne en continu la validation croisée aux stations de fond (chaque station retirée puis estimée par les autres), le taux de bonne classe, le MQI de FAIRMODE et le diagramme cible, sur la journée et sur 7 et 30 jours d'historique. Au clic, la fiche indique aussi l'incertitude du krigeage au point. Ces indicateurs portent sur les heures mesurées."},
  {q:"Pourquoi ma commune n'a-t-elle pas la même couleur dans les deux onglets ?",k:"couleur differente commune onglets pareil divergence ecart",s:"1.",
-  r:"Les deux onglets ne montrent pas la même chose. L'<b>indice ATMO</b> est journalier : l'AASQA le calcule sur sa modélisation régionale et retient le point le plus dégradé de la commune, avec la grille de 2020. L'<b>indice IATMO</b> est une concentration de fond <b>à l'heure affichée</b>, krigée à partir des stations et classée avec la grille européenne révisée en 2025, aux seuils plus bas. Un écart est donc normal."},
+  r:"Les deux onglets ne montrent pas la même chose. L'<b>indice ATMO</b> est journalier : l'AASQA le calcule sur sa modélisation régionale et retient le point le plus dégradé de la commune, avec la grille de 2020. L'<b>indice IATMO</b> est une concentration de fond <b>à l'heure affichée</b>, krigée à partir des stations et classée avec les mêmes bornes, mais appliquées à la valeur horaire. Un écart est donc normal : maximum de la journée d'un côté, heure affichée de l'autre ; point le plus dégradé de la commune d'un côté, fond de l'autre."},
  {q:"Que signifient les couleurs et les classes ?",k:"couleurs classes legende seuils grille bon moyen degrade mauvais signification",re:/\b(que veut dire|que veulent dire|que signifie|c est quoi|definition de|un indice)\s+(un |l indice )?(bon|moyen|degrade|mauvais|tres mauvais|extremement mauvais)\b|\blegende\b/,s:"Principe d'affichage",
-  r:"L'indice compte six classes, de « Bon » à « Extrêmement mauvais ». En choisissant un polluant, la légende affiche les bornes de chaque classe en µg/m³ : grille de 2020 pour l'onglet Indice ATMO (seuils de l'AEE d'avant 2025, au pas journalier), grille européenne révisée en 2025 pour l'onglet Indice IATMO (valeurs horaires). L'indice est le plus mauvais des sous-indices."},
+  r:"L'indice compte six classes, de « Bon » à « Extrêmement mauvais ». En choisissant un polluant, la légende affiche les bornes de chaque classe en µg/m³ : grille de 2020 (seuils de l'AEE d'avant 2025) pour les deux onglets, appliquée au pas journalier pour l'indice ATMO et aux valeurs horaires pour l'indice IATMO ; grille européenne révisée en 2025 si l'option « Bornes 2025 de l'AEE » est cochée. L'indice est le plus mauvais des sous-indices."},
  {q:"Que montre la carte au zoom du quartier ?",k:"quartier zoom rue maille mailles estimation sous commune fine descente echelle",s:"5. Estimation",
   r:"Au-delà du zoom 12, IATMO affiche une <b>estimation sous la commune</b> (rendu lissé ou mailles d'environ 280 m, affinées jusqu'à 20 m) : un champ de fond auquel s'ajoute un effet routier modulé par le bâti, le trafic, le vent et la pluie, calé sur des couples de stations trafic et de fond. Ce n'est pas l'indice officiel, et on peut la désactiver dans les Options."},
  {q:"Comment l'effet routier est-il calculé ?",k:"effet routier trafic route routes axe axes voiture rue no2 nox proximite bison fute pres proche fort forte eleve elevee pollue",re:/\btrafic\b.{0,30}\b(hors|sans|en dehors des?)\b.{0,15}\bcomptages?\b|\b(estim\w*|dedui\w*)\b.{0,20}\btrafic\b/,s:"5.5 Effet",
@@ -5287,7 +5320,7 @@ var BOT_FAQ = [
   r:"La Méthodologie se termine par un lien de téléchargement de la <b>note méthodologique de synthèse</b>, au format PDF."},
  {q:"Pourquoi parler d'IA ?",k:"ia intelligence artificielle apprentissage pourquoi nom",s:"Objet",
   r:"« IA » s'entend au sens large : des méthodes dont les paramètres sont appris des données, du calage statistique de règles explicites à l'apprentissage automatique (gradient boosting, perceptron), toujours évaluées sur des données non vues."},
- {q:"Qu'est-ce que l'aperçu 2027 ?",k:"2027 apercu onglet simulation simule masque",re:/\b(change|changer|changera|changement\w*|nouveau|nouvel|nouvelle)\b.{0,20}\b2027\b|\b2027\b.{0,20}\b(change\w*|nouveau)\b/,v:["L'indice ATMO va-t-il devenir horaire ?", "Pourquoi la grille européenne de 2025 ?"],s:"4.",
+ {q:"Qu'est-ce que l'aperçu 2027 ?",k:"2027 apercu onglet simulation simule masque",re:/\b(change|changer|changera|changement\w*|nouveau|nouvel|nouvelle)\b.{0,20}\b2027\b|\b2027\b.{0,20}\b(change\w*|nouveau)\b/,v:["L'indice ATMO va-t-il devenir horaire ?", "Comment afficher les indices avec la grille européenne de 2025 ?"],s:"4.",
   r:"L'indice ATMO doit devenir horaire et communal le 1er janvier 2027. L'onglet « Aperçu 2027 » simulait ce passage ; il est masqué depuis le 24 novembre, mais son calcul est conservé."},
  {q:"Qui a fait IATMO ?",k:"auteur createur concepteur developpeur editeur cree concu realise",s:"",
   re:/\bqui\b.{0,30}\b(fait|cree|creee|concu|concue|developpe|realise|code|programme|invente|fabrique|derriere|origine)\b|\b(auteur|createur|concepteur|developpeur|editeur)s?\b/, nre:/\bthese\b|\b(contacter|contact|joindre|ecrire)\b/,
@@ -5316,7 +5349,7 @@ var BOT_FAQ = [
   re:/(qu est-ce|c est quoi|definition|que veut dire|que sont|qu appelle).{0,25}(\bpm ?10\b|\bpm25\b|particules?)|\bdifference\b.{0,25}\bpm ?10\b.{0,10}\bpm25\b|\bpm ?10\b.{0,10}\b(et|ou|vs)\b.{0,5}\bpm25\b/,
   r:"Ce sont des particules en suspension de diamètre inférieur à 10 µm (PM₁₀) et à 2,5 µm (PM₂,₅) : chauffage au bois, trafic (échappement, freins, pneus, chaussée), industrie, agriculture, et particules formées dans l'air. Les plus fines pénètrent le plus profondément dans les voies respiratoires. Elles comptent en moyenne journalière dans l'indice ATMO, en valeur horaire dans l'indice IATMO."},
  {q:"Comment l'indice est-il calculé ?",k:"calcul calcule indice sous-indice plus mauvais maximum moyenne journalier obtenu determine",re:/\bsous ?-?indices?\b/,s:"2.1",
-  r:"<b>Indice ATMO</b> : chaque AASQA prévoit pour la journée le maximum horaire du NO₂, de l'O₃ et du SO₂ et la moyenne des particules, les classe avec la grille de 2020 et retient le sous-indice le plus dégradé ; pour la commune, elle prend le point le plus dégradé de sa modélisation. <b>Indice IATMO</b> : à chaque heure, les concentrations de fond krigées sont classées avec la grille européenne révisée en 2025, et l'indice est le plus mauvais sous-indice."},
+  r:"<b>Indice ATMO</b> : chaque AASQA prévoit pour la journée le maximum horaire du NO₂, de l'O₃ et du SO₂ et la moyenne des particules, les classe avec la grille de 2020 et retient le sous-indice le plus dégradé ; pour la commune, elle prend le point le plus dégradé de sa modélisation. <b>Indice IATMO</b> : à chaque heure, les concentrations de fond krigées sont classées avec les bornes de l'indice ATMO (grille de 2020 ; grille européenne révisée en 2025 en option), et l'indice est le plus mauvais sous-indice."},
  {q:"L'indice ATMO va-t-il devenir horaire ?",k:"horaire journalier devenir pourquoi heure par heure 2027 reforme quand passage date futur",s:"Objet",
   r:"L'indice ATMO en vigueur (arrêté du 10 juillet 2020) est journalier. Il doit devenir horaire et communal le 1er janvier 2027, et IATMO basculera dessus dès sa diffusion. En attendant, l'onglet <b>Indice IATMO</b> donne une carte horaire des concentrations de fond, qui n'est pas l'indice officiel."},
  {q:"L'heure affichée est-elle l'heure locale ?",k:"heure locale utc universel paris ete hiver decalage fuseau horaire",s:"2.3",
@@ -5330,7 +5363,7 @@ var BOT_FAQ = [
  {q:"Que signifie l'incertitude ?",k:"incertitude ecart-type sigma probabilite classe estomper marge point certaine",re:/\bestomp\w*|\bprobabilite\b.{0,25}\bclasse\b|\bclasse\b.{0,20}\bincertaine\b|\bincertitude\b.{0,40}\b(forte|grande|elevee|campagne|rural\w*|loin|calcul\w*)\b/,s:"7.6",
   r:"Le krigeage donne en chaque point un écart-type d'estimation (σ) : faible près des stations (environ 3 µg/m³ de NO₂ à Paris ou à Lyon), plus fort loin d'elles (environ 7 µg/m³ en Lozère ou dans les Landes). La fiche au clic en tire la probabilité que la vraie valeur soit dans la classe affichée, et l'option « Estomper les zones où la classe est incertaine » le rend visible sur la carte. Aux heures prévues, il n'est pas affiché : il ne dit rien de l'erreur de prévision."},
  {q:"Quelles sont les options ?",k:"options reglages parametres menu cocher case desactiver activer personnaliser",s:"Principe d'affichage",
-  r:"Le menu Options, replié par défaut, propose : l'estimation sous la commune (« Estimation IA (simulée) »), la cohérence avec l'indice communal, le rendu lissé, les axes routiers avec les points de comptage du trafic, l'effet routier modulé (bâti, trafic, météo), le trafic réel (Bison Futé, Ville de Paris) et, dans l'onglet Indice IATMO, « Estomper les zones où la classe est incertaine »."},
+  r:"Le menu Options, replié par défaut, propose : les bornes 2025 de l'AEE pour les deux indices, l'estimation sous la commune (« Estimation IA (simulée) »), la cohérence avec l'indice communal, le rendu lissé, les axes routiers avec les points de comptage du trafic, l'effet routier modulé (bâti, trafic, météo), le trafic réel (Bison Futé, Ville de Paris) et, dans l'onglet Indice IATMO, « Estomper les zones où la classe est incertaine »."},
  {q:"Peut-on changer le fond de carte ?",k:"fond carte satellite plan changer opacite transparence couche aerienne photo",s:"Principe d'affichage",
   r:"Non : le fond satellite (photographies aériennes de l'IGN) et l'opacité de la couche d'indice (60 %) sont fixes. Le bouton ◀ masque le panneau pour voir la carte en plein écran, et l'option « Axes routiers » ajoute le réseau routier."},
  {q:"Comment zoomer, et que change le zoom ?",k:"zoomer molette niveaux national regional pincer agrandir echelle",s:"Principe d'affichage",
@@ -5350,9 +5383,9 @@ var BOT_FAQ = [
   r:"<b>Geod'air</b> (LCSQA) est la base nationale des mesures, consultables station par station : IATMO en tire une carte continue, heure par heure, avec son incertitude. Les <b>sites des AASQA</b> publient l'indice et les cartes officielles de leur région, souvent issues de modèles fins à l'échelle de la rue : IATMO met toutes les régions et les DROM sur la même carte, avec les mêmes règles, et n'est officiel que dans l'onglet Indice ATMO. <b>Prev'air</b> (Ineris) prévoit la qualité de l'air sur une maille d'environ 2 km : IATMO s'en sert de guide, corrigé chaque heure par les mesures. Le bouton « Présentation » du panneau résume ces différences."},
  {q:"Quelle est la résolution de la carte ?",k:"resolution spatiale maille taille finesse pixel km metres detail",re:/\b(flou\w*|pixelise\w*|trop gross\w*|mailles? (trop )?gross\w*|precision spatiale)\b/,s:"7.7",
   r:"Elle dépend du zoom. L'indice ATMO est donné par commune. Au zoom du quartier, l'estimation va de mailles d'environ 280 m jusqu'à 20 m. Dans l'onglet Indice IATMO, le krigeage est calculé sur une trame liée à l'écran, guidée par Prev'air à environ 2 km ; sa vraie finesse reste limitée par la densité des stations de fond, une pour 2 900 km² en moyenne."},
- {q:"Pourquoi la grille européenne de 2025 ?",k:"grille 2025 aee europeenne revisee seuils bas classement 2020 agence",nre:/\b(qu est-ce qu|c est quoi|que fait|role de)\w*\s+(l )?(aee|eea)\b/,s:"4.",
-  re:/\bindice europeen\b|\beaqi\b|\baee\b|\bagence europeenne\b|\bgrille (europeenne|de 2025|2025)\b/,
-  r:"Les concentrations de l'onglet Indice IATMO sont horaires : elles sont classées avec la grille de l'indice européen de l'Agence européenne pour l'environnement (AEE), révisée en 2025, qui porte sur des valeurs horaires et dont les seuils sont plus bas (première borne du NO₂ à 10 µg/m³, contre 40 dans la grille de 2020). La grille de 2020 de l'indice ATMO s'applique à des statistiques journalières (maximum horaire, moyenne du jour)."},
+ {q:"Comment afficher les indices avec la grille européenne de 2025 ?",k:"grille 2025 aee europeenne revisee seuils bornes bas classement 2020 agence option afficher",nre:/\b(qu est-ce qu|c est quoi|que fait|role de|que veut dire)\w*\s+(l )?(aee|eea|indice europeen)\b/,s:"4.",
+  re:/\bindice europeen\b|\beaqi\b|\baee\b|\bagence europeenne\b|\bgrille (europeenne|de 2025|2025)\b|\b(bornes?|grille|seuils?)\b.{0,15}\b(2025|europeen\w*|aee)\b|\b(2025|aee)\b.{0,25}\b(option|afficher|activer|cocher)\b/,
+  r:"Cochez « Bornes 2025 de l'AEE pour les deux indices » dans les Options. Par défaut, les deux onglets utilisent les bornes de l'indice ATMO (grille de 2020). Avec l'option, ils sont classés avec la grille de l'Agence européenne pour l'environnement révisée en 2025, aux seuils bien plus bas (première borne du NO₂ à 10 µg/m³, contre 40). Pour l'indice ATMO, dont le flux ne donne que des classes, c'est un reclassement estimé : la concentration du jour est placée dans la classe publiée d'après Prev'air (sinon à la borne basse), puis classée avec la grille de 2025. Ce n'est pas l'indice officiel."},
  {q:"Comment fonctionne l'onglet Évaluation ?",k:"evaluation onglet indicateurs scores performance justesse resultats exporter",s:"8.",
   r:"Il mesure la justesse des calculs : validation croisée du krigeage aux stations de fond (erreur, biais, bonne classe), MQI de FAIRMODE et diagramme cible, sur la journée et sur 7 et 30 jours ; cohérence avec l'indice ATMO publié ; effet routier et calage aux stations trafic ; correction apprise ; délai de publication par AASQA. Il s'exporte en PDF ou en classeur Excel."},
  {q:"Qu'est-ce que la validation croisée ?",k:"validation croisee retirer station aveugle dubrule estimation sans",re:/\bvalidation croisee\b|\bleave.?one.?out\b|\bloo\b/,s:"7.6",
@@ -5524,7 +5557,7 @@ var BOT_FAQ = [
   r:"Le bouton à côté de ▶ choisit la vitesse : ×1, par défaut, une heure toutes les 0,9 s, ou ×2, une heure toutes les 0,45 s. On peut en changer pendant la lecture : la position dans l'heure est gardée."},
  {q:"Quels sont les seuils des classes ?",k:"seuils bornes classes grille 2020 valeurs limites tableau",s:"4.",
   re:/\b(seuils?|bornes?|limites?) (des |de )?(classes?|l indice|indices?|chaque classe)\b|\bgrille (de )?2020\b|\ba partir de combien\b|\bgrille (de l )?(indice )?atmo\b|\bgrille de l indice\b/,
-  r:"Grille de l'indice ATMO (2020), en µg/m³, limites hautes de Bon / Moyen / Dégradé / Mauvais / Très mauvais : NO₂ (maximum horaire) 40 / 90 / 120 / 230 / 340 ; O₃ (maximum horaire) 50 / 100 / 130 / 240 / 380 ; PM₁₀ (moyenne du jour) 20 / 40 / 50 / 100 / 150 ; PM₂,₅ (moyenne du jour) 10 / 20 / 25 / 50 / 75 ; SO₂ (maximum horaire) 100 / 200 / 350 / 500 / 750 ; au-delà, extrêmement mauvais. L'onglet Indice IATMO classe les valeurs horaires avec la grille européenne révisée en 2025 : NO₂ 10 / 25 / 60 / 100 / 150 ; O₃ 60 / 100 / 120 / 160 / 180 ; PM₁₀ 15 / 45 / 120 / 195 / 270 ; PM₂,₅ 5 / 15 / 50 / 90 / 140. La légende affiche les bornes du polluant choisi."},
+  r:"Grille de l'indice ATMO (2020), en µg/m³, limites hautes de Bon / Moyen / Dégradé / Mauvais / Très mauvais : NO₂ (maximum horaire) 40 / 90 / 120 / 230 / 340 ; O₃ (maximum horaire) 50 / 100 / 130 / 240 / 380 ; PM₁₀ (moyenne du jour) 20 / 40 / 50 / 100 / 150 ; PM₂,₅ (moyenne du jour) 10 / 20 / 25 / 50 / 75 ; SO₂ (maximum horaire) 100 / 200 / 350 / 500 / 750 ; au-delà, extrêmement mauvais. L'onglet Indice IATMO applique ces bornes aux valeurs horaires. Avec l'option « Bornes 2025 de l'AEE », les deux onglets utilisent la grille européenne révisée en 2025 : NO₂ 10 / 25 / 60 / 100 / 150 ; O₃ 60 / 100 / 120 / 160 / 180 ; PM₁₀ 15 / 45 / 120 / 195 / 270 ; PM₂,₅ 5 / 15 / 50 / 90 / 140 ; SO₂ 20 / 40 / 125 / 190 / 275. La légende affiche les bornes du polluant choisi."},
  {q:"Que veut dire µg/m³ ?",k:"microgramme metre cube unite concentration",s:"",
   re:/microgrammes?|\bu?g ?m3\b|\bunite\b/,
   r:"Un microgramme par mètre cube (µg/m³) est un millionième de gramme de polluant dans un mètre cube d'air. C'est l'unité des concentrations de NO₂, d'ozone, de particules et de SO₂, dans IATMO comme dans la réglementation."},
@@ -5569,7 +5602,7 @@ var BOT_FAQ = [
   r:"Le bandeau d'état, en haut du panneau, dit ce qui charge ou ce qui a échoué. Rechargez d'abord la page : les données sont relues. La carte demande un navigateur à jour qui affiche la 3D (WebGL) : Firefox, Edge, Chrome ou Safari récents. Sur un poste d'entreprise, un pare-feu peut bloquer certains serveurs (Géoplateforme de l'IGN, data.gouv.fr, GitHub) : l'onglet Sources indique alors la source en échec. Si le problème persiste, signalez-le à l'auteur (lien dans l'onglet Sources)."},
  {q:"Pourquoi la carte est-elle rouge ou violette ?",k:"rouge violet bordeaux mauvais tres extremement couleur pourquoi",s:"Principe d",
   re:/\b(rouges?|violet\w*|pourpres?|bordeaux)\b/, nre:/\b(points?|jaunes?|orange\w*|quartier|rues?|routes?|axes?|mailles?)\b/,
-  r:"Le rouge correspond à « Mauvais », le bordeaux à « Très mauvais » et le violet à « Extrêmement mauvais ». Dans l'onglet <b>Indice ATMO</b>, c'est la classe publiée par l'AASQA pour la commune. Dans l'onglet <b>Indice IATMO</b>, les concentrations horaires sont classées avec la grille européenne révisée en 2025, bien plus sévère que celle de l'indice ATMO actuel (« Bon » sous 10 µg/m³ de NO₂, contre 40) : la même pollution y paraît plus dégradée. Un clic donne le polluant responsable."},
+  r:"Le rouge correspond à « Mauvais », le bordeaux à « Très mauvais » et le violet à « Extrêmement mauvais ». Dans l'onglet <b>Indice ATMO</b>, c'est la classe publiée par l'AASQA pour la commune. Dans l'onglet <b>Indice IATMO</b>, ce sont les concentrations horaires, classées avec les mêmes bornes. Avec l'option « Bornes 2025 de l'AEE », bien plus sévère (« Bon » sous 10 µg/m³ de NO₂, contre 40), la même pollution paraît plus dégradée dans les deux onglets. Un clic donne le polluant responsable."},
  {q:"Pourquoi la carte est-elle grise ou sans couleur ?",k:"gris grise couleur aucune transparent vide non diffuse chargement",nre:/\bdemain\b|\bboutons?\b/,s:"Principe d",
   re:/\b(grise?s?|sans couleurs?|pas de couleurs?|incolores?|transparente?s?|decoloree?s?)\b/,
   r:"Une commune sans couleur n'a pas d'indice : le flux de son AASQA ne la couvre pas (« Indice non diffusé ») ou n'a pas encore été lu, et l'on voit l'image satellite. Si toute la carte reste sans couleur, les données sont en cours de chargement ou un flux ne répond pas : le bandeau d'état, en haut du panneau, l'indique. Rechargez la page en cas de doute."},
@@ -5641,7 +5674,7 @@ var BOT_FAQ = [
   r:"C'est la part des estimations qui tombent dans la même classe que la mesure. Dans l'onglet Évaluation, il est calculé à l'aveugle aux stations de fond (chaque station retirée puis estimée par les autres), par polluant, sur la journée et sur 7 et 30 jours d'historique."},
  {q:"Comment sont classées les particules heure par heure ?",k:"particules horaire moyenne glissante 24 heures journaliere sous-indice pm25 pm10 classement",s:"7.7",
   re:/\b(moyenne glissante|glissante|24 ?h|24 heures|sous indice horaire|sous-indice horaire)\b/,
-  r:"Dans l'onglet <b>Indice IATMO</b>, chaque concentration horaire, particules comprises, est classée avec les bornes horaires de la grille européenne révisée en 2025, sans moyenne glissante. L'<b>indice ATMO</b> actuel, lui, retient pour les particules la moyenne de la journée, et pour le NO₂, l'O₃ et le SO₂ le maximum horaire."},
+  r:"Dans l'onglet <b>Indice IATMO</b>, chaque concentration horaire, particules comprises, est classée avec les bornes de l'indice ATMO (grille de 2020 ; grille européenne révisée en 2025 en option), sans moyenne glissante. L'<b>indice ATMO</b> actuel, lui, retient pour les particules la moyenne de la journée, et pour le NO₂, l'O₃ et le SO₂ le maximum horaire."},
  {q:"IATMO fait-il de l'assimilation de données ?",k:"assimilation donnees fusion modele mesures correction adaptation statistique",s:"7.5",
   re:/\bassimil\w*|\bfusion\b|\badaptation statistique\b/,
   r:"Pas au sens d'un modèle de chimie-transport. IATMO combine mesures et modèle par un krigeage avec dérive externe : à chaque heure, les mesures des stations de fond fixent la carte et la prévision Prev'air la guide entre elles. Une assimilation dans un modèle de chimie-transport serait l'étape suivante d'une version opérationnelle."},
@@ -5661,8 +5694,8 @@ var BOT_FAQ = [
   re:/\b(qu est-ce que|c est quoi|que fait|role de)\b.{0,10}\b(l )?ineris\b/,
   r:"L'Institut national de l'environnement industriel et des risques. Il opère Prev'air, la plateforme nationale de prévision de la qualité de l'air, et fait partie du LCSQA, qui gère Geod'air."},
  {q:"Qu'est-ce que l'AEE ?",k:"aee agence europeenne environnement indice europeen eea",s:"Principe d",
-  re:/\b(qu est-ce que|c est quoi|que fait|role de)\b.{0,10}\b(l )?(aee|eea)\b|\bagence europeenne\b/,
-  r:"L'Agence européenne pour l'environnement (AEE, ou EEA). Elle publie l'indice européen de qualité de l'air, dont la grille, révisée en 2025, sert à classer les concentrations horaires de l'onglet Indice IATMO."},
+  re:/\b(qu est-ce que|c est quoi|que fait|role de|que veut dire)\b.{0,10}\b(l )?(aee|eea|indice europeen)\b|\bagence europeenne\b/,
+  r:"L'Agence européenne pour l'environnement (AEE, ou EEA). Elle publie l'indice européen de qualité de l'air, dont la grille, révisée en 2025, peut classer les deux onglets d'IATMO (option « Bornes 2025 de l'AEE ») ; par défaut, IATMO utilise la grille de 2020 de l'indice ATMO, qui reprend les seuils européens d'avant cette révision."},
  {q:"What is IATMO?",k:"english what how why where map air quality",s:"",soc:true,seul:true,
   re:/^\s*(what|how|why|where|when|which|who|is|are|does|do|can|could)\b.*\b(the|this|map|forecast|data|air|index|pollution|iatmo|it|you)\b/,
   r:"IATMO is a personal, experimental air-quality map of France (mainland and overseas). The « Indice ATMO » tab shows the official daily index published by the regional agencies (AASQA); the « Indice IATMO » tab maps hourly background concentrations interpolated from station measurements, with a forecast until midnight and for the next day. This assistant answers in French: try for instance « Comment est faite la prévision ? »."},
