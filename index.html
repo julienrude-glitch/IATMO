@@ -266,6 +266,20 @@
   .sheet pre{font:12.5px/1.55 ui-monospace,Consolas,"Courier New",monospace;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 12px;white-space:pre-wrap;overflow-x:auto}
   .sheet .ia{color:var(--accent)}
   @media (max-width:640px){.sheet article{padding:22px 18px 30px}}
+  /* Présentation (première visite) */
+  #accueil .by{font-size:16.5px;color:var(--txt);margin:2px 0 18px}
+  .accCartes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 6px}
+  .accC{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .accC h3{margin:0 0 6px;color:var(--accent);font-size:15.5px}
+  .accC p{margin:0;font-size:14px;line-height:1.5}
+  .accL{display:grid;grid-template-columns:150px 1fr 1fr;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+  .accL:last-child{border-bottom:1px solid var(--line)}
+  .accL .plus{border-left:3px solid var(--accent);padding-left:10px}
+  .accTete{display:grid;grid-template-columns:150px 1fr 1fr;gap:4px 16px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0 0 2px}
+  .accBoutons{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+  #accGo{background:var(--accent);color:#06222b;font-weight:650;border:0;padding:9px 18px;font-size:15px}
+  #accMeth{padding:9px 14px;font-size:15px}
+  @media (max-width:640px){.accCartes{grid-template-columns:1fr}.accL{grid-template-columns:1fr;gap:2px}.accTete{display:none}.accL b{color:var(--accent)}}
 
   /* ---------- Version smartphone (body.m) ---------- */
   #legPts{display:none;margin:-8px 0 14px} #legPts.on{display:block}
@@ -337,7 +351,7 @@
   <h1><span>IA</span>TMO</h1>
   <p class="tag">Indice de qualité de l'air, métropole et DROM</p>
 
-  <div class="go" id="topBtns"><button type="button" id="methBtn">Méthodologie</button><button type="button" id="perfBtn">Évaluation</button><button type="button" id="srcBtn">Sources</button><button type="button" id="casBtn" hidden>Cas typiques</button></div>
+  <div class="go" id="topBtns"><button type="button" id="accBtn">Présentation</button><button type="button" id="methBtn">Méthodologie</button><button type="button" id="perfBtn">Évaluation</button><button type="button" id="srcBtn">Sources</button><button type="button" id="casBtn" hidden>Cas typiques</button></div>
   <div id="casBox" hidden><select id="casSel" aria-label="Cas typiques"><option value="">Situation du jour (données réelles)</option></select><p class="hint" id="casTxt"></p></div>
 
   <div id="status" class="status"><span class="dot"></span><div><b>Chargement…</b><span id="statusTxt">Connexion au flux Atmo Data</span></div></div>
@@ -395,6 +409,28 @@
 </aside>
 
 <div id="insets" class="off"></div>
+<div id="accueil" class="sheet" role="dialog" aria-modal="true" aria-label="Présentation d'IATMO"><article><button type="button" class="sheetClose">Fermer ✕</button>
+<h1><span class="ia">IA</span>TMO</h1>
+<p class="by">La qualité de l'air sur une seule carte, de la France entière jusqu'à la rue, heure par heure, en métropole et dans les DROM.</p>
+<div class="accCartes">
+ <div class="accC"><h3>Indice ATMO</h3><p>L'indice <b>officiel</b> du jour et du lendemain, publié par les AASQA pour chaque commune, repris tel quel.</p></div>
+ <div class="accC"><h3>Indice IATMO</h3><p>Heure par heure, les mesures des stations de fond, copiées toutes les 10 minutes et interpolées sur toute la carte, puis prévues jusqu'à minuit et pour le lendemain, avec une animation horaire.</p></div>
+ <div class="accC"><h3>Zoom au quartier</h3><p>Une estimation sous la commune, jusqu'à la rue, qui tient compte du trafic, du bâti et de la météo. Expérimentale.</p></div>
+</div>
+<h2>En quoi IATMO diffère des outils existants</h2>
+<div class="accTete"><span>Outil</span><span>Ce qu'il offre</span><span>Ce qu'IATMO ajoute</span></div>
+<div class="accL"><b>Geod'air (LCSQA)</b><span>La base nationale des mesures, consultables station par station.</span><span class="plus">Une carte continue tirée de ces mesures, heure par heure, avec son incertitude.</span></div>
+<div class="accL"><b>Sites des AASQA</b><span>L'indice et les cartes officielles de chaque région, souvent issues de modèles fins à l'échelle de la rue.</span><span class="plus">Toutes les régions et les DROM sur la même carte, avec les mêmes règles partout ; seul l'onglet Indice ATMO y est officiel.</span></div>
+<div class="accL"><b>Prev'air (Ineris)</b><span>Le modèle national de chimie-transport, qui prévoit la qualité de l'air sur une maille d'environ 2 km.</span><span class="plus">Prev'air sert de guide, corrigé chaque heure par les mesures des stations ; la prévision d'IATMO est horaire.</span></div>
+<h2>À savoir</h2>
+<ul>
+<li>Seul l'onglet <b>Indice ATMO</b> est officiel. Le reste est expérimental et ne remplace ni les AASQA ni leurs communiqués en cas d'épisode de pollution.</li>
+<li>Sources ouvertes, gratuit, sans compte ni cookie. IATMO est un projet personnel, qui n'engage aucune administration.</li>
+<li>La justesse des calculs est suivie chaque jour dans l'onglet <b>Évaluation</b>, la méthode est détaillée dans <b>Méthodologie</b>, et l'assistant, en bas à droite, répond aux questions.</li>
+</ul>
+<div class="accBoutons"><button type="button" id="accGo">Découvrir la carte</button><button type="button" id="accMeth">Lire la méthodologie</button></div>
+<p class="hint">Cette présentation s'affiche à la première visite ; le bouton « Présentation » du panneau la rouvre.</p>
+</article></div>
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1><span class="ia">IA</span>TMO – Méthodologie</h1>
 <p class="by">Mise à jour : <span id="methMaj">2 décembre 2026</span></p>
@@ -412,8 +448,8 @@
 <p>Règles d'interface :</p>
 <ul><li>Un clic sur une commune donne l'indice, les cinq sous-indices (NO₂, O₃, PM₁₀, PM₂,₅, SO₂) et l'AASQA productrice. La fiche est hiérarchisée : la classe en tête, puis le polluant responsable, les sous-indices et l'estimation au point, enfin un volet replié « Détails du calcul » (méthode, station la plus proche, incertitude), qui reste ouvert d'un clic à l'autre une fois ouvert.</li><li>En haut de la carte, un bandeau d'une ligne rappelle ce qui est affiché : contour vert pour l'indice officiel des AASQA (onglet Indice ATMO) et pour le fond krigé (onglet Indice IATMO), contour orange pour les rendus simulés ou fictifs. Au niveau quartier, il signale qu'il s'agit d'une estimation et non de l'indice officiel ; le contour de la commune reste visible.</li><li>La transition commune → quartier est un fondu, pour que l'on voie de quelle valeur communale part l'estimation.</li><li>L'estimation peut être désactivée : la carte reste alors à la commune à tous les zooms.</li></ul>
 <p>Commandes d'IATMO :</p>
-<ul><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu.</li><li><b>Aujourd'hui ou demain</b> : les deux échéances du flux Atmo Data. Dans l'onglet Indice IATMO, « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 7.9) ; le choix y est masqué tant qu'elle n'est pas disponible.</li><li><b>Onglet Indice ATMO</b> (nommé « Indice actuel » jusqu'au 26 novembre) <b>ou aperçu 2027</b> (onglet Aperçu 2027 masqué depuis le 24 novembre ; son calcul est conservé) : l'aperçu ajoute un curseur horaire, une animation des 24 heures, ou la pire heure de la journée, et classe des concentrations simulées avec la grille européenne révisée en 2025.</li><li><b>Onglet Indice IATMO</b> (nommé « Geod'air » jusqu'au 24 novembre, d'après la source de ses mesures, puis « IATMO » jusqu'au 26 novembre) : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille européenne, avec animation des heures et estimation de l'incertitude (§ 7) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision d'IATMO (§ 7.9).</li><li><b>Indice ou polluant</b> : NO₂, O₃, PM₁₀ ou PM₂,₅, à la commune comme au quartier.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Indice non diffusé » quand le flux ne couvre pas le territoire.</li><li><b>Rendu lissé ou en mailles</b> au niveau quartier.</li><li><b>Options</b> (menu replié par défaut) : estimation sous la commune, règle de cohérence avec l'indice communal (case à cocher, puis percentile 90 ou maximum des mailles ; décochée, aucune contrainte), rendu lissé, axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), effet routier modulé et trafic réel (§ 5 et § 6).</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources, les calculs et les règles de cohérence. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 8).</li><li><b>Assistant</b> (en bas à droite, depuis le 27 novembre) : il apparaît quelques secondes après l'ouverture et répond aux questions sur IATMO en cherchant dans cette méthodologie (plus de 100 questions fréquentes, puis recherche plein texte, sans IA générative) ; il cite le passage et propose de l'ouvrir. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
-<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ (grille 2020 pour l'onglet Indice ATMO, grille européenne révisée en 2025 pour l'aperçu 2027 et l'onglet Indice IATMO). Sous le choix de l'onglet, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués au pas journalier, pour l'indice ATMO ; grille européenne révisée en 2025 pour l'indice IATMO. À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, onglet, polluant, heure). Fond satellite et opacité de la couche d'indice fixes (60 %) ; le panneau n'a plus de rubriques « Échelle affichée » ni « Réglages » depuis le 18 novembre. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche et l'état du flux, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ou d'un onglet, et au passage à l'onglet Indice IATMO (ou à l'Aperçu 2027, masqué) ; dans ces vues, le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : lecture de l'indice ATMO des AASQA du jour, puis des prévisions Prev'air.</li></ul>
+<ul><li><b>Présentation</b> (depuis le 2 décembre, d'après un premier retour d'utilisateur) : à la première visite, une page présente IATMO et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu.</li><li><b>Aujourd'hui ou demain</b> : les deux échéances du flux Atmo Data. Dans l'onglet Indice IATMO, « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 7.9) ; le choix y est masqué tant qu'elle n'est pas disponible.</li><li><b>Onglet Indice ATMO</b> (nommé « Indice actuel » jusqu'au 26 novembre) <b>ou aperçu 2027</b> (onglet Aperçu 2027 masqué depuis le 24 novembre ; son calcul est conservé) : l'aperçu ajoute un curseur horaire, une animation des 24 heures, ou la pire heure de la journée, et classe des concentrations simulées avec la grille européenne révisée en 2025.</li><li><b>Onglet Indice IATMO</b> (nommé « Geod'air » jusqu'au 24 novembre, d'après la source de ses mesures, puis « IATMO » jusqu'au 26 novembre) : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille européenne, avec animation des heures et estimation de l'incertitude (§ 7) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision d'IATMO (§ 7.9).</li><li><b>Indice ou polluant</b> : NO₂, O₃, PM₁₀ ou PM₂,₅, à la commune comme au quartier.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Indice non diffusé » quand le flux ne couvre pas le territoire.</li><li><b>Rendu lissé ou en mailles</b> au niveau quartier.</li><li><b>Options</b> (menu replié par défaut) : estimation sous la commune, règle de cohérence avec l'indice communal (case à cocher, puis percentile 90 ou maximum des mailles ; décochée, aucune contrainte), rendu lissé, axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), effet routier modulé et trafic réel (§ 5 et § 6).</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources, les calculs et les règles de cohérence. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 8).</li><li><b>Assistant</b> (en bas à droite, depuis le 27 novembre) : il apparaît quelques secondes après l'ouverture et répond aux questions sur IATMO en cherchant dans cette méthodologie (plus de 120 questions fréquentes, puis recherche plein texte, sans IA générative) ; il cite le passage et propose de l'ouvrir. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
+<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ (grille 2020 pour l'onglet Indice ATMO, grille européenne révisée en 2025 pour l'aperçu 2027 et l'onglet Indice IATMO). Sous le choix de l'onglet, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués au pas journalier, pour l'indice ATMO ; grille européenne révisée en 2025 pour l'indice IATMO. À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, onglet, polluant, heure). Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes (depuis le 2 décembre) : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà ; le panneau n'a plus de rubriques « Échelle affichée » ni « Réglages » depuis le 18 novembre. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche et l'état du flux, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ou d'un onglet, et au passage à l'onglet Indice IATMO (ou à l'Aperçu 2027, masqué) ; dans ces vues, le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : lecture de l'indice ATMO des AASQA du jour, puis des prévisions Prev'air.</li></ul>
 <h2>Données</h2>
 <p>Toutes les sources d'IATMO sont ouvertes ; seule l'API de Geod'air, utilisée en secours, demande une inscription et une clé personnelle. Leur liste complète (producteur, licence, branchement, fréquence d'actualisation) est dans l'onglet Sources ; leur lecture et leurs limites sont décrites au § 2, leur acheminement jusqu'à la page au § 3.</p>
 <p><b>Bascule 2027.</b> Le futur indice est horaire, calculé au minimum à la commune, avec un constat publié en règle générale trois heures après. Trois points, relevés dans les documents de travail sur le futur indice, conditionnent IATMO et restent ouverts :</p>
@@ -1264,7 +1300,11 @@ map.on("load",function(){
       "line-width":["interpolate",["linear"],["zoom"],8.5,0.3,13,1.2]}});
   map.addLayer({id:"dep-line",type:"line",source:"admin","source-layer":"departement",
     paint:{"line-color":"#ffffff","line-opacity":0.45,"line-width":["interpolate",["linear"],["zoom"],5,0.4,10,1.4]}});
-  map.addLayer({id:"dep-nom",type:"symbol",source:"admin","source-layer":"chef_lieu_de_departement",maxzoom:9.5,
+  map.addLayer({id:"reg-nom",type:"symbol",source:"admin","source-layer":"chef_lieu_de_departement",maxzoom:6.5,   // vue nationale : une ville par territoire d'AASQA (remarque du LCSQA, 2 décembre)
+    filter:["any",["in",["get","nom_du_chef_lieu"],["literal",VILLES_AASQA]],["==",["slice",["get","nom_du_chef_lieu"],0,5],"Paris"]],
+    layout:{"text-field":["get","nom_du_chef_lieu"],"text-font":["Source Sans Pro Regular"],"text-size":13},
+    paint:{"text-color":"#fff","text-halo-color":"rgba(13,27,36,.9)","text-halo-width":1.4}});
+  map.addLayer({id:"dep-nom",type:"symbol",source:"admin","source-layer":"chef_lieu_de_departement",minzoom:6.5,maxzoom:9.5,
     layout:{"text-field":["get","nom_du_chef_lieu"],"text-font":["Source Sans Pro Regular"],"text-size":12.5},
     paint:{"text-color":"#fff","text-halo-color":"rgba(13,27,36,.9)","text-halo-width":1.4}});
   map.addLayer({id:"com-nom",type:"symbol",source:"admin","source-layer":"chef_lieu_de_commune",minzoom:9.5,
@@ -1879,6 +1919,8 @@ function simFond(){
     add("Station fictive – "+dd[1]+" (périurbaine)",b[0]+0.6*(b[2]-b[0]),b[1]+0.42*(b[3]-b[1]),"Périurbaine",[6,38,20,7]); });
   return {meas:meas,coords:coords,hours:hours,counts:counts};
 }
+var VILLES_AASQA = ["Paris","Lyon","Marseille","Toulouse","Bordeaux","Nantes","Rennes","Lille","Strasbourg","Dijon","Orléans","Rouen","Ajaccio",   // capitales régionales, métropole et DROM
+  "Fort-de-France","Basse-Terre","Cayenne","Saint-Denis","Mamoudzou"];
 var VILLES_GEO = [["Paris",2.3488,48.8534],["Lyon",4.835,45.758],["Marseille",5.38,43.3],["Toulouse",1.444,43.604],["Lille",3.057,50.629],
   ["Strasbourg",7.752,48.573],["Bordeaux",-0.579,44.838],["Orléans",1.909,47.902],["Nantes",-1.553,47.218],["Rennes",-1.678,48.117],
   ["Rouen",1.099,49.443],["Dijon",5.041,47.322],["Ajaccio",8.737,41.919]];
@@ -3874,14 +3916,20 @@ document.getElementById("search").addEventListener("keydown",function(e){
 
 /* ---------- Volets : méthodologie (cahier des charges et note méthodologique), performances, sources ---------- */
 document.querySelectorAll("#methodo .sommaire a").forEach(function(a){ a.addEventListener("click",function(e){ e.preventDefault(); var c = document.getElementById(a.getAttribute("data-cible")); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); }); });
-[["methodo","methBtn"],["perf","perfBtn"],["sources","srcBtn"]].forEach(function(v){
+[["accueil","accBtn"],["methodo","methBtn"],["perf","perfBtn"],["sources","srcBtn"]].forEach(function(v){
   var box = document.getElementById(v[0]), btn = document.getElementById(v[1]), close = box.querySelector(".sheetClose");
-  function show(on){ box.classList.toggle("on",on); if(on){ box.scrollTop = 0; close.focus(); if(v[0]==="perf") perfOuvrir(); if(v[0]==="sources") srcAfficher(); } else btn.focus(); }
+  function show(on){ box.classList.toggle("on",on); if(on){ box.scrollTop = 0; close.focus(); if(v[0]==="perf") perfOuvrir(); if(v[0]==="sources") srcAfficher(); }
+    else { if(v[0]==="accueil") try{ localStorage.setItem("iatmo-accueil","vu"); }catch(e){} if(!MOBILE) btn.focus(); } }
   btn.addEventListener("click",function(){ show(true); });
   close.addEventListener("click",function(){ show(false); });
   box.addEventListener("click",function(e){ if(e.target===box) show(false); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape" && box.classList.contains("on")) show(false); });
 });
+/* Présentation : ouverte d'elle-même à la première visite (mémoire du navigateur), rouverte par le bouton « Présentation » */
+document.getElementById("accGo").addEventListener("click",function(){ document.querySelector("#accueil .sheetClose").click(); });
+document.getElementById("accMeth").addEventListener("click",function(){ document.querySelector("#accueil .sheetClose").click(); document.getElementById("methBtn").click(); });
+(function(){ var vu = null; try{ vu = localStorage.getItem("iatmo-accueil"); }catch(e){}
+  if(!vu) document.getElementById("accueil").classList.add("on"); })();
 /* ================= Onglet Sources =================
    Producteur, licence, branchement et fréquence d'actualisation de chaque source ; état de lecture depuis l'ouverture de la page
    (temps de chargement notés par chronoP, mêmes noms que dans l'onglet Évaluation). */
@@ -4906,7 +4954,7 @@ if(MOBILE){
   map.on("click",function(){ tiroir(false); });
   document.getElementById("go").addEventListener("click",function(e){ if(e.target.tagName==="BUTTON") tiroir(false); });
   document.getElementById("goDrom").addEventListener("click",function(e){ if(e.target.tagName==="BUTTON") tiroir(false); });
-  ["methBtn","perfBtn","srcBtn"].forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ tiroir(false); }); });   // les fiches s'ouvrent en plein écran
+  ["accBtn","methBtn","perfBtn","srcBtn"].forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ tiroir(false); }); });   // les fiches s'ouvrent en plein écran
   // Curseur horaire, lecture et vitesse de l'animation : sortis du tiroir, sur une barre au-dessus de la légende, pour voir la carte s'animer
   document.getElementById("mheure").appendChild(document.getElementById("hourRow"));
   document.getElementById("segView").addEventListener("click",function(e){ var b = e.target.closest("button"); if(b && b.getAttribute("data-v")!=="actuel") setTimeout(function(){ tiroir(false); },150); });
@@ -5190,8 +5238,14 @@ var BOT_FAQ = [
   r:"Dans l'onglet Indice IATMO, les PM₁₀ et les PM₂,₅ sont krigées heure par heure à partir des stations de fond qui les mesurent, avec Prev'air comme dérive. Au zoom du quartier, un incrément routier s'ajoute ; pour les PM₁₀, la pluie le réduit (chaussée mouillée). Dans l'indice ATMO, les particules comptent en moyenne journalière."},
  {q:"Les données sont-elles validées ?",k:"validees validation valide invalide temps reel brutes verifiees fiables mesures",s:"2.3",
   r:"Non : IATMO utilise les mesures <b>temps réel</b> des stations, publiées par les AASQA dans les fichiers du LCSQA, avant leur validation définitive, qui intervient plus tard. Les lignes signalées invalides, quelle qu'en soit la raison, ne sont jamais utilisées."},
- {q:"Qu'est-ce qu'IATMO ?",re:/(qu est-ce qu|c est quoi|a quoi sert|que fait)e?\s+(iatmo|ce site|cette carte|cette page|cet outil)\b/,k:"projet presentation c'est quoi objectif but sert a quoi",s:"Objet",
+ {q:"Qu'est-ce qu'IATMO ?",re:/(qu est-ce qu|c est quoi|a quoi sert|que fait)e?\s+(iatmo|ce site|cette carte|cette page|cet outil)\b/,nre:/\b(apporte\w*|par rapport|differ\w*|ajoute\w*|de plus que)\b/,k:"projet presentation c'est quoi objectif but sert a quoi",s:"Objet",
   r:"IATMO est une carte web qui affiche l'<b>indice ATMO des AASQA</b> sur un fond satellite de la métropole et des DROM, et qui le prolonge sous la commune par une <b>estimation calculée par IA</b>. Dans l'onglet <b>Indice IATMO</b>, elle propose aussi une carte horaire des concentrations de fond, krigées à partir des mesures des stations, avec une prévision jusqu'à minuit et pour le lendemain. Le projet vise d'abord une démonstration : l'estimation IATMO n'est pas l'indice ATMO."},
+ {q:"Comment revoir la présentation d'IATMO ?",k:"presentation accueil page introduction revoir rouvrir premiere visite",s:"Principe d",seul:true,
+  re:/\b(revoir|rouvrir|reafficher|retrouver|ou est|ou trouver|afficher|ouvrir)\b.{0,30}\b(presentation|page d accueil|accueil|introduction)\b|\bpage d accueil\b/,
+  r:"La présentation s'ouvre d'elle-même à la première visite. Pour la revoir, cliquez sur le bouton « Présentation », en haut du panneau (sur smartphone, dans le menu)."},
+ {q:"Pourquoi si peu de noms de villes sur la carte ?",k:"noms villes communes etiquettes carte surchargee capitales regionales chef lieu",s:"Principe d",
+  re:/\bnoms?\b.{0,30}\b(villes?|communes?|lieux)\b|\b(villes?|communes?)\b.{0,30}\b(affichee?s?|n apparai\w*|manqu\w*)\b/,
+  r:"Pour ne pas surcharger la carte, la vue nationale ne nomme qu'une ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM. En zoomant, les chefs-lieux de département apparaissent (à partir du zoom 6,5), puis les communes (à partir du zoom 9,5)."},
  {q:"Quelle différence entre l'indice ATMO et l'indice IATMO ?",k:"difference onglet onglets indice atmo iatmo comparer deux",s:"7. Onglet",
   r:"<b>Indice ATMO</b> : l'indice officiel publié par chaque AASQA pour chaque commune, repris tel quel (indice journalier, aujourd'hui et demain). <b>Indice IATMO</b> : une carte <b>horaire</b> des concentrations de fond, krigées à partir des mesures des stations de fond et classées avec la grille européenne révisée en 2025 ; après la dernière heure mesurée, la prévision d'IATMO prend le relais. Ce n'est pas l'indice ATMO."},
  {q:"D'où viennent les données ?",k:"donnees sources origine fournisseur provenance atmo data lcsqa geodair prevair arome ign",s:"2. Sources",
@@ -5290,6 +5344,9 @@ var BOT_FAQ = [
   r:"Les AASQA (associations agréées de surveillance de la qualité de l'air) surveillent la qualité de l'air dans chaque région : elles exploitent les stations de mesure, modélisent, prévoient et publient l'indice ATMO de chaque commune. Atmo France les fédère et diffuse leurs indices dans le flux national <b>Atmo Data</b>, que lit IATMO."},
  {q:"Qu'est-ce que Geod'air et le LCSQA ?",k:"geodair lcsqa laboratoire central base nationale fichiers temps reel ineris",s:"2.3",
   r:"Geod'air est la base nationale des mesures de la qualité de l'air, gérée par le LCSQA (Laboratoire central de surveillance de la qualité de l'air) et alimentée par les AASQA. Le LCSQA publie chaque heure sur data.gouv.fr des fichiers « temps réel » des mesures des stations ; IATMO les lit par une copie mise à jour toutes les 10 minutes."},
+ {q:"En quoi IATMO diffère-t-il de Geod'air, des sites des AASQA et de Prev'air ?",k:"differe difference outils existants comparables apporte ajoute interet nouveau sites officiels",s:"Objet",
+  re:/\b(differ\w*|difference\w*|apporte\w*|ajoute\w*|interet|par rapport|compar\w*|mieux|plus)\b.{0,50}\b(outils?|sites?|services?|applications?)\b.{0,25}\b(existants?|autres|comparables|similaires|officiels)\b|\bgeod ?air\b.{0,60}\bprev ?air\b|\bprev ?air\b.{0,60}\bgeod ?air\b/,
+  r:"<b>Geod'air</b> (LCSQA) est la base nationale des mesures, consultables station par station : IATMO en tire une carte continue, heure par heure, avec son incertitude. Les <b>sites des AASQA</b> publient l'indice et les cartes officielles de leur région, souvent issues de modèles fins à l'échelle de la rue : IATMO met toutes les régions et les DROM sur la même carte, avec les mêmes règles, et n'est officiel que dans l'onglet Indice ATMO. <b>Prev'air</b> (Ineris) prévoit la qualité de l'air sur une maille d'environ 2 km : IATMO s'en sert de guide, corrigé chaque heure par les mesures. Le bouton « Présentation » du panneau résume ces différences."},
  {q:"Quelle est la résolution de la carte ?",k:"resolution spatiale maille taille finesse pixel km metres detail",s:"7.7",
   r:"Elle dépend du zoom. L'indice ATMO est donné par commune. Au zoom du quartier, l'estimation va de mailles d'environ 280 m jusqu'à 20 m. Dans l'onglet Indice IATMO, le krigeage est calculé sur une trame liée à l'écran, guidée par Prev'air à environ 2 km ; sa vraie finesse reste limitée par la densité des stations de fond, une pour 2 900 km² en moyenne."},
  {q:"Pourquoi la grille européenne de 2025 ?",k:"grille 2025 aee europeenne revisee seuils bas classement 2020 agence",s:"4.",
@@ -5657,7 +5714,7 @@ function botFermeAujourdhui(){ try{ return localStorage.getItem("iatmo-bot-bulle
   var tete = document.getElementById("botTete"); if(tete) tete.src = document.querySelector("#botAvatar img").src;   // même image, une seule fois dans la page
   var t0 = Date.now();
   (function guetter(){                                                           // 5 s après l'ouverture, une fois le chargement terminé
-    if(Date.now()-t0<5000 || (CH && CH.actif)){ setTimeout(guetter,1000); return; }
+    if(Date.now()-t0<5000 || (CH && CH.actif) || document.getElementById("accueil").classList.contains("on")){ setTimeout(guetter,1000); return; }   // pas pendant la présentation
     bot.hidden = false;
     var bu = document.getElementById("botBulle");
     if(bu && !MOBILE && !botFermeAujourdhui() && document.getElementById("botPanneau").hidden) bu.hidden = false;
