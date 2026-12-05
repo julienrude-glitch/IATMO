@@ -108,6 +108,7 @@
   #chargeur .ch-etapes .fini{color:var(--accent)} #chargeur .ch-etapes .echec{color:#ffb469} #chargeur .ch-etapes .cours{color:var(--txt)}
   .legend small{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
   .legend .leg-t{font-size:11px;color:var(--muted);padding-bottom:4px}
+  .legend .leg-n{display:block;font-size:11px;color:var(--muted);line-height:1.35;padding:1px 0 4px}
   .mini{padding:2px 7px;font-size:12px;min-width:30px;margin-left:4px}
   #geoAnim{background:var(--accent);color:#06222a;font-weight:700}       /* lancement de l'animation : vert d'IATMO (depuis le 4 décembre) ; bouton neutre sur la frise */
   #geoAnim:hover{background:#8ff6ef} #geoAnim:disabled{background:rgba(80,240,230,.35);color:#06222a}
@@ -161,6 +162,10 @@
   .pp table{border-collapse:collapse;width:100%;font-size:12.5px}
   .pp td{padding:1.5px 0}
   .pp td:last-child{text-align:right}
+  .pp table.sta th{font-weight:600;font-size:11px;opacity:.75;text-align:right;padding:0 0 3px 6px}
+  .pp table.sta td{text-align:right;padding-left:6px}
+  .pp table.sta td:first-child{text-align:left;padding-left:0}
+  .pp table.sta .mini{min-width:0;padding:0;margin:0 5px 0 0}
   .pp .mini{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
   .pp .ia{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}
   .pp .ia small{display:block;color:#ffb469;margin-top:2px}
@@ -404,6 +409,7 @@
     <a class="lnk" href="#" id="geoAutresLnk">Autres sources</a></div>
     <label class="row"><input type="checkbox" id="geoIncert"> Estomper les zones où la classe est incertaine</label>
     <label class="row" title="Vent à 10 m d'AROME (Météo-France), à l'heure affichée. Les filets montrent le vent : ils ne déplacent pas la pollution calculée."><input type="checkbox" id="geoVent" checked> Filets de vent AROME <small class="muted">(à 10 m, heure affichée)</small></label>
+    <label class="row" title="Stations de fond qui alimentent le krigeage : pastille de la couleur de la classe mesurée ; à partir du zoom 8, la mesure puis la valeur krigée au même point. Clic sur une pastille : mesure, valeur krigée et estimation sans la station."><input type="checkbox" id="geoSta"> Stations de fond <small class="muted">(mesure et valeur krigée)</small></label>
     <div id="prevAncreGeo"></div>
     <div id="geoAutres" style="display:none">
     <div class="go"><button type="button" id="geoApi">Lire via PowerShell</button><button type="button" id="geoLoad">Charger des fichiers…</button>
@@ -428,6 +434,7 @@
     <option value="p90">Percentile 90 des mailles</option><option value="max">Maximum des mailles</option></select></div>
   <label class="row" style="display:none"><input type="checkbox" id="smoothToggle" checked> Rendu lissé</label>
   <label class="row" title="À partir du zoom 12, la carte s'incline et les bâtiments sont dessinés en relief (Plan IGN), en gris neutre : les couleurs restent au sol. Rotation : clic droit ou Ctrl + glisser. Plus lourd sur un poste modeste."><input type="checkbox" id="v3dToggle"> Vue 3D au niveau quartier (bâtiments en relief)</label>
+  <label class="row" title="Relief du RGE ALTI® de l'IGN sous la carte, exagéré 1,5 fois et incliné pour faire voir les vallées (Arve, Grésivaudan…). Rotation : clic droit ou Ctrl + glisser. Plus lourd sur un poste modeste."><input type="checkbox" id="relToggle"> Relief 3D <small class="muted">(altitudes IGN)</small></label>
   <label class="row"><input type="checkbox" id="roadToggle" checked> Axes routiers</label>
   <label class="row"><input type="checkbox" id="modToggle" checked> Effet routier modulé (bâti, trafic, météo)</label>
   <label class="row"><input type="checkbox" id="trafToggle" checked> Trafic réel (Bison Futé, Ville de Paris)</label>
@@ -439,7 +446,7 @@
   <p class="hint" id="prevInfo"></p></div>
   <div id="check"></div>
 
-  <div class="go"><button type="button" id="lienCopie" title="Copie l'adresse de la page, qui contient le lieu, le zoom, le polluant et l'heure affichés">Copier le lien de cette vue</button></div>
+  <div class="go"><button type="button" id="lienCopie" title="Copie l'adresse de la page, qui contient le lieu, le zoom, le polluant et l'heure affichés">Copier le lien de cette vue</button><button type="button" id="imgExport" title="Image PNG de la carte affichée, avec titre, date et heure, légende et sources, pour une présentation">Exporter une image</button></div>
 
   <h2>Aller à</h2>
   <div class="go" id="go"></div>
@@ -490,7 +497,7 @@
 <ul><li>Un clic sur la carte donne l'indice à l'heure affichée, le polluant déterminant et les concentrations des cinq polluants (NO₂, O₃, PM₁₀, PM₂,₅, SO₂), avec leur incertitude. La fiche est hiérarchisée : la classe en tête, puis le polluant déterminant, les concentrations et la courbe de la journée, enfin un volet replié « Détails du calcul » (méthode, station la plus proche, incertitude), qui reste ouvert d'un clic à l'autre une fois ouvert. Concentrations, incréments et incertitudes (± σ, erreur typique de la prévision) y sont arrondis à l'entier, en µg/m³ (depuis le 2 décembre ; une incertitude inférieure à 0,5 s'affiche « < 1 ») ; les scores d'erreur de l'onglet Évaluation, qui comparent des méthodes, gardent une décimale.</li><li>En haut de la carte, un bandeau d'une ligne rappelle ce qui est affiché : fond krigé à partir des mesures, heure prévue ou prévision du lendemain, avec la mention d'un indice expérimental, non officiel ; contour vert pour le fond krigé, orange pour les rendus simulés ou fictifs. Au niveau quartier, il signale qu'il s'agit d'une estimation.</li><li>L'effet routier peut être désactivé : la carte garde alors le fond krigé à tous les zooms.</li></ul>
 <p>Commandes d'IATMO :</p>
 <ul><li><b>Présentation</b> (depuis le 2 décembre, d'après un premier retour d'utilisateur) : à la première visite, une page présente IATMO et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu. <b>Ma position</b> (bouton en forme de cible, depuis le 5 décembre) : la position est demandée au navigateur au clic seulement, avec l'accord de l'utilisateur, et ne quitte pas la page ; la carte s'y place et ouvre la fiche du point.</li><li><b>Aujourd'hui ou demain</b> : « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 5.9) ; le choix est masqué tant qu'elle n'est pas disponible. La pastille du haut du panneau donne la date des mesures et la dernière heure mesurée, ou la date de la prévision du lendemain.</li><li><b>Carte IATMO</b> (seule vue depuis le 5 décembre) : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille de l'indice européen de l'AEE de 2020 (depuis le 2 décembre ; grille révisée en 2025 auparavant, et désormais en option), avec animation des heures et estimation de l'incertitude (§ 5) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision d'IATMO (§ 5.9).</li><li><b>Courbe de la journée</b> (fiche au clic, depuis le 5 décembre) : au point cliqué, la concentration du polluant déterminant de l'heure affichée (ou du polluant choisi), heure par heure, sur fond des classes de ce polluant, avec un bandeau de l'indice ; trait plein et cases pleines pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; repère sur l'heure affichée. C'est le même calcul que la carte (krigeage et, au niveau quartier, effet routier avec les facteurs de chaque heure), refait au point par tranches courtes, si bien que la fiche s'ouvre tout de suite et que la courbe la complète. Dessous, les heures les plus favorables d'ici minuit (toute la journée pour demain) : la plus longue suite d'heures dans la meilleure classe, signalée « d'après la prévision » quand elle en comprend. Simple lecture du calcul, pas un conseil sanitaire.</li><li><b>Filets de vent AROME</b> (depuis le 5 décembre, case cochée par défaut, choix gardé par le navigateur) : des particules suivent le vent à 10 m d'AROME (copie GitHub, grille de 0,1° sur la métropole) à l'heure affichée ; pendant l'animation, le vent est interpolé entre deux heures, comme les concentrations. Plus le trait est clair, plus le vent est fort (moins de 3, 3 à 7, plus de 7 m/s). Les filets sont effacés pendant les déplacements de la carte, et leur cadence est réduite de moitié pendant le calcul de l'animation. Ils montrent le vent, pas le transport de la pollution : la carte reste un krigeage des mesures, heure par heure ; pas de filets outre-mer.</li><li><b>Indice ou polluant</b> : indice (plus mauvais sous-indice) ou NO₂, O₃, PM₁₀, PM₂,₅.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Aucune mesure de fond disponible » quand aucune station du territoire ne mesure.</li><li><b>Options</b> (menu replié par défaut) : bornes 2025 de l'AEE (depuis le 2 décembre, voir ci-dessous), effet routier au niveau quartier, vue 3D au niveau quartier (voir ci-dessous), axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), effet routier modulé et trafic réel (§ 4).</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources et les calculs. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 6).</li><li><b>Assistant</b> (en bas à droite, depuis le 27 novembre) : il apparaît quelques secondes après l'ouverture et répond aux questions sur IATMO en cherchant dans cette méthodologie (plus de 160 questions fréquentes, puis recherche plein texte, sans IA générative, avec correction des fautes de frappe courantes) ; il cite le passage, propose de l'ouvrir et suggère des questions proches. Depuis le 5 décembre, il donne aussi l'indice IATMO à l'heure affichée, pour la France (répartition des classes aux stations de fond, polluant le plus souvent déterminant) ou pour une commune : une grande ville, une commune des tuiles affichées ou celle du centre de la carte, avec la plus mauvaise heure de la journée et les heures les plus favorables, d'après le fond krigé au point, à partir des seules données déjà chargées ; une commune inconnue de la page est proposée à la recherche, que l'utilisateur lance lui-même. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
-<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille de 2020, ou grille européenne révisée en 2025 quand l'option « Bornes 2025 de l'AEE » est cochée. Sous le curseur d'heure, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués aux valeurs horaires.</li><li><b>Vue 3D au niveau quartier</b> (option, depuis le 5 décembre, décochée par défaut, gardée dans le lien de la vue : v3d=1) : à partir du zoom 12, la carte s'incline de 50° et, à partir du zoom 13, les bâtiments du Plan IGN sont dessinés en relief d'après leur hauteur (6 m si elle manque). Les bâtiments sont gris neutre : les couleurs restent au sol (fond krigé, effet routier), et les façades ne portent aucune valeur, la méthode n'ayant pas de précision au bâtiment. En dessous du zoom 11, la carte revient à plat et face au nord. Rotation et inclinaison : clic droit ou Ctrl + glisser (deux doigts sur écran tactile) ; la boussole, ajoutée sous les boutons de zoom, remet la carte face au nord et à plat. La vue inclinée montre une zone plus étendue vers l'horizon : le calcul est environ un tiers plus long, et l'option est plus lourde sur un poste modeste.</li><li><b>Bornes 2025 de l'AEE</b> (option, depuis le 2 décembre) : les concentrations horaires krigées sont classées avec la grille européenne révisée en 2025, aux seuils bien plus bas, pour en montrer l'effet. L'onglet Évaluation donne alors le taux de bonne classe sur cette grille. L'option est gardée dans le lien de la vue (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, polluant, heure, options). Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes (depuis le 2 décembre) : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche, « Ma position » et la date des mesures, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ; le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : fond de carte, puis prévisions Prev'air ; les mesures horaires sont lues en parallèle, et la pastille du haut du panneau en donne l'état.</li></ul>
+<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille de 2020, ou grille européenne révisée en 2025 quand l'option « Bornes 2025 de l'AEE » est cochée. Sous le curseur d'heure, une ligne rappelle la grille : seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués aux valeurs horaires.</li><li><b>Vue 3D au niveau quartier</b> (option, depuis le 5 décembre, décochée par défaut, gardée dans le lien de la vue : v3d=1) : à partir du zoom 12, la carte s'incline de 50° et, à partir du zoom 13, les bâtiments du Plan IGN sont dessinés en relief d'après leur hauteur (6 m si elle manque). Les bâtiments sont gris neutre : les couleurs restent au sol (fond krigé, effet routier), et les façades ne portent aucune valeur, la méthode n'ayant pas de précision au bâtiment. En dessous du zoom 11, la carte revient à plat et face au nord. Rotation et inclinaison : clic droit ou Ctrl + glisser (deux doigts sur écran tactile) ; la boussole, ajoutée sous les boutons de zoom, remet la carte face au nord et à plat. La vue inclinée montre une zone plus étendue vers l'horizon : le calcul est environ un tiers plus long, et l'option est plus lourde sur un poste modeste.</li><li><b>Relief 3D</b> (option, depuis le 5 décembre, décochée par défaut, gardée dans le lien de la vue : rel=1) : altitudes du RGE ALTI® de l'IGN (WMS raster de la Géoplateforme, au format BIL 32 bits, converti par le navigateur au codage que lit la carte), relief exagéré 1,5 fois, carte inclinée de 55° à tous les zooms et léger ombrage sous la carte IATMO. Celle-ci se pose sur le relief, ce qui fait voir les vallées encaissées (Arve, Grésivaudan…) où les polluants s'accumulent l'hiver par inversion de température. Hors de France et en mer, où l'IGN ne donne pas d'altitude, les tuiles Terrain Tiles d'AWS (Mapzen) comblent le relief, la mer restant à 0 m. Le calcul ne change pas : le krigeage ne tient pas compte de l'altitude. Rotation : clic droit ou Ctrl + glisser ; avec la vue 3D au niveau quartier, la carte reste inclinée en dézoomant.</li><li><b>Stations de fond</b> (case sous les filets de vent, depuis le 5 décembre, décochée par défaut, gardée dans le lien de la vue : st=1) : pastilles des stations de fond qui alimentent le krigeage, de la couleur de la classe mesurée à l'heure affichée ; à partir du zoom 8, la mesure, puis la valeur krigée au même point. Au clic, une fiche donne pour chaque polluant la mesure, la valeur krigée et l'estimation sans la station (validation croisée, § 5.6). La valeur krigée ne reproduit pas exactement la mesure : l'effet de pépite du variogramme lisse la carte. En mode « Indice », mesure et carte sont comparées sur les seuls polluants mesurés à la station ; pour une comparaison directe avec les couleurs de la carte, mieux vaut choisir un polluant. Aux heures prévues, les pastilles sont grises : pas encore de mesure. Les valeurs suivent l'heure affichée, animation comprise.</li><li><b>Bornes 2025 de l'AEE</b> (option, depuis le 2 décembre) : les concentrations horaires krigées sont classées avec la grille européenne révisée en 2025, aux seuils bien plus bas, pour en montrer l'effet. L'onglet Évaluation donne alors le taux de bonne classe sur cette grille. L'option est gardée dans le lien de la vue (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Copier le lien de cette vue</b> : adresse qui rouvre la vue affichée (lieu, zoom, polluant, heure, options). Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes (depuis le 2 décembre) : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Exporter une image</b> (depuis le 5 décembre) : image PNG de la partie visible de la carte (à droite du panneau sur grand écran), avec les filets de vent, les stations et les vignettes des DROM s'ils sont affichés ; titre, polluant, date et heure, nature des valeurs (mesures krigées ou prévision), légende avec les bornes et sources sont dessinés dans l'image, prête à mettre dans une présentation. Le nom du fichier reprend la date, l'heure et le polluant.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche, « Ma position » et la date des mesures, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ; le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : fond de carte, puis prévisions Prev'air ; les mesures horaires sont lues en parallèle, et la pastille du haut du panneau en donne l'état.</li></ul>
 <h2>Données</h2>
 <p>Toutes les sources d'IATMO sont ouvertes ; seule l'API de Geod'air, utilisée en secours, demande une inscription et une clé personnelle. Leur liste complète (producteur, licence, branchement, fréquence d'actualisation) est dans l'onglet Sources ; leur lecture et leurs limites sont décrites au § 2, leur acheminement jusqu'à la page au § 3.</p>
 <p>« L'instant t » d'IATMO est la dernière heure bien renseignée par les stations, une à deux heures avant l'heure réelle ; les heures suivantes sont prévues. Les heures des DROM, publiées à l'heure locale, sont converties en heure de Paris (§ 2.2).</p>
@@ -545,7 +552,7 @@
 <li><b>Coordonnées.</b> Celles du fichier de mesures quand il en contient. Sinon, celles d'un référentiel intégré à la page : export <code>station/export</code> de Geod'air du 16 novembre 2026, 512 sites, qui couvre toutes les stations du fichier NO₂ du même jour avec des coordonnées identiques. Une station absente du référentiel est ignorée et comptée dans le bandeau.</li>
 </ul>
 <h3>2.3 Données géographiques</h3>
-<p>Tuiles vectorielles de la Géoplateforme : ADMIN EXPRESS (communes, départements) et Plan IGN, couche <code>routier_route</code>, dont l'attribut <code>symbo</code> sert de substitut au trafic, et couche <code>bati_surf</code> (à partir du zoom 12), dont l'attribut <code>hauteur</code> donne la hauteur des bâtiments. Le Plan IGN ne contient ni comptage ni émission : les débits viennent des stations de comptage Bison Futé et des capteurs permanents de la Ville de Paris (§ 4.7) ; aucun inventaire d'émissions n'est utilisé.</p>
+<p>Tuiles vectorielles de la Géoplateforme : ADMIN EXPRESS (communes, départements) et Plan IGN, couche <code>routier_route</code>, dont l'attribut <code>symbo</code> sert de substitut au trafic, et couche <code>bati_surf</code> (à partir du zoom 12), dont l'attribut <code>hauteur</code> donne la hauteur des bâtiments. Le Plan IGN ne contient ni comptage ni émission : les débits viennent des stations de comptage Bison Futé et des capteurs permanents de la Ville de Paris (§ 4.7) ; aucun inventaire d'émissions n'est utilisé. Pour l'option « Relief 3D » seulement, altitudes du RGE ALTI® (WMS raster de la Géoplateforme, couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES), complétées hors de France par les Terrain Tiles d'AWS ; elles servent à l'affichage, pas au calcul.</p>
 <h3>2.4 Météorologie</h3>
 <p>Vent à 10 m et précipitations horaires du modèle AROME de Météo-France (Licence Ouverte). Jusqu'au 18 novembre, ils étaient lus par l'API d'Open-Meteo (<code>api.open-meteo.com/v1/forecast</code>, modèle <code>meteofrance_seamless</code>), sans clé, pour le centre de la carte et pour les stations trafic du calage ; cette lecture reste le secours. Lecture vérifiée le 17 novembre sur un poste, à Paris : facteurs journaliers de 0,69 pour le NO₂ et 0,62 pour les particules. L'accès gratuit d'Open-Meteo est réservé aux usages non commerciaux. Les fichiers AROME sont publiés sur data.gouv.fr (jeu « Paquets AROME – résolution 0,01° », Météo-France, Licence Ouverte) : fichiers GRIB2 horaires sur la grille EURW1S100 (55,4° N à 37,5° N, 12° W à 16° E), d'environ 16 à 25 Mo par échéance pour le paquet de surface SP1 et 70 à 80 Mo pour le paquet HP1, hébergés sur un stockage OVH. Ce volume, plus de 500 Mo pour une journée de vent et de pluie, exclut une lecture par le navigateur : il faut une collecte côté serveur, qui donne en outre un champ de vent sur toute la carte et non plus au seul centre. Depuis le 18 novembre, la tâche GitHub de copie des données (§ 2.2) le fait. Une reconnaissance a d'abord établi le contenu des paquets : SP1 contient la température et l'humidité à 2 m, le vent à 10 m (composantes 10u et 10v) et les rafales ; SP2 l'énergie convective, la pression de surface, les nébulosités et les cumuls horaires de pluie (tirf), de neige (tsnowp) et de grésil ; tous sur la grille de 2 801 × 1 791 points, compressés en CCSDS. Pour chaque heure du jour, la tâche prend le calcul le plus récent qui la couvre (échéances de 1 à 48 h ; les calculs ont lieu toutes les 3 heures et sont publiés environ deux heures après), ne télécharge que les quatre messages utiles par requêtes partielles (environ 9 Mo par heure au lieu de 43), moyenne la grille à 0,01° sur des carrés de 0,1° (environ 10 km) de 51,5° N à 41° N et de 5,5° W à 10° E, et publie un fichier du jour de 1,2 Mo (24 heures × vent u et v au quart de m/s, pluie au dixième de mm/h), gardé 30 jours. Les heures passées gardent leur valeur ; les heures à venir sont remplacées à chaque nouveau calcul. La carte lit ce fichier à l'ouverture et s'en sert pour le vent et la pluie au centre de la carte, pour le vent aux stations trafic du calage et, à heure donnée, pour la direction locale du vent dans le modèle de rue. La ligne d'information des options indique la source retenue.</p>
 <p><b>Température et humidité à 2 m (depuis le 24 novembre).</b> Les mêmes requêtes partielles prennent aussi, dans le paquet SP1 de chaque heure, la température et l'humidité relative à 2 m (deux messages de plus, environ 4 à 5 Mo par heure), moyennées sur les mêmes carrés : fichier <code>ta-AAAA-MM-JJ.bin</code> de 0,8 Mo par jour en métropole (24 heures × température au demi-degré, humidité au pour cent) et <code>om-ta-AAAA-MM-JJ.bin</code> de 104 Ko pour les DROM, gardés 30 jours comme le vent. Les heures déjà copiées sans température sont complétées au passage suivant, sans relire le vent. En secours, la lecture d'Open-Meteo demande aussi <code>temperature_2m</code> et <code>relative_humidity_2m</code>. La température sert au calcul du NO₂ par les NOₓ (§ 4.4) ; l'humidité est archivée pour les particules (croissance hygroscopique), sans usage dans la carte à ce stade.</p>
@@ -844,8 +851,8 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li><b>Archives pour la prévision (depuis le 25 novembre).</b> La tâche GitHub garde les prévisions Prev'air du jour et du lendemain lues aux stations (une fois par jour, 400 jours) et les prévisions AROME telles qu'émises à 8 h, 12 h et 16 h aux stations, pour les heures restantes du jour (60 jours). Elles serviront à évaluer la méthode de la carte avec la dérive Prev'air et la future prévision horaire jusqu'à minuit sur des prévisions météo réellement disponibles à l'heure de la prévision, et à les comparer à Prev'air, comme Dutot et al. (2007) l'avaient fait avec CHIMERE.</li>
 </ul>
 <h2>7. Note méthodologique de synthèse</h2>
-<p>Les choix de méthode et les options d'IATMO sont résumés dans une note de douze pages (quatre schémas depuis le 5 décembre), dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
-<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="IATMO_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 12 pages, 415 Ko)</a></p>
+<p>Les choix de méthode et les options d'IATMO sont résumés dans une note de treize pages (quatre schémas depuis le 5 décembre), dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
+<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="IATMO_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 13 pages, 418 Ko)</a></p>
 <h2>8. Références</h2>
 <p>Ouvrages, articles, guides et textes utilisés pour les choix de méthode. Les sources de données (producteur, licence, adresse) sont listées dans l'onglet Sources.</p>
 <h3>8.1 Textes réglementaires et guides</h3>
@@ -1170,6 +1177,8 @@ function majAdresse(){
     if(!state.ia) o.push("ia=0");
     if(state.g25) o.push("g=25");
     if(V3D.on) o.push("v3d=1");
+    if(REL.on) o.push("rel=1");
+    if(STA.on) o.push("st=1");
     try{ history.replaceState(null,"",location.pathname+location.search+"#"+o.join("&")); }catch(e){}
   },300);
 }
@@ -1187,6 +1196,8 @@ function appliquerAdresse(){
   if(a.ia==="0"){ state.ia = false; document.getElementById("iaToggle").checked = false; }
   if(a.g==="25"){ state.g25 = true; document.getElementById("g25Toggle").checked = true; }
   if(a.v3d==="1"){ document.getElementById("v3dToggle").checked = true; V3D.lien = true; }
+  if(a.rel==="1"){ document.getElementById("relToggle").checked = true; REL.lien = true; }
+  if(a.st==="1"){ document.getElementById("geoSta").checked = true; STA.lien = true; }
   if(a.c && a.z){ var cc = a.c.split(",").map(Number), zz = +a.z; if(isFinite(cc[0]) && isFinite(cc[1]) && isFinite(zz)) map.jumpTo({center:cc,zoom:zz}); }
 }
 function classe2020(p,v){ var c=1, g=GRILLE_2020[p]; while(c<6 && v>g[c-1]) c++; return c; }
@@ -1285,6 +1296,8 @@ map.on("load",function(){
   CARTE_PRETE = true; chMaj("carte",1,"fini"); chPrev();
   updateScale(); appliquerAdresse(); selectDay(0); if(ADR.f==='plan') appliquerFond('plan');
   if(V3D.lien) v3dActiver(true);
+  if(REL.lien) relActiver(true);
+  if(STA.lien) staActiver(true);
   var suite = false, apres = function(){ if(suite) return; suite = true; buildInsets(); initGeo(); trafLire(); aromeLire(); calhLire(); };   // vignettes des DROM et Geod'air : après le premier affichage
   map.once("idle",apres); setTimeout(apres,4000);
 });
@@ -2117,7 +2130,7 @@ function geoModel(p,hk0,dom){
     // Avec stations fictives : même variogramme que les seules stations qui mesurent, score calculé sur celles-ci
     var m2 = Object.keys(fict).length ? krigeModel(pts.map(function(a){return a.x;}),pts.map(function(a){return a.y;}),pts.map(function(a){return a.z;}),
       m1 && m1.vg ? {valider:true,vg:m1.vg,reel:pts.map(function(a){ return a.reel; })} : {}) : m1;
-    res = {hk:hk,mod:m2||m1,m1:m1,codes1:mes.map(function(s){ return s.code; }),z1:mes.map(function(s){ return s.h[hk][p]; }),nmes:mes.length,nfict:Object.keys(fict).length,fict:fict,act:act,vg:(m2||m1).vg||null,cv:(m2||m1).cv||null};
+    res = {hk:hk,mod:m2||m1,m1:m1,codes1:mes.map(function(s){ return s.code; }),z1:mes.map(function(s){ return s.h[hk][p]; }),codes2:pts.map(function(a){ return a.code; }),z2:pts.map(function(a){ return a.z; }),nmes:mes.length,nfict:Object.keys(fict).length,fict:fict,act:act,vg:(m2||m1).vg||null,cv:(m2||m1).cv||null};
     // Dérive externe (métropole) : z = a + b · Prev'air, ajusté aux stations, puis krigeage ordinaire des résidus
     if(dom==="metro" && PREV[p]){
       var q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,P:prevVal(p,a.lon,a.lat),reel:a.reel,code:a.code}; }).filter(function(a){ return a.P!=null; }), n = q.length;
@@ -3168,7 +3181,7 @@ function echecsLcsqa(){                                   // dernier passage, et
   return {dern:dern.t, ok:dern.lcsqa==="success", debut:debut, n:n};
 }
 function geoHeureTxt(h0){ var hk = h0||geoHour(); return hk ? frDate(hk.slice(0,10).replace(/\//g,"-"))+" à "+hk.slice(11,13)+" h" : "—"; }
-function geoStatus(){ setTimeout(statutVue,0); geoStatus0(); }
+function geoStatus(){ setTimeout(statutVue,0); geoStatus0(); staMaj(); }
 function geoStatus0(){
   var el = document.getElementById("geoStatus"); if(!el || !GEO.stations) return;
   var ouvert = !!(el.querySelector("details") && el.querySelector("details").open);
@@ -3809,6 +3822,7 @@ function seg(id,cb){
 }
 function polNom(){ return state.pol==="idx" ? "Indice" : "Sous-indice "+POL[+state.pol][1]; }
 function updateScale(){
+  staMaj();
   var z = map.getZoom(), lvl = z<7 ? 0 : z<9.5 ? 1 : (z<IA_ZOOM || !state.ia) ? 2 : 3;
   var quoi = polNom()+".";
   var sub = lvl<3 ? quoi : "Estimation IATMO simulée"+(state.cellSize?" — résolution d'environ "+state.cellSize+" m":"")+". Zoomez pour affiner.";
@@ -3889,7 +3903,10 @@ function siteAasqa(src){
   for(var i=0;i<AASQA.length;i++) if(k.indexOf(AASQA[i][0])>=0) return AASQA[i][1];
   return AASQA_DEFAUT;
 }
-function onClick(e){ geoPopup(e); }
+function onClick(e){
+  if(STA.on && map.getLayer("stations")){ var b = 6, f = map.queryRenderedFeatures([[e.point.x-b,e.point.y-b],[e.point.x+b,e.point.y+b]],{layers:["stations"]}); if(f.length && staFiche(f[0].properties.code,e.lngLat)) return; }
+  geoPopup(e);
+}
 
 
 /* ---------- Recherche d'une commune ou d'une adresse (géocodage de la Géoplateforme) ---------- */
@@ -4017,9 +4034,13 @@ var SRC_LISTE = [
    b:"Tuiles WMTS et vectorielles de <code>data.geopf.fr</code>, lues par le navigateur",
    a:"Source : mises à jour périodiques de l'IGN<br>Page : à l'affichage",
    e:function(){ return BATI.ok ? {t:"bâti lu ("+(BATI.n||0).toLocaleString("fr-FR")+" bâtiments dans la vue)",c:"bon"} : {t:"fonds lus à l'affichage",c:"neutre"}; }},
-  {d:"Recherche d'adresse, communes des stations", l:[["Géoplateforme de l'IGN", "https://geoservices.ign.fr/"]], p:"IGN, Géoplateforme (service de géocodage) ; Licence Ouverte",
-   b:"Service <code>data.geopf.fr/geocodage</code> : recherche, et géocodage inverse des stations pour l'onglet Évaluation (gardé par le navigateur)",
-   a:"Page : à chaque recherche ; stations : une fois",
+  {d:"Relief (option « Relief 3D »)", l:[["RGE ALTI® (IGN)", "https://geoservices.ign.fr/rgealti"], ["Terrain Tiles (AWS)", "https://registry.opendata.aws/terrain-tiles/"]], p:"IGN, RGE ALTI® ; Licence Ouverte. Hors de France et en mer : Terrain Tiles (Mapzen, AWS Open Data)",
+   b:"WMS raster <code>data.geopf.fr/wms-r</code>, couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES au format BIL 32 bits, converti par le navigateur au codage Terrarium ; pixels sans altitude IGN comblés par les tuiles <code>elevation-tiles-prod</code>",
+   a:"Source : mises à jour périodiques de l'IGN<br>Page : à l'affichage, quand l'option est cochée",
+   e:function(){ return REL.ign ? {t:REL.ign+" tuile(s) IGN lue(s)"+(REL.secours ? ", "+REL.secours+" complétée(s) par AWS" : ""),c:"bon"} : REL.secours ? {t:"IGN injoignable : relief AWS ("+REL.secours+" tuiles)",c:"mauvais"} : {t:REL.on ? "en cours de lecture" : "option non cochée",c:"neutre"}; }},
+  {d:"Recherche d'adresse", l:[["Géoplateforme de l'IGN", "https://geoservices.ign.fr/"]], p:"IGN, Géoplateforme (service de géocodage) ; Licence Ouverte",
+   b:"Service <code>data.geopf.fr/geocodage</code> : recherche d'une commune ou d'une adresse",
+   a:"Page : à chaque recherche",
    e:function(){ return {t:"à la demande",c:"neutre"}; }}
 ];
 var LICENCES = [[/Licence Ouverte/g,"https://www.etalab.gouv.fr/licence-ouverte-open-licence/"],[/(licence )?ODbL/g,"https://opendatacommons.org/licenses/odbl/"]];
@@ -4917,7 +4938,7 @@ buildLegend();
 press("segDay","0"); press("segView","geodair"); press("segPol","idx");
 seg("segDay",function(v){ selectDay(+v); });
 seg("segView",function(v){ if(animActif()) animStop(); state.view = v; refresh(); });
-seg("segPol",function(v){ state.pol = v; refresh(); });
+seg("segPol",function(v){ state.pol = v; refresh(); legPtsMaj(); });
 function appliquerFond(f){
   FOND = f==="plan" ? "plan" : "sat"; press("segFond",FOND);
   if(map.getLayer("planr")) map.setLayoutProperty("planr","visibility",FOND==="plan" ? "visible" : "none");
@@ -5261,17 +5282,313 @@ function v3dPitch(){                                                            
   if(!V3D.on || V3D.anim) return;
   var z = map.getZoom(), p = map.getPitch();
   if(z>=IA_ZOOM && p<5) v3dBouger({pitch:50});
-  else if(z<IA_ZOOM-1 && (p>0.5 || Math.abs(map.getBearing())>0.5)) v3dBouger({pitch:0,bearing:0});
+  else if(z<IA_ZOOM-1 && !REL.on && (p>0.5 || Math.abs(map.getBearing())>0.5)) v3dBouger({pitch:0,bearing:0});   // relief : la carte reste inclinée
 }
 function v3dActiver(on){
   V3D.on = on; v3dCouche();
   if(map.getLayer("bati3d")) map.setLayoutProperty("bati3d","visibility",on ? "visible" : "none");
-  v3dNav(on);
-  if(on) v3dPitch(); else if(map.getPitch()>0.5 || Math.abs(map.getBearing())>0.5) v3dBouger({pitch:0,bearing:0});
+  v3dNav(on || REL.on);
+  if(on) v3dPitch(); else if(!REL.on && (map.getPitch()>0.5 || Math.abs(map.getBearing())>0.5)) v3dBouger({pitch:0,bearing:0});
   majAdresse();
 }
 document.getElementById("v3dToggle").addEventListener("change",function(){ v3dActiver(this.checked); });
 map.on("zoomend",function(){ v3dPitch(); });
+
+/* ================= Relief 3D (option, depuis le 5 décembre) =================
+   Altitudes du RGE ALTI® de l'IGN : couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES du WMS raster de la Géoplateforme, au format
+   BIL 32 bits (réels en mètres, petit-boutiste), demandée tuile par tuile en Web Mercator puis convertie à la volée au codage
+   « Terrarium » que MapLibre lit (protocole relief://). Là où l'IGN ne donne pas d'altitude (Suisse, Italie, mer), les tuiles
+   Terrain Tiles d'AWS (Mapzen) comblent les pixels, la mer restant à 0 m ; après trois échecs de suite, l'IGN n'est plus
+   interrogé pendant la session. Relief exagéré 1,5 fois, ombrage léger sous la carte IATMO, qui se pose sur le relief ; les tuiles
+   d'altitude servent au relief et à l'ombrage, et les 64 dernières sont gardées en mémoire. */
+var REL = {on:false, lien:false, echecs:0, ign:0, secours:0, cv:null, memo:new Map()};
+var REL_R = 20037508.342789244;
+function relIgn(z,x,y){
+  var t = 2*REL_R/Math.pow(2,z), bb = [-REL_R+x*t,REL_R-(y+1)*t,-REL_R+(x+1)*t,REL_R-y*t].map(function(v){ return v.toFixed(2); }).join(",");
+  var u = "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=&FORMAT=image/x-bil;bits=32&CRS=EPSG:3857&BBOX="+bb+"&WIDTH=256&HEIGHT=256";
+  return fetch(u).then(function(r){ if(!r.ok) throw new Error("IGN "+r.status); return r.arrayBuffer(); })
+    .then(function(b){ if(b.byteLength!==262144) throw new Error("IGN : réponse inattendue"); return new Float32Array(b); });
+}
+function relAws(z,x,y){                                                       // altitudes Terrarium d'AWS, décodées
+  return fetch("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+z+"/"+x+"/"+y+".png")
+    .then(function(r){ if(!r.ok) throw new Error("AWS "+r.status); return r.blob(); })
+    .then(function(b){ return createImageBitmap(b); })
+    .then(function(im){
+      if(!REL.cv){ REL.cv = document.createElement("canvas"); REL.cv.width = REL.cv.height = 256; }
+      var c = REL.cv.getContext("2d",{willReadFrequently:true}); c.clearRect(0,0,256,256); c.drawImage(im,0,0,256,256);
+      var d = c.getImageData(0,0,256,256).data, f = new Float32Array(65536);
+      for(var i=0;i<65536;i++) f[i] = Math.max(0,d[4*i]*256+d[4*i+1]+d[4*i+2]/256-32768);
+      return f;
+    });
+}
+function relCoder(f){                                                             // altitudes → image Terrarium
+  var px = new Uint8ClampedArray(262144);
+  for(var i=0;i<65536;i++){ var v = (f[i]===f[i] ? f[i] : 0)+32768, e = Math.floor(v); px[4*i] = e>>8; px[4*i+1] = e&255; px[4*i+2] = Math.floor((v-e)*256); px[4*i+3] = 255; }
+  return createImageBitmap(new ImageData(px,256,256));
+}
+function relAltitudes(z,x,y){                                                    // altitudes d'une tuile, gardées en mémoire (64 tuiles)
+  var k = z+"/"+x+"/"+y, pr = REL.memo.get(k);
+  if(pr){ REL.memo.delete(k); REL.memo.set(k,pr); return pr; }
+  var ign = REL.echecs<3 ? relIgn(z,x,y).then(function(f){ REL.echecs = 0; REL.ign++; return f; },function(){ REL.echecs++; return null; }) : Promise.resolve(null);
+  pr = ign.then(function(f){
+    var trous = 0, i;
+    if(f) for(i=0;i<65536;i++){ var h = f[i]; if(!(h>-500 && h<9000)){ f[i] = NaN; trous++; } }
+    if(f && !trous) return f;
+    return relAws(z,x,y).then(function(a){ REL.secours++; if(!f) return a; for(i=0;i<65536;i++) if(f[i]!==f[i]) f[i] = a[i]; return f; },
+      function(e){ if(!f) throw e; return f; });                                     // trous laissés à 0 m si AWS ne répond pas
+  });
+  pr.catch(function(){ REL.memo.delete(k); });
+  REL.memo.set(k,pr);
+  if(REL.memo.size>64) REL.memo.delete(REL.memo.keys().next().value);
+  return pr;
+}
+maplibregl.addProtocol("relief",function(params){
+  var m = /^relief:\/\/(\d+)\/(\d+)\/(\d+)/.exec(params.url); if(!m) return Promise.reject(new Error("relief : adresse"));
+  return relAltitudes(+m[1],+m[2],+m[3]).then(function(f){ return relCoder(f).then(function(bm){ return {data:bm}; }); });
+});
+function relCouches(){
+  if(map.getSource("relief")) return;
+  map.addSource("relief",{type:"raster-dem",tiles:["relief://{z}/{x}/{y}"],tileSize:256,encoding:"terrarium",maxzoom:13,
+    attribution:"Relief : IGN, RGE ALTI® ; hors de France : Terrain Tiles (AWS, Mapzen)"});
+  map.addSource("relief-ombre",{type:"raster-dem",tiles:["relief://{z}/{x}/{y}"],tileSize:256,encoding:"terrarium",maxzoom:13});   // source à part pour l'ombrage (mêmes tuiles, gardées en mémoire)
+  map.addLayer({id:"ombrage",type:"hillshade",source:"relief-ombre",layout:{visibility:"none"},
+    paint:{"hillshade-exaggeration":0.35,"hillshade-shadow-color":"#07121a","hillshade-accent-color":"#07121a","hillshade-highlight-color":"rgba(255,255,255,0.35)"}},"commune-fill");
+}
+/* MapLibre 4 ne pose une source image sur le relief que dans la tuile « centrale » de l'image et ses tuiles parentes ou filles :
+   la carte IATMO, qui déborde de cette tuile, était coupée. Correctif : pour les sources image de la page (geo, geoA, fine), toutes
+   les tuiles de relief qui recoupent l'image la reçoivent, avec la même matrice de projection généralisée. */
+function relOrtho(l,r,b,t){ var o = new Float64Array(16), lr = 1/(l-r), bt = 1/(b-t); o[0] = -2*lr; o[5] = -2*bt; o[10] = -2; o[12] = (l+r)*lr; o[13] = (t+b)*bt; o[14] = -1; o[15] = 1; return o; }
+function relImageBornes(tileID){
+  var b = null;
+  ["geo","geoA","fine"].forEach(function(id){
+    var src = map.getSource(id); if(!src || !src.tileID || !src.coordinates || !src.tileID.equals(tileID.canonical)) return;
+    src.coordinates.forEach(function(c){
+      var x = (c[0]+180)/360, y = 0.5-Math.log(Math.tan(Math.PI/4+c[1]*Math.PI/360))/(2*Math.PI);
+      if(!b) b = {x0:x,x1:x,y0:y,y1:y}; else{ b.x0 = Math.min(b.x0,x); b.x1 = Math.max(b.x1,x); b.y0 = Math.min(b.y0,y); b.y1 = Math.max(b.y1,y); }
+    });
+  });
+  return b;
+}
+function relCorrectif(){
+  try{
+    var tsc = map.terrain && map.terrain.sourceCache; if(!tsc || tsc.__iatmo || typeof tsc.getTerrainCoords!=="function" || !tsc._renderableTilesKeys) return;
+    var orig = tsc.getTerrainCoords.bind(tsc); tsc.__iatmo = true;
+    tsc.getTerrainCoords = function(tileID){
+      var b = relImageBornes(tileID); if(!b) return orig(tileID);
+      var out = {}, E = 8192, I = tileID.canonical;
+      tsc._renderableTilesKeys.forEach(function(key){
+        var T = tsc._tiles[key] && tsc._tiles[key].tileID; if(!T || T.wrap!==tileID.wrap) return;   // une seule copie du monde : pas de double tracé
+        var t = T.canonical, n = Math.pow(2,t.z), tx0 = t.x/n, ty0 = t.y/n, ts = 1/n;
+        if(tx0>=b.x1 || tx0+ts<=b.x0 || ty0>=b.y1 || ty0+ts<=b.y0) return;          // tuile de relief hors de l'image
+        var k = Math.pow(2,I.z-t.z), X0 = (t.x*k-I.x)*E, Y0 = (t.y*k-I.y)*E, S = k*E;
+        var co = tileID.clone(); co.posMatrix = relOrtho(X0,X0+S,Y0,Y0+S); out[key] = co;
+      });
+      return out;
+    };
+  }catch(e){ if(window.console) console.warn("relief : correctif non appliqué",e); }
+}
+function relActiver(on){
+  REL.on = on; relCouches();
+  map.setLayoutProperty("ombrage","visibility",on ? "visible" : "none");
+  try{ map.setTerrain(on ? {source:"relief",exaggeration:1.5} : null); if(on) relCorrectif(); }catch(e){}
+  v3dNav(on || V3D.on);
+  if(on){ if(map.getPitch()<5) v3dBouger({pitch:55}); }
+  else if(V3D.on) v3dPitch();
+  else if(map.getPitch()>0.5 || Math.abs(map.getBearing())>0.5) v3dBouger({pitch:0,bearing:0});
+  updateScale(); majAdresse();
+}
+document.getElementById("relToggle").addEventListener("change",function(){ relActiver(this.checked); });
+
+/* ================= Stations de fond (option, depuis le 5 décembre) =================
+   Pastille colorée par la classe de la mesure à l'heure affichée ; étiquette (zoom 8 et plus) : la mesure, puis la valeur krigée
+   au même point. La carte ne passe pas exactement par les mesures : le variogramme a un effet de pépite (variabilité à très courte
+   distance, erreur de mesure). Fiche au clic : mesure, valeur krigée et estimation sans la station (validation croisée de Dubrule,
+   la même que dans l'onglet Évaluation). En mode « Indice », mesure et valeur krigée sont comparées sur les seuls polluants
+   mesurés à la station. Heures prévues : pastille grise, pas de mesure. */
+var STA = {on:false, lien:false, cle:""};
+function staCouches(){
+  if(map.getSource("stations")) return;
+  map.addSource("stations",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+  var col = colorExpr(["get","q"]); col[col.length-1] = "rgba(150,165,175,0.6)";
+  map.addLayer({id:"stations",type:"circle",source:"stations",layout:{visibility:"none"},
+    paint:{"circle-radius":["interpolate",["linear"],["zoom"],5,3.5,8,6,12,8],"circle-color":col,
+      "circle-stroke-color":"#ffffff","circle-stroke-width":["interpolate",["linear"],["zoom"],5,1,9,1.6]}},"reg-nom");
+  map.addLayer({id:"stations-lbl",type:"symbol",source:"stations",minzoom:8,layout:{visibility:"none",
+      "text-field":["case",["==",["get","m"],""],["format",["get","c"],{"font-scale":0.82}],["format",["get","m"],{},"\n",{},["get","c"],{"font-scale":0.82}]],
+      "text-font":["Source Sans Pro Regular"],"text-size":13.5,"text-anchor":"top","text-offset":[0,0.7],"text-optional":true},
+    paint:{"text-color":"#ffffff","text-halo-color":"rgba(7,18,26,0.92)","text-halo-width":1.5}},"reg-nom");
+  map.on("mouseenter","stations",function(){ map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave","stations",function(){ map.getCanvas().style.cursor = ""; });
+}
+function staMesure(s,hk,p){ var v = s.h[hk]; return v && v[p]!=null ? v[p] : null; }
+function staPolsMesures(s){                                                      // polluants mesurés au moins une heure
+  if(s.__pm && s.__pmv===GEO.version) return s.__pm;
+  var pm = [false,false,false,false,false];
+  (GEO.hoursMes||[]).forEach(function(h){ var v = s.h[h]; if(v) for(var p=0;p<5;p++) if(v[p]!=null) pm[p] = true; });
+  s.__pm = pm; s.__pmv = GEO.version; return pm;
+}
+function staSans(gm,code){                                                       // estimation sans la station (validation croisée)
+  var mod, codes, z;
+  if(gm.drift){ mod = gm.drift.mod; codes = gm.drift.codes; z = gm.drift.z; }
+  else if(gm.mod===gm.m1){ mod = gm.m1; codes = gm.codes1; z = gm.z1; }
+  else{ mod = gm.mod; codes = gm.codes2; z = gm.z2; }
+  if(!mod || !mod.e || !codes) return null;
+  var i = codes.indexOf(code); if(i<0 || i>=mod.e.length) return null;
+  return Math.max(0,z[i]-mod.e[i]);
+}
+function staDonnees(){
+  var hk = geoHour(), out = [], P = state.pol==="idx" ? -1 : +state.pol, mods = {};
+  if(!GEO.stations || !hk) return out;
+  GEO.stations.forEach(function(s){
+    var cm = mods[s.dom];
+    if(!cm){ cm = mods[s.dom] = {hd:domHour(s.dom,hk),gm:[]}; for(var p0=0;p0<5;p0++) cm.gm[p0] = cm.hd ? geoModel(p0,hk,s.dom) : null; }
+    if(!cm.hd) return;
+    var prv = estPrev(cm.hd), pm = staPolsMesures(s), mes = [], krg = [], p;
+    for(p=0;p<5;p++){ mes[p] = prv ? null : staMesure(s,cm.hd,p); krg[p] = cm.gm[p] ? geoVal(cm.gm[p],p,s.x,s.y,s.lon,s.lat) : null; }
+    var q = 0, k = 0, m = "", c = "";
+    if(P>=0){
+      if(prv ? !pm[P] : mes[P]==null) return;                                       // station qui ne mesure pas ce polluant
+      if(krg[P]==null) return;
+      if(!prv){ q = classeG(P,mes[P]); m = fr0(mes[P]); }
+      c = "krigé "+fr0(krg[P]);
+    } else {
+      var une = false;
+      for(p=0;p<5;p++){
+        var vu = prv ? pm[p] : mes[p]!=null; if(!vu || krg[p]==null) continue; une = true;
+        if(!prv) q = Math.max(q,classeG(p,mes[p])); k = Math.max(k,classeG(p,krg[p]));
+      }
+      if(!une) return;
+      if(!prv) m = lib(q);
+      c = "krigé : "+lib(k);
+    }
+    out.push({type:"Feature",geometry:{type:"Point",coordinates:[s.lon,s.lat]},properties:{code:s.code,q:q,m:m,c:c}});
+  });
+  return out;
+}
+function staMaj(force){
+  if(!STA || !STA.on || !map.getSource("stations")) return;
+  var cle = [GEO.version,geoHour(),state.pol,state.g25,GEO.stations ? GEO.stations.length : 0].join("|");
+  if(!force && cle===STA.cle) return;
+  STA.cle = cle;
+  map.getSource("stations").setData({type:"FeatureCollection",features:staDonnees()});
+}
+function staActiver(on){
+  STA.on = on; staCouches();
+  map.setLayoutProperty("stations","visibility",on ? "visible" : "none");
+  map.setLayoutProperty("stations-lbl","visibility",on ? "visible" : "none");
+  if(on) staMaj(true); else STA.cle = "";
+  legPtsMaj(); majAdresse();
+}
+function staFiche(code,ll){
+  var s = GEO.stations && GEO.stations.filter(function(a){ return a.code===code; })[0]; if(!s) return false;
+  var hk = geoHour(), hd = hk && domHour(s.dom,hk); if(!hd) return false;
+  var prv = estPrev(hd), lignes = [], fic = [];
+  for(var p=0;p<5;p++){
+    var gm = geoModel(p,hk,s.dom), me = prv ? null : staMesure(s,hd,p), kr = gm ? geoVal(gm,p,s.x,s.y,s.lon,s.lat) : null, sa = (gm && me!=null) ? staSans(gm,s.code) : null;
+    if(me==null && kr==null) continue;
+    if(gm && gm.fict && gm.fict[s.code]) fic.push(POL[p][1]);
+    lignes.push("<tr><td>"+POL[p][1]+"</td><td>"+(me!=null ? sw(classeG(p,me))+fr0(me) : "—")+"</td><td>"+(kr!=null ? sw(classeG(p,kr))+fr0(kr) : "—")+"</td><td>"+(sa!=null ? fr0(sa) : "—")+"</td></tr>");
+  }
+  var impl = s.type ? s.type.split(" · ")[0].toLowerCase() : "";
+  var h = '<div class="pp"><h3>'+esc(s.nom)+'</h3><div class="src">Station de fond'+(impl && impl!=="fond" ? " "+esc(impl) : "")+(s.org ? " · "+esc(s.org) : "")+"<br>"+
+    (prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure" : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+"</div>"+
+    '<table class="sta"><tr><th></th><th>Mesuré</th><th>Krigé</th><th>Sans la station</th></tr>'+lignes.join("")+"</table>";
+  var det = ["<b>Krigé</b> : valeur de fond de la carte au point de la station, à l'heure affichée. Elle ne reproduit pas exactement la mesure : le variogramme comporte un effet de pépite (variabilité à très courte distance et erreur de mesure), qui lisse la carte.",
+    "<b>Sans la station</b> : valeur estimée par les autres stations, la station étant retirée du calcul ; c'est la validation croisée dont l'onglet Évaluation donne l'écart quadratique moyen, le biais et le taux de bonne classe.",
+    fic.length ? "Polluants non mesurés ici, estimés pour le krigeage : "+fic.join(", ")+"." : "",
+    "Effet routier non compris : les stations de fond sont à l'écart des grands axes."];
+  h += '<div class="maj">µg/m³ · '+(GEO.sim ? "Valeurs fictives de démonstration." : "Données temps réel, non validées.")+"</div>"+details(det)+"</div>";
+  ficheMontrer(ll,h,"360px");
+  return true;
+}
+document.getElementById("geoSta").addEventListener("change",function(){ staActiver(this.checked); });
+
+/* ================= Export d'une image de la vue (depuis le 5 décembre) =================
+   Image PNG de la partie visible de la carte (à droite du panneau sur grand écran), avec les filets de vent et les vignettes des
+   DROM s'ils sont affichés ; titre, date et heure, légende et sources sont dessinés dans l'image. Les cartes WebGL sont copiées
+   pendant leur propre rendu (le tampon d'image n'est pas conservé entre deux images). */
+function imgCopie(m){
+  return new Promise(function(res){
+    var fait = false;
+    m.once("render",function(){ if(fait) return; fait = true; var c = m.getCanvas(), k = document.createElement("canvas"); k.width = c.width; k.height = c.height; k.getContext("2d").drawImage(c,0,0); res(k); });
+    m.triggerRepaint();
+    setTimeout(function(){ if(!fait){ fait = true; res(null); } },4000);
+  });
+}
+function imgArrondi(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function imgDateLongue(hk){
+  var d = new Date(Date.UTC(+hk.slice(0,4),+hk.slice(5,7)-1,+hk.slice(8,10),12));
+  return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+", "+(+hk.slice(11,13))+" h";
+}
+function imgExporter(btn){
+  var hk = geoHour(); if(!hk || !GEO.stations) return;
+  var lbl = btn.textContent; btn.disabled = true; btn.textContent = "Préparation…";
+  var fin = function(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = lbl; btn.disabled = false; },2500); };
+  var cont = map.getContainer().getBoundingClientRect(), side = document.getElementById("side"), x0 = 0;
+  if(!MOBILE && side && !document.body.classList.contains("nopan")){ var rs = side.getBoundingClientRect(); if(rs.width>0 && rs.right<cont.right-300) x0 = Math.max(0,rs.right+6-cont.left); }
+  var ins = [];
+  var boite = document.getElementById("insets");
+  if(boite && boite.className!=="off" && boite.offsetParent) Object.keys(insets).forEach(function(k){ var m = insets[k]; if(m && m.__card && m.__card.offsetParent) ins.push(m); });
+  Promise.all([imgCopie(map)].concat(ins.map(imgCopie))).then(function(cs){
+    var mc = cs[0]; if(!mc) throw new Error("carte");
+    var S = mc.width/cont.width, W = Math.round((cont.width-x0)*S), Hm = mc.height;
+    var cv = document.createElement("canvas"), c = cv.getContext("2d"), ff = getComputedStyle(document.body).fontFamily || "sans-serif";
+    var src = ["Indice expérimental, non officiel","Mesures temps réel non validées : LCSQA / Geod'air","Prévision : Prev'air"].concat(VENT.cv && ventActif() ? ["Vent : Météo-France, AROME"] : [],["Fond : IGN"],REL.on ? ["Relief : IGN, RGE ALTI®"] : []);
+    c.font = Math.round(11.5*S)+"px "+ff;
+    var lignesSrc = [], cour = "";
+    src.forEach(function(t){ var essai = cour ? cour+" · "+t : t; if(cour && c.measureText(essai).width>W-28*S){ lignesSrc.push(cour); cour = t; } else cour = essai; });
+    if(cour) lignesSrc.push(cour);
+    var bande = Math.round((12+16*lignesSrc.length)*S), H = Hm+bande;
+    cv.width = W; cv.height = H;
+    c.fillStyle = "#0d1b24"; c.fillRect(0,0,W,H);
+    c.drawImage(mc,Math.round(x0*S),0,W,Hm,0,0,W,Hm);
+    if(VENT.cv && ventActif()) c.drawImage(VENT.cv,x0*VENT.dpr,0,(cont.width-x0)*VENT.dpr,cont.height*VENT.dpr,0,0,W,Hm);
+    ins.forEach(function(m,i){                                                      // vignettes des DROM, à leur place
+      var k = cs[i+1]; if(!k) return;
+      var r = m.__card.getBoundingClientRect(), rm = m.getContainer().getBoundingClientRect();
+      var cx = (r.left-cont.left-x0)*S, cy = (r.top-cont.top)*S, cw = r.width*S, ch = r.height*S;
+      if(cx<0 || cx+cw>W) return;
+      c.save(); imgArrondi(c,cx,cy,cw,ch,8*S); c.fillStyle = "rgba(10,22,30,0.92)"; c.fill(); c.clip();
+      c.drawImage(k,(rm.left-cont.left-x0)*S,(rm.top-cont.top)*S,rm.width*S,rm.height*S);
+      var nm = m.__card.querySelector(".nm"); c.fillStyle = "#e8f1f4"; c.font = "500 "+Math.round(12*S)+"px "+ff; c.textAlign = "center"; c.textBaseline = "alphabetic";
+      if(nm) c.fillText(nm.textContent,cx+cw/2,cy+ch-6*S);
+      c.restore();
+    });
+    // Cartouche : titre, date et heure, légende
+    var P = state.pol==="idx" ? -1 : +state.pol, g = P>=0 ? grilleIATMO()[P] : null, frn = function(v){ return v.toLocaleString("fr-FR"); };
+    var seuil = function(k){ return k===1 ? "≤ "+frn(g[0]) : k===6 ? "> "+frn(g[4]) : frn(g[k-2])+" – "+frn(g[k-1]); };
+    var prv = estPrev(hk), quand = imgDateLongue(hk)+" (heure de Paris)", nature = prv ? (GEO.prevDemain ? "prévision expérimentale" : "prévision") : "mesures temps réel krigées";
+    var titre2 = P>=0 ? POL[P][1]+" — concentration horaire" : "Indice de qualité de l'air, horaire";
+    var pad = 14*S, lh = 19*S, bw = Math.min(W-2*pad, 330*S), lignes = 6 + (STA.on ? 1 : 0), bh = pad+24*S+lh*3+8*S+lignes*lh+(g ? lh : 0)+pad;
+    c.save(); imgArrondi(c,pad,pad,bw,bh,10*S); c.fillStyle = "rgba(8,20,28,0.86)"; c.fill(); c.lineWidth = Math.max(1,S); c.strokeStyle = "rgba(80,240,230,0.55)"; c.stroke(); c.restore();
+    var x = pad*2, y = pad+pad+18*S;
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.font = "700 "+Math.round(22*S)+"px "+ff; c.fillStyle = "#50f0e6"; c.fillText("IA",x,y); var wia = c.measureText("IA").width; c.fillStyle = "#ffffff"; c.fillText("TMO",x+wia,y);
+    c.font = "600 "+Math.round(14*S)+"px "+ff; c.fillStyle = "#ffffff"; y += lh+4*S; c.fillText(titre2,x,y);
+    c.font = Math.round(12.5*S)+"px "+ff; c.fillStyle = "#c9d6dc"; y += lh; c.fillText(quand,x,y,bw-2*pad); y += lh; c.fillText(nature.charAt(0).toUpperCase()+nature.slice(1),x,y,bw-2*pad);
+    y += 8*S;
+    if(g){ y += lh; c.fillStyle = "#c9d6dc"; c.font = Math.round(12*S)+"px "+ff; c.fillText("µg/m³ · grille européenne de l'AEE de "+(state.g25 ? "2025" : "2020"),x,y); }
+    Object.keys(CLASSES).forEach(function(kk){
+      y += lh; var k = +kk;
+      c.fillStyle = CLASSES[k].col; imgArrondi(c,x,y-12*S,22*S,13*S,3*S); c.fill();
+      c.fillStyle = "#ffffff"; c.font = Math.round(13*S)+"px "+ff; c.fillText(CLASSES[k].lib,x+30*S,y);
+      if(g){ c.fillStyle = "#c9d6dc"; c.textAlign = "right"; c.fillText(seuil(k),pad+bw-pad,y); c.textAlign = "left"; }
+    });
+    if(STA.on){ y += lh; c.beginPath(); c.arc(x+11*S,y-5.5*S,5.5*S,0,2*Math.PI); c.fillStyle = "#c9d6dc"; c.fill(); c.lineWidth = 1.5*S; c.strokeStyle = "#ffffff"; c.stroke();
+      c.fillStyle = "#ffffff"; c.font = Math.round(12.5*S)+"px "+ff; c.fillText("Station de fond : mesure, puis valeur krigée",x+30*S,y,bw-2*pad-30*S); }
+    // Bande des sources
+    c.fillStyle = "#0a161e"; c.fillRect(0,Hm,W,bande);
+    c.fillStyle = "#b5c4cb"; c.font = Math.round(11.5*S)+"px "+ff; c.textBaseline = "middle"; c.textAlign = "left";
+    lignesSrc.forEach(function(t,i){ c.fillText(t,pad,Hm+(14+16*i)*S,W-2*pad); });
+    return new Promise(function(res,rej){ cv.toBlob(function(b){ b ? res(b) : rej(new Error("image")); },"image/png"); });
+  }).then(function(b){
+    var nom = "IATMO_"+hk.slice(0,10).replace(/\//g,"-")+"_"+hk.slice(11,13)+"h_"+(state.pol==="idx" ? "indice" : POL[+state.pol][1].replace(/[₀-₉]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-8272); }).replace(/[^A-Za-z0-9]/g,""))+".png";
+    var a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },10000);
+    fin("Image enregistrée ✓");
+  }).catch(function(e){ if(window.console) console.warn("export :",e); fin("Export impossible"); });
+}
+document.getElementById("imgExport").addEventListener("click",function(){ imgExporter(this); });
 document.getElementById("iaToggle").addEventListener("change",function(){
   state.ia = this.checked;
   map.setPaintProperty("commune-fill","fill-opacity",communeOpacity());
@@ -5291,10 +5608,14 @@ function legPtsMaj(){
   var vu = map.getZoom()>=IA_ZOOM-0.4 && map.getLayoutProperty("comptages","visibility")!=="none" && TRAF.pts.length>0, nb = 0, np = 0;
   if(vu){ var b = map.getBounds(); TRAF.pts.forEach(function(q){ if(b.contains([q.lon,q.lat])){ if(q.paris) np++; else nb++; } }); }
   var h = (nb||np) ? "<li class='leg-t'>Points de comptage du trafic (pas de mesure de l'air)</li>" : "";
+  var st = STA.on && geoOn();
+  if(st) h = "<li class='leg-t'>Stations de fond</li><li><span class='pt' style='background:#c9d6dc;border:1.5px solid #fff'></span>Couleur : classe mesurée ; étiquette (zoom 8 et plus) : mesure, puis valeur krigée</li>"+
+    (state.pol==="idx" ? "<li class='leg-n'>En mode Indice, chaque station est comparée sur les seuls polluants qu'elle mesure : choisissez un polluant pour comparer directement à la carte.</li>" : "")+h;
   if(nb) h += "<li><span class='pt' style='background:#ffffff'></span>Bison Futé, réseau national</li>";
   if(np) h += "<li><span class='pt' style='background:#ffd166'></span>Capteurs de la Ville de Paris</li>";
   el.innerHTML = h; el.className = "legend"+(h ? " on" : "");
   if(em){ var mt = (nb||np) ? "Trafic :"+(np ? "<span><i style='background:#ffd166'></i>Ville de Paris</span>" : "")+(nb ? "<span><i style='background:#fff'></i>Bison Futé</span>" : "") : "";
+    if(st) mt = "<span><i style='background:#c9d6dc;box-shadow:0 0 0 1.5px #fff'></i>Stations : mesure, puis krigé</span>"+(mt ? " · "+mt : "");
     em.innerHTML = mt; em.className = "panel"+(mt ? " on" : ""); }
 }
 map.on("moveend",legPtsMaj);
@@ -5410,8 +5731,8 @@ var BOT_FAQ = [
   r:"Toutes les heures sont en heure de Paris. Les fichiers du LCSQA datent les mesures de métropole en temps universel ; la carte les convertit à la lecture, ce qui aligne aussi les DROM. Outre-mer, la fiche au clic donne en plus l'heure locale (« 13 h à Paris, 8 h heure locale »)."},
  {q:"Comment changer d'heure ?",k:"changer heure curseur choisir autre precedente suivante glisser regler",v:["Comment lancer l'animation horaire ?", "Que veut dire « prév. » ?"],re:/\bcurseur\b/,s:"5.9",
   r:"Faites glisser le curseur d'heure (sur smartphone, dans la barre au-dessus de la légende) : de 0 h à la dernière heure mesurée, puis les heures prévues jusqu'à 23 h, signalées par « prév. ». Le bouton ▶ les fait défiler."},
- {q:"Les stations sont-elles affichées sur la carte ?",k:"afficher voir stations points position emplacement valeur mesuree localiser montrer",re:/\b(ou sont|ou se trouvent|emplacement|localisation|position)\b.{0,20}\b(stations?|capteurs?)\b/,s:"5.1",
-  r:"Non : la carte montre le champ krigé, pas les stations ni leurs mesures. Au clic, le volet « Détails du calcul » de la fiche nomme la station de fond la plus proche, son type et sa distance. Les mesures station par station sont publiées sur Geod'air (geodair.fr) et sur les sites des AASQA. Les points blancs et jaune orangé visibles avec les axes routiers sont des points de comptage du trafic, pas des stations de qualité de l'air."},
+ {q:"Les stations sont-elles affichées sur la carte ?",k:"afficher voir stations points pastilles position emplacement valeur mesuree krigee localiser montrer comparer",re:/\b(ou sont|ou se trouvent|emplacement|localisation|position)\b.{0,20}\b(stations?|capteurs?)\b|\b(afficher|voir|montrer)\b.{0,25}\bstations?\b|\bvaleurs? mesurees?\b|\bmesur\w*.{0,25}\bkrige\w*/,s:"Principe d'affichage",
+  r:"Oui, en option : cochez « Stations de fond », sous les filets de vent. Chaque station de fond qui alimente le krigeage apparaît en pastille de la couleur de la classe mesurée ; à partir du zoom 8, son étiquette donne la mesure, puis la valeur krigée au même point. Un clic ouvre sa fiche : pour chaque polluant, la mesure, la valeur krigée et l'estimation sans la station (validation croisée). La carte ne passe pas exactement par les mesures : l'effet de pépite du variogramme la lisse. Pour comparer directement aux couleurs de la carte, choisissez un polluant plutôt que l'indice. Les points blancs et jaune orangé visibles avec les axes routiers sont des points de comptage du trafic, pas des stations de qualité de l'air."},
  {q:"Que donne un clic sur la carte ?",k:"clic cliquer fiche valeur point detail info information toucher lieu popup",s:"Principe d'affichage",re:/\b(cliqu\w*|clic|touche\w*)\b.{0,25}\b(sur )?(la )?carte\b/,
   r:"Une fiche s'ouvre : l'indice IATMO à l'heure affichée et le polluant déterminant, les concentrations au point avec leur incertitude (± σ) et, aux heures mesurées, la probabilité que la classe affichée soit la bonne, puis la courbe de la journée en ce point et les heures les plus favorables d'ici minuit. Le volet replié « Détails du calcul » donne la méthode, la station de fond la plus proche et l'incertitude."},
  {q:"Que signifie l'incertitude ?",k:"incertitude ecart-type sigma probabilite classe estomper marge point certaine",re:/\bestomp\w*|\bprobabilite\b.{0,25}\bclasse\b|\bclasse\b.{0,20}\bincertaine\b|\bincertitude\b.{0,40}\b(forte|grande|elevee|campagne|rural\w*|loin|calcul\w*)\b/,s:"5.6",
@@ -5618,9 +5939,9 @@ var BOT_FAQ = [
  {q:"Utilises-tu ChatGPT ?",k:"chatgpt gpt ia generative llm",soc:true,s:"",seul:true,
   re:/\bchatgpt\b|\bgpt\b|\bia generative\b|\bintelligence artificielle generative\b|\bllm\b/,
   r:"Non : je n'utilise aucune IA générative ni aucun service extérieur. Je cherche vos mots dans les questions fréquentes et dans la méthodologie, directement dans votre navigateur ; rien de ce que vous tapez ne le quitte."},
- {q:"Peut-on exporter ou imprimer la carte ?",k:"imprimer exporter capture image enregistrer carte",nre:/\bmethodologie\b|\bnote\b/,s:"Principe d'affichage",
-  re:/\b(imprimer|impression|capture|exporter la carte|telecharger la carte|enregistrer la carte|image de la carte|sauvegarder la carte)\b/,
-  r:"La carte elle-même ne s'exporte pas : faites une capture d'écran, ou copiez le lien de la vue (« Copier le lien de cette vue »), qui rouvre le même lieu, le même zoom, l'onglet, le polluant et l'heure. L'onglet Évaluation, lui, s'exporte en PDF ou en classeur Excel."},
+ {q:"Peut-on exporter ou imprimer la carte ?",k:"imprimer exporter capture image png enregistrer carte presentation diapositive",nre:/\bmethodologie\b|\bnote\b/,s:"Principe d'affichage",
+  re:/\b(imprimer|impression|capture|exporter|export de la carte|telecharger la carte|enregistrer la carte|image de la carte|sauvegarder la carte|png|diapositive)\b|\bimage\b.{0,30}\bpresentation\b/,
+  r:"Oui : le bouton « Exporter une image », sous « Copier le lien de cette vue », enregistre une image PNG de la carte affichée, avec le titre, le polluant, la date et l'heure, la légende et les sources, prête à mettre dans une présentation ou à imprimer ; les filets de vent, les stations et les vignettes des DROM y figurent s'ils sont affichés. Le lien de la vue rouvre, lui, le même lieu, le même zoom, le polluant, l'heure et les options. L'onglet Évaluation s'exporte en PDF ou en classeur Excel."},
  {q:"Quelle est la dernière heure mesurée ?",k:"derniere heure mesuree manquantes retard decalage",s:"2.2",
   re:/\bderniere heure\b|\bheures? manquantes?\b|\bpas a jour\b|\bheures? de retard\b|\bmesures? en retard\b/,
   r:"Elle est indiquée dans la pastille du haut du panneau et sous la légende. Les mesures arrivent avec une à deux heures de décalage : le LCSQA publie ses fichiers chaque heure, la tâche GitHub les copie toutes les 10 minutes, et certaines AASQA publient plus tard (délai par AASQA dans l'onglet Évaluation). Les heures suivantes, jusqu'à 23 h, sont prévues (« prév. »)."},
@@ -5765,8 +6086,10 @@ var BOT_FAQ = [
   r:"Le bouton en forme de cible, à droite de la recherche, demande votre position au navigateur (avec votre accord), centre la carte dessus et ouvre la fiche du point, avec la courbe de la journée. La position ne quitte pas la page : rien n'est envoyé ni enregistré."},
  {q:"Que sont les traits blancs qui bougent sur la carte ?",k:"traits blancs filets vent particules lignes bougent animation fleches direction",s:"Principe d'affichage",re:/\b(traits?|filets?|lignes?|particules?)\b.{0,30}\b(blancs?|bougent|bouger|mouvement|vent)\b|\bfilets? de vent\b/,
   r:"Ce sont des <b>filets de vent</b> : le vent à 10 m prévu par AROME (Météo-France) à l'heure affichée, et pendant l'animation, interpolé d'une heure à l'autre. Plus le trait est clair, plus le vent est fort. Ils montrent le vent, pas le déplacement de la pollution : la carte reste un krigeage des mesures heure par heure. La case « Filets de vent AROME », sous la pastille des mesures du panneau, les masque."},
+ {q:"Peut-on voir le relief, les vallées ?",k:"relief 3d altitude altitudes terrain topographie voir relief",s:"Principe d'affichage",re:/\b(voir|afficher|montrer|visualiser|carte en)\b.{0,30}\b(relief|montagnes?|vallees?|altitudes?|topographie)\b|\brelief 3 ?d\b|\brelief du terrain\b/,
+  r:"Oui : cochez « Relief 3D » dans les <b>Options</b>. La carte s'incline et se pose sur le relief de l'IGN (RGE ALTI®), exagéré 1,5 fois : on voit les vallées encaissées, comme celles de l'Arve ou de Grenoble, où les polluants s'accumulent l'hiver par inversion de température. Le calcul ne change pas : le krigeage ne tient pas compte de l'altitude. Clic droit ou Ctrl + glisser (deux doigts sur smartphone) pour tourner."},
  {q:"Comment voir la carte en 3D ?",k:"3d relief batiments immeubles inclinaison incliner perspective rotation tourner vue oblique",s:"Principe d'affichage",re:/\b3 ?d\b|\ben relief\b|\bincline\w*|\bperspective\b|\bbatiments?\b.{0,20}\b(relief|hauteur|volume)\b/,
-  r:"Cochez « Vue 3D au niveau quartier » dans les <b>Options</b>. À partir du zoom 12, la carte s'incline et, en zoomant encore, les bâtiments de l'IGN apparaissent en relief, en gris : les couleurs restent au sol, car le calcul n'a pas de précision au bâtiment. Clic droit ou Ctrl + glisser (deux doigts sur smartphone) pour tourner ; la boussole remet la carte à plat. En dézoomant, la carte revient à plat."}
+  r:"Cochez « Vue 3D au niveau quartier » dans les <b>Options</b>. À partir du zoom 12, la carte s'incline et, en zoomant encore, les bâtiments de l'IGN apparaissent en relief, en gris : les couleurs restent au sol, car le calcul n'a pas de précision au bâtiment. Clic droit ou Ctrl + glisser (deux doigts sur smartphone) pour tourner ; la boussole remet la carte à plat. En dézoomant, la carte revient à plat. Pour le relief du terrain, cochez plutôt « Relief 3D »."}
 ];
 
 /* ================= Assistant IATMO (en bas à droite) =================
