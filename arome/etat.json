@@ -1,0 +1,113 @@
+{
+ "maj": "2026-12-05T20:51:06+01:00",
+ "calculs": [
+  "2026-12-04T18:00:00Z",
+  "2026-12-04T21:00:00Z",
+  "2026-12-05T00:00:00Z",
+  "2026-12-05T03:00:00Z",
+  "2026-12-05T06:00:00Z",
+  "2026-12-05T09:00:00Z",
+  "2026-12-05T12:00:00Z",
+  "2026-12-05T15:00:00Z"
+ ],
+ "heures_remplies": 24,
+ "heures_remplies_par_boite": {
+  "2026-12-05|GUADELOUPE": 24,
+  "2026-12-05|GUYANE": 24,
+  "2026-12-05|MARTINIQUE": 24,
+  "2026-12-05|MAYOTTE": 24,
+  "2026-12-05|METRO": 24,
+  "2026-12-05|REUNION": 24,
+  "2026-12-06|GUADELOUPE": 24,
+  "2026-12-06|GUYANE": 24,
+  "2026-12-06|MARTINIQUE": 24,
+  "2026-12-06|MAYOTTE": 24,
+  "2026-12-06|METRO": 24,
+  "2026-12-06|REUNION": 24
+ },
+ "extraits_ce_passage": [],
+ "echecs": [],
+ "rangs": {
+  "METRO": {
+   "SP1": {
+    "10u": 2,
+    "10v": 3,
+    "2t": 0,
+    "2r": 1
+   },
+   "SP2": {
+    "tirf": 7,
+    "tsnowp": 8
+   }
+  },
+  "ANTIL": {
+   "SP1": {
+    "10u": 4,
+    "10v": 5,
+    "2t": 8,
+    "2r": 9
+   },
+   "SP2": {
+    "tirf": 9
+   }
+  },
+  "GUYANE": {
+   "SP1": {
+    "10u": 4,
+    "10v": 5,
+    "2t": 8,
+    "2r": 9
+   },
+   "SP2": {
+    "tirf": 9
+   }
+  },
+  "INDIEN": {
+   "SP1": {
+    "10u": 4,
+    "10v": 5,
+    "2t": 8,
+    "2r": 9
+   },
+   "SP2": {
+    "tirf": 9
+   }
+  }
+ },
+ "noms_vus_si_champ_absent": {},
+ "Paris_heure_courante": {
+  "vitesse": 1.6,
+  "direction": 51,
+  "pluie": 0.0,
+  "temperature": 5.0,
+  "humidite": 83
+ },
+ "Lyon_heure_courante": {
+  "vitesse": 2.5,
+  "direction": 0,
+  "pluie": 0.0,
+  "temperature": 3.5,
+  "humidite": 85
+ },
+ "Fort-de-France_12h_locale": {
+  "vitesse": 4.53,
+  "direction": 84,
+  "pluie": 0.0,
+  "temperature": 27.0,
+  "humidite": 72
+ },
+ "Saint-Denis_12h_locale": {
+  "vitesse": 6.01,
+  "direction": 73,
+  "pluie": 0.1,
+  "temperature": 26.5,
+  "humidite": 77
+ },
+ "Cayenne_12h_locale": {
+  "vitesse": 6.5,
+  "direction": 67,
+  "pluie": 0.6,
+  "temperature": 28.0,
+  "humidite": 85
+ }
+}
