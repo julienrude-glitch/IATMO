@@ -2709,7 +2709,7 @@ function ventTaille(){
     map.getCanvas().insertAdjacentElement("afterend",VENT.cv);                    // sous les repères et les fiches, ajoutés ensuite au même conteneur
     VENT.ctx = VENT.cv.getContext("2d");
   }
-  var el = map.getCanvas(), W = el.clientWidth, H = el.clientHeight, d = Math.min(1.5,window.devicePixelRatio||1);
+  var el = map.getCanvas(), W = el.clientWidth, H = el.clientHeight, d = Math.min(1.25,window.devicePixelRatio||1);   // 1,5 jusqu'au 6/12 : un tiers de pixels en moins à effacer à chaque image
   VENT.W = W; VENT.H = H; VENT.dpr = d;
   VENT.cv.width = Math.round(W*d); VENT.cv.height = Math.round(H*d); VENT.cv.style.width = W+"px"; VENT.cv.style.height = H+"px";
   VENT.n = Math.round(Math.min(MOBILE ? 700 : 2200,W*H/(MOBILE ? 420 : 620)));
@@ -2728,14 +2728,15 @@ function ventBoucle(ts){
   VENT.raf = 0;
   if(!ventActif()){ ventEffacer(); return; }
   VENT.raf = requestAnimationFrame(ventBoucle);
-  var now = ts || performance.now(); if(VENT.last && now-VENT.last<(ANIM.prep ? 66 : MOBILE ? 40 : 30)) return;   // calcul de l'animation en cours : moitié moins d'images
+  var pas = ANIM.prep ? 66 : 40;                                                   // 25 images par seconde (33 jusqu'au 6/12) ; calcul de l'animation en cours : moitié moins
+  var now = ts || performance.now(); if(VENT.last && now-VENT.last<pas) return;
   var dt = VENT.last ? Math.min(0.1,(now-VENT.last)/1000) : 0.03; VENT.last = now;
   if(VENT.bouge) return;
   var T = ventTemps(), ctx = VENT.ctx, d = VENT.dpr; if(!T){ ventEffacer(); return; }
   var z = map.getZoom(), plat = !map.getBearing() && !map.getPitch(), ws = 512*Math.pow(2,z), c = map.getCenter();
   var cx = (c.lng+180)/360*ws, cy = (0.5-Math.log(Math.tan(Math.PI/4+c.lat*Math.PI/360))/(2*Math.PI))*ws, W2 = VENT.W/2, H2 = VENT.H/2;
   var K = Math.max(6,Math.min(12,5+0.45*z))*dt, P = VENT.P, f = T.f, segs = [[],[],[]];
-  ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = "rgba(0,0,0,0.9)"; ctx.fillRect(0,0,VENT.cv.width,VENT.cv.height);   // traînées qui s'effacent
+  ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = "rgba(0,0,0,"+Math.pow(0.9,dt/0.03).toFixed(3)+")"; ctx.fillRect(0,0,VENT.cv.width,VENT.cv.height);   // traînées qui s'effacent, à la même vitesse quel que soit le nombre d'images
   ctx.globalCompositeOperation = "source-over";
   for(var k=0;k<VENT.n;k++){
     var o = 4*k, x = P[o], y = P[o+1];
@@ -3030,6 +3031,17 @@ function insetCalc(m,d,hk){
   return r;
 }
 function insetGarder(m,key,r){ var c = m.__cache || (m.__cache = {}), k = Object.keys(c); if(k.length>60) delete c[k[0]]; c[key] = r; }
+/* Les vignettes ne reçoivent un réglage que s'il change : MapLibre redessine une carte à chaque setPaintProperty, même pour une
+   valeur identique, et chaque vignette relance la mise à jour de toutes quand elle a fini de se dessiner. Jusqu'au 6 décembre, cette
+   boucle redessinait les cinq vignettes en continu (environ 30 images par seconde chacune), d'où une charge permanente du processeur. */
+function insetProp(m,quoi,couche,prop,val){
+  var k = quoi+"|"+couche+"|"+prop; m.__props = m.__props || {};
+  if(m.__props[k]===val) return;
+  m.__props[k] = val;
+  if(quoi==="p") m.setPaintProperty(couche,prop,val); else m.setLayoutProperty(couche,prop,val);
+}
+var INS_T = 0;
+function insetsPlusTard(){ if(!INS_T) INS_T = setTimeout(function(){ INS_T = 0; if(geoOn() && !ANIM.lecture) updateGeoInsets(); },50); }   // une seule mise à jour pour plusieurs vignettes au repos
 function updateGeoInsets(){
   DROM.forEach(function(d){
     var m = insets[d[0]]; if(!m) return;
@@ -3037,12 +3049,12 @@ function updateGeoInsets(){
       m.addSource("geo",{type:"image",url:VIDE,coordinates:[[0,0.001],[0.001,0.001],[0.001,0],[0,0]]});
       m.addLayer({id:"geo",type:"raster",source:"geo",layout:{visibility:"none"},paint:{"raster-opacity":0.78,"raster-fade-duration":0,"raster-resampling":"linear"}},"commune-line");
       m.__canvas = document.createElement("canvas");
-      m.on("idle",function(){ if(geoOn() && !ANIM.lecture) updateGeoInsets(); });     // pendant la lecture, c'est le passage d'heure qui les met à jour
+      m.on("idle",insetsPlusTard);                                                     // pendant la lecture, c'est le passage d'heure qui les met à jour
     }
     var on = geoOn() && state.mode!=="loading" && GEO.stations;
-    m.setPaintProperty("commune-fill","fill-opacity",on ? 0 : 0.72);
+    insetProp(m,"p","commune-fill","fill-opacity",on ? 0 : 0.72);
     var note = m.__card.querySelector(".nodata");
-    if(!on){ m.setLayoutProperty("geo","visibility","none"); m.__geoKey = ""; return; }
+    if(!on){ insetProp(m,"l","geo","visibility","none"); m.__geoKey = ""; return; }
     var hk = geoHour(), pieces = masqueDe(m);
     if(!m.__pieces || m.__pieces.length!==pieces.length) m.__pieces = pieces;
     var key = insetCle(m,hk);
@@ -3050,9 +3062,9 @@ function updateGeoInsets(){
     var r = m.__cache && m.__cache[key];
     if(!r){ r = insetCalc(m,d,hk); insetGarder(m,key,r); }
     note.textContent = r.prev ? "Pas de prévision outre-mer" : "Aucune mesure de fond disponible"; note.style.display = r.any ? "none" : "flex";
-    if(!r.url){ m.setLayoutProperty("geo","visibility","none"); if(!m.__pieces.length) m.__geoKey = ""; return; }
+    if(!r.url){ insetProp(m,"l","geo","visibility","none"); if(!m.__pieces.length) m.__geoKey = ""; return; }
     m.getSource("geo").updateImage({url:r.url,coordinates:r.coords});
-    m.setLayoutProperty("geo","visibility","visible");
+    insetProp(m,"l","geo","visibility","visible");
   });
 }
 function insetsAvance(i){                                                        // calcul d'avance d'une vignette de l'heure i (au plus une par appel)
