@@ -1,0 +1,67 @@
+# Quel Air : environnement des stations de fond d'après l'IGN (bâti et voirie de la BD TOPO, vignettes d'orthophotographie).
+# Tâche ponctuelle, lancée à la main : onglet Actions, « Stations de fond – environnement IGN », bouton « Run workflow ».
+# Elle lit la table des stations sur la branche « donnees », calcule avec stations_fond_ign.py (et morpho_stations.py, inchangé)
+# de la branche principale, et publie le résultat sur une branche à part, « analyses », que la tâche de copie ne touche pas :
+#   stations_fond/morpho_fond.json et stations_fond/vignettes/<code>.jpg.
+# Durée attendue : 20 à 40 minutes pour environ 350 stations ; si le budget est dépassé, relancer : le calcul reprend.
+# À enregistrer dans le dépôt sous le nom .github/workflows/stations_fond_ign.yml
+name: Stations de fond – environnement IGN
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stations-fond-ign
+  cancel-in-progress: false
+
+jobs:
+  ign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Scripts de la branche principale
+        uses: actions/checkout@v4
+
+      - name: Python, numpy et Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: python -m pip install -q numpy pillow
+
+      - name: Table des stations (branche donnees) et reprise de la branche analyses
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 60 -o /tmp/stations.csv "https://raw.githubusercontent.com/${REPO}/donnees/archive/lcsqa/stations.csv"
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" analyses >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch analyses "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/analyses
+          else
+            mkdir -p /tmp/analyses && cd /tmp/analyses && git init -q && git checkout -q --orphan analyses
+          fi
+
+      - name: Bâti, voirie et vignettes (IGN)
+        run: IGN_BUDGET=4800 python stations_fond_ign.py /tmp/analyses/stations_fond /tmp/stations.csv stations_ref.json
+
+      - name: Publier sur la branche analyses
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/analyses
+          [ -d stations_fond ] || { echo "Aucun résultat à publier"; exit 0; }
+          printf '%s\n' "Résultats de la tâche .github/workflows/stations_fond_ign.yml (Quel Air), lancée à la main." \
+            "stations_fond/morpho_fond.json : bâti et voirie autour des stations de fond (IGN – BD TOPO, Licence Ouverte)." \
+            "stations_fond/vignettes/ : orthophotographies IGN (Licence Ouverte) centrées sur chaque station de fond." > LISEZMOI.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Environnement IGN des stations de fond" || { echo "Rien de nouveau"; exit 0; }
+          git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/analyses
