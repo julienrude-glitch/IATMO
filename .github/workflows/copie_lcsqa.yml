@@ -902,13 +902,13 @@ jobs:
       - name: Prévisions Prev'air aux stations (archive, une fois par jour après 9 h)
         id: prevair
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 8
         shell: bash
         run: |
           set -euo pipefail
           python3 -c "import h5py" 2>/dev/null || python3 -m pip install -q --user --break-system-packages h5py >/dev/null 2>&1 || python3 -m pip install -q --user h5py >/dev/null
           python3 - <<'PY'
-          # Prévisions Prev'air (Ineris, data.gouv.fr, NetCDF 4) du jour et du lendemain, émises le jour même : maximum horaire (O3, NO2) ou
+          # Prévisions Prev'air (Ineris, data.gouv.fr, NetCDF 4) du jour (j0) à J+3 (j3), émises le jour même : maximum horaire (O3, NO2) ou
           # moyenne (PM10, PM2,5), lues aux stations (stations_ref.json), pour comparer la prévision d'IATMO à celle de Prev'air sur l'historique.
           # Fichier prevair/AAAA-MM-JJ.json.gz : {"emis", "fichiers", "valeurs": {station: {"O3_max_j0": …}}} ; 400 jours gardés.
           import json, os, re, io, gzip, glob, datetime as dt, urllib.request
@@ -925,7 +925,7 @@ jobs:
               m = motif.search(r.get("title") or "") or motif.search(r.get("url") or "")
               if not m or f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:]}" != J: continue
               pol, stat, ech = m[4].upper(), m[2].lower(), int(m[3])
-              if ech <= 1 and stat == ("max" if pol in ("O3", "NO2") else "moy"): choix[(pol, stat, ech)] = r["url"]
+              if ech <= 3 and stat == ("max" if pol in ("O3", "NO2") else "moy"): choix[(pol, stat, ech)] = r["url"]
           if not choix: print("Prev'air : aucune prévision émise aujourd'hui pour l'instant"); raise SystemExit(0)
           ref = json.loads(lire("https://raw.githubusercontent.com/" + os.environ.get("REPO", "") + "/main/stations_ref.json", 30))
           co = {c: ((r["lon"], r["lat"]) if isinstance(r, dict) else (r[0], r[1])) for c, r in ref.items()}
@@ -1036,7 +1036,7 @@ jobs:
             "- trafic/ : débits et vitesses Bison Futé sur le réseau national non concédé (data.gouv.fr) : fichiers bruts du moment, dernier état par point, points.json pour IATMO, archive horaire de 60 jours ; paris.json : débits horaires des capteurs permanents de la Ville de Paris (opendata.paris.fr, ODbL), profil type par jour de la semaine et par heure (médiane des 4 derniers jours de ce type publiés, hors jours fériés et vacances scolaires de la zone C), tiré de l'archive quotidienne paris_jours/ (56 jours) ;" \
             "- arome/ : vent à 10 m, pluie, température et humidité à 2 m AROME (Météo-France) heure par heure, aujourd'hui et demain : métropole sur une grille de 0,1° (AAAA-MM-JJ.bin et ta-AAAA-MM-JJ.bin, 30 jours gardés), DROM en AROME Outre-Mer (om-AAAA-MM-JJ.bin, om-ta-AAAA-MM-JJ.bin) ; jours du 21/10 au 21/11/2026 restaurés aux seules stations trafic (Open-Meteo) ;" \
             "- arome/previsions/ : prévisions AROME telles qu'émises à 8 h, 12 h et 16 h, aux stations, pour les heures restantes du jour (60 jours) ;" \
-            "- prevair/ : prévisions Prev'air (Ineris) du jour et du lendemain lues aux stations, une fois par jour (400 jours) ;" \
+            "- prevair/ : prévisions Prev'air (Ineris) du jour, du lendemain et des deux jours suivants (j0 à j3, selon ce que publie l'Ineris) lues aux stations, une fois par jour (400 jours) ;" \
             "- prevision/ : prévision d'IATMO jusqu'à minuit aux stations de fond de métropole (derniere.json, lu par la carte ; archive/ : prévisions telles qu'émises, une par heure, 60 jours ; modeles.npz : copie des modèles de la branche principale) ;" \
             "- archive/lcsqa/ : mesures horaires du LCSQA par station (NO, NO2, NOx, O3, PM10, PM2,5, SO2), un fichier compressé par jour sur 180 jours, et table des stations ;" \
             "- suivi/ : journal des passages (3 jours), première apparition de chaque heure du LCSQA (30 jours) et performances quotidiennes du krigeage (90 jours), progression du calage (calage_jours.json, 400 jours), lus par l'onglet Évaluation ;" \
