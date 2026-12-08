@@ -790,6 +790,7 @@ a ∈ [0 ; 1], c ∈ [0 ; 1,5] : grille ; D : moindres carrés ; modèle proport
 <ul>
 <li>Stations d'implantation urbaine, périurbaine ou rurale (régionale, nationale, près des villes) et d'influence « fond ». Les stations sous influence du trafic ou industrielle sont écartées, y compris les quelques stations rurales sous influence industrielle. Sur l'export du 16 novembre pour le NO₂ : 235 stations de fond retenues sur 349, dont 191 avec une mesure valide en métropole à 10 h.</li>
 <li><b>Valeurs atypiques écartées (test des voisins).</b> À chaque heure, avant tout calcul, chaque mesure de fond est comparée à celles des stations de fond voisines du même polluant : les 20 plus proches au plus, à moins de 150 km et sur le même territoire, dont au moins 3 avec une valeur à cette heure. Elle est écartée quand elle dépasse leur médiane de plus de 100 µg/m³ (NO₂, PM₂,₅, SO₂) ou 150 µg/m³ (O₃, PM₁₀) <i>et</i> que le rapport (valeur + 5) / (médiane + 5) dépasse 4 (NO₂), 3 (O₃) ou 5 (particules, SO₂). Avec moins de 3 voisines, seul un plafond de vraisemblance s'applique (400 µg/m³ pour le NO₂, 360 pour l'O₃, 1 000 pour les PM₁₀ et le SO₂, 600 pour les PM₂,₅). Le double critère, absolu et relatif, laisse passer les stations d'altitude, où l'ozone reste élevé la nuit quand il chute dans les vallées, et les épisodes régionaux, où les voisines montent aussi. Seuils calés sur l'archive temps réel du 21 octobre au 8 décembre 2026 : 40 valeurs écartées sur 914 000, dont les PM₁₀ de Bastia Montesoro (2 748 µg/m³ le 27 novembre à 7 h, contre 10 µg/m³ chez ses voisines) et l'ozone de Robert Bourg en Martinique (318 µg/m³ le 11 novembre) ; aucune valeur de NO₂. Vérifiés ensuite sur 2023-2025 : aucune valeur d'ozone écartée en trois ans, au plus 0,005 % des valeurs horaires pour les autres polluants. Le test ne dit pas que la mesure est fausse : un feu, un chantier ou un panache industriel peut l'expliquer ; elle n'est simplement pas représentative du fond. Retirée du krigeage, de la population exposée et de la courbe de la station, elle reste dans la fiche de la station, signalée, avec la médiane des voisines ; la ligne d'état sous l'heure la mentionne et l'onglet Évaluation liste celles du jour. Le même test s'applique à la veille et à l'avant-veille de la fiche, ainsi qu'aux valeurs prévues aux stations. Un test sur la seule série de chaque station (algorithme Local Outlier Factor sur 30 jours, méthode que Météo-France et l'INERIS appliquent pour CAMS à des séries annuelles) a été écarté : il signalait près d'une station de NO₂ sur cinq, surtout des stations d'altitude, rurales nationales et ultramarines, au comportement inhabituel mais réel.</li>
+<li><b>Stations écartées du krigeage du NO₂.</b> Trois stations de fond ne servent pas à la carte du NO₂ : Dijon Trémouille (FR26014), Bordeaux place de Verdun (FR09003) et Strasbourg Neudorf Écoquartier Danube (FR42010, cas limite). Elles cumulent trois signes d'une influence routière : leurs mesures horaires de 2023 à 2026 se comportent comme celles d'une station trafic (classement des séries annuelles par MiniRocket et par un second modèle sur 28 indicateurs, en validation croisée groupée par station, d'après la méthode de Joly et al. pour CAMS, EGUsphere 2026) ; leur NO₂ dépasse, à la pointe du matin, celui de 90 % des stations urbaines de fond, rapporté aux stations de fond voisines ; leur environnement est routier d'après la BD TOPO et l'orthophotographie de l'IGN (boulevard à une dizaine de mètres, place occupée par un parking, chaussées proches dans un quartier dense). Leur mesure reste affichée (fiche, étiquette « hors carte », courbe, export) ; elle ne sert ni au krigeage, ni au calage de l'effet routier. Sur 18 stations de fond de NO₂ au comportement de station trafic, les autres ont été gardées : niveau dans la norme urbaine ou environnement de fond.</li>
 <li>Les stations s'affichent sur la carte avec l'option « Stations de fond » (rubrique Options).</li>
 <li>Domaines traités séparément : métropole (Corse comprise) et chacun des cinq DROM. Les distances sont calculées dans un plan local, en kilomètres.</li>
 </ul>
@@ -886,7 +887,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h2>7. Note méthodologique de synthèse</h2>
 <p>Les choix de méthode et les options de Quel Air sont résumés dans une note de treize pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
-<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 13 pages, 422 Ko)</a></p>
+<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 14 pages, 423 Ko)</a></p>
 <h2>8. Références</h2>
 <p>Ouvrages, articles, guides et textes utilisés pour les choix de méthode. Les sources de données (producteur, licence, adresse) sont listées dans l'onglet Sources.</p>
 <h3>8.1 Textes réglementaires et guides</h3>
@@ -1884,6 +1885,16 @@ function geoReset(){ GEO.version++; GEO.models = {}; GEO.domH = {}; GEO.stations
    d'ozone écartée en trois ans, 0,000 4 à 0,005 % des valeurs horaires pour les autres polluants. Le test ne juge pas la
    mesure fausse : une source très locale (feu, chantier, panache industriel) peut aussi l'expliquer ; elle n'est simplement
    pas représentative du fond. La valeur reste dans la fiche de la station, signalée comme écartée. */
+/* ---------- Stations écartées du krigeage d'un polluant (classement des stations de fond, 8 décembre 2026) ----------
+   Mesures horaires 2023-2026 au comportement de station trafic (deux méthodes de classement), niveau de NO₂ au-dessus de 90 % des
+   stations urbaines de fond à la pointe du matin et environnement routier (BD TOPO et orthophotographie de l'IGN). La mesure reste
+   affichée (fiche, étiquette, courbe, export) ; seule la carte krigée, et ce qui en dépend, s'en passe. */
+var ECART_KRIG = {
+  FR26014:{p:[0], motif:"boulevard à une dizaine de mètres"},
+  FR09003:{p:[0], motif:"au milieu d'une place occupée par un parking"},
+  FR42010:{p:[0], motif:"chaussées proches dans un quartier dense (cas limite)"}
+};
+function ecarteKrig(s,p){ var e = s && ECART_KRIG[s.code]; return !!(e && e.p.indexOf(p)>=0); }
 var ATYP = {R:150, K:20, NMIN:3, C:5, D:[100,150,150,100,100], F:[4,3,5,5,5], PLAF:[400,360,1000,600,1000]};   // NO₂, O₃, PM₁₀, PM₂,₅, SO₂
 function atypMed(a){ a.sort(function(x,y){ return x-y; }); var n = a.length, m = n>>1; return n%2 ? a[m] : (a[m-1]+a[m])/2; }
 function atypTest(p,v,vals){                       // {med, n} si la valeur est atypique, sinon null
@@ -2180,7 +2191,7 @@ function geoModel(p,hk0,dom){
   var hk = domHour(dom,hk0); if(!hk){ GEO.models[key] = null; return null; }
   var LST = dom==="metro" && estPrev(hk) ? GEO.prevSt : GEO.stations;              // heure de prévision : valeurs prévues aux stations (mesure gardée si déjà arrivée)
   var act = LST.filter(function(s){ var v = s.h[hk]; return s.dom===dom && v && v.some(function(a){ return a!=null; }); });
-  var mes = act.filter(function(s){ return s.h[hk][p]!=null; });
+  var mes = act.filter(function(s){ return s.h[hk][p]!=null && !ecarteKrig(s,p); });   // stations écartées de ce polluant : hors krigeage
   var res = null;
   if(mes.length){
     var m1 = krigeModel(mes.map(function(s){return s.x;}),mes.map(function(s){return s.y;}),mes.map(function(s){return s.h[hk][p];}),{valider:true});
@@ -2191,7 +2202,7 @@ function geoModel(p,hk0,dom){
     }
     var fict = {}, pts = mes.map(function(s){ return {x:s.x,y:s.y,z:s.h[hk][p],lon:s.lon,lat:s.lat,reel:true,code:s.code}; });
     act.forEach(function(s){
-      if(s.h[hk][p]!=null) return;
+      if(s.h[hk][p]!=null || ecarteKrig(s,p)) return;
       var o = s.h[hk], z, how;
       if(ratio!=null && p===3 && o[2]!=null){ z = o[2]*ratio; how = "rapport PM₂,₅/PM₁₀ médian ("+ratio.toFixed(2).replace(".",",")+")"; }
       else if(ratio!=null && p===2 && o[3]!=null){ z = o[3]/ratio; how = "rapport PM₂,₅/PM₁₀ médian ("+ratio.toFixed(2).replace(".",",")+")"; }
@@ -2568,7 +2579,7 @@ function calage(){
     var H = {}, sT = 0, sF = 0, n = 0, used = {};
     pairs.forEach(function(pr,i){ Object.keys(pr.t.h).forEach(function(hk){
       var v = pr.t.h[hk][p]; if(v==null) return;
-      var fv = pr.near.map(function(f){ return f.h[hk] ? f.h[hk][p] : null; }).filter(function(a){ return a!=null; }); if(!fv.length) return;
+      var fv = pr.near.map(function(f){ return f.h[hk] && !ecarteKrig(f,p) ? f.h[hk][p] : null; }).filter(function(a){ return a!=null; }); if(!fv.length) return;   // fond de référence : sans les stations écartées
       var fb = fv.reduce(function(a,b){return a+b;},0)/fv.length, o = H[hk] || (H[hk] = {T:0,F:0,n:0});
       o.T += v; o.F += fb; o.n++; sT += v; sF += fb; n++; used[i] = 1;
     }); });
@@ -5488,7 +5499,7 @@ function staDonnees(){
       if(!atP && (prv ? !pm[P] : mes[P]==null)) return;                            // station qui ne mesure pas ce polluant
       if(krg[P]==null) return;
       if(atP){ q = 0; m = fr0(atP.v)+" ⚠ écartée"; }
-      else if(!prv){ q = classeG(P,mes[P]); m = fr0(mes[P]); }
+      else if(!prv){ q = classeG(P,mes[P]); m = fr0(mes[P])+(ecarteKrig(s,P) ? " · hors carte" : ""); }
       c = "krigé "+fr0(krg[P]);
     } else {
       var une = false;
@@ -5538,6 +5549,7 @@ function staFiche(code,ll){
   var h = '<div class="pp"><h3>'+esc(s.nom)+'</h3><div class="src">Station de fond'+(impl && impl!=="fond" ? " "+esc(impl) : "")+(s.org ? " · "+esc(s.org) : "")+"<br>"+
     (prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure" : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+"</div>"+
     (lignes.length ? '<table class="sta"><tr><th></th><th>'+(prv ? "Prévu" : "Mesuré")+'</th></tr>'+lignes.join("")+"</table>" : '<p class="muted">Pas de mesure à cette heure.</p>')+
+    (ECART_KRIG[s.code] ? '<p class="atypNote">⊘ <b>Station écartée du krigeage '+ECART_KRIG[s.code].p.map(function(q){ return POL_ART[q] ? POL_ART[q].replace(/^le |^l'|^les /,function(x){ return x==="le " ? "du " : x==="les " ? "des " : "de l'"; }) : POL[q][1]; }).join(", ")+"</b> – mesures horaires au comportement de station trafic, niveau élevé et environnement routier ("+ECART_KRIG[s.code].motif+") : la mesure reste affichée, la carte s'en passe (méthodologie § 5.1).</p>" : "")+
     (atyp.length ? '<p class="atypNote">⚠ <b>Valeur'+(atyp.length>1 ? "s atypiques, écartées" : " atypique, écartée")+' de la carte</b> – '+atyp.join(" ; ")+". Défaut de mesure ou source très locale : "+(atyp.length>1 ? "elles ne sont pas représentatives" : "elle n'est pas représentative")+" du fond (test des voisins, méthodologie § 5.1).</p>" : "");
   var pj = staPolJour(s,hd,prv);
   var idj = "sta24_"+(++C24.n);
@@ -6156,7 +6168,7 @@ addGo("goDrom",DROM.map(function(d){ return [d[1],d[2]]; }));
 // Questions fréquentes de l'assistant : q (question), k (mots-clés), s (début du titre de la section à ouvrir), r (réponse)
 var BOT_FAQ = [
  {q:"Quelles stations sont utilisées ?",k:"stations nombre combien fond trafic urbaines rurales mesures",s:"5.1",
-  r:"La carte est krigée à partir des <b>stations de fond</b> (urbaines, périurbaines et rurales) qui ont mesuré à l'heure affichée, en métropole et dans les DROM : environ 300 stations par heure selon les polluants. Les stations trafic ne servent pas au krigeage ; elles servent à caler l'effet routier du zoom quartier. Le nombre de stations s'affiche sous la carte."},
+  r:"La carte est krigée à partir des <b>stations de fond</b> (urbaines, périurbaines et rurales) qui ont mesuré à l'heure affichée, en métropole et dans les DROM : environ 300 stations par heure selon les polluants. Les stations trafic ne servent pas au krigeage ; elles servent à caler l'effet routier du zoom quartier. Trois stations de fond sont écartées du krigeage du NO₂, parce que leurs mesures, leur niveau et leur environnement sont ceux d'une station trafic : Dijon Trémouille, Bordeaux place de Verdun et Strasbourg Neudorf Écoquartier Danube. Le nombre de stations s'affiche sous la carte."},
  {q:"Comment choisir un polluant ?",k:"changer choisir polluant selecteur no2 o3 pm10 pm25 sous-indice afficher",re:/\b(afficher|voir|choisir|selectionner|seulement|uniquement|isoler|filtrer)\b.{0,30}\b(no2|o3|ozone|pm ?10|pm25|particules|so2|polluant)\b/,v:["Quels polluants sont représentés ?", "Quels sont les seuils des classes ?"],s:"Principe d'affichage",
   r:"Le choix « Indice ou polluant » du panneau affiche l'indice (le plus mauvais des sous-indices) ou un seul polluant : NO₂, O₃, PM₁₀ ou PM₂,₅, à la commune comme au quartier. La légende donne alors les bornes de chaque classe en µg/m³."},
  {q:"Quelle différence entre Quel Air et Prev'air ?",k:"prevair difference comparer modele ineris",s:"5.5",
