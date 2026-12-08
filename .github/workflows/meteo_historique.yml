@@ -12,7 +12,11 @@
 # 89 appels environ pour quelques jours) ; « Retélécharger les points déjà présents » refait les séries complètes.
 # Lancement automatique chaque matin (5 h 17 TU, source AROME, depuis le 25/11/2026) : il termine les séries manquantes, quota après
 # quota, puis ajoute chaque jour les jours manquants (quelques minutes). Un arrêt sur quota épuisé n'est alors pas une erreur.
-# À la main : onglet Actions, « Météo historique (Open-Meteo) », « Run workflow » (ERA5 seulement ainsi).
+# À la main : onglet Actions, « Météo historique (Open-Meteo) », « Run workflow » (ERA5 et ARPEGE seulement ainsi).
+# Source « arpege » (08/12/2026, tâche ponctuelle) : prévisions ARPEGE Europe (0,1°, Météo-France) telles qu'émises 2 et 3 jours avant
+# l'heure visée (API « Previous Runs » d'Open-Meteo, variables *_previous_day2 et *_previous_day3), aux points de métropole, pour
+# mesurer la prévision d'après-demain avec une vraie météo prévue. Du 01/01/2026 à avant-hier par défaut (laisser le premier jour à
+# 2023-01-01 ; une autre date est prise telle quelle). Dossier meteo_arpege/ de la branche historique ; environ 8 000 appels et deux heures.
 # À enregistrer dans le dépôt sous le nom .github/workflows/meteo_historique.yml
 name: Météo historique (Open-Meteo)
 
@@ -32,9 +36,9 @@ on:
         type: boolean
         default: false
       source:
-        description: "Source : AROME HD (archive des prévisions) ou ERA5 (réanalyse)"
+        description: "Source : AROME HD (archive des prévisions), ERA5 (réanalyse) ou ARPEGE (prévisions à 2 et 3 jours)"
         type: choice
-        options: [arome, era5]
+        options: [arome, era5, arpege]
         default: arome
 
 permissions:
@@ -424,13 +428,18 @@ jobs:
             {"id":"FR82050","lon":5.55662,"lat":46.67132,"drom":False,"stations":["FR82050"],"type":"fond"},
             {"id":"FR82060","lon":6.15764,"lat":47.62002,"drom":False,"stations":["FR82060"],"type":"fond"}
           ]
-          ERA5 = os.environ.get("SOURCE") == "era5"; DOS = "meteo_era5" if ERA5 else "meteo"; os.makedirs(DOS, exist_ok=True)
-          API = os.environ.get("METEO_API") or ("https://archive-api.open-meteo.com/v1/archive" if ERA5 else "https://historical-forecast-api.open-meteo.com/v1/forecast")
+          ERA5 = os.environ.get("SOURCE") == "era5"; ARPEGE = os.environ.get("SOURCE") == "arpege"
+          DOS = "meteo_era5" if ERA5 else ("meteo_arpege" if ARPEGE else "meteo"); os.makedirs(DOS, exist_ok=True)
+          API = os.environ.get("METEO_API") or ("https://archive-api.open-meteo.com/v1/archive" if ERA5 else "https://previous-runs-api.open-meteo.com/v1/forecast" if ARPEGE
+                                                 else "https://historical-forecast-api.open-meteo.com/v1/forecast")
           VARS = (["precipitation", "shortwave_radiation", "cloud_cover", "boundary_layer_height", "temperature_2m", "wind_speed_10m", "wind_direction_10m"] if ERA5 else
+                  [f"{v}_previous_day{k}" for k in (2, 3) for v in ("temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m")] if ARPEGE else
                   ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "shortwave_radiation", "cloud_cover", "boundary_layer_height"])
           debut = os.environ.get("DEBUT") or "2023-01-01"
+          if ARPEGE and debut == "2023-01-01": debut = "2026-01-01"           # ARPEGE : année de test seulement, sauf autre date demandée
           DEBUT_FOND = max(debut, "2024-01-01")                                  # points « fond » (prévision horaire)
           if ERA5: POINTS = [p for p in POINTS if p.get("type") != "fond"]        # ERA5 : stations trafic seulement
+          if ARPEGE: POINTS = [p for p in POINTS if not p["drom"]]               # ARPEGE Europe : métropole seulement
           fin = os.environ.get("FIN") or (dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=6 if ERA5 else 2)).isoformat()   # ERA5 : environ 5 jours de délai
           refaire = os.environ.get("REFAIRE") == "true"
           # Rythme : Open-Meteo décompte une requête de n jours et v variables comme ⌈n / 14⌉ × ⌈v / 10⌉ appels ; 0,8 s par appel décompté
@@ -449,7 +458,7 @@ jobs:
           def obtenir(p, variables, d1):
               q = {"latitude": p["lat"], "longitude": p["lon"], "start_date": d1, "end_date": fin, "hourly": ",".join(variables),
                    "timezone": "GMT", "wind_speed_unit": "ms"}
-              if not p["drom"] and not ERA5: q["models"] = "meteofrance_arome_france_hd"
+              if not p["drom"] and not ERA5: q["models"] = "meteofrance_arpege_europe" if ARPEGE else "meteofrance_arome_france_hd"
               req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IATMO"})
               with urllib.request.urlopen(req, timeout=180) as r: return json.loads(r.read())
           etat = {"dernier": 0.0, "pause": 0.0}
@@ -470,6 +479,15 @@ jobs:
                   except Exception as e:
                       if essais < 4: essais += 1; print(p["id"], ": erreur", str(e)[:120], f", nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
                       return None, str(e)[:200], None
+          if ARPEGE:                                                          # essai court avant les séries : modèle, variables et dates acceptés ?
+              q0 = {"latitude": POINTS[0]["lat"], "longitude": POINTS[0]["lon"], "start_date": debut, "end_date": (dt.date.fromisoformat(debut) + dt.timedelta(days=2)).isoformat(),
+                    "hourly": ",".join(VARS), "models": "meteofrance_arpege_europe", "timezone": "GMT", "wind_speed_unit": "ms"}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(q0), headers={"User-Agent": "IATMO"}), timeout=120) as r: j0 = json.loads(r.read())
+              except urllib.error.HTTPError as e: raise SystemExit(f"API Previous Runs : requête refusée (HTTP {e.code}) : {e.read().decode('utf-8', 'replace')[:300]}")
+              h0 = j0.get("hourly", {}); vides = [v for v in VARS if not any(x is not None for x in h0.get(v, []))]
+              print("Essai ARPEGE :", len(h0.get("time", [])), "heures ; variables sans valeur :", vides or "aucune"); time.sleep(2)
+              if len(vides) == len(VARS): raise SystemExit("ARPEGE : aucune valeur pour " + debut + " (archive plus tardive ?) : relancer avec un premier jour plus récent")
           faits = 0; arret = None; echecs = []; sans = {False: set(), True: set()}          # variables refusées, métropole / DROM
           for i, p in enumerate(POINTS):
               deb = DEBUT_FOND if p.get("type") == "fond" else debut
@@ -505,7 +523,7 @@ jobs:
               else: t0, nh = ((t[0] + "Z") if t else None), len(t)
               val = {v: x for v, x in val.items() if any(y is not None for y in x)}       # variables entièrement vides écartées
               sortie = {"id": p["id"], "lon": p["lon"], "lat": p["lat"], "stations": p["stations"], "drom": p["drom"],
-                        "modele": "era5 (archive best_match)" if ERA5 else ("meteofrance_arome_france_hd" if not p["drom"] else "best_match"),
+                        "modele": "era5 (archive best_match)" if ERA5 else "meteofrance_arpege_europe (previous runs, 2 et 3 jours)" if ARPEGE else ("meteofrance_arome_france_hd" if not p["drom"] else "best_match"),
                         "grille": anc["grille"] if anc else [j.get("longitude"), j.get("latitude"), j.get("elevation")],
                         "debut": deb, "fin": fin, "t0": t0, "heures": nh, "unites": j.get("hourly_units", {}) or (anc or {}).get("unites", {}), "valeurs": val}
               with gzip.open(f, "wt", encoding="utf-8") as g: json.dump(sortie, g, separators=(",", ":"))
@@ -518,7 +536,9 @@ jobs:
               "  source : Open-Meteo, API Historical Forecast (licence CC BY 4.0), modèle AROME France HD de Météo-France en métropole,\n"
               "  meilleur modèle disponible dans les DROM ; points.json liste les points, les stations rattachées et la période ;\n"
               "- meteo_era5/ : points des stations trafic, réanalyse ERA5 (API d'archive d'Open-Meteo, CC BY 4.0) : pluie (y compris 2023), rayonnement,\n"
-              "  nébulosité, hauteur de couche limite, température et vent.\n")
+              "  nébulosité, hauteur de couche limite, température et vent ;\n"
+              "- meteo_arpege/ : points de métropole, prévisions ARPEGE Europe de Météo-France émises 2 et 3 jours avant l'heure visée\n"
+              "  (API Previous Runs d'Open-Meteo, CC BY 4.0 ; variables *_previous_day2 et *_previous_day3), depuis le 01/01/2026.\n")
           publier(f"Météo historique ({DOS}) du {debut} au {fin}" + (f" (arrêt : {arret})" if arret else "") + (f" (points à reprendre : {', '.join(echecs)})" if echecs else ""))
           n = sum(1 for p in POINTS if os.path.exists(f"{DOS}/{p['id']}.json.gz"))
           print(f"Points disponibles : {n}/{len(POINTS)}")
