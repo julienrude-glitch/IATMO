@@ -1,0 +1,3 @@
+Résultats de la tâche .github/workflows/stations_fond_ign.yml (Quel Air), lancée à la main.
+stations_fond/morpho_fond.json : bâti et voirie autour des stations de fond (IGN – BD TOPO, Licence Ouverte).
+stations_fond/vignettes/ : orthophotographies IGN (Licence Ouverte) centrées sur chaque station de fond.
