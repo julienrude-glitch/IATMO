@@ -8,6 +8,9 @@
 # Méthode : Ĉ(t+k) = max(0, Clim(t+k) + α(k)·[C(t) − Clim(t)] + correction apprise), t = dernière heure mesurée, k ≤ 24 h.
 # Lendemain (expérimental, depuis le 26/11/2026) : même méthode avec le modèle appris jusqu'à 48 h d'échéance (<POL>_gbd48, α à 48 h), heures 0 à 23 du
 # lendemain, clé « lendemain » de la sortie.
+# Après-demain (expérimental, depuis le 08/12/2026) : indice journalier (maximum horaire pour NO2 et O3, moyenne pour les particules) prévu pour J+2,
+# Î = climatologie journalière + correction apprise <POL>_gbj2 (écarts de l'indice de la veille et de l'avant-veille, écart du matin, niveau des 30 jours,
+# calendrier, météo ARPEGE Europe de Météo-France lue sur l'API d'Open-Meteo, gardée dans prevision/arpege.json) ; clé « apres » de la sortie.
 # Sortie : prevision/derniere.json (lu par la carte) et prevision/archive/AAAA-MM-JJ-HH.json.gz (prévisions telles qu'émises, 60 jours) ;
 # une fois par jour, suivi/prevision_jours.json (justesse des prévisions émises, lue par l'onglet Évaluation).
 # Seul numpy est nécessaire : les arbres sont parcourus ici, sans scikit-learn.
@@ -77,6 +80,64 @@ def entrees_jour(s, t, h0, X, A, CL, L30, M, TY, DOY):
              np.nanmax(reste(0, h0 + 1, 24), 1), np.nanmean(reste(1, 12, 19), 1), np.nanmean(reste(3, 12, 19), 1), np.nanmin(reste(3, h0 + 1, 24), 1),
              np.nanmean(reste(4, 12, 19), 1), np.nanmean(reste(5, 12, 19), 1), np.nansum(reste(2, h0 + 1, 24), 1), M[s, 0, t], np.full(len(s), h0)]
     return np.column_stack(F).astype(np.float32)
+
+
+# ---------------------------------------------------------------- après-demain : indice journalier (les mêmes fonctions servent à l'apprentissage)
+def jours_paris(loc):
+    """Dates des jours de Paris couverts par les heures loc, première heure de chaque jour et fin (exclue)."""
+    d0 = loc[0].date(); DAY = np.array([(t.date() - d0).days for t in loc]); ND = int(DAY.max()) + 1
+    start = np.searchsorted(DAY, np.arange(ND)); stop = np.append(start[1:], len(loc))
+    return [d0 + dt.timedelta(days=d) for d in range(ND)], start, stop
+
+def cle_jour(d, fer):
+    """Clé de la climatologie journalière : mois × type de jour (1 = samedi, dimanche ou férié)."""
+    return (d.month - 1) * 2 + (1 if (d.weekday() >= 5 or d in fer) else 0)
+
+def indice_jour(X, pol, start, stop):
+    """Indice journalier : maximum horaire (NO2, O3) ou moyenne (particules) du jour de Paris, 18 heures valides au moins."""
+    I = np.full((X.shape[0], len(start)), np.nan, np.float32)
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        for d in range(len(start)):
+            seg = X[:, start[d]:stop[d]]; ok = np.isfinite(seg).sum(1) >= 18
+            if ok.any(): I[ok, d] = (np.nanmax(seg, 1) if pol in ("NO2", "O3") else np.nanmean(seg, 1))[ok]
+    return I
+
+def ecart_matin(A, HL, start, stop):
+    """Écart moyen à la climatologie horaire de 0 à 6 h (heure de Paris), 4 heures valides au moins."""
+    AM = np.full((A.shape[0], len(start)), np.nan, np.float32)
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        for d in range(len(start)):
+            h = start[d] + np.nonzero(HL[start[d]:stop[d]] <= 6)[0]; a = A[:, h]; ok = np.isfinite(a).sum(1) >= 4
+            if ok.any(): AM[ok, d] = np.nanmean(a, 1)[ok]
+    return AM
+
+def niveau30_jour(E):
+    """Écart moyen de l'indice journalier sur les 30 jours précédents (veille comprise), 10 jours au moins."""
+    S, ND = E.shape; v = np.nan_to_num(E); n = np.isfinite(E).astype(np.float32)
+    cs = np.concatenate([np.zeros((S, 1)), np.cumsum(v, 1)], 1); cn = np.concatenate([np.zeros((S, 1)), np.cumsum(n, 1)], 1)
+    dd = np.arange(ND); lo = np.maximum(0, dd - 30); cnt = cn[:, dd] - cn[:, lo]
+    return np.where(cnt >= 10, (cs[:, dd] - cs[:, lo]) / np.maximum(cnt, 1), np.nan).astype(np.float32)
+
+NOMS_MJ = ("T moy", "T max", "T min", "vent moy", "vent nuit (0-6 h)", "pluie", "HR moy", "u moy", "v moy")
+def meteo_jour(T, W, R, H, Dd, hl):
+    """9 grandeurs météo d'un jour de Paris à partir des séries horaires (température °C, vent m/s, pluie mm, humidité %, direction du vent °)
+    et des heures de Paris hl ; None si moins de 18 heures de température ou de vent."""
+    T, W, R, H, Dd, hl = (np.asarray(x, np.float32) for x in (T, W, R, H, Dd, hl))
+    if np.isfinite(T).sum() < 18 or np.isfinite(W).sum() < 18: return None
+    d = np.radians(Dd); U, V = -W * np.sin(d), -W * np.cos(d); nuit = hl <= 6
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return [float(np.nanmean(T)), float(np.nanmax(T)), float(np.nanmin(T)), float(np.nanmean(W)), float(np.nanmean(W[nuit])), float(np.nansum(R)),
+                float(np.nanmean(H)), float(np.nanmean(U)), float(np.nanmean(V))]
+
+def entrees_j2(e1, e2, am, l30, doy_t, ty_t, c_t, c_d1, wk, wt, wt1):
+    """36 entrées du modèle de l'indice d'après-demain (émission le jour D) : écarts de l'indice de la veille et de l'avant-veille,
+    écart du matin (0-6 h), niveau des 30 jours, calendrier et climatologie du jour visé, climatologie de la veille,
+    météo du jour d'avant l'émission (wk), du jour visé (wt) et de sa veille (wt1), 9 grandeurs chacune (NOMS_MJ)."""
+    return np.column_stack([e1, e2, am, l30, np.sin(2 * np.pi * doy_t / 365.25), np.cos(2 * np.pi * doy_t / 365.25), ty_t, c_t, c_d1,
+                            wk, wt, wt1]).astype(np.float32)
 
 
 # ---------------------------------------------------------------- forêts d'arbres (export de HistGradientBoosting, parcours numpy)
@@ -156,6 +217,92 @@ def lire_arome(loc, lon, lat):
 
 def cle_paris(t): return t.astimezone(PARIS).strftime("%Y/%m/%d %H")
 
+
+# ---------------------------------------------------------------- après-demain (J+2, depuis le 08/12/2026)
+# Météo : ARPEGE Europe (0,1°) de Météo-France par l'API de prévision d'Open-Meteo (sans clé, licence CC BY 4.0), aux points météo des stations
+# de fond (j2_pts_* du fichier des modèles), en lots de 50 points ; agrégée par jour de Paris (meteo_jour) et gardée dans prevision/arpege.json,
+# relue toutes les 6 heures (nouvel essai au plus une fois par heure en cas d'échec). Un cache d'un jour précédent qui couvre encore les jours utiles
+# sert de repli. Modèle : <POL>_gbj2 (prevision_production_j2.py), appris avec la météo observée et validé avec les prévisions ARPEGE passées.
+OM_URL = "https://api.open-meteo.com/v1/forecast"
+OM_VARS = ("temperature_2m", "wind_speed_10m", "precipitation", "relative_humidity_2m", "wind_direction_10m")
+
+def arpege_telecharger(lon, lat, lot=50):
+    """Météo ARPEGE agrégée par jour de Paris, de l'avant-veille à J+3 : {date : [9 grandeurs ou None par point]}."""
+    import urllib.request, urllib.parse, time
+    n = len(lon); agr = {}; debut = time.time()
+    for i0 in range(0, n, lot):
+        if time.time() - debut > 60: raise TimeoutError("lecture d'ARPEGE trop longue")   # l'étape de la tâche de copie dispose de 4 minutes
+        q = {"latitude": ",".join("%.4f" % x for x in lat[i0:i0 + lot]), "longitude": ",".join("%.4f" % x for x in lon[i0:i0 + lot]),
+             "hourly": ",".join(OM_VARS), "models": "meteofrance_arpege_europe", "past_days": 2, "forecast_days": 4, "timezone": "GMT", "wind_speed_unit": "ms"}
+        req = urllib.request.Request(OM_URL + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"})
+        with urllib.request.urlopen(req, timeout=20) as r: js = json.loads(r.read())
+        js = js if isinstance(js, list) else [js]
+        if len(js) != len(lat[i0:i0 + lot]): raise ValueError("réponse incomplète (%d points sur %d)" % (len(js), len(lat[i0:i0 + lot])))
+        for k, o in enumerate(js):
+            h = o["hourly"]; ts = [dt.datetime.fromisoformat(t).replace(tzinfo=UTC).astimezone(PARIS) for t in h["time"]]
+            serie = {v: np.array([np.nan if x is None else x for x in h.get(v, [None] * len(ts))], np.float32) for v in OM_VARS}
+            par = {}
+            for j, t in enumerate(ts): par.setdefault(t.date(), []).append(j)
+            for d, ij in par.items():
+                ij = np.array(ij); m = meteo_jour(serie["temperature_2m"][ij], serie["wind_speed_10m"][ij], serie["precipitation"][ij],
+                                                  serie["relative_humidity_2m"][ij], serie["wind_direction_10m"][ij], [ts[j].hour for j in ij])
+                agr.setdefault(d.isoformat(), [None] * n)[i0 + k] = None if m is None else [round(x, 2) for x in m]
+        time.sleep(1)
+    return agr
+
+def arpege(z, J0, fichier="prevision/arpege.json"):
+    """Météo ARPEGE agrégée par jour : {date : tableau points × 9 (NaN si absente)}, ou None."""
+    lon, lat = z["j2_pts_lon"], z["j2_pts_lat"]; n = len(lon); maint = dt.datetime.now(UTC)
+    try: c = json.load(open(fichier, encoding="utf-8"))
+    except (OSError, ValueError): c = {}
+    def age(cle):
+        try: return (maint - dt.datetime.fromisoformat(c[cle])).total_seconds() / 3600
+        except (KeyError, TypeError, ValueError): return 1e9
+    frais = c.get("n") == n and c.get("jour") == J0.isoformat() and age("lu") < 6
+    if not frais and age("essai") >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
+        c["essai"] = maint.isoformat(timespec="seconds")
+        try:
+            jours = arpege_telecharger(lon, lat)
+            c = {"version": 1, "source": "ARPEGE Europe 0,1° (Météo-France), API de prévision d'Open-Meteo (CC BY 4.0), modèle meteofrance_arpege_europe",
+                 "jour": J0.isoformat(), "n": n, "lu": maint.isoformat(timespec="seconds"), "essai": c["essai"], "grandeurs": list(NOMS_MJ), "jours": jours}
+            print("ARPEGE lu :", n, "points,", ", ".join(sorted(jours)))
+        except Exception as e: print("ARPEGE : échec de la lecture", repr(e)[:200])
+        os.makedirs(os.path.dirname(fichier), exist_ok=True)
+        with open(fichier, "w", encoding="utf-8") as g: json.dump(c, g, ensure_ascii=False, separators=(",", ":"))
+    if c.get("n") != n or not c.get("jours"): return None
+    out = {}
+    for d, v in c["jours"].items(): out[d] = np.array([[np.nan] * 9 if x is None else x for x in v], np.float32)
+    return out, c.get("lu", "")
+
+def prevoir_j2(z, J0, loc, HL, KEY, X, ix):
+    """Indice journalier prévu pour après-demain (J0 + 2) aux stations de fond de métropole : {code : [NO2, O3, PM10, PM2,5]}."""
+    if "j2_pts_lon" not in z.files: return None
+    r = arpege(z, J0)
+    if not r: return None
+    met, lu = r; D2 = J0 + dt.timedelta(days=2); Dm1, D1 = J0 - dt.timedelta(days=1), J0 + dt.timedelta(days=1)
+    if not all(d.isoformat() in met for d in (Dm1, D1, D2)): print("ARPEGE : jours utiles absents du cache"); return None
+    jours, start, stop = jours_paris(loc); iD = jours.index(J0); fer = feries(range(jours[0].year, D2.year + 1))
+    dkey = np.array([cle_jour(d, fer) for d in jours]); kt = cle_jour(D2, fer)
+    out = {"jour": D2.isoformat(), "experimental": True, "meteo": "ARPEGE Europe (Météo-France) via Open-Meteo, lue le " + lu,
+           "methode": "indice journalier = climatologie du jour + correction apprise (écarts des derniers jours, météo ARPEGE prévue)",
+           "format": "stations : code → indice journalier prévu [NO2 maximum horaire, O3 maximum horaire, PM10 moyenne, PM2,5 moyenne] en µg/m³, null si non prévu",
+           "stations_par_polluant": {}, "stations": {}}
+    for pi, p in enumerate(POLS):
+        if p + "_gbj2_f" not in z.files: continue
+        codes = [str(c) for c in z[p + "_codes"]]; rows = np.array([ix[c] for c in codes]); Xp = X[p][rows]
+        A = Xp - z[p + "_clim"][:, KEY].astype(np.float32); I = indice_jour(Xp, p, start, stop)
+        CD = z[p + "_j2_climd"].astype(np.float32); E = I - CD[:, dkey]; AM = ecart_matin(A, HL, start, stop); L30 = niveau30_jour(E)
+        pt = z[p + "_j2_pt"].astype(int); S = len(codes)
+        wk, wt, wt1 = met[Dm1.isoformat()][pt], met[D2.isoformat()][pt], met[D1.isoformat()][pt]
+        F = entrees_j2(E[:, iD - 1], E[:, iD - 2], AM[:, iD], L30[:, iD], np.full(S, D2.timetuple().tm_yday, np.float32), np.full(S, kt % 2, np.float32),
+                       CD[:, kt], CD[:, dkey[iD - 1]], wk, wt, wt1)
+        ok = np.isfinite(E[:, iD - 1]) & np.isfinite(E[:, iD - 2]) & np.isfinite(wk).all(1) & np.isfinite(wt).all(1) & np.isfinite(wt1).all(1)
+        if ok.sum() < 10: continue
+        pred = np.maximum(0, CD[ok, kt] + foret(z, p + "_gbj2", F[ok]))
+        for s, v in zip(np.flatnonzero(ok), pred): out["stations"].setdefault(codes[s], [None] * 4)[pi] = round(float(v), 1)
+        out["stations_par_polluant"][p] = int(ok.sum())
+    return out if out["stations"] else None
+
 def main(fichier):
     z = np.load(fichier, allow_pickle=False)
     maint = dt.datetime.now(PARIS); J0 = maint.date()
@@ -221,6 +368,10 @@ def main(fichier):
     if val1:                                                                 # lendemain, 0 h à 23 h de Paris : même format que le jour même
         h1 = list(range(deb1_i, fin1_i + 1)); L = sortie["lendemain"]
         L["heures"] = [cle_paris(t0 + dt.timedelta(hours=i)) for i in h1]; L["stations"] = {c: [r.get(i) for i in h1] for c, r in val1.items()}
+    try:                                                                     # après-demain : indice journalier (expérimental), un échec n'empêche pas le reste
+        ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix)
+        if ap: sortie["apres"] = ap
+    except Exception as e: print("après-demain : échec", repr(e)[:200])
     os.makedirs("prevision/archive", exist_ok=True)
     txt = json.dumps(sortie, ensure_ascii=False, separators=(",", ":"))
     open("prevision/derniere.json", "w", encoding="utf-8").write(txt)
@@ -232,7 +383,8 @@ def main(fichier):
         if os.path.basename(f)[:10] < lim: os.remove(f)
     print("prévision :", {p: (sortie["base"].get(p), sortie["stations_par_polluant"].get(p)) for p in POLS}, "| heures", (sortie["heures"] or ["—"])[0], "→", (sortie["heures"] or ["—"])[-1],
           "| ozone > 130 :", len((sortie.get("o3_130") or {}).get("probabilites", {})), "stations",
-          "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"))
+          "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"),
+          "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"))
     try: suivi_prevision(z, maint)                                           # une fois par jour ; un échec n'empêche pas la prévision
     except Exception as e: print("suivi des prévisions : échec", repr(e))
 
@@ -385,14 +537,36 @@ def suivi_prevision(z, maint, force=False):
                     n = len(pv); m = lambda i: round(sum((x[i] - x[4]) ** 2 for x in pv) / n, 3)
                     ok = lambda i: sum(classe(p, x[i]) == classe(p, x[4]) for x in pv)
                     e["pv"][p] = [n, m(0), m(1), m(2), m(3), ok(0), ok(1), ok(2), ok(3), round(sum(x[0] - x[4] for x in pv) / n, 3), round(sum(x[1] - x[4] for x in pv) / n, 3)]
+        F2 = charger(((D - dt.timedelta(days=2)).isoformat(), 12))             # après-demain : émis l'avant-veille à 12 h (depuis le 08/12/2026)
+        A2 = F2.get("apres") if F2 else None
+        if A2 and A2.get("jour") == Ds and all(p + "_j2_climd" in z.files for p in POLS):
+            V2 = prevair(D - dt.timedelta(days=2)); kd = cle_jour(D, fer); e["a2"] = {}; e["p2"] = {}
+            for pi, p in enumerate(POLS):
+                CDp = z[p + "_j2_climd"]; L2 = []; P2 = []
+                for c, v in A2.get("stations", {}).items():
+                    if c not in IX[p] or v[pi] is None: continue
+                    vt = vrai(p, c, D)
+                    if vt is None: continue
+                    cl = float(CDp[IX[p][c], kd]); L2.append((v[pi], cl, vt))
+                    k2 = V2.get(c, {}).get(p + "_" + STAT_JOUR[p] + "_j2")
+                    if k2 is not None: P2.append((v[pi], k2, vt))
+                if L2:
+                    n = len(L2); m = lambda i: round(sum((x[i] - x[2]) ** 2 for x in L2) / n, 3)
+                    e["a2"][p] = [n, m(0), m(1), sum(classe(p, x[0]) == classe(p, x[2]) for x in L2), sum(classe(p, x[1]) == classe(p, x[2]) for x in L2),
+                                  round(sum(x[0] - x[2] for x in L2) / n, 3)]
+                if P2:
+                    n = len(P2); m = lambda i: round(sum((x[i] - x[2]) ** 2 for x in P2) / n, 3)
+                    e["p2"][p] = [n, m(0), m(1), sum(classe(p, x[0]) == classe(p, x[2]) for x in P2), sum(classe(p, x[1]) == classe(p, x[2]) for x in P2)]
         e["exclu"] = sum(1 for (p, c, d) in exclu if d == D)
-        if e["jm"] or e.get("ln"): res.append(e)
+        if e["jm"] or e.get("ln") or e.get("a2"): res.append(e)
     sortie = {"version": 1, "maj": maint.isoformat(timespec="minutes"), "modele": str(z["version"]),
               "format": "jm[heure d'émission][polluant] et ln[polluant] (lendemain émis la veille à 12 h) : [n, eqm prévision, eqm référence, eqm climatologie, "
                         "eqm persistance, biais prévision] (erreurs quadratiques moyennes, µg/m³²) ; ij[heure][polluant] : [jours-stations, bonne classe mesuré seul, "
                         "bonne classe jour complété] ; il[polluant] : [jours-stations, bonne classe climatologie, référence, prévision] ; pv[polluant] : [n, eqm Quel Air J+1, "
                         "Prev'air J+1, Prev'air J0, persistance, bonne classe des quatre, biais Quel Air J+1, biais Prev'air J+1] ; o3[heure] : [alertes p ≥ 0,9, alertes justes, "
-                        "dépassements de 130 µg/m³] ; exclu : journées station-polluant écartées (valeur > 1 000 µg/m³)",
+                        "dépassements de 130 µg/m³] ; a2[polluant] (indice d'après-demain émis l'avant-veille à 12 h) : [jours-stations, eqm Quel Air J+2, "
+                        "eqm climatologie, bonne classe Quel Air J+2, bonne classe climatologie, biais Quel Air J+2] ; p2[polluant] : [n, eqm Quel Air J+2, "
+                        "eqm Prev'air J+2, bonne classe des deux] ; exclu : journées station-polluant écartées (valeur > 1 000 µg/m³)",
               "jours": res}
     os.makedirs("suivi", exist_ok=True)
     with open(f_out, "w", encoding="utf-8") as g: json.dump(sortie, g, ensure_ascii=False, separators=(",", ":"))
