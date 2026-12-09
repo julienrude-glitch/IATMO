@@ -9,6 +9,8 @@
 #    lu par IATMO.
 # 4. AROME (Météo-France, data.gouv.fr) : vent à 10 m et pluie de chaque heure du jour, extraits du calcul le plus récent
 #    (seuls les champs utiles sont téléchargés) et moyennés sur une grille de 0,1° (environ 10 km), lue par la carte ; 30 jours gardés.
+#    Depuis le 09/12/2026, hauteur de couche limite et rayonnement solaire d'AROME 0,025° (script arome025.py de la branche principale),
+#    sur la même grille, pour la prévision (7 jours gardés, valeurs de la veille aux stations gardées 400 jours).
 # 5. Historique, une fois par jour : calage sur les 30 derniers jours (calage/calage.json), performances quotidiennes du krigeage
 #    (suivi/performances.json) et progression du calage avec la correction apprise des résidus (suivi/calage_jours.json),
 #    par le script historique.py de la branche principale (racine du dépôt) ; numpy et scikit-learn installés au besoin.
@@ -899,6 +901,22 @@ jobs:
           if not any(index[J0 + "|METRO"]): raise SystemExit("Aucune heure AROME extraite pour la métropole (voir arome/etat.json)")
           PY
 
+      - name: AROME 0,025° (hauteur de couche limite et rayonnement solaire, aujourd'hui et demain, métropole)
+        id: arome025
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Script arome025.py de la branche principale (depuis le 09/12/2026 ; absent : étape sans effet). Paquets AROME 0,025° de Météo-France :
+          # H_COULIM (SP2) et FLSOLAIRE_D (SP1), seuls messages téléchargés, moyennés sur la grille de 0,1° de la métropole. Budget de 150 s par
+          # passage : un nouveau calcul (toutes les 3 heures) est extrait en un à trois passages. Sorties dans arome/ : cl-AAAA-MM-JJ.bin, cl.json,
+          # cl_etat.json (diagnostic), cl_stations/ (valeurs de la veille aux stations).
+          mkdir -p out/arome
+          if ! curl -fsSL --retry 2 --max-time 60 -o /tmp/arome025.py "https://raw.githubusercontent.com/${REPO}/main/arome025.py"; then echo "arome025.py absent de la branche principale : étape sans effet"; exit 0; fi
+          python3 -c "import eccodes, numpy" 2>/dev/null || python3 -m pip install -q --user --break-system-packages eccodes numpy >/dev/null 2>&1 || python3 -m pip install -q --user eccodes numpy >/dev/null
+          cd out && python3 /tmp/arome025.py 150
+
       - name: Prévisions Prev'air aux stations (archive, une fois par jour après 9 h)
         id: prevair
         continue-on-error: true
@@ -1036,6 +1054,7 @@ jobs:
             "- trafic/ : débits et vitesses Bison Futé sur le réseau national non concédé (data.gouv.fr) : fichiers bruts du moment, dernier état par point, points.json pour IATMO, archive horaire de 60 jours ; paris.json : débits horaires des capteurs permanents de la Ville de Paris (opendata.paris.fr, ODbL), profil type par jour de la semaine et par heure (médiane des 4 derniers jours de ce type publiés, hors jours fériés et vacances scolaires de la zone C), tiré de l'archive quotidienne paris_jours/ (56 jours) ;" \
             "- arome/ : vent à 10 m, pluie, température et humidité à 2 m AROME (Météo-France) heure par heure, aujourd'hui et demain : métropole sur une grille de 0,1° (AAAA-MM-JJ.bin et ta-AAAA-MM-JJ.bin, 30 jours gardés), DROM en AROME Outre-Mer (om-AAAA-MM-JJ.bin, om-ta-AAAA-MM-JJ.bin) ; jours du 21/10 au 21/11/2026 restaurés aux seules stations trafic (Open-Meteo) ;" \
             "- arome/previsions/ : prévisions AROME telles qu'émises à 8 h, 12 h et 16 h, aux stations, pour les heures restantes du jour (60 jours) ;" \
+            "- arome/cl-AAAA-MM-JJ.bin, cl.json, cl_stations/ : hauteur de couche limite et rayonnement solaire AROME 0,025° heure par heure, aujourd'hui et demain, grille de 0,1° (7 jours gardés) ; valeurs de la veille aux stations (400 jours) ;" \
             "- prevair/ : prévisions Prev'air (Ineris) du jour, du lendemain et des deux jours suivants (j0 à j3, selon ce que publie l'Ineris) lues aux stations, une fois par jour (400 jours) ;" \
             "- prevision/ : prévision d'IATMO jusqu'à minuit aux stations de fond de métropole (derniere.json, lu par la carte ; archive/ : prévisions telles qu'émises, une par heure, 60 jours ; modeles.npz : copie des modèles de la branche principale) ;" \
             "- archive/lcsqa/ : mesures horaires du LCSQA par station (NO, NO2, NOx, O3, PM10, PM2,5, SO2), un fichier compressé par jour sur 180 jours, et table des stations ;" \
