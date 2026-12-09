@@ -169,6 +169,64 @@ def foret(z, nom, F):
 
 
 # ---------------------------------------------------------------- calcul en exploitation
+# ---------------------------------------------------------------- valeurs atypiques (depuis le 09/12/2026) : même test des voisines que la carte
+# Une valeur horaire est écartée quand elle dépasse la médiane des stations voisines (20 au plus, à moins de 150 km, 3 valeurs au moins)
+# à la fois de D µg/m³ et d'un rapport (valeur + 5) / (médiane + 5) supérieur à F ; avec moins de 3 voisines, seul un plafond s'applique.
+ATYP_R, ATYP_K, ATYP_NMIN, ATYP_C = 150.0, 20, 3, 5.0
+ATYP_D = {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100}
+ATYP_F = {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5}
+ATYP_PLAF = {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600}
+
+def voisines(lon, lat):
+    """Indices des 20 stations les plus proches à moins de 150 km (−1 : pas de voisine), distance sur la sphère."""
+    lo, la = np.radians(np.asarray(lon, float)), np.radians(np.asarray(lat, float))
+    d = 12742 * np.arcsin(np.sqrt(np.sin((la[:, None] - la[None]) / 2) ** 2 + np.cos(la[:, None]) * np.cos(la[None]) * np.sin((lo[:, None] - lo[None]) / 2) ** 2))
+    np.fill_diagonal(d, np.inf); o = np.argsort(d, 1)[:, :ATYP_K]
+    return np.where(np.take_along_axis(d, o, 1) <= ATYP_R, o, -1)
+
+def atypiques(V, vo, p, pas=240):
+    """Masque des valeurs atypiques de V (station × heure) ; décisions prises sur les valeurs d'origine, par tranches de 240 heures."""
+    S, T = V.shape; m = np.zeros((S, T), bool); idx = np.where(vo >= 0, vo, S)
+    for a in range(0, T, pas):
+        B = V[:, a:a + pas]; W = np.vstack([B, np.full((1, B.shape[1]), np.nan, B.dtype)])[idx]   # station × voisine × heure
+        n = np.isfinite(W).sum(1)
+        with warnings.catch_warnings(), np.errstate(all="ignore"):
+            warnings.simplefilter("ignore", RuntimeWarning); med = np.nanmedian(W, 1)
+            t = np.where(n >= ATYP_NMIN, (B - med > ATYP_D[p]) & ((B + ATYP_C) / (med + ATYP_C) > ATYP_F[p]), B > ATYP_PLAF[p])
+        m[:, a:a + pas] = t & np.isfinite(B)
+    return m
+
+# ---------------------------------------------------------------- correction du biais des particules (depuis le 09/12/2026)
+# Les prévisions de particules sous-estiment en hiver (≈ −2 à −4 µg/m³ en décembre 2026, aux trois horizons). On retire une part du biais
+# moyen des 7 derniers jours suivis (14 jours au plus en arrière, 4 jours au moins), plafonné à 6 µg/m³, calculé sur la prévision brute :
+# biais brut = biais de la prévision émise + correction qu'elle avait reçue (cb du suivi), pour que la correction ne s'efface pas elle-même.
+# Essai du 26/11 au 8/12/2026 (sans regarder en avant) : erreur PM2,5 − 2 % (jour même) à − 17 % (après-demain), bonne classe + 2 à + 3 points ;
+# correction entière défavorable à la classe des PM10 (stations poussées au-dessus de 20 µg/m³), d'où la moitié seulement. Sans gain pour NO2 et O3.
+CORR_PART = {"PM10": 0.5, "PM25": 1.0}
+CORR_JOURS, CORR_RECUL, CORR_NMIN, CORR_MAX = 7, 14, 4, 6.0
+
+def correction_biais(J0, f="suivi/prevision_jours.json"):
+    """Corrections à retirer des prévisions émises le jour J0 : {"j0" | "j1" | "j2": {polluant: µg/m³}} ; {} si le suivi manque."""
+    try: S = json.load(open(f, encoding="utf-8")).get("jours", [])
+    except (OSError, ValueError): return {}
+    a, b = (J0 - dt.timedelta(days=CORR_RECUL)).isoformat(), J0.isoformat()
+    S = sorted((e for e in S if a <= e.get("jour", "") < b), key=lambda e: e["jour"])
+    def biais(e, prod, p):
+        cb = (e.get("cb") or {}).get(prod) or {}
+        if prod == "jm": L = [(v[0], v[5] + (cb.get(th) or {}).get(p, 0)) for th, bl in (e.get("jm") or {}).items() for v in [bl.get(p)] if v]
+        else:
+            v = (e.get(prod) or {}).get(p); L = [(v[0], v[5] + cb.get(p, 0))] if v else []
+        n = sum(x[0] for x in L)
+        return (n, sum(x[0] * x[1] for x in L) / n) if n else None
+    out = {}
+    for cle, prod in (("j0", "jm"), ("j1", "ln"), ("j2", "a2")):
+        for p, part in CORR_PART.items():
+            r = [x for x in (biais(e, prod, p) for e in S) if x][-CORR_JOURS:]
+            if len(r) < CORR_NMIN: continue
+            c = part * sum(n * v for n, v in r) / sum(n for n, v in r)
+            out.setdefault(cle, {})[p] = round(max(-CORR_MAX, min(CORR_MAX, c)), 1)
+    return out
+
 def lire_archive(debut, t0, N, codes):
     """Mesures horaires de l'archive du LCSQA (heure TU) depuis la date debut : {polluant: matrice station × heure}."""
     ix = {c: i for i, c in enumerate(codes)}; X = {p: np.full((len(codes), N), np.nan, np.float32) for p in POLS}
@@ -274,8 +332,10 @@ def arpege(z, J0, fichier="prevision/arpege.json"):
     for d, v in c["jours"].items(): out[d] = np.array([[np.nan] * 9 if x is None else x for x in v], np.float32)
     return out, c.get("lu", "")
 
-def prevoir_j2(z, J0, loc, HL, KEY, X, ix):
-    """Indice journalier prévu pour après-demain (J0 + 2) aux stations de fond de métropole : {code : [NO2, O3, PM10, PM2,5]}."""
+def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
+    """Indice journalier prévu pour après-demain (J0 + 2) aux stations de fond de métropole : {code : [NO2, O3, PM10, PM2,5]} ;
+    corr : correction de biais retirée par polluant."""
+    corr = corr or {}
     if "j2_pts_lon" not in z.files: return None
     r = arpege(z, J0)
     if not r: return None
@@ -298,7 +358,7 @@ def prevoir_j2(z, J0, loc, HL, KEY, X, ix):
                        CD[:, kt], CD[:, dkey[iD - 1]], wk, wt, wt1)
         ok = np.isfinite(E[:, iD - 1]) & np.isfinite(E[:, iD - 2]) & np.isfinite(wk).all(1) & np.isfinite(wt).all(1) & np.isfinite(wt1).all(1)
         if ok.sum() < 10: continue
-        pred = np.maximum(0, CD[ok, kt] + foret(z, p + "_gbj2", F[ok]))
+        pred = np.maximum(0, CD[ok, kt] + foret(z, p + "_gbj2", F[ok]) - corr.get(p, 0))
         for s, v in zip(np.flatnonzero(ok), pred): out["stations"].setdefault(codes[s], [None] * 4)[pi] = round(float(v), 1)
         out["stations_par_polluant"][p] = int(ok.sum())
     return out if out["stations"] else None
@@ -318,11 +378,19 @@ def main(fichier):
     co = {}
     for p in POLS:
         for c, lo, la in zip(z[p + "_codes"], z[p + "_lon"], z[p + "_lat"]): co[str(c)] = (float(lo), float(la))
+    vo = voisines([co[c][0] for c in tous], [co[c][1] for c in tous]); ecart = {}
+    for p in POLS:                                                           # valeurs atypiques retirées avant tout calcul
+        m = atypiques(X[p], vo, p); X[p][m] = np.nan
+        if m.any(): ecart[p] = int(m.sum())
+    CB = correction_biais(J0)
     Mt = lire_arome(loc, [co[c][0] for c in tous], [co[c][1] for c in tous])
     sortie = {"version": 1, "modele": str(z["version"]), "emis": maint.isoformat(timespec="seconds"), "jour": J0.isoformat(),
               "heures": [], "base": {}, "stations_par_polluant": {}, "stations": {},
               "methode": "Clim(t+k) + α(k)·[C(t) − Clim(t)] + correction GBd ; météo AROME de la copie (grille de 0,1°)",
               "format": "stations : code → valeurs [NO2, O3, PM10, PM2,5] en µg/m³ pour chaque heure de « heures » (heure de Paris), null si non prévue"}
+    if CB: sortie["correction"] = dict(CB, methode="biais moyen des 7 derniers jours suivis (prévision brute), retiré des valeurs prévues : "
+                                       "moitié pour les PM10, entier pour les PM2,5 ; j0 jour même, j1 lendemain, j2 après-demain (µg/m³)")
+    if ecart: sortie["valeurs_atypiques"] = dict(ecart, texte="valeurs horaires des 33 derniers jours retirées par le test des stations voisines")
     val, val1 = {}, {}                                                       # jour même ; lendemain (modèle à 48 h, si présent)
     J1 = J0 + dt.timedelta(days=1)
     deb1_i = int((dt.datetime.combine(J1, dt.time(0), PARIS).astimezone(UTC) - t0).total_seconds() // 3600)
@@ -338,21 +406,21 @@ def main(fichier):
         for s in range(len(codes)):
             fin_mes = [i for i in range(h0 - 3, h0 + 1) if np.isfinite(A[s, i])]
             if fin_mes: ts_st[s] = fin_mes[-1]
-        def prevoir(deb, fin, kmax, nom_gbd, alpha, dest):
+        def prevoir(deb, fin, kmax, nom_gbd, alpha, dest, corr=0.0):
             S, T, Kk = [], [], []
             for s, ts in ts_st.items():
                 for tt in range(deb, fin + 1):
                     if 1 <= tt - ts <= kmax: S.append(s); T.append(ts); Kk.append(tt - ts)
             if not S: return 0
             S, T, Kk = np.array(S), np.array(T), np.array(Kk)
-            pred = np.maximum(0, CL[S, T + Kk] + alpha[Kk] * A[S, T] + foret(z, nom_gbd, entrees(S, T, Kk, HL, TY, DOY, CL, A, L30, M)))
+            pred = np.maximum(0, CL[S, T + Kk] + alpha[Kk] * A[S, T] + foret(z, nom_gbd, entrees(S, T, Kk, HL, TY, DOY, CL, A, L30, M)) - corr)
             for s, tt, v in zip(S, T + Kk, pred):
                 if np.isfinite(v): dest.setdefault(codes[s], {}).setdefault(int(tt), [None] * 4)[pi] = round(float(v), 1)
             return int(len(set(S.tolist())))
-        n0 = prevoir(h0 + 1, fin_i, K, p + "_gbd", ALK, val)
+        n0 = prevoir(h0 + 1, fin_i, K, p + "_gbd", ALK, val, CB.get("j0", {}).get(p, 0.0))
         if n0: sortie["stations_par_polluant"][p] = n0
         if p + "_gbd48_f" in z.files:
-            n1 = prevoir(deb1_i, fin1_i, 48, p + "_gbd48", z[p + "_alpha48"], val1)
+            n1 = prevoir(deb1_i, fin1_i, 48, p + "_gbd48", z[p + "_alpha48"], val1, CB.get("j1", {}).get(p, 0.0))
             if n1: sortie.setdefault("lendemain", {"jour": J1.isoformat(), "experimental": True, "stations_par_polluant": {}})["stations_par_polluant"][p] = n1
         if p == "O3" and "o3_130_f" in z.files:
             hl0 = int(HL[h0])
@@ -369,7 +437,7 @@ def main(fichier):
         h1 = list(range(deb1_i, fin1_i + 1)); L = sortie["lendemain"]
         L["heures"] = [cle_paris(t0 + dt.timedelta(hours=i)) for i in h1]; L["stations"] = {c: [r.get(i) for i in h1] for c, r in val1.items()}
     try:                                                                     # après-demain : indice journalier (expérimental), un échec n'empêche pas le reste
-        ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix)
+        ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix, CB.get("j2"))
         if ap: sortie["apres"] = ap
     except Exception as e: print("après-demain : échec", repr(e)[:200])
     os.makedirs("prevision/archive", exist_ok=True)
@@ -384,7 +452,8 @@ def main(fichier):
     print("prévision :", {p: (sortie["base"].get(p), sortie["stations_par_polluant"].get(p)) for p in POLS}, "| heures", (sortie["heures"] or ["—"])[0], "→", (sortie["heures"] or ["—"])[-1],
           "| ozone > 130 :", len((sortie.get("o3_130") or {}).get("probabilites", {})), "stations",
           "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"),
-          "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"))
+          "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"),
+          "| correction :", CB or "aucune", "| valeurs atypiques retirées :", ecart or 0)
     try: suivi_prevision(z, maint)                                           # une fois par jour ; un échec n'empêche pas la prévision
     except Exception as e: print("suivi des prévisions : échec", repr(e))
 
@@ -394,7 +463,9 @@ def main(fichier):
 # Jour même : fichiers émis à 8, 12 et 16 h, heures prévues jusqu'à minuit. Lendemain : fichier émis la veille à 12 h, 24 heures.
 # Références : climatologie, climatologie + persistance de l'écart (α), persistance de la dernière mesure. Indices journaliers (grille 2020) :
 # maximum horaire pour NO2 et O3, moyenne pour les particules, 18 heures mesurées au moins ; comparaison avec Prev'air J+1 et J0 (prevair/).
-# Une journée station-polluant dont une valeur horaire dépasse 1 000 µg/m³ (mesure non validée manifestement fausse) est écartée.
+# Une journée station-polluant dont une valeur horaire dépasse 1 000 µg/m³ (mesure non validée manifestement fausse) est écartée ;
+# depuis le 09/12/2026, les valeurs horaires atypiques au test des stations voisines (celui de la carte) sont aussi retirées.
+# cb : correction de biais qu'avaient reçue les prévisions évaluées (biais brut = biais émis + cb), lue par correction_biais().
 SEUILS_2020 = {"NO2": [40, 90, 120, 230, 340], "O3": [50, 100, 130, 240, 380], "PM10": [20, 40, 50, 100, 150], "PM25": [10, 20, 25, 50, 75]}
 STAT_JOUR = {"NO2": "max", "O3": "max", "PM10": "moy", "PM25": "moy"}
 
@@ -430,6 +501,17 @@ def suivi_prevision(z, maint, force=False):
                         try: X.setdefault((p, r["code"]), {})[t] = float(v)
                         except ValueError: pass
     exclu = {(p, c, t.astimezone(PARIS).date()) for (p, c), d in X.items() for t, v in d.items() if v > 1000}
+    lo, la = {}, {}                                                          # test des voisines sur les stations des modèles
+    for p in POLS:
+        for c, x, y in zip(z[p + "_codes"], z[p + "_lon"], z[p + "_lat"]): lo[str(c)], la[str(c)] = float(x), float(y)
+    codes = sorted(lo); vo = voisines([lo[c] for c in codes], [la[c] for c in codes]); natyp = {}
+    hs = sorted({t for d in X.values() for t in d}); iht = {t: i for i, t in enumerate(hs)}
+    for p in POLS:
+        V = np.full((len(codes), len(hs)), np.nan, np.float32)
+        for i, c in enumerate(codes):
+            for t, v in X.get((p, c), {}).items(): V[i, iht[t]] = v
+        for i, k in zip(*np.nonzero(atypiques(V, vo, p))):
+            del X[(p, codes[i])][hs[k]]; d = hs[k].astimezone(PARIS).date(); natyp[d] = natyp.get(d, 0) + 1
     IX = {p: {str(c): i for i, c in enumerate(z[p + "_codes"])} for p in POLS}
     CL = {p: z[p + "_clim"] for p in POLS}; AL = {p: z[p + "_alpha"] for p in POLS}
     AL48 = {p: (z[p + "_alpha48"] if p + "_alpha48" in z.files else None) for p in POLS}
@@ -488,6 +570,8 @@ def suivi_prevision(z, maint, force=False):
         for th in (8, 12, 16):
             F = charger((Ds, th))
             if not F: continue
+            cj = (F.get("correction") or {}).get("j0")
+            if cj: e.setdefault("cb", {}).setdefault("jm", {})[str(th)] = cj
             for p in POLS:
                 L = lignes(F, "jour", p, AL[p]); sc = scores(L)
                 if sc: e["jm"].setdefault(str(th), {})[p] = sc
@@ -518,6 +602,8 @@ def suivi_prevision(z, maint, force=False):
         F1 = charger((veille.isoformat(), 12))
         if F1 and F1.get("lendemain"):
             V1, V0 = prevair(veille), prevair(D); e["ln"] = {}; e["il"] = {}; e["pv"] = {}
+            cj = (F1.get("correction") or {}).get("j1")
+            if cj: e.setdefault("cb", {})["ln"] = cj
             for p in POLS:
                 L = lignes(F1, "lendemain", p, AL48[p]); sc = scores(L)
                 if sc: e["ln"][p] = sc
@@ -541,6 +627,8 @@ def suivi_prevision(z, maint, force=False):
         A2 = F2.get("apres") if F2 else None
         if A2 and A2.get("jour") == Ds and all(p + "_j2_climd" in z.files for p in POLS):
             V2 = prevair(D - dt.timedelta(days=2)); kd = cle_jour(D, fer); e["a2"] = {}; e["p2"] = {}
+            cj = (F2.get("correction") or {}).get("j2")
+            if cj: e.setdefault("cb", {})["a2"] = cj
             for pi, p in enumerate(POLS):
                 CDp = z[p + "_j2_climd"]; L2 = []; P2 = []
                 for c, v in A2.get("stations", {}).items():
@@ -558,6 +646,7 @@ def suivi_prevision(z, maint, force=False):
                     n = len(P2); m = lambda i: round(sum((x[i] - x[2]) ** 2 for x in P2) / n, 3)
                     e["p2"][p] = [n, m(0), m(1), sum(classe(p, x[0]) == classe(p, x[2]) for x in P2), sum(classe(p, x[1]) == classe(p, x[2]) for x in P2)]
         e["exclu"] = sum(1 for (p, c, d) in exclu if d == D)
+        if natyp.get(D): e["atyp"] = natyp[D]
         if e["jm"] or e.get("ln") or e.get("a2"): res.append(e)
     sortie = {"version": 1, "maj": maint.isoformat(timespec="minutes"), "modele": str(z["version"]),
               "format": "jm[heure d'émission][polluant] et ln[polluant] (lendemain émis la veille à 12 h) : [n, eqm prévision, eqm référence, eqm climatologie, "
@@ -566,7 +655,9 @@ def suivi_prevision(z, maint, force=False):
                         "Prev'air J+1, Prev'air J0, persistance, bonne classe des quatre, biais Quel Air J+1, biais Prev'air J+1] ; o3[heure] : [alertes p ≥ 0,9, alertes justes, "
                         "dépassements de 130 µg/m³] ; a2[polluant] (indice d'après-demain émis l'avant-veille à 12 h) : [jours-stations, eqm Quel Air J+2, "
                         "eqm climatologie, bonne classe Quel Air J+2, bonne classe climatologie, biais Quel Air J+2] ; p2[polluant] : [n, eqm Quel Air J+2, "
-                        "eqm Prev'air J+2, bonne classe des deux] ; exclu : journées station-polluant écartées (valeur > 1 000 µg/m³)",
+                        "eqm Prev'air J+2, bonne classe des deux] ; exclu : journées station-polluant écartées (valeur > 1 000 µg/m³) ; atyp : valeurs "
+                        "horaires retirées par le test des stations voisines ; cb : correction de biais qu'avaient reçue les prévisions évaluées "
+                        "(jm[heure][polluant], ln[polluant], a2[polluant], µg/m³ ; biais brut = biais émis + cb)",
               "jours": res}
     os.makedirs("suivi", exist_ok=True)
     with open(f_out, "w", encoding="utf-8") as g: json.dump(sortie, g, ensure_ascii=False, separators=(",", ":"))
