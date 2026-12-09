@@ -6,4 +6,6 @@ Données historiques pour l'apprentissage et l'évaluation d'IATMO (tâche .gith
 - meteo_era5/ : points des stations trafic, réanalyse ERA5 (API d'archive d'Open-Meteo, CC BY 4.0) : pluie (y compris 2023), rayonnement,
   nébulosité, hauteur de couche limite, température et vent ;
 - meteo_arpege/ : points de métropole, prévisions ARPEGE Europe de Météo-France émises 2 et 3 jours avant l'heure visée
-  (API Previous Runs d'Open-Meteo, CC BY 4.0 ; variables *_previous_day2 et *_previous_day3), depuis le 01/01/2026.
+  (API Previous Runs d'Open-Meteo, CC BY 4.0 ; variables *_previous_day2 et *_previous_day3), depuis le 01/01/2026 ;
+- meteo_arome025/ : points de métropole, AROME France 0,025° de Météo-France (archive des prévisions d'Open-Meteo, CC BY 4.0) :
+  rayonnement solaire, nébulosité et températures à 2, 50, 100 et 200 m (indicateur d'inversion), depuis le 02/01/2024.
