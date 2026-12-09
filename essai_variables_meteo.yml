@@ -1,0 +1,107 @@
+# Quel Air : essai court des variables météo disponibles chez Open-Meteo (tâche ponctuelle, lancée à la main, 09/12/2026).
+# Question : quel modèle fournit, à la fois dans l'archive des prévisions (pour apprendre) et dans la prévision du jour (pour prévoir),
+# la hauteur de couche limite ou un indicateur de stabilité (températures en altitude, pour repérer les inversions) ?
+# AROME France 0,025° : couche limite absente de l'archive (constaté le 09/12) ; on teste les températures à 1000-850 hPa et de 20 à 200 m,
+# et la couche limite des autres modèles (ARPEGE, IFS de l'ECMWF, GFS, ICON, Harmonie). Deux points (Paris, Lyon), trois jours chacune de
+# quatre fenêtres : mars 2024, juillet 2025, jours récents (archive) et prévision du jour (API de prévision). Environ 100 à 300 appels.
+# Résultat : essais/variables_open_meteo.json sur la branche « analyses » (pas sur « historique », où écrit la tâche Météo historique).
+# Lancement : onglet Actions, « Essai des variables météo (Open-Meteo) », « Run workflow ». Durée : quelques minutes.
+# À enregistrer dans le dépôt sous le nom .github/workflows/essai_variables_meteo.yml
+name: Essai des variables météo (Open-Meteo)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: essai-variables-meteo
+  cancel-in-progress: false
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Interroger les archives et la prévision d'Open-Meteo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/res && cd /tmp/res
+          PYTHONUNBUFFERED=1 python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, urllib.error, datetime as dt
+          ARCH = "https://historical-forecast-api.open-meteo.com/v1/forecast"; PREV = "https://api.open-meteo.com/v1/forecast"
+          POINTS = {"Paris": (48.8566, 2.3522), "Lyon": (45.7600, 4.8350)}
+          fin = dt.date.today() - dt.timedelta(days=2)
+          FEN = {"2024-03": (ARCH, "2024-03-01", "2024-03-03"), "2025-07": (ARCH, "2025-07-01", "2025-07-03"),
+                 "recent": (ARCH, (fin - dt.timedelta(days=2)).isoformat(), fin.isoformat()), "prevision": (PREV, None, None)}
+          NIV = ["1000hPa", "975hPa", "950hPa", "925hPa", "900hPa", "850hPa"]; HAUT = ["20m", "50m", "80m", "100m", "120m", "150m", "180m", "200m"]
+          CAND = ["temperature_2m", "boundary_layer_height"] + ["temperature_" + n for n in NIV] + ["temperature_" + h for h in HAUT]
+          MODELES = ["meteofrance_arome_france", "meteofrance_arome_france_hd", "meteofrance_arpege_europe", "meteofrance_seamless",
+                     "ecmwf_ifs025", "ecmwf_ifs", "gfs_seamless", "icon_eu", "icon_d2", "knmi_harmonie_arome_europe", "dmi_harmonie_arome_europe"]
+          def appel(api, modele, variables, d1, d2, lat, lon):
+              q = {"latitude": lat, "longitude": lon, "hourly": ",".join(variables), "models": modele, "timezone": "GMT", "wind_speed_unit": "ms"}
+              if d1: q.update(start_date=d1, end_date=d2)
+              else: q.update(forecast_days=2)
+              err = "échec"
+              for k in range(3):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(api + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IATMO"}), timeout=90) as r:
+                          time.sleep(0.6); return json.loads(r.read()), None
+                  except urllib.error.HTTPError as e:
+                      corps = e.read().decode("utf-8", "replace")[:200]
+                      if e.code == 429: time.sleep(60); continue
+                      if e.code >= 500: time.sleep(10 * (k + 1)); continue
+                      time.sleep(0.6); return None, f"HTTP {e.code} {corps}"
+                  except Exception as e: time.sleep(10); err = str(e)[:150]
+              return None, err
+          res = {"maj": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "points": POINTS,
+                 "fenetres": {k: [v[1], v[2]] if v[1] else ["prévision", "2 jours"] for k, v in FEN.items()}, "candidates": CAND, "modeles": {}}
+          for m in MODELES:
+              R = res["modeles"][m] = {"refusees": [], "valeurs": {}, "exemple_Paris_recent": {}}
+              valides = list(CAND)
+              for nf, (api, d1, d2) in FEN.items():
+                  for pt, (lat, lon) in POINTS.items():
+                      j, err = appel(api, m, valides, d1, d2, lat, lon)
+                      if err and err.startswith("HTTP 400"):                         # nom refusé : variables essayées une à une
+                          ok = []
+                          for v in valides:
+                              j1, e1 = appel(api, m, [v], d1, d2, lat, lon)
+                              if e1 and e1.startswith("HTTP 400"):
+                                  if v not in R["refusees"]: R["refusees"].append(v)
+                              else: ok.append(v)
+                          valides = ok
+                          j, err = appel(api, m, valides, d1, d2, lat, lon) if valides else (None, "aucune variable acceptée")
+                      if err: R["valeurs"][f"{nf} {pt}"] = {"erreur": err}; continue
+                      h = j.get("hourly", {}); n = len(h.get("time", []))
+                      R["valeurs"][f"{nf} {pt}"] = {v: f"{sum(1 for x in h.get(v, []) if x is not None)}/{n}" for v in valides}
+                      if nf == "recent" and pt == "Paris":
+                          R["exemple_Paris_recent"] = {v: [h.get(v, [None] * 24)[i] for i in (3, 6, 9, 12, 15, 18, 21) if i < n] for v in valides}
+                          R["grille"] = [j.get("latitude"), j.get("longitude"), j.get("elevation")]
+              print(m, "| refusées :", R["refusees"] or "aucune")
+              for k, v in R["valeurs"].items(): print("   ", k, ":", {a: b for a, b in v.items() if not str(b).startswith("0/")} if "erreur" not in v else v)
+          json.dump(res, open("variables_open_meteo.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
+
+      - name: Publier sur la branche analyses
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" analyses >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch analyses "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/analyses
+          else
+            mkdir -p /tmp/analyses && cd /tmp/analyses && git init -q && git checkout -q --orphan analyses
+            git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"; cd - >/dev/null
+          fi
+          mkdir -p /tmp/analyses/essais && cp /tmp/res/variables_open_meteo.json /tmp/analyses/essais/
+          cd /tmp/analyses
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Essai des variables météo d'Open-Meteo" || { echo "Rien de nouveau"; exit 0; }
+          for k in 1 2 3; do git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/analyses && break; sleep 10; done
+          echo "Résultat : https://github.com/${REPO}/blob/analyses/essais/variables_open_meteo.json"
