@@ -442,7 +442,7 @@
   <ul id="results"></ul>
 
   <h2>Affichage</h2>
-  <div class="seg" id="segDay"><button type="button" data-v="0">Aujourd'hui</button><button type="button" data-v="1">Demain</button></div>
+  <div class="seg" id="segDay"><button type="button" data-v="0">Aujourd'hui</button><button type="button" data-v="1">Demain</button><button type="button" data-v="2" id="segDay2" hidden>Après-demain</button></div>
   <div class="seg" id="segView" style="display:none"><button type="button" data-v="geodair">Indice Quel Air</button></div>
   <div id="geoBox" style="display:none"><p class="hint" id="geoStatus">Recherche des mesures horaires…</p>
     <div class="go" id="geoLire" style="display:none"><button type="button" id="geoLcsqa">Lire Geod'air</button>
@@ -526,7 +526,7 @@
 <p>Règles d'interface :</p>
 <ul><li>Un clic sur la carte donne l'indice à l'heure affichée, le polluant déterminant et les concentrations des cinq polluants (NO₂, O₃, PM₁₀, PM₂,₅, SO₂), avec leur incertitude. La fiche est hiérarchisée : la classe en tête, puis le polluant déterminant, les concentrations et la courbe de la journée, enfin un volet replié « Détails du calcul » (méthode, station la plus proche, incertitude), qui reste ouvert d'un clic à l'autre une fois ouvert. Toutes les valeurs en µg/m³ (concentrations, incréments, incertitudes, erreur typique de la prévision, scores d'erreur de l'onglet Évaluation, classeur Excel et documents) sont arrondies à l'entier ; une incertitude inférieure à 0,5 s'affiche « &lt; 1 », et quand l'arrondi efface l'écart entre deux méthodes, cet écart est donné en pourcentage.</li><li>En haut de la carte, un bandeau d'une ligne rappelle ce qui est affiché : fond krigé à partir des mesures, heure prévue ou prévision du lendemain, avec la mention d'un indice expérimental, non officiel ; contour vert pour le fond krigé, orange pour les rendus simulés ou fictifs. Au niveau quartier, il signale qu'il s'agit d'une estimation.</li><li>L'effet routier s'applique dès le niveau quartier (§ 4).</li></ul>
 <p>Commandes de Quel Air :</p>
-<ul><li><b>Présentation</b> : à la première visite, une page présente Quel Air et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air, et rappelle, sous son sous-titre, l'heure affichée et la grille de l'indice ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie). Sur grand écran, elle s'élargit jusqu'à 1 440 px pour tenir sans défilement sur un écran de 23 pouces (1920 × 1080).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu. <b>Ma position</b> (bouton en forme de cible) : la position est demandée au navigateur au clic seulement, avec l'accord de l'utilisateur, et ne quitte pas la page ; la carte s'y place et ouvre la fiche du point.</li><li><b>Aujourd'hui ou demain</b> : « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 5.9) ; le choix est masqué tant qu'elle n'est pas disponible. La pastille du haut du panneau donne la date des mesures et la dernière heure mesurée, ou la date de la prévision du lendemain.</li><li><b>Carte Quel Air</b> : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille de l'indice européen de l'AEE de 2020 (grille révisée en 2025 en option), avec animation des heures et estimation de l'incertitude (§ 5) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision de Quel Air (§ 5.9).</li><li><b>Courbe de la journée</b> (fiche au clic) : au point cliqué, la concentration du polluant déterminant de l'heure affichée (ou du polluant choisi), heure par heure, sur fond des classes de ce polluant, avec un bandeau de l'indice ; trait plein et cases pleines pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; repère sur l'heure affichée. C'est le même calcul que la carte (krigeage et, au niveau quartier, effet routier avec les facteurs de chaque heure), refait au point par tranches courtes, si bien que la fiche s'ouvre tout de suite et que la courbe la complète. Dessous, les heures les plus favorables d'ici minuit (toute la journée pour demain) : la plus longue suite d'heures dans la meilleure classe, signalée « d'après la prévision » quand elle en comprend. Simple lecture du calcul, pas un conseil sanitaire.</li><li><b>Filets de vent AROME</b> (case de la rubrique Options, cochée par défaut, choix gardé par le navigateur) : des particules suivent le vent à 10 m d'AROME (copie GitHub, grille de 0,1° sur la métropole) à l'heure affichée ; pendant l'animation, le vent est interpolé entre deux heures, comme les concentrations. Chaque filet prend la couleur franche de la classe que la carte affiche là où il passe (un peu éclaircie pour les deux classes les plus sombres), avec un liseré sombre qui le détache de la carte, et reste blanc hors de la zone colorée : on suit le vent sur les zones dégradées. Plus le trait est opaque, plus le vent est fort (moins de 3, 3 à 7, plus de 7 m/s). Les filets sont effacés pendant les déplacements de la carte, et leur cadence est réduite de moitié pendant le calcul de l'animation. Ils montrent le vent, pas le transport de la pollution : la carte reste un krigeage des mesures, heure par heure ; pas de filets outre-mer.</li><li><b>Indice ou polluant</b> : indice (plus mauvais sous-indice) ou NO₂, O₃, PM₁₀, PM₂,₅.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Aucune mesure de fond disponible » quand aucune station du territoire ne mesure.</li><li>Rubrique <b>Options</b> du panneau (sous la ligne d'état) : <b>Stations de fond</b>, <b>Filets de vent AROME</b> et <b>Bornes 2025 de l'AEE</b>. L'effet routier au niveau quartier, les axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), l'effet routier modulé et le trafic réel sont toujours appliqués (§ 4).</li>
+<ul><li><b>Présentation</b> : à la première visite, une page présente Quel Air et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air, et rappelle, sous son sous-titre, l'heure affichée et la grille de l'indice ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie). Sur grand écran, elle s'élargit jusqu'à 1 440 px pour tenir sans défilement sur un écran de 23 pouces (1920 × 1080).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu. <b>Ma position</b> (bouton en forme de cible) : la position est demandée au navigateur au clic seulement, avec l'accord de l'utilisateur, et ne quitte pas la page ; la carte s'y place et ouvre la fiche du point.</li><li><b>Aujourd'hui, demain ou après-demain</b> : « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 5.9) ; « Après-demain », dans l'onglet Indice Quel Air, l'indice journalier prévu pour le surlendemain (§ 5.10) ; chaque choix est masqué tant que sa prévision n'est pas disponible. La pastille du haut du panneau donne la date des mesures et la dernière heure mesurée, ou la date de la prévision affichée.</li><li><b>Carte Quel Air</b> : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille de l'indice européen de l'AEE de 2020 (grille révisée en 2025 en option), avec animation des heures et estimation de l'incertitude (§ 5) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision de Quel Air (§ 5.9).</li><li><b>Courbe de la journée</b> (fiche au clic) : au point cliqué, la concentration du polluant déterminant de l'heure affichée (ou du polluant choisi), heure par heure, sur fond des classes de ce polluant, avec un bandeau de l'indice ; trait plein et cases pleines pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; repère sur l'heure affichée. C'est le même calcul que la carte (krigeage et, au niveau quartier, effet routier avec les facteurs de chaque heure), refait au point par tranches courtes, si bien que la fiche s'ouvre tout de suite et que la courbe la complète. Dessous, les heures les plus favorables d'ici minuit (toute la journée pour demain) : la plus longue suite d'heures dans la meilleure classe, signalée « d'après la prévision » quand elle en comprend. Simple lecture du calcul, pas un conseil sanitaire.</li><li><b>Filets de vent AROME</b> (case de la rubrique Options, cochée par défaut, choix gardé par le navigateur) : des particules suivent le vent à 10 m d'AROME (copie GitHub, grille de 0,1° sur la métropole) à l'heure affichée ; pendant l'animation, le vent est interpolé entre deux heures, comme les concentrations. Chaque filet prend la couleur franche de la classe que la carte affiche là où il passe (un peu éclaircie pour les deux classes les plus sombres), avec un liseré sombre qui le détache de la carte, et reste blanc hors de la zone colorée : on suit le vent sur les zones dégradées. Plus le trait est opaque, plus le vent est fort (moins de 3, 3 à 7, plus de 7 m/s). Les filets sont effacés pendant les déplacements de la carte, et leur cadence est réduite de moitié pendant le calcul de l'animation. Ils montrent le vent, pas le transport de la pollution : la carte reste un krigeage des mesures, heure par heure ; pas de filets outre-mer.</li><li><b>Indice ou polluant</b> : indice (plus mauvais sous-indice) ou NO₂, O₃, PM₁₀, PM₂,₅.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Aucune mesure de fond disponible » quand aucune station du territoire ne mesure.</li><li>Rubrique <b>Options</b> du panneau (sous la ligne d'état) : <b>Stations de fond</b>, <b>Filets de vent AROME</b> et <b>Bornes 2025 de l'AEE</b>. L'effet routier au niveau quartier, les axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), l'effet routier modulé et le trafic réel sont toujours appliqués (§ 4).</li>
 <li>Ligne d'état du panneau : nombre de stations, dernière heure mesurée, heure de la copie et alertes éventuelles. La validation croisée est dans l'onglet Évaluation, les sources et leur état de lecture dans l'onglet Sources.</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources et les calculs. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 6).</li><li><b>Assistant</b> (en bas à droite) : il apparaît quelques secondes après l'ouverture et répond aux questions sur Quel Air en cherchant dans cette méthodologie (plus de 160 questions fréquentes, puis recherche plein texte, sans IA générative, avec correction des fautes de frappe courantes) ; il cite le passage, propose de l'ouvrir et suggère des questions proches. Il donne aussi l'indice Quel Air à l'heure affichée, pour la France (répartition des classes aux stations de fond, polluant le plus souvent déterminant) ou pour une commune : une grande ville, une commune des tuiles affichées ou celle du centre de la carte, avec la plus mauvaise heure de la journée et les heures les plus favorables, d'après le fond krigé au point, à partir des seules données déjà chargées ; une commune inconnue de la page est proposée à la recherche, que l'utilisateur lance lui-même. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
 <li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille de 2020, ou grille européenne révisée en 2025 quand l'option « Bornes 2025 de l'AEE » est cochée. La page Présentation rappelle, sous son sous-titre, l'heure affichée et la grille (seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués aux valeurs horaires).</li><li><b>Stations de fond</b> (première case de la rubrique Options, décochée par défaut, gardée dans l'adresse de la page : st=1) : pastilles des stations de fond qui alimentent le krigeage, de la couleur de la classe mesurée à l'heure affichée ; à partir du zoom 8, la mesure, puis la valeur krigée au même point. La valeur krigée ne reproduit pas exactement la mesure : l'effet de pépite du variogramme lisse la carte. En mode « Indice », mesure et carte sont comparées sur les seuls polluants mesurés à la station ; pour une comparaison directe avec les couleurs de la carte, mieux vaut choisir un polluant. Aux heures prévues, les pastilles sont grises : pas encore de mesure. Une valeur atypique, écartée de la carte (§ 5.1), donne une pastille grise marquée « ⚠ écartée » ; la fiche la cite avec la médiane des stations voisines, la courbe la laisse en blanc et l'export Excel la range dans une colonne à part. Les valeurs suivent l'heure affichée, animation comprise. Au clic, une fiche donne la mesure de chaque polluant à l'heure affichée (aux heures prévues, la prévision Quel Air en ce point, valeur krigée des prévisions aux stations), puis « La journée en ce point de mesure » : la mesure de Geod'air heure par heure, prolongée en tirets orange par la prévision Quel Air. En mode « Indice », la courbe porte sur le polluant de la plus mauvaise classe mesurée. Les boutons « 24 h » et « 48 h » allongent la courbe à la veille et à l'avant-veille (tirets verticaux à minuit), lues à la demande dans l'archive quotidienne de la tâche GitHub (§ 2.2) : un jour de Paris s'étend sur deux ou trois fichiers à cause du décalage horaire, et les lignes de validité négative ou nulle en sont déjà écartées. Le bouton « Excel » exporte la durée affichée au format .xlsx : une ligne par heure de Paris avec le nom et le code de la station, ses mesures (NO, NO₂, O₃, PM₁₀, PM₂,₅, SO₂) et, aux heures prévues du jour, la prévision Quel Air ; un graphique réunit tous les polluants, chacun de sa couleur (prévision en tirets), et une feuille « Informations » rappelle les sources ; valeurs arrondies à l'entier. Sur ordinateur, la poignée en bas à droite de la fiche l'agrandit, et la courbe se redessine à la nouvelle taille ; sur smartphone, le bouton « Agrandir » la passe en plein écran.</li><li><b>Bornes 2025 de l'AEE</b> (case de la rubrique Options) : les concentrations horaires krigées sont classées avec la grille européenne révisée en 2025, aux seuils bien plus bas, pour en montrer l'effet. L'onglet Évaluation donne alors le taux de bonne classe sur cette grille. L'option est gardée dans l'adresse de la page (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Population exposée</b> (sous la légende) : nombre et part des habitants dans chaque classe de l'indice ou du polluant affiché, à l'heure affichée, avec une barre de répartition et une phrase de synthèse (« 4,2 millions d'habitants (6 %) en air dégradé ou pire à 15 h »). Le lien « Détail » ouvre un volet : classes à l'heure affichée (toutes sur une ligne sous la barre de répartition), pic de la journée, courbes empilées de la part des habitants par classe heure par heure, pour la France entière ou une région choisie dans une liste, que le bouton ▶ trace de 0 h à 23 h (heures prévues hachurées ; survol ou toucher : relevé de l'heure pointée), tableau par région avec une ligne Total, et export Excel (feuilles Heures, Régions, avec la même ligne Total en sommes, et Informations). Sur la ligne Total, « Au plus fort de la journée » est le pic national : les pics régionaux ne tombent pas à la même heure. Calcul dans le navigateur : la classe de la carte (fond krigé, dérive Prev'air quand elle est chargée, sans l'effet routier) est prise au centre de gravité de la population de chacune des 6 917 mailles de 0,1° (§ 2.3) ; outre-mer, à la dernière heure disponible. Exposition au fond, à l'adresse de résidence, sans les déplacements ni la proximité des grands axes ; ce n'est pas un indicateur réglementaire.</li><li><b>Adresse de la page</b> : elle suit la vue affichée (lieu, zoom, polluant, heure, options) et la rouvre telle quelle ; elle se copie depuis la barre du navigateur. Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche, « Ma position » et la date des mesures, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ; le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : fond de carte, puis prévisions Prev'air ; les mesures horaires sont lues en parallèle, et la pastille du haut du panneau en donne l'état.</li></ul>
 <h2>Données</h2>
@@ -551,6 +551,7 @@
 <table><thead><tr><th>Élément affiché</th><th>Statut</th><th>Origine</th></tr></thead><tbody>
 <tr><td>Concentrations de fond heure par heure (carte krigée)</td><td>Réel si des mesures sont lues, fictif sinon</td><td>Mesures horaires des stations de fond (fichiers temps réel du LCSQA ; API Geod'air ou fichiers exportés en secours), spatialisées par krigeage ordinaire, ou avec dérive externe Prev'air si les fichiers sont chargés ; valeurs fictives aux stations pour les polluants non mesurés (§ 5.2)</td></tr>
 <tr><td>Heures prévues (jusqu'à minuit, et demain)</td><td>Estimé</td><td>Valeurs prévues aux stations par Quel Air (climatologie, persistance, correction apprise, météo AROME), krigées comme les mesures (§ 5.9)</td></tr>
+<tr><td>Indice prévu pour après-demain</td><td>Estimé</td><td>Indice journalier prévu aux stations par Quel Air (climatologie, écarts des derniers jours, correction apprise, météo ARPEGE), krigé comme une heure (§ 5.10)</td></tr>
 <tr><td>Bornes 2025 de l'AEE (option)</td><td>Réel (grille)</td><td>Mêmes concentrations horaires, classées avec la grille européenne révisée en 2025</td></tr>
 <tr><td>Effet routier au niveau quartier</td><td>Simulé</td><td>Règles explicites (distance aux axes, bâti, trafic, météorologie) ajoutées au fond krigé, sans modèle d'apprentissage automatique appliqué ni physique de dispersion (§ 4)</td></tr>
 <tr><td>Modulation de l'effet routier</td><td>Entrées réelles, calage partiel</td><td>Incrément trafic − fond, profil horaire et exposant du vent : calés sur les couples de stations trafic / fond du jour quand Geod'air est lu, et sur les 30 derniers jours d'archive (§ 4.9). Trafic (stations de comptage Bison Futé, capteurs de la Ville de Paris) et confinement par le bâti : calés sur les stations trafic documentées (§ 4.8). Pluie : effet calé sur l'archive dès 7 jours complets. Vent et pluie AROME, bâti du Plan IGN : entrées réelles. Titration de l'ozone et coefficients du modèle de rue : hypothèses non calées</td></tr>
@@ -598,7 +599,7 @@
 <li><b>Pourquoi.</b> Certaines sources ne se lisent pas depuis une page web : files.data.gouv.fr n'envoie pas l'en-tête <code>Access-Control-Allow-Origin</code> (son ajout relève de l'équipe data.gouv.fr). D'autres demandent un décodage trop lourd pour le navigateur (GRIB2 d'AROME, DATEX II de Bison Futé) ou un export volumineux (Ville de Paris).</li>
 <li><b>Tâche.</b> Une tâche GitHub Actions du dépôt de Quel Air (<code>.github/workflows/copie_lcsqa.yml</code>) enchaîne : mesures du LCSQA (fichiers du jour et de la veille, en-tête vérifié, fichier d'état <code>etat.json</code>, archive, § 2.2) ; trafic Bison Futé et trafic de la Ville de Paris (§ 4.7) ; vent et pluie AROME (§ 2.4) ; calage sur l'historique et performances quotidiennes, une fois par jour (§ 4.9 et § 6). Elle publie le tout sur la branche <code>donnees</code>, réécrite à chaque passage pour que l'historique du dépôt ne grossisse pas.</li>
 <li><b>Déclenchement.</b> Toutes les 10 minutes par un appel de l'API GitHub depuis le service gratuit cron-job.org (<code>api.github.com/repos/julienrude-glitch/IATMO/actions/workflows/copie_lcsqa.yml/dispatches</code>), avec un jeton « fine-grained » limité au dépôt Quel Air et à la seule permission Actions (lancer une tâche, sans accès au contenu), à durée limitée et révocable. La planification de GitHub, toutes les 30 minutes, reste en secours : seule, elle saute la plupart des passages. Deux passages ne tournent jamais en même temps ; le bouton « Run workflow » propose une case « force » qui réextrait tout.</li>
-<li><b>Prévision jusqu'à minuit et suivi de sa justesse.</b> Calculée à chaque passage par <code>prevision.py</code> et les modèles <code>prevision_modeles.npz</code> de la branche principale (copiés une fois dans <code>prevision/</code>, retéléchargés seulement s'ils changent) ; dossier <code>prevision/</code> (§ 5.9) ; une fois par jour, le même script publie <code>suivi/prevision_jours.json</code>, justesse des prévisions émises (§ 6).</li>
+<li><b>Prévision jusqu'à minuit et suivi de sa justesse.</b> Calculée à chaque passage par <code>prevision.py</code> et les modèles <code>prevision_modeles.npz</code> de la branche principale (copiés une fois dans <code>prevision/</code>, retéléchargés seulement s'ils changent) ; dossier <code>prevision/</code> (§ 5.9) ; une fois par jour, le même script publie <code>suivi/prevision_jours.json</code>, justesse des prévisions émises (§ 6). Depuis le 8 décembre, il prévoit aussi l'indice d'après-demain avec la météo ARPEGE lue sur Open-Meteo et gardée dans <code>prevision/arpege.json</code> (§ 5.10).</li>
 <li><b>Archives des prévisions.</b> Prévisions Prev'air (Ineris) du jour et du lendemain lues aux stations, une fois par jour après 9 h (dossier <code>prevair/</code>, 400 jours) ; prévisions AROME telles qu'émises à 8 h, 12 h et 16 h, aux stations, pour les heures restantes du jour (<code>arome/previsions/</code>, 60 jours) : de quoi évaluer une prévision de la qualité de l'air sur des données réellement disponibles au moment de la prévision (§ 6).</li>
 <li><b>Morphologie autour des stations trafic.</b> Calcul unique par la tâche GitHub (script morpho_stations.py de la branche principale), sur le service WFS de la Géoplateforme : bâtiments et tronçons de route de la BD TOPO dans un carré de ±250 m autour de chacune des 100 stations trafic, ramenés sur une trame de 1 m ; parts de bâti, de chaussée (axe ± largeur de chaussée / 2, tunnels exclus) et d'espace ouvert dans des carrés de 100 et 200 m, hauteur moyenne du bâti, distance au bord de la chaussée la plus proche, obstacle entre la station et cette chaussée, distance au bâtiment le plus proche (stations/morpho.json, recalculé seulement si le script change ; § 4.8).</li>
 <li><b>Lecture par la page.</b> À l'adresse <code>raw.githubusercontent.com/…/donnees/</code>, qui autorise la lecture depuis toute page (<code>Access-Control-Allow-Origin: *</code>). La ligne d'état du panneau donne l'heure de la copie et la signale si elle a plus de trois heures ; il précise alors, d'après le journal de la tâche (<code>suivi/journal.json</code>), depuis quand la lecture du LCSQA échoue ou depuis quand la tâche ne passe plus. Si <code>files.data.gouv.fr</code> ne répond pas, la tâche essaie le stockage objet de data.gouv.fr (<code>object.infra.data.gouv.fr</code>, adresse indiquée sur la fiche du jeu de données). À défaut, la page tente data.gouv.fr directement (liste du dossier, puis nom <code>FR_E2_AAAA-MM-JJ.csv</code>) et donne la cause de chaque échec (copie absente, code d'erreur, lecture refusée par le navigateur).</li>
@@ -868,6 +869,16 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li><b>Lendemain (expérimental).</b> « Demain » affiche les 24 heures du lendemain, prévues avec la même méthode mais une correction apprise jusqu'à 48 h d'échéance (le modèle du jour même, appris jusqu'à 24 h, reste meilleur pour la fin de journée). Test à l'aveugle sur 2026, ZAS écartées, prévision faite à 12 h, erreur sur les 24 heures du lendemain, climatologie → référence → prévision : NO₂ 8 → 8 (3 % de moins) → 6, O₃ 23 → 20 → 15, PM₁₀ 12 → 11 → 10, PM₂,₅ 7 → 6 → 6 (8 % de moins) µg/m³, presque identique pour une prévision faite à 8 ou 16 h : au lendemain, la persistance de l'écart pèse peu et la météo prévue fait l'essentiel. Indice du lendemain dans la bonne classe, climatologie → prévision : NO₂ 84 → 88 %, O₃ 63 → 78 %, PM₁₀ 80 → 86 %, PM₂,₅ 69 → 82 %. Ces scores utilisent la météo de l'archive, proche de l'observée. Prévisions réellement émises à 12 h (lendemains du 27 novembre au 5 décembre, météo AROME telle qu'émise) : climatologie → référence → prévision NO₂ 8 → 8 → 7, O₃ 19 → 16 → 13, PM₁₀ 12 → 11 → 10, PM₂,₅ 11 → 9 → 9 µg/m³, soit 12, 19, 7 et 5 % d'erreur en moins que la référence, avec une sous-estimation des particules d'environ 3 µg/m³ ; indice du lendemain dans la bonne classe, climatologie → prévision : NO₂ 77 → 81 %, O₃ 74 → 78 %, PM₁₀ 61 → 71 %, PM₂,₅ 41 → 55 %. Face à Prev'air sur le même échantillon (8 jours, indice journalier) : Quel Air est plus juste pour le NO₂ (erreur 11 contre 14 µg/m³, bonne classe 81 contre 75 %), l'ozone (13 contre 17 ; 78 contre 67 %) et les PM₁₀ (7 contre 8 ; 71 contre 65 %), équivalent pour les PM₂,₅ (6 contre 7 ; 55 contre 56 %), où la persistance fait jeu égal. Dix jours de décembre ne valent pas une évaluation : la mention « expérimentale » reste. Pas de prévision outre-mer ni d'alerte ozone pour le lendemain.</li>
 <li><b>Ozone au-dessus de 130 µg/m³.</b> Classifieur des jours où le maximum horaire dépasse 130 µg/m³ (classe « Mauvais » de la grille européenne de 2020), appris sur 2023-2026 et calculé quand la dernière heure mesurée est entre 6 et 16 h. Signalé à partir d'une probabilité de 0,9 : en 2026, environ une alerte sur deux s'est vérifiée, et la moitié (à 8 h) à deux tiers (à 12 h) des jours de dépassement ont été annoncés. Le seuil de 180 µg/m³ n'est pas signalé : trop rare (0,2 % des jours-stations), 2 % d'alertes justes seulement.</li>
 </ul>
+<h3>5.10 Après-demain (expérimental)</h3>
+<p>« Après-demain », dans l'onglet Indice Quel Air, montre l'indice journalier prévu pour le surlendemain, en métropole : une seule carte pour la journée, sans curseur horaire. Le bouton n'apparaît que lorsque la prévision est disponible.</p>
+<ul>
+<li><b>Grandeur prévue.</b> Indice journalier de chaque polluant aux stations de fond : maximum horaire du jour pour le NO₂ et l'ozone, moyenne de la journée pour les PM₁₀ et les PM₂,₅ (jour de Paris), classé avec la même grille, celle de l'indice ATMO. Les valeurs prévues aux stations sont krigées comme une heure (§ 5.3 à 5.5), avec Prev'air J+2 comme dérive quand il est publié (J+1 à défaut, signalé sous le bouton Prev'air). L'effet routier du niveau quartier n'est pas ajouté : il est calculé heure par heure et n'a pas de sens pour un indice journalier.</li>
+<li><b>Méthode.</b> Î = climatologie de l'indice de la station (mois × type de jour) + correction apprise (gradient boosting à 36 entrées) : écarts de l'indice de la veille et de l'avant-veille, écart moyen de 0 à 6 h du jour, niveau des 30 derniers jours, calendrier et climatologie du jour visé, météo de la veille de l'émission, du jour visé et de sa veille (température moyenne, maximale et minimale, vent moyen et vent de la nuit, pluie, humidité, composantes du vent). Sans météo prévue, la mémoire des derniers jours n'apporte presque rien à deux jours (1 à 8 % d'erreur en moins que la climatologie) : la météo fait l'essentiel.</li>
+<li><b>Météo.</b> ARPEGE Europe (0,1°) de Météo-France, lue par <code>prevision.py</code> sur l'API de prévision d'Open-Meteo (sans clé, licence CC BY 4.0) aux 304 points météo des stations, toutes les 6 heures, agrégée par jour de Paris et gardée dans <code>prevision/arpege.json</code>. AROME ne suffit pas : ses calculs s'arrêtent à 51 h d'échéance, et seul celui de 21 h UTC couvre toute la journée d'après-demain.</li>
+<li><b>Apprentissage.</b> Mêmes stations et même climatologie horaire que la prévision jusqu'à minuit, météo observée (archive AROME HD d'Open-Meteo), janvier 2023 à novembre 2026 : 180 000 à 280 000 jours-stations par polluant (<code>histo/analyses/prevision_production_j2.py</code>).</li>
+<li><b>Performances.</b> Modèle appris sur 2023-2025, appliqué du 9 août au 23 novembre 2026 avec les prévisions ARPEGE réellement émises 2 à 3 jours avant (API « Previous Runs » d'Open-Meteo, qui n'archive le vent prévu que depuis le 8 août) : 16 à 34 % d'erreur en moins que la climatologie (NO₂ 19 à 22 %, O₃ 33 à 34 %, PM₁₀ 16 à 17 %, PM₂,₅ 22 %), soit 70 à 100 % du gain qu'apporterait une météo parfaite ; bonne classe de l'ozone 77 %, contre 68 % pour la climatologie ; 66 à 68 % des jours d'ozone « Dégradé » ou pire repérés, avec 80 à 81 % d'alertes justes. Erreur quadratique de l'indice journalier aux stations : NO₂ ≈ 11, O₃ ≈ 14, PM₁₀ ≈ 6, PM₂,₅ ≈ 3 µg/m³. Rejoué du 25 novembre au 4 décembre avec le script d'exploitation et les prévisions ARPEGE de l'époque (cibles du 27 novembre au 6 décembre, hors apprentissage) : 14 % (NO₂), 28 % (O₃), 21 % (PM₁₀) et 25 % (PM₂,₅) d'erreur en moins que la climatologie, avec une sous-estimation des particules d'environ 3 µg/m³.</li>
+<li><b>Limites.</b> Fin d'été et automne seulement, à confirmer sur l'hiver et le printemps. Aucun épisode de PM₁₀ (plus de 40 µg/m³ en moyenne journalière) n'est repéré, même avec une météo parfaite : poussières désertiques, transport à longue distance et combustion échappent aux variables météo locales ; Prev'air J+2 est l'entrée attendue pour eux. À trois jours, l'apport mesuré est presque le même qu'à deux jours, mais l'indice n'est pas affiché tant qu'il n'a pas été confirmé. La justesse des prévisions émises est suivie dans l'onglet Évaluation (§ 6).</li>
+</ul>
 <h2>6. Onglet Évaluation</h2>
 <p>L'onglet mesure la justesse des calculs : ceux du krigeage sur les mesures du jour en métropole, pour un polluant au choix, et ceux de la descente d'échelle sur l'historique. Il ne retient que les heures renseignées par au moins 40 % des stations de l'heure la plus fournie (et au moins vingt) ; les DROM, avec trop peu de stations, n'y entrent pas. Chaque bloc de l'onglet porte sa légende ; ce paragraphe en donne les définitions.</p>
 <ul>
@@ -887,7 +898,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h2>7. Note méthodologique de synthèse</h2>
 <p>Les choix de méthode et les options de Quel Air sont résumés dans une note de treize pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
-<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 14 pages, 423 Ko)</a></p>
+<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 14 pages, 425 Ko)</a></p>
 <h2>8. Références</h2>
 <p>Ouvrages, articles, guides et textes utilisés pour les choix de méthode. Les sources de données (producteur, licence, adresse) sont listées dans l'onglet Sources.</p>
 <h3>8.1 Textes réglementaires et guides</h3>
@@ -978,7 +989,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <h1>Population exposée</h1>
 <p class="by" id="expoSous"></p>
 <div id="expoKpi"></div>
-<h2>Heure par heure</h2>
+<h2 id="expoHeuresT">Heure par heure</h2>
 <div id="expoHeures"></div>
 <h2>Par région</h2>
 <div id="expoReg"></div>
@@ -1368,7 +1379,12 @@ function memo(mode,cle,val){
     }catch(e){ res(null); }
   });
 }
-function statutVue(){                     // pastille du haut : mesures du jour, ou prévision Quel Air du lendemain
+function statutVue(){                     // pastille du haut : mesures du jour, ou prévision Quel Air du lendemain ou d'après-demain
+  if(GEO.prevApres && state.day===2 && PREVH && PREVH.apres){
+    var da = frDate(PREVH.apres.jour); setStatus("ok","Prévision Quel Air pour le "+da+" : indice journalier (expérimental)","");
+    document.getElementById("mstatus").textContent = "Prévision du "+da.slice(0,5)+" (journée)";
+    return;
+  }
   if(GEO.prevDemain && state.day===1 && PREVH && PREVH.lendemain){
     var dj = frDate(PREVH.lendemain.jour); setStatus("ok","Prévision Quel Air pour le "+dj+" (expérimentale)","");
     document.getElementById("mstatus").textContent = "Prévision Quel Air du "+dj.slice(0,5);              // mobile : une ligne
@@ -1379,7 +1395,7 @@ function statutVue(){                     // pastille du haut : mesures du jour,
   else setStatus(GEO.stations ? "ok" : "loading",GEO.stations ? "Mesures horaires du "+d+(dh ? " jusqu'à "+(+dh.slice(11,13))+" h" : "") : "Lecture des mesures horaires…","");
   if(GEO.stations && !GEO.sim) document.getElementById("mstatus").textContent = "Mesures du "+d.slice(0,5)+(dh ? ", "+(+dh.slice(11,13))+" h" : "");
 }
-function selectDay(i){                    // aujourd'hui ou demain (prévision expérimentale du lendemain)
+function selectDay(i){                    // aujourd'hui, demain (prévision expérimentale du lendemain) ou après-demain (indice journalier prévu)
   press("segDay",String(i));
   state.cas = null;
   state.day = i;
@@ -1466,6 +1482,7 @@ function applyTo(m){
 var popup = null;
 function refresh(){
   if(popup){ popup.remove(); popup = null; }
+  if(state.day===2 && !apresDispo()){ state.day = 0; press("segDay","0"); }       // après-demain : seulement dans l'onglet Indice Quel Air, prévision disponible
   prevChoisir();                                                            // Prev'air du jour affiché (demain : grilles J+1)
   maps.forEach(applyTo); state.version++;
   maps.forEach(resolveMissing);
@@ -1828,12 +1845,24 @@ function prevhLire(){
   }).catch(function(){});
 }
 function estPrev(hk){ return !!(hk && GEO.prevSet && GEO.prevSet[hk]); }
+// Après-demain (depuis le 08/12/2026) : indice journalier prévu aux stations (clé « apres » de la prévision), krigé comme une heure unique
+function apresDispo(){ var A = PREVH && PREVH.apres; return !!(geoOn() && A && A.jour && A.stations && Object.keys(A.stations).length>=10); }
 function geoPrevAjout(src,list){
-  GEO.prevSet = {}; GEO.prevSt = null; GEO.prevFin = null; GEO.prevEmis = PREVH ? PREVH.emis : ""; GEO.prevJour = state.day||0; GEO.prevDemain = false;
+  GEO.prevSet = {}; GEO.prevSt = null; GEO.prevFin = null; GEO.prevEmis = PREVH ? PREVH.emis : ""; GEO.prevJour = state.day||0; GEO.prevDemain = false; GEO.prevApres = false;
   if(GEO.sim || !PREVH || PREVH.jour!==parisDate(0)) return null;
   var mx0 = 0, k; for(k in src.counts) if(src.counts[k]>mx0) mx0 = src.counts[k];
   var fin = null; for(var j=src.hours.length-1;j>=0;j--) if((src.counts[src.hours[j]]||0)>=0.4*mx0){ fin = src.hours[j]; break; }
   if(!fin) return null;
+  // Après-demain : l'indice journalier prévu (maximum horaire pour NO₂ et O₃, moyenne pour les particules), posé sur une heure fictive de midi
+  var A2 = PREVH.apres;
+  if(state.day===2 && A2 && A2.jour && A2.stations){
+    var hk2 = A2.jour.replace(/-/g,"/")+" 12", st2 = [];
+    list.forEach(function(s){
+      var v = s.dom==="metro" && A2.stations[s.code]; if(!v || !v.some(function(a){ return a!=null; })) return;
+      var h = {}; h[hk2] = [v[0],v[1],v[2],v[3],null]; st2.push(Object.assign({},s,{h:h,prev:true,at:null}));
+    });
+    if(st2.length>=10){ GEO.prevSet[hk2] = 1; GEO.prevSt = st2; GEO.prevFin = fin; GEO.prevApres = true; return {hours:[hk2]}; }
+  }
   // Lendemain (« Demain ») : les 24 heures prévues, expérimentales, sans mesure
   var L = PREVH.lendemain;
   if(state.day===1 && L && L.heures && L.stations){
@@ -1866,7 +1895,8 @@ function geoPrevAjout(src,list){
   return {hours:src.hours.filter(function(h){ return !GEO.prevSet[h]; }).concat(ok).sort()};
 }
 var PREVH_ERR1 = {NO2:6, O3:15, PM10:10, PM25:5.5};          // lendemain : écart quadratique sur les 24 heures aux stations (test 2026, ZAS écartées, météo de l'archive)
-function prevhErrTxt(){ var e = GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
+var PREVH_ERR2 = {NO2:11, O3:14, PM10:6, PM25:3};           // après-demain : écart quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue 2 à 3 jours avant)
+function prevhErrTxt(){ var e = GEO.prevApres ? PREVH_ERR2 : GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
 function prevhEmisTxt(){ var d = PREVH && new Date(PREVH.emis); return d && !isNaN(d) ? d.toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).replace(":"," h ") : "—"; }
 // Ozone : stations où le classifieur donne une probabilité d'au moins 0,9 que le maximum horaire du jour dépasse 130 µg/m³
 function prevhOzone(){
@@ -2235,15 +2265,15 @@ var RATIO_TRAFIC = [1.9,1,1.3,1.3,1];        // proximité du trafic / fond urba
 /* ================= Prev'air : champs journaliers à 2 km (data.gouv.fr, NetCDF 4) =================
    Lecteur minimal, sans bibliothèque : les fichiers publiés contiennent un seul champ (temps, lat, lon) stocké d'un bloc.
    On repère les axes (suites arithmétiques de réels), puis l'adresse du bloc dans l'arbre des « chunks » HDF5. */
-var PREVJ = {0:{}, 1:{}};                       // grilles Prev'air valables aujourd'hui (0) et demain (1)
+var PREVJ = {0:{}, 1:{}, 2:{}};                 // grilles Prev'air valables aujourd'hui (0), demain (1) et après-demain (2)
 var PREV = PREVJ[0];                            // grilles en usage, par polluant : {nx,ny,lon0,dlon,lat0,dlat,data,date,nom,stat}
-// Jour Prev'air voulu : demain quand la carte montre la prévision du lendemain
-function prevJourVoulu(){ return state.day===1 && (!geoOn() || (PREVH && PREVH.lendemain)) ? 1 : 0; }
-var PREV_OCC1 = false, PREV_T1 = 0;
+// Jour Prev'air voulu : demain quand la carte montre la prévision du lendemain, après-demain pour l'indice d'après-demain
+function prevJourVoulu(){ return state.day===2 && apresDispo() ? 2 : state.day===1 && (!geoOn() || (PREVH && PREVH.lendemain)) ? 1 : 0; }
+var PREV_OCCJ = {1:false, 2:false}, PREV_TJ = {1:0, 2:0};
 function prevChoisir(){                         // met en usage les grilles du jour affiché ; lit celles de demain à la demande
   var j = prevJourVoulu();
-  if(j===1 && !Object.keys(PREVJ[1]).length && !PREV_OCC1 && PREV_ETAT==="ok" && Date.now()-PREV_T1>6e5){ PREV_T1 = Date.now(); prevAuto(null,1); }   // un essai toutes les 10 min au plus
-  var cible = Object.keys(PREVJ[j]).length ? PREVJ[j] : PREVJ[0];
+  if(j && !Object.keys(PREVJ[j]).length && !PREV_OCCJ[j] && PREV_ETAT==="ok" && Date.now()-PREV_TJ[j]>6e5){ PREV_TJ[j] = Date.now(); prevAuto(null,j); }   // un essai toutes les 10 min au plus
+  var cible = Object.keys(PREVJ[j]).length ? PREVJ[j] : j===2 && Object.keys(PREVJ[1]).length ? PREVJ[1] : PREVJ[0];   // après-demain : J+1 à défaut de J+2
   if(cible===PREV) return false;
   PREV = cible; GEO.models = {}; GEO.version++; GEO.key = "";
   setTimeout(function(){ prevInfo(); },0);
@@ -2309,7 +2339,7 @@ function lirePrevair(buf,nom,dest){
     for(var i=0;i<N;i++){ var v = d8 ? src.getFloat64(8*i,true) : src.getFloat32(4*i,true); if(v>=0 && v<5000){ data[i] = v; ok++; } else data[i] = NaN; }
     if(ok<0.2*N) throw new Error("valeurs illisibles (compression non prise en charge ?)");
     var p = PREV_POL[cle], dJ = (mf && ms) ? plusJours(mf[1]+"-"+mf[2]+"-"+mf[3],+ms[2]) : "";
-    if(!dest) dest = dJ && dJ===plusJours(parisDate(0),1) ? PREVJ[1] : PREVJ[0];               // fichier chargé à la main : rangé selon le jour visé
+    if(!dest) dest = dJ && dJ===plusJours(parisDate(0),2) ? PREVJ[2] : dJ && dJ===plusJours(parisDate(0),1) ? PREVJ[1] : PREVJ[0];   // fichier chargé à la main : rangé selon le jour visé
     dest[p] = {nx:nx,ny:ny,lon0:lon.v0,dlon:lon.st,lat0:lat.v0,dlat:lat.st,data:data,nom:nom||"",
       date:(mf && ms) ? plusJours(mf[1]+"-"+mf[2]+"-"+mf[3],+ms[2]) : md ? md[1] : mf ? mf[1]+"-"+mf[2]+"-"+mf[3] : "",
       emis:mf ? mf[1]+"-"+mf[2]+"-"+mf[3] : (md ? md[1] : ""), stat:ms ? (ms[1].toLowerCase()==="max" ? "maximum horaire" : "moyenne")+" du jour J"+(ms[2]==="0" ? "" : "+"+ms[2]) : "champ journalier"};
@@ -2356,22 +2386,22 @@ var PREV_JEU = "https://www.data.gouv.fr/api/1/datasets/prevair-previsions-de-la
 // Lecture de Prev'air sur data.gouv.fr. prog(f) : avancement entre 0 et 1, pour la barre de chargement.
 // Les champs lus sont gardés dans le navigateur (IndexedDB) pour la journée : la page ne retélécharge pas 12 Mo à chaque ouverture.
 var PREV_ETAT = "";
-// jour : 0 (valable aujourd'hui, à l'ouverture) ou 1 (valable demain, lu à la demande quand la carte montre demain)
+// jour : 0 (valable aujourd'hui, à l'ouverture), 1 (valable demain) ou 2 (valable après-demain), lus à la demande quand la carte montre ce jour
 function prevAuto(prog,jour){
-  jour = jour ? 1 : 0;
-  if(jour ? PREV_OCC1 : PREV_OCC) return Promise.resolve(false);
-  if(jour) PREV_OCC1 = true; else PREV_OCC = true;
+  jour = jour===2 ? 2 : jour ? 1 : 0;
+  if(jour ? PREV_OCCJ[jour] : PREV_OCC) return Promise.resolve(false);
+  if(jour) PREV_OCCJ[jour] = true; else PREV_OCC = true;
   prog = prog || function(){};
   var auj = parisDate(0), voulu = plusJours(auj,jour), dest = PREVJ[jour];
   if(!jour) prevInfo("Lecture de Prev'air sur data.gouv.fr…");
   var fin = function(msg,ok){
-    if(jour){ PREV_OCC1 = false; if(ok && prevChoisir()) refresh(); else prevInfo(); return ok; }
+    if(jour){ PREV_OCCJ[jour] = false; if(ok && prevChoisir()) refresh(); else prevInfo(); return ok; }
     PREV_OCC = false; PREV_ETAT = ok ? "ok" : "echec"; prog(1);
     if(PREV===dest) prevApplique(msg); else prevInfo(msg);
-    if(ok && prevJourVoulu()===1) prevChoisir();
+    if(ok && prevJourVoulu()>0) prevChoisir();
     return ok;
   };
-  return memo("get","prev"+(jour ? "1" : "")+"-"+auj).then(function(m){
+  return memo("get","prev"+(jour ? String(jour) : "")+"-"+auj).then(function(m){
     var ks = m && m.champs ? Object.keys(m.champs) : [];
     var frais = ks.length && ks.every(function(p){ var g = m.champs[p]; return g.date===voulu && (g.emis===auj || Date.now()-m.a<3*3600000); });
     if(frais){ ks.forEach(function(p){ dest[p] = m.champs[p]; }); return fin("",true); }
@@ -2397,7 +2427,7 @@ function prevAuto(prog,jour){
       }); },Promise.resolve()).then(function(){
         var vieux = pols.filter(function(p){ return choix[p].cible!==voulu; }), champs = {};
         Object.keys(dest).forEach(function(p){ champs[p] = dest[p]; });
-        if(Object.keys(champs).length) memo("set","prev"+(jour ? "1" : "")+"-"+auj,{a:Date.now(),champs:champs});
+        if(Object.keys(champs).length) memo("set","prev"+(jour ? String(jour) : "")+"-"+auj,{a:Date.now(),champs:champs});
         return fin((errs.length ? "Non lu : "+errs.join(" ; ")+". " : "")+(vieux.length ? "Aucune prévision pour aujourd'hui sur data.gouv.fr pour "+vieux.join(", ")+" : prévision la plus récente utilisée." : ""),Object.keys(champs).length>0);
       });
     });
@@ -3147,7 +3177,7 @@ function updateGeo(force){
   var mpp = 2*Math.PI*R/(512*Math.pow(2,z)), s = 12*mpp;                    // un nœud de calcul tous les 12 pixels
   var p2 = Math.pow(2,Math.ceil(Math.log(s)/Math.LN2)); s = p2;             // pas arrondi à une puissance de deux, pour une grille stable
   var X0=Math.floor(mx(b.getWest())/s), X1=Math.ceil(mx(b.getEast())/s)+1, Y0=Math.floor(my(b.getSouth())/s), Y1=Math.ceil(my(b.getNorth())/s)+1;
-  var trafic = z>=IA_ZOOM-0.4; if(trafic){ batiUpdate(); meteoUpdate(); if(parisProche()) parisLire(); } DYN = dyn();
+  var trafic = z>=IA_ZOOM-0.4 && !GEO.prevApres; if(trafic){ batiUpdate(); meteoUpdate(); if(parisProche()) parisLire(); } DYN = dyn();
   var pieces = masque(), bucket = Math.max(300,s), roads = trafic ? roadIndex(bucket) : {idx:new Map(),n:0};
   // Cadre de calcul : tout ce qui ne dépend pas de l'heure (sert aussi au calcul d'avance de l'animation)
   var cle = [s,X0,X1,Y0,Y1,GEO.version,state.pol,trafic,pieces.length,roads.n,BATI.version,TRAF.version].join("|");
@@ -3231,7 +3261,8 @@ function echecsLcsqa(){                                   // dernier passage, et
   for(var i = j.length-1; i>=0; i--){ if(j[i].lcsqa==="success") break; if(j[i].lcsqa){ debut = j[i].t; n++; } }
   return {dern:dern.t, ok:dern.lcsqa==="success", debut:debut, n:n};
 }
-function geoHeureTxt(h0){ var hk = h0||geoHour(); return hk ? frDate(hk.slice(0,10).replace(/\//g,"-"))+" à "+hk.slice(11,13)+" h" : "—"; }
+function geoHeureTxt(h0){ var hk = h0||geoHour(); if(hk && GEO.prevApres && estPrev(hk)) return frDate(hk.slice(0,10).replace(/\//g,"-"))+" (indice journalier)";
+  return hk ? frDate(hk.slice(0,10).replace(/\//g,"-"))+" à "+hk.slice(11,13)+" h" : "—"; }
 function geoStatus(){ setTimeout(statutVue,0); geoStatus0(); staMaj(); expoMaj(); }
 function geoStatus0(){
   var el = document.getElementById("geoStatus"); if(!el || !GEO.stations) return;
@@ -3244,11 +3275,11 @@ function geoStatus0(){
     var ech = vieux ? echecsLcsqa() : null; if(vieux) journalCopie();
     var alerte = !vieux ? "" : ech && !ech.ok && ech.debut ? "LCSQA en échec depuis "+hm(new Date(ech.debut))
       : ech && Date.now()-new Date(ech.dern) > 36e5 ? "copie arrêtée depuis "+hm(new Date(ech.dern)) : "plus de 3 h";
-    t = (pr ? "<b style='color:var(--accent)'>Prévision"+(GEO.prevDemain ? " pour demain</b> (expérimentale)" : "</b>")+" · " : "")+"<b>"+n+" stations</b>"+(fin ? " · mesures jusqu'à "+fin.slice(11,13)+" h" : "")+(cm && !isNaN(cm) ? " · copie de "+hm(cm)+(alerte ? " <b style='color:#ffb469'>("+alerte+")</b>" : "") : "");
+    t = (pr ? "<b style='color:var(--accent)'>Prévision"+(GEO.prevApres ? " pour après-demain</b> (indice journalier, expérimental)" : GEO.prevDemain ? " pour demain</b> (expérimentale)" : "</b>")+" · " : "")+"<b>"+n+" stations</b>"+(fin ? " · mesures jusqu'à "+fin.slice(11,13)+" h" : "")+(cm && !isNaN(cm) ? " · copie de "+hm(cm)+(alerte ? " <b style='color:#ffb469'>("+alerte+")</b>" : "") : "");
     var ax = pr ? [] : atypListe(hk);                                                // valeurs atypiques écartées à l'heure affichée
     if(ax.length) t += "<br>⚠ "+(ax.length===1 ? "Valeur atypique écartée de la carte : "+POL[ax[0].p][1]+" à "+esc(ax[0].s.nom)
       : ax.length+" valeurs atypiques écartées de la carte : "+ax.slice(0,3).map(function(x){ return POL[x.p][1]+" à "+esc(x.s.nom); }).join(", ")+(ax.length>3 ? "…" : ""))+" (détail dans la fiche de la station)";
-    var oz = PREVH && !GEO.prevDemain ? prevhOzone() : [];
+    var oz = PREVH && !GEO.prevDemain && !GEO.prevApres ? prevhOzone() : [];
     if(oz.length) t += "<br><b style='color:#ffb469'>Ozone : dépassement de 130 µg/m³ probable aujourd'hui à "+oz.length+" station"+(oz.length>1?"s":"")+"</b>";
     if(Object.keys(PREV).length){ var dv = PREV[Object.keys(PREV)[0]].date, jr = hk ? hk.slice(0,10).replace(/\//g,"-") : ""; if(dv && jr && dv!==jr) t += " · <b style='color:#ffb469'>Prev'air du "+frDate(dv).slice(0,5)+"</b>"; }
   }
@@ -3271,16 +3302,17 @@ function geoPopup(e){
   if(!r || !fs.length) return;
   var hk = geoHour(), hd = domHour(r.dom,hk), det = [];
   var prv = estPrev(hd);
-  var h = '<div class="pp"><h3>'+esc(fs[0].properties.nom_officiel||"Commune")+'</h3><div class="src">'+(prv ? "Quel Air · prévision "+(GEO.prevDemain ? "expérimentale " : "")+"pour le "+geoHeureTxt(hd)+", calculée à "+prevhEmisTxt() : 'Geod\'air · mesures du '+geoHeureTxt(hd))+(r.dom!=="metro" && hd ? " à Paris, "+heureLocaleTxt(hd,r.dom)+" heure locale" : "")+
+  var h = '<div class="pp"><h3>'+esc(fs[0].properties.nom_officiel||"Commune")+'</h3><div class="src">'+(prv ? "Quel Air · prévision "+(GEO.prevDemain || GEO.prevApres ? "expérimentale " : "")+"pour le "+geoHeureTxt(hd)+", calculée à "+prevhEmisTxt() : 'Geod\'air · mesures du '+geoHeureTxt(hd))+(r.dom!=="metro" && hd ? " à Paris, "+heureLocaleTxt(hd,r.dom)+" heure locale" : "")+
     (hd && hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+(GEO.sim ? " · stations fictives" : "")+"</div>";
   var qi = Math.max.apply(null,r.subs);
-  h += badge(qi,qi ? "Indice horaire : "+lib(qi) : "Aucune mesure exploitable");
+  h += badge(qi,qi ? (GEO.prevApres && prv ? "Indice journalier prévu : " : "Indice horaire : ")+lib(qi) : "Aucune mesure exploitable");
   var sig = POL.map(function(a,p){ var gm = prv ? null : geoModelSig(p,hk,r.dom), mm = gm && gm.m1; return mm && (mm.L || mm.Q) ? krigeSigma(mm,r.x,r.y) : null; });   // heure prévue : l'écart-type de krigeage ne dit rien de l'erreur de prévision
   var pc = r.domp>=0 && sig[r.domp]!=null ? Math.round(100*probClasse(r.domp,r.q,r.val[r.domp],sig[r.domp])) : null;
   if(qi && r.domp>=0) h += '<div class="resp">Polluant déterminant : <b>'+POL[r.domp][1]+"</b>"+(pc!=null ? " · probabilité de la classe : "+pc+" %" : "")+"</div>";
   h += "<table>"+POL.map(function(a,p){ return "<tr><td>"+a[1]+"</td><td>"+(r.val[p]==null ? "non disponible" : sw(r.subs[p])+fr0(r.val[p])+" µg/m³"+(sig[p]!=null ? " <small>± "+frSig(sig[p])+"</small>" : ""))+"</td></tr>"; }).join("")+"</table>";
   var pc24 = state.pol==="idx" ? r.domp : +state.pol, id24 = "c24_"+(++C24.n);
-  if(pc24>=0 && GEO.hoursUse && GEO.hoursUse.length>1)
+  if(!(GEO.hoursUse && GEO.hoursUse.length>1)) pc24 = -1;                     // après-demain : un seul indice journalier, pas de courbe
+  if(pc24>=0)
     h += '<div class="c24" id="'+id24+'"><div class="lbl">La journée en ce point · '+POL[pc24][1]+' (µg/m³)</div><div class="c24c">Calcul des heures de la journée…</div><div class="c24t"></div></div>';
   if(r.th>0.02) h += '<div class="ia"><div class="lbl">Près d\'un axe routier</div>'+incTxt(r.inc)+"</div>";
   if(r.th>0.02){
@@ -3290,7 +3322,8 @@ function geoPopup(e){
   }
   if(pc!=null) det.push("Probabilité de la classe : calculée pour le polluant déterminant, en supposant l'erreur de krigeage gaussienne. ± : écart-type de krigeage, pour les polluants mesurés par des stations.");
   if(pc24>=0) det.push("Courbe de la journée : même calcul que la carte, refait pour chaque heure au point cliqué (effet routier compris) ; trait plein pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; bandes de couleur : classes du polluant tracé. Heures les plus favorables : plus longue suite d'heures dans la meilleure classe, d'ici minuit (toute la journée pour demain).");
-  if(prv) det.push("Heure prévue : valeurs aux stations calculées par Quel Air (climatologie de la station, persistance de l'écart, correction apprise avec la météo AROME"+(GEO.prevDemain ? " du lendemain, jusqu'à 48 h d'échéance ; prévision expérimentale" : "")+"), puis krigées. Erreur quadratique aux stations ("+(GEO.prevDemain ? "24 heures du lendemain, 2026, borne haute" : "jusqu'à minuit, 2026")+") : "+prevhErrTxt()+".");
+  if(prv && GEO.prevApres) det.push("Indice journalier prévu : valeurs aux stations calculées par Quel Air (climatologie de l'indice journalier de la station, correction apprise avec les écarts des derniers jours et la météo ARPEGE de Météo-France prévue pour après-demain ; prévision expérimentale), puis krigées comme une heure ; maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules. Erreur quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue) : "+prevhErrTxt()+".");
+  else if(prv) det.push("Heure prévue : valeurs aux stations calculées par Quel Air (climatologie de la station, persistance de l'écart, correction apprise avec la météo AROME"+(GEO.prevDemain ? " du lendemain, jusqu'à 48 h d'échéance ; prévision expérimentale" : "")+"), puis krigées. Erreur quadratique aux stations ("+(GEO.prevDemain ? "24 heures du lendemain, 2026, borne haute" : "jusqu'à minuit, 2026")+") : "+prevhErrTxt()+".");
   // station de fond la plus proche et polluants qui y sont estimés de façon fictive
   var gm0 = null, pp; for(pp=0;pp<5 && !gm0;pp++) gm0 = geoModel(pp,hk,r.dom);
   if(gm0 && gm0.act.length){
@@ -3301,8 +3334,9 @@ function geoPopup(e){
       (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : "Tous les polluants disponibles y sont mesurés."));
     if(abs.length) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
   }
-  det.push((r.derive.length ? "Krigeage avec dérive externe Prev'air "+prevEchTxt()+" : "+r.derive.join(", ")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+" Heure de Paris ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020, appliquée aux valeurs horaires."));
-  h += '<div class="maj">'+(GEO.sim ? "Valeurs fictives de démonstration." : prv ? (GEO.prevDemain ? "Prévision expérimentale, " : "Prévision, ")+"à partir de données temps réel non validées." : "Données temps réel, non validées.")+"</div>"+details(det)+"</div>";
+  det.push((r.derive.length ? "Krigeage avec dérive externe Prev'air "+prevEchTxt()+" : "+r.derive.join(", ")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+(GEO.prevApres && prv ? " Indice journalier ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
+    : " Heure de Paris ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.")));
+  h += '<div class="maj">'+(GEO.sim ? "Valeurs fictives de démonstration." : prv ? (GEO.prevDemain || GEO.prevApres ? "Prévision expérimentale, " : "Prévision, ")+"à partir de données temps réel non validées." : "Données temps réel, non validées.")+"</div>"+details(det)+"</div>";
   ficheMontrer(e.lngLat,h,"340px");
   if(pc24>=0) courbeLancer(id24,e.lngLat.lng,e.lngLat.lat,T,geom,pc24);
 }
@@ -3690,20 +3724,24 @@ function updateScale(){
   if(state.mode==="cas") msg.push("<b>Cas typique fictif</b> — "+esc(CAS[state.cas].nom)+" : concentrations construites autour des seuils réglementaires, sans lien avec une situation observée.");
   // Bandeau d'une ligne, à contour vert pour Quel Air ; orange pour les rendus simulés ou fictifs
   var vert = false, NOM = '<b class="nm">Quel <span>Air</span></b>';            // court : version abrégée si la fenêtre est étroite
-  var ghp = ge && estPrev(geoHour()) ? geoHour().slice(11,13)+" h" : "";
-  if(ge && ghp && GEO.prevDemain){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour demain "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (météo AROME). Indice expérimental, non officiel."];
+  var ghp = ge && estPrev(geoHour()) ? geoHour().slice(11,13)+" h" : "", gja = ge && ghp && GEO.prevApres ? frDate(geoHour().slice(0,10).replace(/\//g,"-")).slice(0,5) : "";
+  if(gja){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour après-demain, "+gja+"</b> : indice journalier krigé à partir des valeurs prévues aux stations de fond (météo ARPEGE). Indice expérimental, non officiel."];
+    court = NOM+" — prévision expérimentale, après-demain "+gja+" (journée). Indice expérimental, non officiel."; }
+  else if(ge && ghp && GEO.prevDemain){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour demain "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (météo AROME). Indice expérimental, non officiel."];
     court = NOM+" — prévision expérimentale, demain "+ghp+". Indice expérimental, non officiel."; }
   else if(ge && ghp){ vert = true; msg = [NOM+" — <b class='nm'>prévision pour "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (mesures temps réel et météo AROME). Indice expérimental, non officiel."];
     court = NOM+" — prévision pour "+ghp+". Indice expérimental, non officiel."; }
   else if(ge){ vert = true; msg = [NOM+" — fond krigé à partir des stations de fond urbaines, périurbaines et rurales ; "+
     (GEO.sim ? "<b>stations fictives</b>, faute de fichiers lus." : "mesures temps réel.")+" Indice expérimental, non officiel."];
     court = NOM+" — fond krigé"+(GEO.sim ? ", <b>stations fictives</b>" : ", mesures temps réel")+". Indice expérimental, non officiel."; }
-  if(MOBILE){ msg = []; vert = ge; court = ""; if(ge) msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); else if(lvl===3) msg.push("<b>Estimation simulée</b> au niveau quartier"); if(state.mode==="cas") msg.push("<b>Cas fictif</b>"); }
+  if(MOBILE){ msg = []; vert = ge; court = ""; if(ge) msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : gja ? "après-demain "+gja+", journée (expérimental)" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); else if(lvl===3) msg.push("<b>Estimation simulée</b> au niveau quartier"); if(state.mode==="cas") msg.push("<b>Cas fictif</b>"); }
   ban.innerHTML = msg.join(MOBILE?" · ":"<br>"); ban.classList.toggle("vert",vert); ban.style.display = msg.length ? "block" : "none";
   if(msg.length) bandeauAjuste(ban, msg.length===1 ? court : "");
   document.getElementById("insets").className = z<7 ? "" : "off";
   document.getElementById("geoBox").style.display = ge ? "block" : "none";
-  document.getElementById("segDay").style.display = ge && !(PREVH && PREVH.lendemain) ? "none" : "";   // Indice Quel Air : « Demain » = prévision expérimentale du lendemain
+  document.getElementById("segDay").style.display = ge && !(PREVH && PREVH.lendemain) && !apresDispo() ? "none" : "";   // Indice Quel Air : « Demain » = prévision expérimentale du lendemain
+  var b2 = document.getElementById("segDay2"); if(b2) b2.hidden = !apresDispo();                  // « Après-demain » : indice journalier prévu, onglet Indice Quel Air
+  var b1 = document.querySelector('#segDay [data-v="1"]'); if(b1) b1.hidden = !!(ge && !(PREVH && PREVH.lendemain));
   var pb = document.getElementById("prevBox"), ancre = document.getElementById(ge ? "prevAncreGeo" : "prevAncre");
   if(pb && ancre && ancre.nextElementSibling!==pb) ancre.parentNode.insertBefore(pb,ancre.nextSibling);   // Prev'air sous « Lire Geod'air »
   prevInfo();
@@ -3711,12 +3749,13 @@ function updateScale(){
   if(ge){ var nh = GEO.hoursUse ? GEO.hoursUse.length : 1; hr.min = 0; hr.max = Math.max(0,nh-1); hr.value = state.geoI||0; hr.disabled = false;
     document.getElementById("hourLbl").textContent = geoHour() ? geoHour().slice(11,13)+" h"+(estPrev(geoHour()) ? " prév." : "") : "—"; }
   else{ hr.min = 0; hr.max = 23; hr.value = state.hour; hr.disabled = state.pire; document.getElementById("hourLbl").textContent = heureLbl(); }
-  document.getElementById("hourRow").style.display = ge ? "flex" : "none";
+  document.getElementById("hourRow").style.display = ge && !GEO.prevApres ? "flex" : "none";   // après-demain : un seul indice journalier, pas de curseur
   document.getElementById("hourRow").classList.toggle("prev",!!(ge && GEO.prevSet && Object.keys(GEO.prevSet).length));
-  if(MOBILE) document.body.classList.toggle("mh",ge);            // téléphone : curseur horaire posé sur la carte
+  if(MOBILE) document.body.classList.toggle("mh",ge && !GEO.prevApres);   // téléphone : curseur horaire posé sur la carte
   document.body.classList.toggle("insOn",z<7); friseMaj(); ventMaj();
   document.getElementById("pireRow").style.display = "none";
-  document.getElementById("viewHint").textContent = ge && geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
+  document.getElementById("viewHint").textContent = ge && geoHour() && GEO.prevApres && estPrev(geoHour()) ? "Prévision expérimentale Quel Air de l'indice journalier du "+frDate(geoHour().slice(0,10).replace(/\//g,"-"))+" (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), calculée à "+prevhEmisTxt()+" à partir des mesures et de la météo ARPEGE de Météo-France prévue."+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
+    : ge && geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
     : "Mesures horaires du "+geoHeureTxt()+" (heure de Paris).")+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.") : "";
 }
 /* Le bandeau tient sur une ligne : la police descend par demi-points (jusqu'à 10,5 px) si le texte dépasse la largeur disponible */
@@ -3860,9 +3899,9 @@ var SRC_LISTE = [
    e:function(){ return srcLu("Mesures du LCSQA (copie GitHub)",GEO.copieMaj ? "copie du "+srcHeure(GEO.copieMaj) : null); }},
   {d:"Prévisions à 2 km (dérive du krigeage)", l:[["jeu de données (data.gouv.fr)", "https://www.data.gouv.fr/datasets/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france"], ["Prev'air", "https://www.prevair.org/"]], p:"Ineris, plateforme Prev'air ; Licence Ouverte 2.0, mention « Données issues de la plateforme nationale de prévision de la qualité de l'air www.prevair.org »",
    b:"Fichiers NetCDF publiés sur data.gouv.fr, trouvés par l'API du jeu de données et lus par le navigateur",
-   a:"Source : une fois par jour, vers 9 h<br>Page : à l'ouverture (J0) ; J+1 quand la carte montre demain",
-   e:function(){ var f = function(P){ var n = Object.keys(P).length; return n+" polluant"+(n>1?"s":"")+", "+prevEchTxt(P); }, n0 = Object.keys(PREVJ[0]).length, n1 = Object.keys(PREVJ[1]).length;
-     return srcLu("Prévisions Prev'air (data.gouv.fr)",n0 ? "aujourd'hui : "+f(PREVJ[0])+" ; demain : "+(n1 ? f(PREVJ[1]) : "lu dès que la carte montre demain")+" ; en usage : "+(PREV===PREVJ[1] ? "demain" : "aujourd'hui") : null); }},
+   a:"Source : une fois par jour, vers 9 h<br>Page : à l'ouverture (J0) ; J+1 quand la carte montre demain ; J+2 quand elle montre après-demain",
+   e:function(){ var f = function(P){ var n = Object.keys(P).length; return n+" polluant"+(n>1?"s":"")+", "+prevEchTxt(P); }, n0 = Object.keys(PREVJ[0]).length, n1 = Object.keys(PREVJ[1]).length, n2 = Object.keys(PREVJ[2]).length;
+     return srcLu("Prévisions Prev'air (data.gouv.fr)",n0 ? "aujourd'hui : "+f(PREVJ[0])+" ; demain : "+(n1 ? f(PREVJ[1]) : "lu dès que la carte montre demain")+(n2 ? " ; après-demain : "+f(PREVJ[2]) : "")+" ; en usage : "+(PREV===PREVJ[2] ? "après-demain" : PREV===PREVJ[1] ? "demain" : "aujourd'hui") : null); }},
   {d:"Vent et pluie (effet routier)", l:[["AROME 0,01°", "https://www.data.gouv.fr/datasets/paquets-arome-resolution-0-01deg"], ["Antilles", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-antilles-resolution-0-025deg"], ["Guyane", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-guyane-resolution-0-025deg-1"], ["Réunion-Mayotte", "https://www.data.gouv.fr/datasets/paquets-arome-outre-mer-reunion-mayotte-resolution-0-025deg"]], p:"Météo-France (AROME, AROME Outre-Mer) ; Licence Ouverte",
    b:"Paquets GRIB2 à 0,01° (métropole) et 0,025° (DROM) de data.gouv.fr, décodés par la tâche GitHub (<code>arome/</code> : grilles de 0,1° et 0,05°)",
    a:"Source : un calcul toutes les 3 h (métropole) ou 6 h (outre-mer), publié environ 2 h après<br>Copie : toutes les 10 minutes, pour aujourd'hui et demain<br>Page : à l'ouverture",
@@ -4681,6 +4720,12 @@ function perfPrevG(){
     ["Lendemain, émise la veille à 12 h", ln ? pfr(ln.rmse[0],0)+" µg/m³" : "—", ln ? "référence "+pfr(ln.rmse[1],0)+" · climatologie "+pfr(ln.rmse[2],0)+" · "+g(ln.rmse[0],ln.rmse[1])+" % d'erreur en moins · biais "+pfr(ln.biais,0) : "", ""],
     ["Indice du jour complété, 8 h", ij[0] ? pc(ij[2],ij[0])+" %" : "—", ij[0] ? "bonne classe ; mesures seules : "+pc(ij[1],ij[0])+" % · "+ij[0]+" jours-stations" : "", ""],
     ["Indice du lendemain", pv[0] ? pc(pv[5],pv[0])+" %" : "—", pv[0] ? "bonne classe ; Prev'air J+1 : "+pc(pv[6],pv[0])+" % · persistance : "+pc(pv[8],pv[0])+" % · "+pv[0]+" jours-stations" : "", pv[0] ? (pv[5]>=pv[6] ? "bon" : "") : ""]];
+  // Après-demain (depuis le 08/12/2026) : indice journalier émis l'avant-veille à 12 h, face à la climatologie et, quand il est archivé, à Prev'air J+2
+  var a2 = prevSomme(J,function(d){ var v = d.a2 && d.a2[K]; return v ? [v[0], v[0]*v[1], v[0]*v[2], v[3], v[4], v[0]*v[5]] : null; },6);
+  var p2 = prevSomme(J,function(d){ var v = d.p2 && d.p2[K]; return v ? [v[0], v[0]*v[1], v[0]*v[2], v[3], v[4]] : null; },5);
+  if(a2[0]){ var ea = Math.sqrt(a2[1]/a2[0]), ec = Math.sqrt(a2[2]/a2[0]);
+    tuiles.push(["Indice d'après-demain (expérimental)", pc(a2[3],a2[0])+" %", "bonne classe ; climatologie : "+pc(a2[4],a2[0])+" % · erreur "+pfr(ea,0)+" µg/m³, "+g(ea,ec)+" % de moins que la climatologie · biais "+pfr(a2[5]/a2[0],0)+
+      (p2[0] ? " · Prev'air J+2 : "+pc(p2[4],p2[0])+" % (Quel Air "+pc(p2[3],p2[0])+" % sur le même échantillon)" : "")+" · "+a2[0]+" jours-stations", a2[3]>=a2[4] ? "bon" : ""]); }
   if(K==="O3"){ var o = prevSomme(J,function(d){ return d.o3 && d.o3["12"]; },3);
     tuiles.push(["Alerte ozone > 130 µg/m³, 12 h", o.nj ? String(o[0]) : "—", o.nj ? (o[0] ? o[1]+" justes" : "aucune alerte")+" · "+o[2]+" dépassement"+(o[2]>1?"s":"")+" observé"+(o[2]>1?"s":"")+(o[2] ? ", "+o[1]+" annoncé"+(o[1]>1?"s":"") : "") : "", ""]); }
   var h = '<div class="kpis">'+tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("")+'</div>';
@@ -5547,14 +5592,15 @@ function staFiche(code,ll){
   }
   var impl = s.type ? s.type.split(" · ")[0].toLowerCase() : "";
   var h = '<div class="pp"><h3>'+esc(s.nom)+'</h3><div class="src">Station de fond'+(impl && impl!=="fond" ? " "+esc(impl) : "")+(s.org ? " · "+esc(s.org) : "")+"<br>"+
-    (prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure" : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+"</div>"+
+    (prv && GEO.prevApres ? "Prévision Quel Air de l'indice journalier du "+frDate(hd.slice(0,10).replace(/\//g,"-"))+" (expérimentale)" : prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure" : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+"</div>"+
     (lignes.length ? '<table class="sta"><tr><th></th><th>'+(prv ? "Prévu" : "Mesuré")+'</th></tr>'+lignes.join("")+"</table>" : '<p class="muted">Pas de mesure à cette heure.</p>')+
     (ECART_KRIG[s.code] ? '<p class="atypNote">⊘ <b>Station écartée du krigeage '+ECART_KRIG[s.code].p.map(function(q){ return POL_ART[q] ? POL_ART[q].replace(/^le |^l'|^les /,function(x){ return x==="le " ? "du " : x==="les " ? "des " : "de l'"; }) : POL[q][1]; }).join(", ")+"</b> – mesures horaires au comportement de station trafic, niveau élevé et environnement routier ("+ECART_KRIG[s.code].motif+") : la mesure reste affichée, la carte s'en passe (méthodologie § 5.1).</p>" : "")+
     (atyp.length ? '<p class="atypNote">⚠ <b>Valeur'+(atyp.length>1 ? "s atypiques, écartées" : " atypique, écartée")+' de la carte</b> – '+atyp.join(" ; ")+". Défaut de mesure ou source très locale : "+(atyp.length>1 ? "elles ne sont pas représentatives" : "elle n'est pas représentative")+" du fond (test des voisins, méthodologie § 5.1).</p>" : "");
   var pj = staPolJour(s,hd,prv);
   var idj = "sta24_"+(++C24.n);
-  h += '<div class="maj">µg/m³ · '+(prv ? "Prévu : prévision Quel Air en ce point (valeur krigée des prévisions aux stations), en attendant la mesure. Courbe : " : "")+
-    (GEO.sim ? "valeurs fictives de démonstration." : "mesures temps réel de Geod'air, non validées.").replace(/^./,function(c){ return prv ? c : c.toUpperCase(); })+"</div>";
+  h += '<div class="maj">µg/m³ · '+(prv && GEO.prevApres ? "Prévu : indice journalier prévu en ce point (valeur krigée des prévisions aux stations) ; maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules.</div>"
+    : (prv ? "Prévu : prévision Quel Air en ce point (valeur krigée des prévisions aux stations), en attendant la mesure. Courbe : " : "")+
+    (GEO.sim ? "valeurs fictives de démonstration." : "mesures temps réel de Geod'air, non validées.").replace(/^./,function(c){ return prv ? c : c.toUpperCase(); })+"</div>");
   var courbe = pj>=0 && GEO.hoursUse && GEO.hoursUse.length>1, passe = courbe && staPasseDispo();
   if(!passe) STA.nj = 1;
   if(courbe)
@@ -5580,7 +5626,7 @@ STA.nj = 1;
 function jourDecale(j,k){ return new Date(Date.UTC(+j.slice(0,4),+j.slice(5,7)-1,+j.slice(8,10)+k)).toISOString().slice(0,10); }
 function jourCourt(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}); }
 function staJourAff(){ var h = GEO.hoursUse && GEO.hoursUse[0]; return h ? h.slice(0,10).replace(/\//g,"-") : parisDate(0); }
-function staPasseDispo(){ return !GEO.sim && !!(GEO.hoursMes && GEO.hoursMes.length) && !(GEO.prevDemain && state.day===1); }
+function staPasseDispo(){ return !GEO.sim && !!(GEO.hoursMes && GEO.hoursMes.length) && !(GEO.prevDemain && state.day===1) && !(GEO.prevApres && state.day===2); }
 function staTitreCourbe(p){ return (STA.nj===3 ? "Depuis avant-hier" : STA.nj===2 ? "Depuis hier" : "La journée")+" en ce point de mesure · "+POL[p][1]+" (µg/m³)"; }
 function archJour(j){                                       // promesse : Map code → [[heure du fichier, [NO, NO₂, NOₓ, O₃, PM₁₀, PM₂,₅, SO₂]], …]
   if(ARCH[j]) return ARCH[j];
@@ -5911,10 +5957,12 @@ function expoBarre(cl,tot){
   return '<div class="expoBar" role="img" aria-label="Répartition de la population par classe">'+[1,2,3,4,5,6,0].map(function(k){ var w = tot ? 100*cl[k]/tot : 0; if(w<0.05) return "";
     return '<i style="width:'+w.toFixed(2)+'%;background:'+(k ? CLASSES[k].col : "rgba(255,255,255,.12)")+'" title="'+(k ? lib(k) : "Sans donnée")+" : "+popTxt(cl[k])+" ("+pctTxt0(cl[k],tot)+')"></i>'; }).join("")+'</div>';
 }
+function expoApres(r){ return !!(r && r.prev && GEO.prevApres); }                  // après-demain : indice journalier prévu, sans heure
 function expoPhrase(r,court){
-  var cl = r.cl, tot = POPU.total, n3 = cl[3]+cl[4]+cl[5]+cl[6], h = +r.hk.slice(11,13)+" h"+(r.prev ? " (prévision)" : "");
-  if(n3>=50) return "<b>"+popTxt(n3)+"</b> d'habitants ("+pctTxt0(n3,tot)+") en air dégradé ou pire à "+h+(state.pol==="idx" ? "" : " pour "+POL_ART[+state.pol])+".";
-  return "Aucun habitant en air dégradé ou pire à "+h+(state.pol==="idx" ? "" : " pour "+POL_ART[+state.pol])+(cl[2]>=50 ? " ; <b>"+popTxt(cl[2])+"</b> ("+pctTxt0(cl[2],tot)+") en air moyen." : ".");
+  var cl = r.cl, tot = POPU.total, n3 = cl[3]+cl[4]+cl[5]+cl[6], h = expoApres(r) ? "" : +r.hk.slice(11,13)+" h"+(r.prev ? " (prévision)" : "");
+  var quand = expoApres(r) ? "après-demain ("+frDate(r.hk.slice(0,10).replace(/\//g,"-")).slice(0,5)+", indice journalier prévu)" : "à "+h;
+  if(n3>=50) return "<b>"+popTxt(n3)+"</b> d'habitants ("+pctTxt0(n3,tot)+") en air dégradé ou pire "+quand+(state.pol==="idx" ? "" : " pour "+POL_ART[+state.pol])+".";
+  return "Aucun habitant en air dégradé ou pire "+quand+(state.pol==="idx" ? "" : " pour "+POL_ART[+state.pol])+(cl[2]>=50 ? " ; <b>"+popTxt(cl[2])+"</b> ("+pctTxt0(cl[2],tot)+") en air moyen." : ".");
 }
 function expoPanneau(r){
   var tot = POPU.total;
@@ -5938,7 +5986,13 @@ function expoDetail(){
   if(!hk || !GEO.stations){ return; }
   var jour = frDate(hk.slice(0,10).replace(/\//g,"-")), g = state.g25 ? "grille européenne révisée en 2025" : "grille européenne de 2020";
   document.getElementById("expoSous").textContent = "Habitants par classe de "+expoCible()+" ("+g+"), le "+jour+". Fond krigé de la carte, sans l'effet routier près des axes.";
-  var el = document.getElementById("expoHeures"); el.innerHTML = '<p class="muted">Calcul des heures de la journée…</p>';
+  var el = document.getElementById("expoHeures"), ht = document.getElementById("expoHeuresT");
+  if(GEO.prevApres && estPrev(hk)){                                               // après-demain : un seul indice journalier
+    if(ht) ht.hidden = true; el.innerHTML = ""; EXPO.jour = [];
+    expoHeure(hk).then(function(r){ if(tok!==EXPO.tokD) return; expoKpi(r); expoRegions(r,[]); }); return;
+  }
+  if(ht) ht.hidden = false;
+  el.innerHTML = '<p class="muted">Calcul des heures de la journée…</p>';
   expoHeure(hk).then(function(r){ if(tok!==EXPO.tokD) return; expoKpi(r); expoRegions(r,null); });
   (function suite(){
     if(tok!==EXPO.tokD || !expoVu()) return;
@@ -5947,14 +6001,15 @@ function expoDetail(){
   })();
 }
 function expoKpi(r){
-  var tot = POPU.total, cl = r.cl, n3 = cl[3]+cl[4]+cl[5]+cl[6], h = +r.hk.slice(11,13)+" h"+(r.prev ? ", prévision" : "");
+  var tot = POPU.total, cl = r.cl, n3 = cl[3]+cl[4]+cl[5]+cl[6], ap = expoApres(r), h = +r.hk.slice(11,13)+" h"+(r.prev ? ", prévision" : ""), a_ = ap ? "après-demain" : "à "+h;
   var tuile = function(lab,v,s,cls){ return '<div class="kpi"><div class="kl">'+lab+'</div><div class="kv'+(cls ? " "+cls : "")+'">'+v+'</div><div class="ks">'+s+'</div></div>'; };
   var dh = Object.keys(r.dh).filter(function(d){ return d!=="metro" && r.dh[d]!==r.hk; });
   document.getElementById("expoKpi").innerHTML = '<div class="kpis">'+
-    tuile("Dégradé ou pire, à "+h, popTxt(n3), pctTxt0(n3,tot)+" des "+popTxt(tot)+" d'habitants", n3>=50 ? "mauvais" : "bon")+
-    tuile("Air moyen, à "+h, popTxt(cl[2]), pctTxt0(cl[2],tot)+" des habitants")+
-    tuile("Air bon, à "+h, popTxt(cl[1]), pctTxt0(cl[1],tot)+" des habitants", "bon")+
-    '<div class="kpi" id="expoPic"><div class="kl">Au plus fort de la journée</div><div class="kv">…</div><div class="ks">calcul des 24 heures</div></div></div>'+
+    tuile("Dégradé ou pire, "+a_, popTxt(n3), pctTxt0(n3,tot)+" des "+popTxt(tot)+" d'habitants", n3>=50 ? "mauvais" : "bon")+
+    tuile("Air moyen, "+a_, popTxt(cl[2]), pctTxt0(cl[2],tot)+" des habitants")+
+    tuile("Air bon, "+a_, popTxt(cl[1]), pctTxt0(cl[1],tot)+" des habitants", "bon")+
+    (ap ? '<div class="kpi"><div class="kl">Après-demain</div><div class="kv">'+frDate(r.hk.slice(0,10).replace(/\//g,"-")).slice(0,5)+'</div><div class="ks">indice journalier prévu, expérimental</div></div>' :
+    '<div class="kpi" id="expoPic"><div class="kl">Au plus fort de la journée</div><div class="kv">…</div><div class="ks">calcul des 24 heures</div></div>')+'</div>'+
     expoBarre(cl,tot)+expoLegende(cl,tot)+
     (dh.length ? '<p class="muted">Outre-mer, dernière heure disponible : '+dh.map(function(d){ var n = DROM.filter(function(x){ return x[0]===d; })[0]; return (n ? n[1] : d)+" "+(+r.dh[d].slice(11,13))+" h"; }).join(", ")+".</p>" : "");
 }
@@ -6080,8 +6135,8 @@ function expoRegions(r,jour){
     (jour||[]).forEach(function(q){ var w = q.reg[i], m = w[3]+w[4]+w[5]+w[6]; if(m>pn){ pn = m; pic = q; } });
     return {c:c, nom:POPU.regions[i][1], t:t, n3:n3, v:v, pic:pic, pn:pn};
   });
-  var h = +r.hk.slice(11,13)+" h";
-  var html = '<table class="expoT"><thead><tr><th>Région</th><th>Habitants</th><th>Dégradé ou pire à '+h+'</th><th>Au plus fort de la journée</th><th>Répartition à '+h+'</th></tr></thead><tbody>'+
+  var h = expoApres(r) ? "après-demain" : "à "+(+r.hk.slice(11,13))+" h";
+  var html = '<table class="expoT"><thead><tr><th>Région</th><th>Habitants</th><th>Dégradé ou pire '+h+'</th><th>Au plus fort de la journée</th><th>Répartition '+h+'</th></tr></thead><tbody>'+
     lignes.map(function(L){ return "<tr><td>"+esc(L.nom)+"</td><td>"+popTxt(L.t)+"</td><td>"+(L.n3>=50 ? popTxt(L.n3)+" ("+pctTxt0(L.n3,L.t)+")" : "—")+"</td><td>"+
       (jour ? (L.pn>=50 ? popTxt(L.pn)+" ("+pctTxt0(L.pn,L.t)+") à "+(+L.pic.hk.slice(11,13))+" h" : "—") : "…")+"</td><td>"+expoBarre(L.v,L.t)+"</td></tr>"; }).join("")+"</tbody>";
   // Total : somme des régions ; au plus fort de la journée, pic national (les pics régionaux ne tombent pas à la même heure)
@@ -6101,15 +6156,15 @@ function expoExcel(btn){
   try{
     var H = [[Hd("Heure"),Hd("Statut")].concat([1,2,3,4,5,6].map(function(k){ return Hd(lib(k)+" (habitants)"); }),[Hd("Sans donnée (habitants)"),Hd("Dégradé ou pire (habitants)"),Hd("Dégradé ou pire (%)")])];
     (jour||[r]).forEach(function(q){ var n3 = q.cl[3]+q.cl[4]+q.cl[5]+q.cl[6];
-      H.push([q.hk.slice(11,13)+" h", q.prev ? "prévision" : "mesures"].concat([1,2,3,4,5,6].map(function(k){ return ent(q.cl[k]); }),[ent(q.cl[0]), ent(n3), {v:Math.round(1000*n3/tot)/10, s:2}])); });
-    var Rg = [[Hd("Région"),Hd("Habitants")].concat([1,2,3,4,5,6].map(function(k){ return Hd(lib(k)+" à "+(+r.hk.slice(11,13))+" h"); }),[Hd("Sans donnée"),Hd("Pic de la journée, dégradé ou pire (habitants)"),Hd("Heure du pic")])];
+      H.push([expoApres(q) ? "journée" : q.hk.slice(11,13)+" h", expoApres(q) ? "indice journalier prévu" : q.prev ? "prévision" : "mesures"].concat([1,2,3,4,5,6].map(function(k){ return ent(q.cl[k]); }),[ent(q.cl[0]), ent(n3), {v:Math.round(1000*n3/tot)/10, s:2}])); });
+    var Rg = [[Hd("Région"),Hd("Habitants")].concat([1,2,3,4,5,6].map(function(k){ return Hd(lib(k)+(expoApres(r) ? " (journée)" : " à "+(+r.hk.slice(11,13))+" h")); }),[Hd("Sans donnée"),Hd("Pic de la journée, dégradé ou pire (habitants)"),Hd("Heure du pic")])];
     (EXPO.lignes||[]).forEach(function(L){ Rg.push([L.nom, ent(L.t)].concat([1,2,3,4,5,6].map(function(k){ return ent(L.v[k]); }),[ent(L.v[0]), L.pic && L.pn>=50 ? ent(L.pn) : null, L.pic && L.pn>=50 ? (+L.pic.hk.slice(11,13))+" h" : ""])); });
     if(EXPO.lignes && EXPO.lignes.length){                                           // Total : sommes des colonnes (formules), pic national calculé
       var n = EXPO.lignes.length, T = expoTotal(EXPO.lignes,jour), somme = function(c,ix){ var s = 0; EXPO.lignes.forEach(function(L){ s += Math.round(ix==null ? L.t : L.v[ix]); }); return {f:"SUM("+c+"2:"+c+(n+1)+")", v:s, s:8}; };
       Rg.push([{v:"Total", s:7}, somme("B")].concat([1,2,3,4,5,6].map(function(k,i){ return somme("CDEFGH"[i],k); }),[somme("I",0), T.pn>=50 ? {v:Math.round(T.pn), s:8} : null, T.pic && T.pn>=50 ? {v:(+T.pic.hk.slice(11,13))+" h", s:7} : ""]));
     }
     var I = [[{v:"Quel Air – population exposée", s:5}],[],[{v:"Classe",s:7}, "Classe de "+expoCible()+", "+(state.g25 ? "grille européenne révisée en 2025" : "grille européenne de 2020")],
-      [{v:"Jour",s:7}, frDate(r.hk.slice(0,10).replace(/\//g,"-"))+" (heures de Paris ; outre-mer : dernière heure disponible)"],
+      [{v:"Jour",s:7}, frDate(r.hk.slice(0,10).replace(/\//g,"-"))+(expoApres(r) ? " : indice journalier prévu par Quel Air (expérimental ; maximum horaire pour le NO₂ et l'ozone, moyenne pour les particules), métropole" : " (heures de Paris ; outre-mer : dernière heure disponible)")],
       [{v:"Population",s:7}, POPU.source+" ; "+popTxt(tot)+" habitants (métropole et DROM)."],
       [{v:"Méthode",s:7}, "Population de chaque commune rattachée à son centroïde, agrégée en mailles de 0,1° par région ; classe de la carte Quel Air (fond krigé, dérive Prev'air quand elle est chargée, sans l'effet routier près des axes) au centre de gravité de la population de chaque maille. Heures prévues : prévision Quel Air."],
       [{v:"Limites",s:7}, "Exposition au fond, à l'adresse de résidence, sans les déplacements ni la proximité des grands axes ; les communes étendues (Guyane notamment) sont réduites à un point."],
@@ -6180,7 +6235,7 @@ var BOT_FAQ = [
  {q:"Les données sont-elles validées ?",k:"validees validation valide invalide temps reel brutes verifiees fiables mesures",re:/\binvalid\w*|\bdonnees?\b.{0,20}\bbrutes?\b|\bvalidees? ou\b/,v:["Pourquoi certaines heures ou stations manquent-elles ?", "D'où viennent les données ?"],s:"2.2",
   r:"Non : Quel Air utilise les mesures <b>temps réel</b> des stations, publiées par les AASQA dans les fichiers du LCSQA, avant leur validation définitive, qui intervient plus tard. Les lignes signalées invalides, quelle qu'en soit la raison, ne sont jamais utilisées."},
  {q:"Qu'est-ce que Quel Air ?",re:/(qu est-ce qu|c est quoi|a quoi sert|que fait)e?\s+(quel air|iatmo|ce site|cette carte|cette page|cet outil)\b/,nre:/\b(apporte\w*|par rapport|differ\w*|ajoute\w*|de plus que)\b/,k:"projet presentation c'est quoi objectif but sert a quoi",s:"Objet",
-  r:"Quel Air est une carte web expérimentale de la qualité de l'air, sur fond satellite, en métropole et dans les DROM. Elle montre, <b>heure par heure</b>, les concentrations de fond krigées à partir des mesures temps réel des stations, classées en six classes de « Bon » à « Extrêmement mauvais », avec leur incertitude ; après la dernière heure mesurée, une <b>prévision</b> prend le relais jusqu'à minuit, puis pour le lendemain. Au zoom du quartier, elle ajoute près des axes l'effet du trafic, du bâti et de la météo. Ce n'est pas un indice officiel."},
+  r:"Quel Air est une carte web expérimentale de la qualité de l'air, sur fond satellite, en métropole et dans les DROM. Elle montre, <b>heure par heure</b>, les concentrations de fond krigées à partir des mesures temps réel des stations, classées en six classes de « Bon » à « Extrêmement mauvais », avec leur incertitude ; après la dernière heure mesurée, une <b>prévision</b> prend le relais jusqu'à minuit, puis pour le lendemain ; un indice journalier est aussi prévu pour après-demain. Au zoom du quartier, elle ajoute près des axes l'effet du trafic, du bâti et de la météo. Ce n'est pas un indice officiel."},
  {q:"Comment revoir la présentation de Quel Air ?",k:"presentation accueil page introduction revoir rouvrir premiere visite",s:"Principe d",seul:true,
   re:/\b(revoir|rouvrir|reafficher|retrouver|ou est|ou trouver|afficher|ouvrir)\b.{0,30}\b(presentation|page d accueil|accueil|introduction)\b|\bpage d accueil\b/,
   r:"La présentation s'ouvre d'elle-même à la première visite. Pour la revoir, cliquez sur le bouton « Présentation », en haut du panneau (sur smartphone, dans le menu)."},
@@ -6199,6 +6254,8 @@ var BOT_FAQ = [
   r:"Pour chaque station de fond, Quel Air part de la <b>climatologie</b> de la station (mois, type de jour, heure), ajoute la <b>persistance</b> de l'écart observé à la dernière heure mesurée, puis une <b>correction apprise</b> (gradient boosting, 2023-2026) avec la météo AROME. Les valeurs prévues sont ensuite krigées comme les mesures. Erreur quadratique jusqu'à minuit aux stations, à l'aveugle sur 2026 : NO₂ ≈ 6, O₃ ≈ 13, PM₁₀ ≈ 10, PM₂,₅ ≈ 5 µg/m³."},
  {q:"Comment fonctionne la prévision de demain ?",k:"demain lendemain j+1 prevision experimentale jour suivant",s:"5.9",
   r:"« Demain » affiche les 24 heures du lendemain, à partir de 0 h. La méthode est la même, avec une correction apprise jusqu'à 48 h d'échéance ; Prev'air J+1 sert de dérive au krigeage. Elle est <b>expérimentale</b> : testée sur 2026 avec la météo de l'archive (une borne haute), elle donne la bonne classe de l'indice du lendemain dans 88 % des cas pour le NO₂, 78 % pour l'O₃, 86 % pour les PM₁₀ et 82 % pour les PM₂,₅. Il n'y a pas de prévision outre-mer."},
+ {q:"Y a-t-il une prévision pour après-demain ?",k:"apres demain apres-demain j+2 surlendemain deux jours 48 h indice journalier arpege",re:/\bapres[ -]demain\b|\bsurlendemain\b|\bj ?\+ ?2\b|\bdans (deux|2) jours\b/,nre:/\b(n apparait pas|masquee?|absente?|grisee?|indisponible|pas disponible|manque)\b/,s:"5.10",
+  r:"Oui, à titre <b>expérimental</b> : « Après-demain », dans l'onglet Indice Quel Air, montre l'<b>indice journalier</b> prévu (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), sans détail heure par heure. Aux stations de fond, Quel Air part de la climatologie de l'indice et le corrige avec les écarts des derniers jours et la météo <b>ARPEGE</b> de Météo-France prévue pour après-demain ; les valeurs sont krigées, avec Prev'air J+2 comme guide quand il est publié. Testée avec les prévisions ARPEGE réellement émises (9 août-23 novembre 2026), elle réduit l'erreur de 16 à 34 % par rapport à la climatologie et donne la bonne classe de l'ozone dans 77 % des cas (68 % pour la climatologie) ; elle ne repère pas les épisodes de particules venus de loin. Rien au-delà pour l'instant : à trois jours, l'apport reste à confirmer sur l'hiver."},
  {q:"Quelle est la fiabilité de la carte ?",k:"fiabilite fiable precision erreur qualite confiance juste exactitude estimation carte",re:/\b(es-tu|es tu|est-il|est-elle|est il|est elle|c est) (fiable|precis\w*|juste)\b/,nre:/\bprevision\b/,s:"6.",
   r:"L'onglet <b>Évaluation</b> donne en continu la validation croisée aux stations de fond (chaque station retirée puis estimée par les autres), le taux de bonne classe, le MQI de FAIRMODE et le diagramme cible, sur la journée et sur 7 et 30 jours d'historique. Au clic, la fiche indique aussi l'incertitude du krigeage au point. Ces indicateurs portent sur les heures mesurées."},
  {q:"Que signifient les couleurs et les classes ?",k:"couleurs classes legende seuils grille bon moyen degrade mauvais signification",re:/\b(que veut dire|que veulent dire|que signifie|c est quoi|definition de|un indice)\s+(un |l indice )?(bon|moyen|degrade|mauvais|tres mauvais|extremement mauvais)\b|\blegende\b/,s:"Principe d'affichage",
@@ -6317,7 +6374,7 @@ var BOT_FAQ = [
   r:"La fiche d'une station de fond (rubrique « Options », case « Stations de fond », puis clic sur une pastille) affiche et exporte en Excel ses mesures horaires du jour, de la veille et de l'avant-veille (boutons « 24 h » et « 48 h », puis « Excel »). L'onglet Évaluation s'exporte en PDF ou en classeur Excel (données et graphiques), pour le polluant et la période choisis, jusqu'à 30 jours. Les copies des mesures (archive de 180 jours), de la météo et du trafic sont sur la branche « donnees » du dépôt GitHub de Quel Air. Les données d'origine sont ouvertes : l'onglet Sources donne le producteur et la licence de chacune. La carte, elle, montre aujourd'hui et demain."},
  {q:"Quand la prévision est-elle mise à jour ?",k:"mise jour prevision change evolue actualisee recalculee disponible nouvelle journee",s:"5.9",
   re:/\b(a quelle heure|quand)\b.{0,40}\bprevision|\bprevision.{0,40}\b(disponible|mise a jour|actualisee|recalculee|change|evolue)\b|\b(indice|prevision) de demain\b.{0,20}\bchange\w*\b/,
-  r:"Elle est recalculée à chaque copie des données, toutes les 10 minutes, avec les dernières mesures et le dernier calcul AROME (toutes les 3 heures) : elle évolue donc au fil de la journée, et une mesure arrivée remplace la valeur prévue. « Demain » n'apparaît que lorsque la prévision du lendemain est disponible ; la prévision Prev'air J+1, qui guide la carte, est publiée chaque jour vers 9 h."},
+  r:"Elle est recalculée à chaque copie des données, toutes les 10 minutes, avec les dernières mesures et le dernier calcul AROME (toutes les 3 heures) : elle évolue donc au fil de la journée, et une mesure arrivée remplace la valeur prévue. « Demain » n'apparaît que lorsque la prévision du lendemain est disponible, « Après-demain » de même ; l'indice d'après-demain utilise la météo ARPEGE de Météo-France, relue toutes les 6 heures. La prévision Prev'air, qui guide la carte, est publiée chaque jour vers 9 h."},
  {q:"Quelle différence entre une station de fond et une station trafic ?",k:"station fond trafic difference influence proximite industrielle type urbaine",re:/\bpollution de fond\b|\bstations? de proximite\b|\b(qu est-ce qu|c est quoi).{0,15}\bstation (de )?(fond|trafic)\b/,v:["Quelles stations sont utilisées ?", "Comment l'effet routier est-il calculé ?"],s:"5.1",
   r:"Une <b>station de fond</b> mesure l'air respiré à l'écart des sources directes, en ville, en périphérie ou à la campagne. Une <b>station trafic</b> est au bord d'un axe, une station industrielle près d'un site. Quel Air krige les seules stations de fond ; les stations trafic servent à caler l'effet routier du zoom quartier."},
  {q:"Pourquoi la pollution varie-t-elle dans la journée ?",k:"soir matin nuit pointe journee profil varie augmente baisse evolution heures",s:"",
@@ -6481,7 +6538,7 @@ var BOT_FAQ = [
   re:/^\s*(aide|help|\?+)\s*$|\b(que (peux|sais)-tu|que pouvez-vous|tu sers a quoi|a quoi sers-tu|qui es-tu|qui etes-vous|comment tu marches?)\b|\b(es-tu|es tu|tu es|etes-vous|etes vous) (une ia|un robot|un bot|humain|une personne|une machine|un chatbot)\b|\bcomment (fonctionnes?-tu|fonctionnes? tu|tu fonctionnes?|marches?-tu|tu marches?)\b|\b(ta|tes|votre|vos) sources?\b|\bou trouves?-tu\b/,
   r:"Je suis l'assistant de Quel Air. Je ne génère pas de texte : je retrouve dans la méthodologie les passages qui répondent à votre question, et je vous indique où les lire. Je donne aussi l'indice Quel Air à l'heure affichée, pour la France ou pour une commune (« Qualité de l'air à Lyon ? »), à partir des données déjà chargées par la page. Rien de ce que vous tapez ne quitte votre navigateur."},
  {q:"La carte ne s'affiche pas : que faire ?",k:"affiche pas charge bug ecran noir blanc probleme marche fonctionne navigateur webgl pare-feu recharger panne",s:"",
-  re:/\b(ne s affiche pas|s affiche pas|ne s affiche plus|n apparait pas|ecran noir|ecran blanc|page blanche|ne charge pas|charge pas|ne se charge pas|ne marche pas|marche pas|ne marche plus|ne fonctionne pas|fonctionne pas|ne fonctionne plus|bugu?e?s?|plante|bloquee?s?|rien ne s affiche|ne repond plus|figee?s?)\b/, nre:/\b(tu|assistant|reponses?|comprends?|questions?|chat)\b/,
+  re:/\b(ne s affiche pas|s affiche pas|ne s affiche plus|n apparait pas|ecran noir|ecran blanc|page blanche|ne charge pas|charge pas|ne se charge pas|ne marche pas|marche pas|ne marche plus|ne fonctionne pas|fonctionne pas|ne fonctionne plus|bugu?e?s?|plante|bloquee?s?|rien ne s affiche|ne repond plus|figee?s?)\b/, nre:/\b(tu|assistant|reponses?|comprends?|questions?|chat|demain)\b/,
   r:"Le bandeau d'état, en haut du panneau, dit ce qui charge ou ce qui a échoué. Rechargez d'abord la page : les données sont relues. La carte demande un navigateur à jour qui affiche la 3D (WebGL) : Firefox, Edge, Chrome ou Safari récents. Sur un poste d'entreprise, un pare-feu peut bloquer certains serveurs (Géoplateforme de l'IGN, data.gouv.fr, GitHub) : l'onglet Sources indique alors la source en échec. Si le problème persiste, signalez-le à l'auteur (lien dans l'onglet Sources)."},
  {q:"Pourquoi la carte est-elle rouge ou violette ?",k:"rouge violet bordeaux mauvais tres extremement couleur pourquoi",s:"Principe d",
   re:/\b(rouges?|violet\w*|pourpres?|bordeaux)\b/, nre:/\b(points?|jaunes?|orange\w*|quartier|rues?|routes?|axes?|mailles?)\b/,
@@ -6497,7 +6554,7 @@ var BOT_FAQ = [
   r:"Dans la liste « Aller à » du panneau, le bouton « Métropole » recadre la carte sur la France métropolitaine ; les autres boutons mènent aux grandes agglomérations. Les DROM ont leurs vignettes en vue nationale (sur smartphone, des boutons « Outre-mer »)."},
  {q:"Pourquoi le nom « Quel Air » ?",k:"nom signification appelle pourquoi quel air iatmo",s:"Objet",seul:true,
   re:/\b(que veut dire|que signifie|signification de|d ou vient)\s+(le nom\s+)?(d )?(iatmo|quel air)\b|\b(nom|sigle|acronyme)\s+(d |de )?(iatmo|quel air)\b|\bpourquoi (ce nom|le nom|s appelle)\b/,
-  r:"Le nom reprend la question que chacun se pose en ouvrant la carte : quel air respire-t-on, ici et maintenant ? Quel Air y répond heure par heure, du fond krigé à l'échelle du quartier, avec une prévision jusqu'à la fin du lendemain. Vous pouvez d'ailleurs me la poser telle quelle : « Quel air à Lyon ? »."},
+  r:"Le nom reprend la question que chacun se pose en ouvrant la carte : quel air respire-t-on, ici et maintenant ? Quel Air y répond heure par heure, du fond krigé à l'échelle du quartier, avec une prévision jusqu'à la fin du lendemain et un indice prévu pour après-demain. Vous pouvez d'ailleurs me la poser telle quelle : « Quel air à Lyon ? »."},
  {q:"Depuis quand Quel Air existe-t-il ?",k:"depuis quand date creation lancement debut historique version",s:"Objet",
   re:/\bdepuis quand\b|\b(date de creation|cree quand|lance quand|quand a ete (cree|lance))\b/, nre:/\b(prevision|indice|donnees?|mesures?|copie)\b/,
   r:"Quel Air est développé depuis novembre 2026, en ligne sur GitHub Pages."},
@@ -6593,7 +6650,7 @@ var BOT_FAQ = [
   r:"À chaque heure, chaque mesure de fond est comparée aux stations de fond voisines du même polluant (au moins 3, à moins de 150 km). Si elle dépasse nettement leur médiane, à la fois en écart (plus de 100 ou 150 µg/m³ selon le polluant) et en rapport (3 à 5 fois), elle est écartée de la carte : défaut de capteur ou source très locale, elle n'est pas représentative du fond. Exemple : les PM₁₀ de Bastia Montesoro à 2 748 µg/m³ le 27 novembre, contre 10 chez ses voisines. Les stations d'altitude, où l'ozone reste élevé la nuit, passent le test. La valeur reste visible dans la fiche de la station (pastille grise « ⚠ écartée ») et l'onglet Évaluation liste celles du jour."},
  {q:"Qu'est-ce qui est réel, qu'est-ce qui est simulé ?",k:"reel simule fictif vrai faux officiel estimation",s:"1. Ce qui",
   re:/\b(reel\w*|vrai\w*)\b.{0,30}\b(simule\w*|fictif\w*|faux|estime\w*)\b|\b(simule\w*|fictif\w*)\b.{0,30}\b(reel\w*|vrai\w*)\b/,
-  r:"Réel : les mesures horaires des stations de fond et leur krigeage ; le vent, la pluie, le trafic et le bâti utilisés au zoom du quartier. Estimé ou simulé : les heures prévues jusqu'à minuit et le lendemain, et l'effet routier au zoom du quartier, fait de règles explicites calées sur les stations trafic. La Méthodologie détaille ce partage dans son tableau 1."},
+  r:"Réel : les mesures horaires des stations de fond et leur krigeage ; le vent, la pluie, le trafic et le bâti utilisés au zoom du quartier. Estimé ou simulé : les heures prévues jusqu'à minuit et le lendemain, l'indice prévu pour après-demain, et l'effet routier au zoom du quartier, fait de règles explicites calées sur les stations trafic. La Méthodologie détaille ce partage dans son tableau 1."},
  {q:"Et si une station n'a pas de capteur pour un polluant ?",k:"capteur polluant pm25 pm10 rapport valeur fictive manquant absent",s:"5.2",
   re:/\b(ne mesure pas|ne mesurent pas|pas mesure\w*|non mesure\w*|mesure\w* partout)\b/,
   r:"La station est gardée et reçoit une valeur estimée : pour les PM₂,₅ ou les PM₁₀, par le rapport PM₂,₅/PM₁₀ médian des stations voisines qui mesurent les deux ; sinon, par le krigeage des stations qui mesurent ce polluant. La fiche au clic nomme la station de fond la plus proche et signale les polluants ainsi estimés."},
@@ -6608,7 +6665,7 @@ var BOT_FAQ = [
   r:"La page pèse environ 1,5 Mo. S'y ajoutent les fonds de carte de la zone affichée, les mesures du jour et, une fois par jour, les prévisions Prev'air (environ 12 Mo), ensuite gardés par le navigateur."},
  {q:"Pourquoi « Demain » n'est-il pas disponible ?",k:"demain grise masque indisponible absent bouton",s:"5.9",
   re:/\bdemain\b.{0,25}\b(grise?|masquee?|absente?|indisponible|n apparait pas|desactivee?|pas disponible|manque)\b/,
-  r:"« Demain » reste masqué tant que la prévision du lendemain n'est pas disponible ; elle est recalculée à chaque copie des données."},
+  r:"« Demain » reste masqué tant que la prévision du lendemain n'est pas disponible ; elle est recalculée à chaque copie des données. « Après-demain » de même, et seulement dans l'onglet Indice Quel Air."},
  {q:"Que montre la courbe de la fiche ?",k:"courbe journee graphique heure par heure fiche point evolution 24 heures meilleur moment favorables",s:"Principe d'affichage",re:/\bcourbe\b|\bgraphique\b.{0,20}\bfiche\b|\b(meilleur moment|heures? (les plus )?favorables?)\b/,v:["Que veut dire « prév. » ?","Comment connaître la qualité de l'air chez moi ?"],
   r:"La fiche ouverte au clic trace la journée au point cliqué : concentration du polluant déterminant (ou du polluant choisi), heure par heure, sur fond des classes, et un bandeau de l'indice. Trait plein : heures mesurées ; tirets et cases hachurées : heures prévues. Dessous, les heures les plus favorables d'ici minuit : la plus longue suite d'heures dans la meilleure classe. C'est le même calcul que la carte, refait pour chaque heure."},
  {q:"À quoi sert le bouton « Ma position » ?",k:"ma position localisation geolocalisation gps cible ou je suis autour de moi",s:"Principe d'affichage",re:/\b(ma position|geolocali\w*|localis\w*|gps|ou je suis|autour de moi)\b/,
@@ -6798,7 +6855,7 @@ var BOT_VILLES = [["Paris","75056",2.3488,48.8534],["Lyon","69123",4.835,45.758]
   ["Saint-Denis (Seine-Saint-Denis)","93066",2.357,48.936],["Mamoudzou","97611",45.227,-12.781]];
 var BOT_ARR = {"75056":[75101,20],"69123":[69381,9],"13055":[13201,16]};          // Paris, Lyon, Marseille : arrondissements si l'AASQA les diffuse
 function botNomNorm(s){ return botNorm(s).replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g," ").trim(); }
-var BOT_TEMPS = /\b(aujourd hui|demain|apres demain|maintenant|en ce moment|actuellement|ce matin|ce midi|ce soir|cet apres midi|cette nuit|du jour|ce jour|en direct)\b/;
+var BOT_TEMPS = /\b(aujourd hui|demain|apres[ -]demain|maintenant|en ce moment|actuellement|ce matin|ce midi|ce soir|cet apres midi|cette nuit|du jour|ce jour|en direct)\b/;
 function botLieu(texte){
   var t = " "+botNomNorm(texte)+" ", out = [];
   BOT_VILLES.forEach(function(v){ var n = botNomNorm(v[0]); if(t.indexOf(" "+n+" ")>=0) out.push({nom:v[0],code:v[1],c:[v[2],v[3]],n:n}); });
@@ -6830,7 +6887,7 @@ function centreGeom(g){                                                         
   (function v(a){ if(typeof a[0]==="number"){ if(a[0]<x0) x0 = a[0]; if(a[0]>x1) x1 = a[0]; if(a[1]<y0) y0 = a[1]; if(a[1]>y1) y1 = a[1]; } else a.forEach(v); })(g.coordinates);
   return x0<1e9 ? [(x0+x1)/2,(y0+y1)/2] : null;
 }
-function botJourTxt(d){ var j = new Date(state.dates[d]+"T12:00:00Z"); return (d ? "demain" : "aujourd'hui")+" ("+j.toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"})+")"; }
+function botJourTxt(d){ var j = new Date((d===2 ? plusJours(parisDate(0),2) : state.dates[d])+"T12:00:00Z"); return (d===2 ? "après-demain" : d ? "demain" : "aujourd'hui")+" ("+j.toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"})+")"; }
 function botDeterminant(subs,q){ var o = []; if(q>1) for(var p=0;p<5;p++) if(subs[p]===q) o.push(POL[p][1]); return o.length>2 ? [] : o; }
 // Toutes les heures lues en un point (fond krigé, sans effet routier), par tranches de 12 ms ; rappel avec les heures calculées
 function botPointJour(lon,lat,cb){
@@ -6849,26 +6906,27 @@ function botPointJour(lon,lat,cb){
   })();
 }
 function botLive(texte){
+  texte = String(texte||"").replace(/\bdans (deux|2) jours\b/ig,"après-demain");          // « dans deux jours » : après-demain
   var t = botNorm(texte).replace(/\bcomment (est|sera|va) (l air|la qualite de l air|la pollution)\b/,"qualite de l air");
   if(!/\b(qualite de l air|qualite d air|qualite de l atmosphere|pollution|pollue\w*|indice|l air|air)\b/.test(t)) return false;
   if(/\b(comment|pourquoi|qu est ce|c est quoi|d ou vien\w*|origine\w*|provien\w*|causes?|explique\w*|calcul\w*|method\w*|definition|signifi\w*|veut dire|veulent dire|difference|fiab\w*|precis\w*|sources?|mis a jour|mise a jour|publie\w*|sante|asthm\w*|sport|courir|enfants?|bebe|masque|aerer|fenetres?|dangereu\w*|differ\w*|couleur\w*|rouge|violet|gris\w*|carte grise|seuils?|grille|classes?|sous indices?|onglet|krig\w*|prev ?air|geod ?air|aasqa|horaire|heures?|incertitude|station\w*|interieur|maison)\b/.test(t)) return false;
-  var lieu = botLieu(texte), jour = /\bdemain\b/.test(t) ? 1 : 0, t0 = t.replace(/[?!.]+/g," ").replace(/\s+/g," ").trim();
+  var lieu = botLieu(texte), jour = /\bapres[ -]demain\b/.test(t) ? 2 : /\bdemain\b/.test(t) ? 1 : 0, t0 = t.replace(/[?!.]+/g," ").replace(/\s+/g," ").trim();
   if(!lieu && !BOT_TEMPS.test(t) && !/^(l air est (il |elle )?(bon|pur|sain|respirable|pollue)|l air est il de bonne qualite|y a t il de la pollution|quelle est la qualite de l air|quel est l indice( atmo)?|l air est bon)$/.test(t0)) return false;
   if(lieu && lieu.ici && !(map.getZoom()>=9)) return false;                     // « chez moi » sans lieu affiché : la question fréquente explique la recherche
-  if(/\bapres demain\b/.test(t)){ botMsg("<p>La prévision de Quel Air s'arrête à la fin de la journée de demain : rien au-delà.</p>"); return true; }
+  if(jour===2 && !(PREVH && PREVH.apres && PREVH.apres.stations)){ botMsg("<p>La prévision d'après-demain (indice journalier, expérimental) n'est pas disponible pour l'instant : elle est recalculée à chaque copie des données, avec la météo ARPEGE de Météo-France.</p>"); return true; }
   if(!GEO.stations || !GEO.hoursUse || !GEO.hoursUse.length){ botMsg("<p>Les mesures horaires sont en cours de lecture : reposez la question dans un instant.</p>"); return true; }
-  var affiche = GEO.prevDemain ? 1 : 0;
+  var affiche = geoOn() && GEO.prevApres ? 2 : GEO.prevDemain ? 1 : 0, nj = ["aujourd'hui","demain","après-demain"], bj = ["« Aujourd'hui »","« Demain »","« Après-demain » (onglet Indice Quel Air)"];
   if(jour!==affiche){                                                            // jour demandé différent du jour affiché : proposer de basculer
     if(jour===1 && !(PREVH && PREVH.lendemain)){ botMsg("<p>La prévision de demain n'est pas encore disponible : elle est recalculée à chaque copie des données.</p>"); return true; }
-    var d = botMsg("<p>La carte montre "+(affiche ? "demain" : "aujourd'hui")+". Pour "+(jour ? "la prévision de demain" : "les mesures du jour")+", affichez "+(jour ? "« Demain »" : "« Aujourd'hui »")+", puis reposez la question.</p><button type='button' class='botLien'>Afficher "+(jour ? "demain" : "aujourd'hui")+" ↗</button>");
-    d.querySelector(".botLien").addEventListener("click",function(){ selectDay(jour); setTimeout(function(){ botRepondre(texte); },1500); });
+    var d = botMsg("<p>La carte montre "+nj[affiche]+". Pour "+["les mesures du jour","la prévision de demain","l'indice prévu pour après-demain"][jour]+", affichez "+bj[jour]+", puis reposez la question.</p><button type='button' class='botLien'>Afficher "+nj[jour]+" ↗</button>");
+    d.querySelector(".botLien").addEventListener("click",function(){ if(jour===2 && !geoOn()){ state.view = "geodair"; press("segView","geodair"); } selectDay(jour); setTimeout(function(){ botRepondre(texte); },1500); });
     return true;
   }
   botLiveRepondre(jour,lieu);
   return true;
 }
 function botLiveRepondre(jour,lieu){
-  var hk = geoHour(), hTxt = hk ? (+hk.slice(11,13))+" h"+(estPrev(hk) ? " (prévision)" : "") : "", quand = botJourTxt(jour)+(hTxt ? ", "+hTxt : ""), boutons = [];
+  var hk = geoHour(), ap = jour===2 && GEO.prevApres, hTxt = ap ? "indice journalier prévu" : hk ? (+hk.slice(11,13))+" h"+(estPrev(hk) ? " (prévision)" : "") : "", quand = botJourTxt(jour)+(hTxt ? ", "+hTxt : ""), boutons = [];
   function fin(html){
     var d = botMsg(html+boutons.map(function(b,i){ return "<button type='button' class='botLien' data-i='"+i+"'>"+esc(b[0])+" ↗</button>"; }).join("")+
       (!jour && PREVH && PREVH.lendemain && !(lieu && lieu.inconnu) ? botPuces([lieu && (lieu.villes||lieu.communes) ? "Qualité de l'air demain à "+((lieu.villes||lieu.communes)[0].nom.replace(/ \(.*\)$/,""))+" ?" : "Qualité de l'air demain ?"]) : ""));
@@ -6887,6 +6945,7 @@ function botLiveRepondre(jour,lieu){
         html += "<p><b>"+esc(nom)+"</b>, "+quand+" : indice Quel Air "+botPastille(cur.q)+(dt.length ? " ; polluant déterminant : "+dt.join(", ") : "")+".</p>"; }
       else html += "<p><b>"+esc(nom)+"</b>, "+botJourTxt(jour)+" : pas de valeur à l'heure affichée.</p>";
       var pire = res.reduce(function(a,b){ return b.q>a.q ? b : a; }), mn = Math.min.apply(null,res.map(function(r){ return r.q; }));
+      if(ap){ html += "<p class='botPlus'>Indice journalier (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), krigé à partir des valeurs prévues aux stations de fond avec la météo ARPEGE ; prévision expérimentale, hors effet des axes routiers.</p>"; fin(html); return; }
       html += "<p>Sur la journée : "+(mn===pire.q ? botPastille(mn)+" à toutes les heures calculées" : "de "+botPastille(mn)+" à "+botPastille(pire.q)+" ; plus mauvaise heure : "+pire.h+" h"+(pire.prev ? " (prévision)" : "")+(botDeterminant(pire.subs,pire.q).length ? ", "+botDeterminant(pire.subs,pire.q).join(", ") : ""))+".</p>";
       var cons = courbeConseil(res.map(function(r){ return {h:r.h, q:r.q, prev:r.prev, v:1}; }),-1); if(cons) html += "<p>"+cons+"</p>";
       html += "<p class='botPlus'>Fond krigé à partir des stations, hors effet des axes routiers ; un clic sur la carte donne le détail et la courbe de la journée.</p>";
