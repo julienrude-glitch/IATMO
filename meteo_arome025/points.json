@@ -3,9 +3,12 @@
 "debut_fond": "2024-01-02",
 "fin": "2026-12-07",
 "variables": [
-"boundary_layer_height",
 "shortwave_radiation",
-"cloud_cover"
+"cloud_cover",
+"temperature_2m",
+"temperature_50m",
+"temperature_100m",
+"temperature_200m"
 ],
 "points": [
 {
