@@ -17,8 +17,10 @@
 # l'heure visée (API « Previous Runs » d'Open-Meteo, variables *_previous_day2 et *_previous_day3), aux points de métropole, pour
 # mesurer la prévision d'après-demain avec une vraie météo prévue. Du 01/01/2026 à avant-hier par défaut (laisser le premier jour à
 # 2023-01-01 ; une autre date est prise telle quelle). Dossier meteo_arpege/ de la branche historique ; environ 8 000 appels et deux heures.
-# Source « arome025 » (09/12/2026, tâche ponctuelle) : hauteur de couche limite, rayonnement solaire et nébulosité d'AROME France 0,025°
-# (archive des prévisions d'Open-Meteo, depuis le 02/01/2024), aux points de métropole, pour apprendre la prévision avec ces variables.
+# Source « arome025 » (09/12/2026, tâche ponctuelle) : rayonnement solaire, nébulosité et températures à 2, 50, 100 et 200 m d'AROME France
+# 0,025° (archive des prévisions d'Open-Meteo, depuis le 02/01/2024), aux points de métropole, pour apprendre la prévision avec ces variables :
+# l'écart de température entre 50-200 m et 2 m mesure les inversions, faute de hauteur de couche limite dans l'archive (essai du 09/12).
+# Un point déjà téléchargé sans l'une de ces variables est retéléchargé en entier.
 # Un essai court dit d'abord quelles variables l'archive fournit. Dossier meteo_arome025/ ; environ 77 appels par point, soit trois jours
 # de quota pour les 329 points : relancer chaque jour, la tâche reprend où elle s'est arrêtée.
 # À enregistrer dans le dépôt sous le nom .github/workflows/meteo_historique.yml
@@ -437,7 +439,7 @@ jobs:
           API = os.environ.get("METEO_API") or ("https://archive-api.open-meteo.com/v1/archive" if ERA5 else "https://previous-runs-api.open-meteo.com/v1/forecast" if ARPEGE
                                                  else "https://historical-forecast-api.open-meteo.com/v1/forecast")
           VARS = (["precipitation", "shortwave_radiation", "cloud_cover", "boundary_layer_height", "temperature_2m", "wind_speed_10m", "wind_direction_10m"] if ERA5 else
-                  ["boundary_layer_height", "shortwave_radiation", "cloud_cover"] if A025 else
+                  ["shortwave_radiation", "cloud_cover", "temperature_2m", "temperature_50m", "temperature_100m", "temperature_200m"] if A025 else
                   [f"{v}_previous_day{k}" for k in (2, 3) for v in ("temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m")] if ARPEGE else
                   ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "shortwave_radiation", "cloud_cover", "boundary_layer_height"])
           debut = os.environ.get("DEBUT") or "2023-01-01"
@@ -518,7 +520,7 @@ jobs:
               if not refaire and os.path.exists(f):
                   try:
                       with gzip.open(f, "rt", encoding="utf-8") as g: o = json.load(g)
-                      if o.get("debut") == deb:
+                      if o.get("debut") == deb and (not A025 or set(VARS) <= set(o.get("valeurs", {}))):   # AROME 0,025° : variable manquante → tout refaire
                           if o.get("fin", "") >= fin: continue
                           # Complément : seuls les jours après la fin de la série existante sont demandés, puis ajoutés (raccord vérifié à l'heure près)
                           if o.get("t0") and o.get("heures"): anc = o; d1 = (dt.date.fromisoformat(o["fin"]) + dt.timedelta(days=1)).isoformat()
@@ -563,7 +565,7 @@ jobs:
               "- meteo_arpege/ : points de métropole, prévisions ARPEGE Europe de Météo-France émises 2 et 3 jours avant l'heure visée\n"
               "  (API Previous Runs d'Open-Meteo, CC BY 4.0 ; variables *_previous_day2 et *_previous_day3), depuis le 01/01/2026 ;\n"
               "- meteo_arome025/ : points de métropole, AROME France 0,025° de Météo-France (archive des prévisions d'Open-Meteo, CC BY 4.0) :\n"
-              "  hauteur de couche limite, rayonnement solaire et nébulosité, selon ce que l'archive fournit, depuis le 02/01/2024.\n")
+              "  rayonnement solaire, nébulosité et températures à 2, 50, 100 et 200 m (indicateur d'inversion), depuis le 02/01/2024.\n")
           publier(f"Météo historique ({DOS}) du {debut} au {fin}" + (f" (arrêt : {arret})" if arret else "") + (f" (points à reprendre : {', '.join(echecs)})" if echecs else ""))
           n = sum(1 for p in POINTS if os.path.exists(f"{DOS}/{p['id']}.json.gz"))
           print(f"Points disponibles : {n}/{len(POINTS)}")
