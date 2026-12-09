@@ -14,17 +14,40 @@ Usage : python3 stations_fond_ign.py <dossier de sortie> <stations.csv de la bra
 Sorties : <sortie>/morpho_fond.json ; <sortie>/vignettes/<code>.jpg (orthophoto, environ 350 m de côté, croix rouge sur
 la station, carrés de 100 m en jaune et de 200 m en blanc, barre d'échelle de 100 m).
 Le calcul reprend là où il s'est arrêté (budget IGN_BUDGET, en secondes). Numpy et Pillow.
+Titres des vignettes en police DejaVu Sans (accents), depuis le 09/12/2026 : la police intégrée de Pillow n'a pas les lettres
+accentuées (« Tr□mouille ») ; au premier passage après ce changement, le bandeau des vignettes déjà faites est redessiné sans
+relire les tuiles (repère vignettes/.titres_v2).
 """
-import csv, io, json, math, os, sys, time, urllib.request
+import csv, io, json, math, os, sys, time, unicodedata, urllib.request
 import numpy as np
 import morpho_stations as M
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 BUDGET = float(os.environ.get("IGN_BUDGET", "4800"))
 WMTS = ("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal"
         "&TILEMATRIXSET=PM&TILEMATRIX={z}&TILECOL={x}&TILEROW={y}&FORMAT=image/jpeg")
 Z, COTE = 17, 420     # niveau des tuiles (environ 0,85 m par pixel à 45° de latitude) ; côté de la vignette en pixels
 T0 = time.time()
+
+def police(taille=11):
+    """Police TrueType avec les lettres accentuées ; à défaut, police intégrée et titres sans accents."""
+    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf",
+              "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/freefont/FreeSans.ttf"):
+        try: return ImageFont.truetype(f, taille), True
+        except OSError: pass
+    print("police TrueType introuvable : titres des vignettes sans accents")
+    return ImageFont.load_default(), False
+POLICE, ACCENTS = police()
+
+def bandeau(im, titre):
+    """Bandeau noir du haut et titre, coupé à la largeur de la vignette."""
+    d = ImageDraw.Draw(im); d.rectangle((0, 0, COTE, 16), fill=(0, 0, 0))
+    t = titre if ACCENTS else "".join(c for c in unicodedata.normalize("NFD", titre) if unicodedata.category(c) != "Mn")
+    fin = "…" if ACCENTS else "..."
+    if d.textlength(t, font=POLICE) > COTE - 8:
+        while t and d.textlength(t + fin, font=POLICE) > COTE - 8: t = t[:-1]
+        t = t.rstrip() + fin
+    d.text((4, 1), t, fill=(255, 255, 255), font=POLICE)
 
 # Réponses WFS gardées pour le carré de 500 m, sans relire le service
 _CACHE = {}
@@ -97,7 +120,7 @@ def vignette(lon, lat, titre, fichier):
         s = cote / 2 / res; d.rectangle((h - s, h - s, h + s, h + s), outline=coul, width=2)
     d.line((h - 9, h, h + 9, h), fill=(255, 40, 40), width=3); d.line((h, h - 9, h, h + 9), fill=(255, 40, 40), width=3)
     b = 100 / res; d.rectangle((10, COTE - 22, 10 + b, COTE - 16), fill=(255, 255, 255)); d.text((14 + b, COTE - 27), "100 m", fill=(255, 255, 255))
-    d.rectangle((0, 0, COTE, 16), fill=(0, 0, 0)); d.text((4, 2), titre[:70], fill=(255, 255, 255))
+    bandeau(im, titre)
     im.save(fichier, "JPEG", quality=80)
 
 def main():
@@ -111,6 +134,17 @@ def main():
     try: res = json.load(open(fo, encoding="utf-8")).get("stations", {})
     except Exception: res = {}
     err = {}; echecs = 0
+    titre = lambda c: f"{c}  {st[c].get('nom', '')}  ({st[c].get('implantation', '')})"
+    rep_v2 = os.path.join(out_dir, "vignettes", ".titres_v2")
+    if ACCENTS and not os.path.exists(rep_v2):                               # vignettes faites avant le 09/12/2026 : bandeau redessiné
+        n = 0
+        for c in codes:
+            fv = os.path.join(out_dir, "vignettes", c + ".jpg")
+            if not os.path.exists(fv): continue
+            try:
+                im = Image.open(fv).convert("RGB"); bandeau(im, titre(c)); im.save(fv, "JPEG", quality=85); n += 1
+            except Exception as e: print("titre non redessiné :", c, str(e)[:100])
+        open(rep_v2, "w").write("titres en DejaVu Sans\n"); print("titres redessinés :", n, "vignettes")
     def ecrire(complet):
         json.dump({"v": 1, "maj": time.strftime("%Y-%m-%dT%H:%M:%S"),
                    "source": "IGN – BD TOPO (WFS) et orthophotographies (WMTS), Géoplateforme, Licence Ouverte",
@@ -129,7 +163,7 @@ def main():
                 res[c] = r; echecs = 0
             fv = os.path.join(out_dir, "vignettes", c + ".jpg")
             if not os.path.exists(fv):
-                vignette(lon, lat, f"{c}  {s.get('nom', '')}  ({s.get('implantation', '')})", fv)
+                vignette(lon, lat, titre(c), fv)
         except Exception as e:
             err[c] = str(e)[:300]; echecs += 1
         if len(res) % 20 == 0: ecrire(False)
