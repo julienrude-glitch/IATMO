@@ -347,30 +347,38 @@ def derive_cl(V):
     """Grandeurs d'Open-Meteo (points × 6 × heures : T2, T50, T100, T200, rayonnement, nébulosité) → ΔT50, ΔT100, ΔT200, rayonnement, nébulosité."""
     return np.stack([V[:, 1] - V[:, 0], V[:, 2] - V[:, 0], V[:, 3] - V[:, 0], V[:, 4], V[:, 5]], 1)
 
-def arome025_telecharger(lon, lat, lot=50):
-    """Série horaire (TU) d'AROME France 0,025° de l'avant-veille au surlendemain : (première heure, tableau points × 6 × heures)."""
-    import urllib.request, urllib.parse, time
-    n = len(lon); debut = time.time(); h0 = V = None
+def arome025_telecharger(lon, lat, lot=50, delai=100):
+    """Série horaire (TU) d'AROME France 0,025° de l'avant-veille au surlendemain, lots de 50 points ; s'arrête au premier échec ou au bout de
+    `delai` secondes et rend ce qui est lu : (première heure ou None, tableau points × 6 × heures, erreur ou None)."""
+    import urllib.request, urllib.parse, urllib.error, time
+    n = len(lon); debut = time.time(); h0 = V = None; err = None
     for i0 in range(0, n, lot):
-        if time.time() - debut > 60: raise TimeoutError("lecture d'AROME 0,025° trop longue")   # l'étape de la tâche de copie dispose de 4 minutes
+        if time.time() - debut > delai: err = "délai de %d s atteint après %d points sur %d" % (delai, i0, n); break
         q = {"latitude": ",".join("%.4f" % x for x in lat[i0:i0 + lot]), "longitude": ",".join("%.4f" % x for x in lon[i0:i0 + lot]),
              "hourly": ",".join(OM025_VARS), "models": "meteofrance_arome_france", "past_days": 2, "forecast_days": 3, "timezone": "GMT"}
         req = urllib.request.Request(OM_URL + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"})
-        with urllib.request.urlopen(req, timeout=20) as r: js = json.loads(r.read())
+        t1 = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: js = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            err = "HTTP %d au lot %d : %s" % (e.code, i0 // lot + 1, e.read().decode("utf-8", "replace")[:200]); break
+        except Exception as e: err = "lot %d : %s (%.0f s)" % (i0 // lot + 1, repr(e)[:150], time.time() - t1); break
         js = js if isinstance(js, list) else [js]
-        if len(js) != len(lat[i0:i0 + lot]): raise ValueError("réponse incomplète (%d points sur %d)" % (len(js), len(lat[i0:i0 + lot])))
+        if len(js) != len(lat[i0:i0 + lot]): err = "réponse incomplète (%d points sur %d)" % (len(js), len(lat[i0:i0 + lot])); break
         for k, o in enumerate(js):
-            h = o["hourly"]
+            h = o.get("hourly") or {}
+            if not h.get("time"): continue
             if h0 is None: h0 = h["time"][0]; V = np.full((n, len(OM025_VARS), len(h["time"])), np.nan, np.float32)
-            if h["time"][0] != h0: raise ValueError("heures différentes selon les points")
+            if h["time"][0] != h0: continue
             for vi, v in enumerate(OM025_VARS):
                 x = np.array([np.nan if y is None else y for y in h.get(v, [])], np.float32)[:V.shape[2]]; V[i0 + k, vi, :len(x)] = x
         time.sleep(1)
-    return h0, V
+    return h0, V, err
 
 def arome025(z, t0, N, fichier="prevision/arome025.json.gz"):
     """Entrées AROME 0,025° aux points « cl_pts » pour les N heures depuis t0 (TU) : (tableau points × 5 × N, NaN si absent ; heure de lecture), ou None.
-    Lecture d'Open-Meteo toutes les 3 heures (un calcul AROME), nouvel essai une heure après un échec ; cache gardé sur la branche donnees."""
+    Lecture d'Open-Meteo toutes les 3 heures (un calcul AROME) ; lecture partielle (délai, erreur) gardée et complétée 10 minutes plus tard pour les
+    points manquants ; nouvel essai une heure après un échec complet. Cache sur la branche donnees, avec la dernière erreur (« erreur »)."""
     if "cl_pts_lon" not in z.files: return None
     lon, lat = z["cl_pts_lon"], z["cl_pts_lat"]; n = len(lon); maint = dt.datetime.now(UTC)
     try:
@@ -379,21 +387,32 @@ def arome025(z, t0, N, fichier="prevision/arome025.json.gz"):
     def age(cle):
         try: return (maint - dt.datetime.fromisoformat(c[cle])).total_seconds() / 3600
         except (KeyError, TypeError, ValueError): return 1e9
-    if not (c.get("n") == n and age("lu") < 3) and age("essai") >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
+    V0 = None
+    if c.get("n") == n and c.get("valeurs"):
+        V0 = np.array(c["valeurs"], np.float32); V0[V0 == -9999] = np.nan; V0 /= 10
+    lus = np.isfinite(V0[:, 0]).any(1) if V0 is not None else np.zeros(n, bool)
+    frais = V0 is not None and age("lu") < 3; complet = bool(lus.all())
+    if not (frais and complet) and age("essai") >= (0.15 if frais else 1) and not os.environ.get("IATMO_SANS_RESEAU"):
         c["essai"] = maint.isoformat(timespec="seconds")
-        try:
-            h0, V = arome025_telecharger(lon, lat)
+        cibles = np.flatnonzero(~lus) if frais else np.arange(n)
+        h0, Vn, err = arome025_telecharger(lon[cibles], lat[cibles])
+        if h0 is not None:
+            if frais and h0 == c.get("t0") and Vn.shape[2] == V0.shape[2]: V = V0; lu = c["lu"]
+            else: V = np.full((n, len(OM025_VARS), Vn.shape[2]), np.nan, np.float32); lu = c["essai"]
+            ok = np.isfinite(Vn[:, 0]).any(1); V[cibles[ok]] = Vn[ok]
+            nl = int(np.isfinite(V[:, 0]).any(1).sum())
             c = {"version": 1, "source": "AROME France 0,025° (Météo-France), API de prévision d'Open-Meteo (CC BY 4.0), modèle meteofrance_arome_france",
-                 "n": n, "lu": maint.isoformat(timespec="seconds"), "essai": c["essai"], "t0": h0, "grandeurs": list(OM025_VARS),
+                 "n": n, "lu": lu, "essai": c["essai"], "t0": h0, "points_lus": nl, "erreur": err, "grandeurs": list(OM025_VARS),
                  "format": "valeurs[point][grandeur][heure] × 10, entiers, -9999 si absent ; heures TU depuis t0",
                  "valeurs": np.where(np.isfinite(V), np.round(V * 10), -9999).astype(np.int32).tolist()}
-            print("AROME 0,025° (Open-Meteo) lu :", n, "points,", V.shape[2], "heures depuis", h0)
-        except Exception as e: print("AROME 0,025° (Open-Meteo) : échec de la lecture", repr(e)[:200])
+            V0 = V
+            print("AROME 0,025° (Open-Meteo) :", nl, "points lus sur", n, "depuis", h0, "| erreur :", err or "aucune")
+        else:
+            c["erreur"] = err; print("AROME 0,025° (Open-Meteo) : échec de la lecture", err)
         os.makedirs(os.path.dirname(fichier), exist_ok=True)
         with gzip.open(fichier, "wt", encoding="utf-8") as g: json.dump(c, g, separators=(",", ":"))
-    if c.get("n") != n or not c.get("valeurs"): return None
-    V = np.array(c["valeurs"], np.float32); V[V == -9999] = np.nan; V /= 10
-    D = derive_cl(V); off = int((dt.datetime.fromisoformat(c["t0"]).replace(tzinfo=UTC) - t0).total_seconds() // 3600)
+    if V0 is None or not c.get("t0"): return None
+    D = derive_cl(V0); off = int((dt.datetime.fromisoformat(c["t0"]).replace(tzinfo=UTC) - t0).total_seconds() // 3600)
     Q = np.full((n, 5, N), np.nan, np.float32); a, b = max(0, off), min(N, off + D.shape[2])
     if b > a: Q[:, :, a:b] = D[:, :, a - off:b - off]
     return Q, c.get("lu", "")
