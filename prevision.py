@@ -332,6 +332,72 @@ def arpege(z, J0, fichier="prevision/arpege.json"):
     for d, v in c["jours"].items(): out[d] = np.array([[np.nan] * 9 if x is None else x for x in v], np.float32)
     return out, c.get("lu", "")
 
+# ---------------------------------------------------------------- AROME 0,025° via Open-Meteo (depuis le 10/12/2026) : inversion, rayonnement, nébulosité
+# Mêmes points et même source qu'à l'apprentissage (archive des prévisions d'Open-Meteo, histo/meteo_arome025/) : écarts de température
+# 50, 100 et 200 m − 2 m (inversions), rayonnement solaire, nébulosité. Forêts « _gbdc » (jour même) et « _gbd48c » (lendemain) ; les forêts
+# d'origine servent pour les lignes où ces données manquent. Test à l'aveugle 2024-2025 → 2026 : erreur − 4 à − 5 % (NO2), − 3 % (O3).
+OM025_VARS = ("temperature_2m", "temperature_50m", "temperature_100m", "temperature_200m", "shortwave_radiation", "cloud_cover")
+
+def entrees_cl(s, t, k, Q):
+    """6 entrées AROME 0,025° : ΔT50, ΔT100, ΔT200, rayonnement, nébulosité à l'heure visée, ΔT100 à l'heure de base (Q : lignes × 5 × heures)."""
+    tt = t + k
+    return np.column_stack([Q[s, 0, tt], Q[s, 1, tt], Q[s, 2, tt], Q[s, 3, tt], Q[s, 4, tt], Q[s, 1, t]]).astype(np.float32)
+
+def derive_cl(V):
+    """Grandeurs d'Open-Meteo (points × 6 × heures : T2, T50, T100, T200, rayonnement, nébulosité) → ΔT50, ΔT100, ΔT200, rayonnement, nébulosité."""
+    return np.stack([V[:, 1] - V[:, 0], V[:, 2] - V[:, 0], V[:, 3] - V[:, 0], V[:, 4], V[:, 5]], 1)
+
+def arome025_telecharger(lon, lat, lot=50):
+    """Série horaire (TU) d'AROME France 0,025° de l'avant-veille au surlendemain : (première heure, tableau points × 6 × heures)."""
+    import urllib.request, urllib.parse, time
+    n = len(lon); debut = time.time(); h0 = V = None
+    for i0 in range(0, n, lot):
+        if time.time() - debut > 60: raise TimeoutError("lecture d'AROME 0,025° trop longue")   # l'étape de la tâche de copie dispose de 4 minutes
+        q = {"latitude": ",".join("%.4f" % x for x in lat[i0:i0 + lot]), "longitude": ",".join("%.4f" % x for x in lon[i0:i0 + lot]),
+             "hourly": ",".join(OM025_VARS), "models": "meteofrance_arome_france", "past_days": 2, "forecast_days": 3, "timezone": "GMT"}
+        req = urllib.request.Request(OM_URL + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"})
+        with urllib.request.urlopen(req, timeout=20) as r: js = json.loads(r.read())
+        js = js if isinstance(js, list) else [js]
+        if len(js) != len(lat[i0:i0 + lot]): raise ValueError("réponse incomplète (%d points sur %d)" % (len(js), len(lat[i0:i0 + lot])))
+        for k, o in enumerate(js):
+            h = o["hourly"]
+            if h0 is None: h0 = h["time"][0]; V = np.full((n, len(OM025_VARS), len(h["time"])), np.nan, np.float32)
+            if h["time"][0] != h0: raise ValueError("heures différentes selon les points")
+            for vi, v in enumerate(OM025_VARS):
+                x = np.array([np.nan if y is None else y for y in h.get(v, [])], np.float32)[:V.shape[2]]; V[i0 + k, vi, :len(x)] = x
+        time.sleep(1)
+    return h0, V
+
+def arome025(z, t0, N, fichier="prevision/arome025.json.gz"):
+    """Entrées AROME 0,025° aux points « cl_pts » pour les N heures depuis t0 (TU) : (tableau points × 5 × N, NaN si absent ; heure de lecture), ou None.
+    Lecture d'Open-Meteo toutes les 3 heures (un calcul AROME), nouvel essai une heure après un échec ; cache gardé sur la branche donnees."""
+    if "cl_pts_lon" not in z.files: return None
+    lon, lat = z["cl_pts_lon"], z["cl_pts_lat"]; n = len(lon); maint = dt.datetime.now(UTC)
+    try:
+        with gzip.open(fichier, "rt", encoding="utf-8") as g: c = json.load(g)
+    except (OSError, ValueError, EOFError): c = {}
+    def age(cle):
+        try: return (maint - dt.datetime.fromisoformat(c[cle])).total_seconds() / 3600
+        except (KeyError, TypeError, ValueError): return 1e9
+    if not (c.get("n") == n and age("lu") < 3) and age("essai") >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
+        c["essai"] = maint.isoformat(timespec="seconds")
+        try:
+            h0, V = arome025_telecharger(lon, lat)
+            c = {"version": 1, "source": "AROME France 0,025° (Météo-France), API de prévision d'Open-Meteo (CC BY 4.0), modèle meteofrance_arome_france",
+                 "n": n, "lu": maint.isoformat(timespec="seconds"), "essai": c["essai"], "t0": h0, "grandeurs": list(OM025_VARS),
+                 "format": "valeurs[point][grandeur][heure] × 10, entiers, -9999 si absent ; heures TU depuis t0",
+                 "valeurs": np.where(np.isfinite(V), np.round(V * 10), -9999).astype(np.int32).tolist()}
+            print("AROME 0,025° (Open-Meteo) lu :", n, "points,", V.shape[2], "heures depuis", h0)
+        except Exception as e: print("AROME 0,025° (Open-Meteo) : échec de la lecture", repr(e)[:200])
+        os.makedirs(os.path.dirname(fichier), exist_ok=True)
+        with gzip.open(fichier, "wt", encoding="utf-8") as g: json.dump(c, g, separators=(",", ":"))
+    if c.get("n") != n or not c.get("valeurs"): return None
+    V = np.array(c["valeurs"], np.float32); V[V == -9999] = np.nan; V /= 10
+    D = derive_cl(V); off = int((dt.datetime.fromisoformat(c["t0"]).replace(tzinfo=UTC) - t0).total_seconds() // 3600)
+    Q = np.full((n, 5, N), np.nan, np.float32); a, b = max(0, off), min(N, off + D.shape[2])
+    if b > a: Q[:, :, a:b] = D[:, :, a - off:b - off]
+    return Q, c.get("lu", "")
+
 def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
     """Indice journalier prévu pour après-demain (J0 + 2) aux stations de fond de métropole : {code : [NO2, O3, PM10, PM2,5]} ;
     corr : correction de biais retirée par polluant."""
@@ -384,6 +450,9 @@ def main(fichier):
         if m.any(): ecart[p] = int(m.sum())
     CB = correction_biais(J0)
     Mt = lire_arome(loc, [co[c][0] for c in tous], [co[c][1] for c in tous])
+    try: RCL = arome025(z, t0, N)
+    except Exception as e: RCL = None; print("AROME 0,025° : entrées indisponibles", repr(e)[:150])
+    nb_cl = [0, 0]                                                           # lignes prévues avec / sans les entrées AROME 0,025°
     sortie = {"version": 1, "modele": str(z["version"]), "emis": maint.isoformat(timespec="seconds"), "jour": J0.isoformat(),
               "heures": [], "base": {}, "stations_par_polluant": {}, "stations": {},
               "methode": "Clim(t+k) + α(k)·[C(t) − Clim(t)] + correction GBd ; météo AROME de la copie (grille de 0,1°)",
@@ -391,6 +460,8 @@ def main(fichier):
     if CB: sortie["correction"] = dict(CB, methode="biais moyen des 7 derniers jours suivis (prévision brute), retiré des valeurs prévues : "
                                        "moitié pour les PM10, entier pour les PM2,5 ; j0 jour même, j1 lendemain, j2 après-demain (µg/m³)")
     if ecart: sortie["valeurs_atypiques"] = dict(ecart, texte="valeurs horaires des 33 derniers jours retirées par le test des stations voisines")
+    if RCL: sortie["meteo_arome025"] = {"lu": RCL[1], "texte": "écarts de température 50, 100 et 200 m − 2 m, rayonnement et nébulosité d'AROME 0,025° "
+                                        "(Open-Meteo), entrées des forêts _gbdc et _gbd48c"}
     val, val1 = {}, {}                                                       # jour même ; lendemain (modèle à 48 h, si présent)
     J1 = J0 + dt.timedelta(days=1)
     deb1_i = int((dt.datetime.combine(J1, dt.time(0), PARIS).astimezone(UTC) - t0).total_seconds() // 3600)
@@ -398,6 +469,7 @@ def main(fichier):
     for pi, p in enumerate(POLS):
         codes = [str(c) for c in z[p + "_codes"]]; rows = np.array([ix[c] for c in codes])
         Xp = X[p][rows]; M = Mt[rows]; CL = z[p + "_clim"][:, KEY].astype(np.float32); A = Xp - CL; L30 = niveau30(A); ALK = z[p + "_alpha"]
+        Qs = RCL[0][z[p + "_cl_pt"].astype(int)] if (RCL and p + "_cl_pt" in z.files) else None
         n_h = np.isfinite(Xp).sum(0); recent = n_h[max(0, now_i - 48):now_i + 1]
         if not len(recent) or recent.max() < 10: continue
         seuil = 0.4 * recent.max(); h0 = max(i for i in range(max(0, now_i - 48), now_i + 1) if n_h[i] >= seuil)
@@ -413,7 +485,13 @@ def main(fichier):
                     if 1 <= tt - ts <= kmax: S.append(s); T.append(ts); Kk.append(tt - ts)
             if not S: return 0
             S, T, Kk = np.array(S), np.array(T), np.array(Kk)
-            pred = np.maximum(0, CL[S, T + Kk] + alpha[Kk] * A[S, T] + foret(z, nom_gbd, entrees(S, T, Kk, HL, TY, DOY, CL, A, L30, M)) - corr)
+            F = entrees(S, T, Kk, HL, TY, DOY, CL, A, L30, M); brut = np.zeros(len(S)); okc = np.zeros(len(S), bool)
+            if Qs is not None and nom_gbd + "c_f" in z.files:                 # forêt avec les entrées AROME 0,025°, là où elles existent
+                Fc = entrees_cl(S, T, Kk, Qs); okc = np.isfinite(Fc).all(1)
+                if okc.any(): brut[okc] = foret(z, nom_gbd + "c", np.hstack([F[okc], Fc[okc]]))
+            if (~okc).any(): brut[~okc] = foret(z, nom_gbd, F[~okc])
+            nb_cl[0] += int(okc.sum()); nb_cl[1] += int((~okc).sum())
+            pred = np.maximum(0, CL[S, T + Kk] + alpha[Kk] * A[S, T] + brut - corr)
             for s, tt, v in zip(S, T + Kk, pred):
                 if np.isfinite(v): dest.setdefault(codes[s], {}).setdefault(int(tt), [None] * 4)[pi] = round(float(v), 1)
             return int(len(set(S.tolist())))
@@ -432,6 +510,7 @@ def main(fichier):
                     sortie["o3_130"] = {"base": sortie["base"][p], "stations": int(len(ok)),                 # probabilités de 0,01 au moins
                                         "probabilites": {codes[s]: round(float(q), 2) for s, q in zip(ok, pr) if q >= 0.01}}
     heures = sorted({i for r in val.values() for i in r}); sortie["heures"] = [cle_paris(t0 + dt.timedelta(hours=i)) for i in heures]
+    if "meteo_arome025" in sortie: sortie["meteo_arome025"]["lignes_avec_sans"] = nb_cl
     for c, r in val.items(): sortie["stations"][c] = [r.get(i) for i in heures]
     if val1:                                                                 # lendemain, 0 h à 23 h de Paris : même format que le jour même
         h1 = list(range(deb1_i, fin1_i + 1)); L = sortie["lendemain"]
@@ -453,7 +532,7 @@ def main(fichier):
           "| ozone > 130 :", len((sortie.get("o3_130") or {}).get("probabilites", {})), "stations",
           "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"),
           "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"),
-          "| correction :", CB or "aucune", "| valeurs atypiques retirées :", ecart or 0)
+          "| correction :", CB or "aucune", "| valeurs atypiques retirées :", ecart or 0, "| lignes avec / sans AROME 0,025° :", nb_cl)
     try: suivi_prevision(z, maint)                                           # une fois par jour ; un échec n'empêche pas la prévision
     except Exception as e: print("suivi des prévisions : échec", repr(e))
 
