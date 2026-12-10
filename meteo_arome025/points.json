@@ -1,7 +1,7 @@
 {
 "debut": "2024-01-02",
 "debut_fond": "2024-01-02",
-"fin": "2026-12-07",
+"fin": "2026-12-08",
 "variables": [
 "shortwave_radiation",
 "cloud_cover",
