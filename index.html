@@ -148,8 +148,8 @@
   button:hover{background:rgba(255,255,255,.17)}
   button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .note{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:0}
-  #ia-banner{top:14px;left:calc(50% + 222px);transform:translateX(-50%);padding:8px 14px;font-size:12.5px;
-    border-color:rgba(255,157,60,.6);display:none;text-align:center;max-width:calc(100% - 450px);
+  #ia-banner{top:14px;left:calc(50% + (var(--sideW) - 24px)/2);transform:translateX(-50%);padding:8px 14px;font-size:12.5px;   /* centré entre le panneau (largeur réglable) et les boutons de zoom */
+    border-color:rgba(255,157,60,.6);display:none;text-align:center;max-width:calc(100% - var(--sideW) - 28px - 52px - 8px);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #ia-banner b{color:#ffb469}
   #ia-banner.vert{border-color:var(--accent)}
@@ -402,7 +402,7 @@
   body.m.mh #mpts.on{bottom:calc(100px + env(safe-area-inset-bottom))}
   body.m #insets{display:none}
   body.m .maplibregl-ctrl-top-right{display:none}
-  body.m #ia-banner{top:106px;left:8px;right:8px;transform:none;max-width:none;font-size:11.5px;padding:6px 10px}
+  body.m #ia-banner{top:var(--mbarB,118px);left:8px;right:8px;transform:none;max-width:none;font-size:11.5px;padding:6px 10px}   /* sous la barre du haut (titre et recherche), à 6 px de son bord, quelle que soit sa hauteur */
   body.m .maplibregl-popup-content{font-size:13px;min-width:0;max-height:52dvh;overflow:auto}
   body.m .sheet{padding:0} body.m .sheet article{border-radius:0;border:0;padding:18px 16px 40px;font-size:15px;min-height:100%}
   body.m .sheetClose{margin:0 0 8px 8px;font-size:14px;padding:8px 12px}
@@ -518,7 +518,7 @@
 </article></div>
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1>Quel <span class="ia">Air</span> – Méthodologie</h1>
-<p class="by">Mise à jour : <span id="methMaj">12 décembre 2026</span></p>
+<p class="by">Mise à jour : <span id="methMaj">13 décembre 2026</span></p>
 <div class="enbref"><b>En bref.</b> Quel Air cartographie, heure par heure, les concentrations de fond krigées à partir des mesures temps réel des stations de fond, en métropole et dans les DROM, et les classe en six classes, de « Bon » à « Extrêmement mauvais ». Après la dernière heure mesurée, une prévision prend le relais jusqu'à minuit, puis pour le lendemain. Au niveau quartier, il simule l'effet des axes routiers par des règles explicites dont les paramètres sont appris chaque jour des mesures aux stations trafic. Deux modèles d'apprentissage automatique (gradient boosting et perceptron) sont mis à l'épreuve pour corriger cet effet routier, sans être encore appliqués. L'onglet Évaluation mesure la justesse de ces calculs. Toutes les sources sont ouvertes (onglet Sources) ; Quel Air est expérimental et n'est pas un indice officiel.</div>
 <nav class="sommaire"><a href="#" data-cible="partieCdc">I. Cahier des charges</a><a href="#" data-cible="partieNote">II. Note méthodologique</a></nav>
 <h2 class="partie" id="partieCdc">I. Cahier des charges</h2>
@@ -4952,7 +4952,12 @@ document.getElementById("panShow").addEventListener("click",function(){ document
 (function(){                                                // largeur du panneau réglable à la poignée de son bord droit (ordinateur, depuis le 12/12/2026)
   var side = document.getElementById("side"), g = document.getElementById("sideGrip");
   if(!side || !g) return;
-  if(MOBILE){ g.hidden = true; return; }
+  if(MOBILE){ g.hidden = true;                                // téléphone : pas de poignée ; le bandeau se place sous la barre du haut (13/12/2026)
+    var mb = document.getElementById("mbar");
+    var caleMbar = function(){ var r = mb.getBoundingClientRect(); if(!r.height) return;
+      var y = Math.ceil(r.bottom) + 6; document.documentElement.style.setProperty("--mbarB", y+"px"); PAD.top = y + 40; };
+    if(mb){ caleMbar(); if(window.ResizeObserver) new ResizeObserver(caleMbar).observe(mb); window.addEventListener("resize", caleMbar); }
+    return; }
   var DEF = 480, MINW = 360, cle = "qa_largeur_panneau", x0 = 0, w0 = 0, tire = false, courant = LARG_PAN, voulu = LARG_PAN, rafFrise = 0;
   function maxW(){ return Math.max(MINW, Math.min(720, Math.round(window.innerWidth*0.6))); }
   function caler(){ g.style.height = side.offsetHeight+"px"; }
@@ -4960,7 +4965,9 @@ document.getElementById("panShow").addEventListener("click",function(){ document
     voulu = Math.round(Math.max(MINW, Math.min(720, w))); w = Math.max(MINW, Math.min(maxW(), voulu));   // fenêtre étroite : largeur réduite, reprise ensuite
     courant = w; document.documentElement.style.setProperty("--sideW", w+"px"); PAD.left = w-6;
     document.body.classList.toggle("panEtroit", w<430);
-    if(typeof FRISE!=="undefined" && FRISE && FRISE.on && !rafFrise) rafFrise = requestAnimationFrame(function(){ rafFrise = 0; frisePlace(); });   // la frise des heures suit le bord du panneau
+    if(!rafFrise) rafFrise = requestAnimationFrame(function(){ rafFrise = 0;                 // la frise des heures et le bandeau suivent le bord du panneau
+      if(typeof FRISE!=="undefined" && FRISE && FRISE.on) frisePlace();
+      var b = document.getElementById("ia-banner"); if(b && b.style.display!=="none" && typeof bandeauAjuste==="function") bandeauAjuste(b); });
     g.setAttribute("aria-valuenow", w); g.setAttribute("aria-valuemin", MINW); g.setAttribute("aria-valuemax", maxW());
     if(garder){ try{ if(w===DEF) localStorage.removeItem(cle); else localStorage.setItem(cle, String(w)); }catch(e){} }
     caler(); return w;
