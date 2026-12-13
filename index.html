@@ -849,7 +849,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h3>5.7 De la concentration à la carte</h3>
 <ul>
-<li>Calcul sur une grille d'un nœud tous les douze à vingt-quatre pixels, interpolation bilinéaire des concentrations, puis classement pixel par pixel, avec la grille de l'indice européen de l'AEE de 2020, ou avec la grille européenne révisée en 2025 si l'option « Bornes 2025 de l'AEE » est cochée ; les bornes sont appliquées aux valeurs horaires, particules comprises. L'indice est le plus mauvais sous-indice disponible ; la fiche au clic nomme le ou les polluants déterminants, sauf quand l'indice est « Bon ».</li>
+<li>Calcul sur une grille d'un nœud tous les douze à vingt-quatre pixels, interpolation bicubique des concentrations (Catmull-Rom, bornée par les quatre nœuds de la maille, sans dépassement), puis classement pixel par pixel, avec la grille de l'indice européen de l'AEE de 2020, ou avec la grille européenne révisée en 2025 si l'option « Bornes 2025 de l'AEE » est cochée ; les bornes sont appliquées aux valeurs horaires, particules comprises. L'indice est le plus mauvais sous-indice disponible ; la fiche au clic nomme le ou les polluants déterminants, sauf quand l'indice est « Bon ».</li><li>Image dessinée avec quatre à huit pixels par maille selon la finesse de l'écran (quatre au zoom du quartier) ; les limites de classes y sont adoucies sur un pixel (anticrénelage) : près d'une limite, la couleur se mélange à celle de la classe voisine, d'autant plus que la limite est proche, à parts égales sur la limite elle-même. La classe de chaque pixel n'est pas modifiée ; seuls les contours sont lissés. Depuis le 13 décembre 2026 (auparavant : interpolation bilinéaire et quatre pixels par maille, d'où des contours en escalier, surtout pendant l'animation).</li>
 <li>La carte est découpée au pixel par les contours des départements, avec un bord lissé. Le krigeage est calculé sur tout le rectangle affiché, donc jusqu'au trait de côte et aux frontières ; au-delà de la dernière station, il s'agit d'une extrapolation, qui tend vers la moyenne du domaine.</li>
 <li>Le bouton ▶ placé à côté du curseur d'heure fait défiler les heures, de la première à la dernière heure lue, chacune avec son propre krigeage et son propre calage horaire. Un clic met en pause sur l'heure affichée, le suivant reprend ; arrivée à 23 h, l'animation s'arrête sur cette heure, et un nouveau clic la relance à 0 h du jour affiché. La vitesse est fixe : une heure toutes les 0,9 s. <b>Frise des heures</b> : au lancement de l'animation, une frise de 0 h à 23 h apparaît en bas de la carte (en vue nationale, à égale distance du bas de l'écran et de la frontière sud ; sur smartphone, à la place de la barre du curseur). Un repère, surmonté de l'heure affichée (« 14 h », ou « 14 h prév. » sur fond orangé pour une heure prévue), y glisse au rythme de la lecture ; les cases sont pleines pour les heures mesurées, hachurées pour les heures prévues, sombres pour les heures sans données, et plus claires une fois passées. Un clic ou un glissement sur la frise met l'animation en pause et affiche l'heure disponible la plus proche ; les flèches du clavier passent d'une heure à l'autre. La frise reprend le bouton de lecture ; elle reste affichée en pause et à la fin de la lecture, et le bouton ✕ la masque jusqu'au prochain lancement. L'animation est fluide : au premier clic, la page calcule d'avance les grilles des heures à venir pour la vue affichée, par tranches qui laissent la carte utilisable ; elle ajuste d'abord les modèles de krigeage de toutes les heures (variogrammes et validation croisée, seuls calculs qui ne se découpent pas finement), puis calcule les grilles des premières heures : la lecture démarre quand la réserve d'heures prêtes suffit pour que le calcul des suivantes, au rythme mesuré sur les premières (compté double, la lecture occupant une partie du processeur), ne la rattrape pas ; sur un ordinateur courant, deux heures suffisent (le bouton affiche l'avancement). Le calcul se poursuit pendant la lecture, par tranches de 6 ms. S'il prend quand même du retard, la lecture ralentit progressivement à l'approche de la dernière heure prête, puis reprend sa vitesse, sans s'arrêter net sur une heure pleine. La position dans l'heure avance avec le temps écoulé depuis l'image précédente : une image lente ne décale pas la suite. Les vignettes des DROM de l'heure suivante sont calculées pendant l'heure en cours, une par image, et gardées en mémoire : le passage d'heure n'a qu'à les afficher. Le masque du territoire et le tampon de l'image sont gardés d'une image à l'autre, et tous les facteurs horaires (trafic, vent, pluie, température) sont interpolés entre deux heures, sans bascule à mi-heure. La lecture suit l'horloge de l'écran : à chaque image (30 par seconde, 20 sur smartphone, tant que des heures restent à calculer ; une fois toutes les heures prêtes, 60 par seconde sur ordinateur, 30 sur smartphone, si une image coûte peu ; moins si l'appareil ne suit pas), la position dans l'heure fixe l'interpolation linéaire des concentrations entre deux heures pleines, et l'image est dessinée dans un canevas lu directement par la carte, sans passer par une image PNG : les limites de classes glissent au lieu de sauter, au rythme choisi. Ces images intermédiaires ne sont pas des données : l'heure affichée, les fiches et la pause restent calées sur les heures pleines. Déplacer ou zoomer la carte, changer de polluant ou de jour arrête l'animation ; les grilles calculées sont gardées tant que la vue et les données ne changent pas, et la reprise après une pause est immédiate. Tout changement d'heure ou de jour l'arrête. À l'ouverture de la page, la carte se place sur la dernière heure renseignée par au moins 40 % des stations de l'heure la plus fournie ; les heures suivantes, publiées par les seuls DROM de l'océan Indien datés à leur heure locale, restent accessibles au curseur. Avec « Demain » (prévision expérimentale du lendemain), la carte s'ouvre sur 0 h. Un lien vers la page garde l'heure et la date affichées ; un simple rechargement de la page revient à la dernière heure, pour ne pas masquer les heures publiées depuis. Les mesures lues sont aussi gardées par le navigateur pour la journée : elles s'affichent tout de suite à l'ouverture, mais la copie GitHub est relue à chaque fois et les remplace dès qu'elle répond ; la mémoire ne sert seule que si la copie est injoignable, et le bandeau le signale.</li><li><b>Vidéo de l'animation</b> (bouton ● de la ligne « Heure ») : enregistre une lecture complète, de la première à la dernière heure, dans un fichier vidéo (MP4 dans Chrome et Edge, WebM dans Firefox), prêt à glisser dans une présentation. L'image reprend la partie visible de la carte (à droite du panneau sur ordinateur), les filets de vent, un cartouche (Quel Air, indice ou polluant, date, heure en grand, mesures ou prévision, légende), une barre de progression des heures et les sources ; jusqu'à 1 920 × 1 080 pixels, 30 images par seconde. L'enregistrement commence avec la lecture, une fois les heures préparées, et s'arrête une seconde après la dernière heure ; un second clic l'arrête plus tôt en gardant la vidéo. Tout se fait dans le navigateur.</li>
 <li>Outre-mer, les mesures arrivent avec plusieurs heures de décalage. Quand un territoire n'a aucune mesure de fond à l'heure choisie, la carte y utilise la dernière heure antérieure disponible, dans la limite de vingt-quatre heures, et la fiche l'indique. Les vignettes des DROM montrent le même fond krigé, sans effet de proximité routière.</li>
@@ -1275,7 +1275,7 @@ var map = new maplibregl.Map({
 });
 var maps = [map], insets = {};
 map.__done = new Set();
-window.__iatmo = {relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},conc:function(c,p,h){var r=state.rec.get(String(c));return r?concentration(r,String(c),p,h):null;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},selectCas:function(i){selectCas(i);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);},classeAffichee:classeAffichee};
+window.__iatmo = {gp:function(){ return GP_MS; },setF:function(f){ GP_FT = f; },gpBanc:function(n){ var g = GEO.grid, c = document.createElement("canvas"), pc = GEO.cadre ? GEO.cadre.pieces : []; if(!g) return null; for(var i=0;i<n;i++) geoPeindre(c,g,pc,geoF(g)); return {F:geoF(g),W:c.width,H:c.height,nx:g.nx,ny:g.ny,s:g.s,zoom:map.getZoom()}; },relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},conc:function(c,p,h){var r=state.rec.get(String(c));return r?concentration(r,String(c),p,h):null;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},selectCas:function(i){selectCas(i);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);},classeAffichee:classeAffichee};
 var NAV = new maplibregl.NavigationControl({showCompass:false}); map.addControl(NAV,"top-right");   // boussole ajoutée en vue 3D
 // Ni échelle ni bouton « i » : les sources et leurs licences sont dans l'onglet Sources.
 map.on("error",function(e){ if(window.console) console.warn("carte :",e && e.error && e.error.message); });
@@ -2870,7 +2870,7 @@ function ventBoucle(ts){
   var z = map.getZoom(), plat = !map.getBearing() && !map.getPitch(), ws = 512*Math.pow(2,z), c = map.getCenter();
   var cx = (c.lng+180)/360*ws, cy = (0.5-Math.log(Math.tan(Math.PI/4+c.lat*Math.PI/360))/(2*Math.PI))*ws, W2 = VENT.W/2, H2 = VENT.H/2;
   var K = Math.max(6,Math.min(12,5+0.45*z))*dt, P = VENT.P, f = T.f, segs = {0:[[],[],[]]}, teintes = ventTeintes(), liser = [];
-  var GC = ANIM.canvas ? geoCanvasA : geoCanvas, gi = GC.__img, gk = GC.__mk, gd = null, gw = 0, gh = 0, D2R = Math.PI/180;   // image de la carte affichée
+  var GC = ANIM.canvas ? geoCanvasA : geoCanvas, gi = GC.__img, gk = GC.__mk, gq = GC.__q, gd = null, gw = 0, gh = 0, D2R = Math.PI/180;   // image de la carte affichée
   if(gi && gk && map.getLayer("geo") && (ANIM.canvas || map.getLayoutProperty("geo","visibility")!=="none")){ gd = gi.data; gw = gi.width; gh = gi.height; }
   ctx.globalCompositeOperation = "destination-in"; ctx.fillStyle = "rgba(0,0,0,"+Math.pow(0.9,dt/0.03).toFixed(3)+")"; ctx.fillRect(0,0,VENT.cv.width,VENT.cv.height);   // traînées qui s'effacent, à la même vitesse quel que soit le nombre d'images
   ctx.globalCompositeOperation = "source-over";
@@ -2886,8 +2886,8 @@ function ventBoucle(ts){
     var x2 = x+u*K, y2 = y-v*K, sp = Math.sqrt(u*u+v*v);
     if(x2<0 || y2<0 || x2>VENT.W || y2>VENT.H){ ventNaitre(k,false); continue; }
     var cq = 0;
-    if(gd){ var gx = (R*lon*D2R/gk.s-gk.X0)*4, gy = gh-(R*Math.log(Math.tan(Math.PI/4+lat*D2R/2))/gk.s-gk.Y0)*4;
-      if(gx>=0 && gy>=0 && gx<gw && gy<gh){ var go = ((gy|0)*gw+(gx|0))*4; if(gd[go+3]>=24) cq = VENT_CLE.get((gd[go]<<16)|(gd[go+1]<<8)|gd[go+2])||0; } }
+    if(gd){ var gx = (R*lon*D2R/gk.s-gk.X0)*gk.F, gy = gh-(R*Math.log(Math.tan(Math.PI/4+lat*D2R/2))/gk.s-gk.Y0)*gk.F;
+      if(gx>=0 && gy>=0 && gx<gw && gy<gh){ var go = (gy|0)*gw+(gx|0); if(gd[go*4+3]>=24) cq = gq ? gq[go] : 0; } }   // classe du pixel (tableau des classes : la couleur peut être mélangée au bord)
     var sg = segs[cq] || (segs[cq] = [[],[],[]]);
     sg[sp<3 ? 0 : sp<7 ? 1 : 2].push(x*d,y*d,x2*d,y2*d);
     if(cq && (x2-x)*(x2-x)+(y2-y)*(y2-y)>=4) liser.push(x*d,y*d,x2*d,y2*d);        // filets assez longs : liseré sombre, pour détacher la couleur de celle de la carte
@@ -3078,31 +3078,103 @@ function masquePixels(pieces,g,F,W,H){
   return c.getImageData(0,0,W,H).data;
 }
 // Sur-échantillonnage bilinéaire des concentrations, classement pixel par pixel, découpe par le masque
-var GP_FV = [null,null,null,null,null], GP_OUT = [0,0,0,0,0], GP_INC = [0,0,0,0,0];
-function geoPeindre(canvas,g,pieces){
-  var F = 4, nx = g.nx, ny = g.ny, W = (nx-1)*F, H = (ny-1)*F, mc = canvas.__mk;
-  if(!mc || mc.pieces!==pieces || mc.s!==g.s || mc.X0!==g.X0 || mc.Y0!==g.Y0 || mc.nx!==nx || mc.ny!==ny)   // masque tracé une fois par cadre, et non à chaque image de l'animation
-    mc = canvas.__mk = {pieces:pieces,s:g.s,X0:g.X0,Y0:g.Y0,nx:nx,ny:ny,d:masquePixels(pieces,g,F,W,H)};
+var GP_FV = [null,null,null,null,null], GP_OUT = [0,0,0,0,0], GP_INC = [0,0,0,0,0], GP_MS = {n:0,moy:0,der:0,px:0}, GP_FT = 0;   // durée de peinture (tests)
+/* Sur-échantillonnage de l'image de la carte principale (pixels d'image par maille) : environ un pixel d'image pour 3 pixels
+   physiques de l'écran, entre 4 et 8, dans la limite d'environ 70 000 pixels colorés (50 000 sur smartphone), pour que chaque
+   image de l'animation reste de l'ordre de quelques millisecondes ; 4 aux zooms de quartier, où l'effet routier est calculé
+   pixel par pixel (depuis le 13/12/2026 ; 4 partout auparavant). */
+function geoF(g){
+  if(GP_FT) return GP_FT;
+  if(g.trafic) return 4;
+  var mpp = 2*Math.PI*R/(512*Math.pow(2,map.getZoom())), spx = g.s/mpp*(window.devicePixelRatio||1);
+  var mc = [geoCanvasA.__mk,geoCanvas.__mk].filter(function(m){ return m && m.s===g.s && m.X0===g.X0 && m.Y0===g.Y0 && m.nx===g.nx && m.ny===g.ny; })[0];
+  var frac = mc ? Math.max(0.05,mc.frac) : 0.6, cellules = Math.max(1,(g.nx-1)*(g.ny-1));
+  var F = Math.max(4,Math.min(8,Math.round(spx/3))), cap = Math.floor(Math.sqrt((MOBILE ? 50000 : 70000)/(frac*cellules)));
+  return Math.max(4,Math.min(F,cap));
+}
+function geoPeindre(canvas,g,pieces,F){
+  var t0 = performance.now(), res = geoPeindre0(canvas,g,pieces,F), dt = performance.now()-t0;
+  GP_MS.n++; GP_MS.der = dt; GP_MS.moy = GP_MS.n===1 ? dt : 0.9*GP_MS.moy+0.1*dt; GP_MS.px = canvas.width*canvas.height; return res;
+}
+function geoPeindre0(canvas,g,pieces,Fv){
+  var F = Fv || 4, nx = g.nx, ny = g.ny, W = (nx-1)*F, H = (ny-1)*F, mc = canvas.__mk, N = W*H;
+  if(!mc || mc.pieces!==pieces || mc.s!==g.s || mc.X0!==g.X0 || mc.Y0!==g.Y0 || mc.nx!==nx || mc.ny!==ny || mc.F!==F)   // masque tracé une fois par cadre, et non à chaque image de l'animation
+  { mc = canvas.__mk = {pieces:pieces,s:g.s,X0:g.X0,Y0:g.Y0,nx:nx,ny:ny,F:F,d:masquePixels(pieces,g,F,W,H)};
+    var nin = 0; for(var kk=3;kk<mc.d.length;kk+=4) if(mc.d[kk]>=24) nin++; mc.frac = N ? nin/N : 1; }   // part des pixels colorés (choix du sur-échantillonnage)
   var mk = mc.d;
   if(canvas.width!==W) canvas.width = W; if(canvas.height!==H) canvas.height = H;               // pas de réallocation à chaque image de l'animation
-  var ctx = canvas.getContext("2d"), img = canvas.__img, cols = {}, hist = {}, p;
+  var ctx = canvas.getContext("2d"), img = canvas.__img, cols = [], hist = {}, p, k;
   if(!img || img.width!==W || img.height!==H) img = canvas.__img = ctx.createImageData(W,H); else img.data.fill(0);   // tampon réutilisé
-  var d = img.data;
-  Object.keys(CLASSES).forEach(function(q){ cols[q] = rgb(CLASSES[q].col); });
+  if(!canvas.__q || canvas.__q.length!==N){ canvas.__q = new Uint8Array(N); canvas.__u = new Float32Array(N); } else canvas.__q.fill(0);
+  var d = img.data, Q = canvas.__q, U = canvas.__u, grille = grilleIATMO();
+  for(k=0;k<=6;k++) cols[k] = CLASSES[k] ? rgb(CLASSES[k].col) : [0,0,0];
+  /* 1. Interpolation bicubique (Catmull-Rom, séparable, bornée par les quatre nœuds de la maille : pas de dépassement) des
+        concentrations aux pixels ; depuis le 13/12/2026, au lieu de l'interpolation bilinéaire, dont les isolignes font des angles à chaque nœud */
+  var Hs = geoBicubH(g,F,W);
+  /* 2. Classe et « position continue dans la grille de l'indice » U (classe − 1 + fraction de la classe, maximum sur les polluants) */
   for(var py=0;py<H;py++){
-    var gy = (H-py-0.5)/F;
+    var gy = (H-py-0.5)/F, vy = geoBicubV(gy,ny);
     for(var px=0;px<W;px++){
-      var oo = (py*W+px)*4, al = mk[oo+3]; if(al<24) continue;
-      var gx = (px+0.5)/F, th = g.trafic ? Math.min(1,bilin(g.T,nx,ny,gx,gy)) : 0, q = 0, K = th>0.02 ? locale((g.X0+gx)*g.s,(g.Y0+gy)*g.s,g.G,Math.min(ny-1,Math.round(gy))*nx+Math.min(nx-1,Math.round(gx))) : null;
-      var pd = -1, vd = 0;
-      for(p=0;p<5;p++) GP_FV[p] = g.has[p] ? bilin(g.C[p],nx,ny,gx,gy) : null;
+      var o = py*W+px, oo = o*4, al = mk[oo+3]; U[o] = -1; if(al<24) continue;
+      var gx = (px+0.5)/F, th = g.trafic ? Math.min(1,bilin(g.T,nx,ny,gx,gy)) : 0, K = th>0.02 ? locale((g.X0+gx)*g.s,(g.Y0+gy)*g.s,g.G,Math.min(ny-1,Math.round(gy))*nx+Math.min(nx-1,Math.round(gx))) : null;
+      for(p=0;p<5;p++) GP_FV[p] = g.has[p] ? geoBicubVal(Hs[p],W,px,vy) : null;
       routierEcrit(GP_FV,th,K,GP_OUT,GP_INC);
-      for(p=0;p<5;p++){ if(!g.has[p]) continue; var vv = GP_OUT[p], cq = classeG(p,vv); if(cq>q){ q = cq; pd = p; vd = vv; } }
+      var q = 0, u = -1;
+      for(p=0;p<5;p++){ if(!g.has[p]) continue; var vv = GP_OUT[p], gp = grille[p], cq = classeG(p,vv);
+        var lo = cq>1 ? gp[cq-2] : 0, hi = cq<6 ? gp[cq-1] : lo+(gp[4]-gp[3]);
+        var up = cq-1+Math.min(1,Math.max(0,(vv-lo)/(hi-lo))); if(cq===6 && up>5.999) up = 5.999;
+        if(cq>q) q = cq; if(up>u) u = up; }
       if(!q) continue;
-      var col = cols[q]; d[oo]=col[0]; d[oo+1]=col[1]; d[oo+2]=col[2]; d[oo+3]=al; hist[q] = (hist[q]||0)+1;   // bord lissé par la transparence du masque
+      Q[o] = q; U[o] = Math.max(q-1+1e-6,Math.min(q,u)); hist[q] = (hist[q]||0)+1;
     }
   }
+  /* 3. Couleur, avec des limites de classes adoucies sur un pixel (anticrénelage) : la distance à la limite se déduit de U et de
+        son gradient ; près d'une limite, la couleur se mélange à celle de la classe voisine, à poids égal sur la limite elle-même */
+  for(var y=0;y<H;y++) for(var x=0;x<W;x++){
+    var o2 = y*W+x, q2 = Q[o2]; if(!q2) continue;
+    var uc = U[o2], a = x>0 ? U[o2-1] : -1, b = x<W-1 ? U[o2+1] : -1, c = y>0 ? U[o2-W] : -1, e = y<H-1 ? U[o2+W] : -1;
+    var dx = a>=0 && b>=0 ? (b-a)/2 : b>=0 ? b-uc : a>=0 ? uc-a : 0, dy = c>=0 && e>=0 ? (e-c)/2 : e>=0 ? e-uc : c>=0 ? uc-c : 0;
+    var gr = Math.sqrt(dx*dx+dy*dy), col = cols[q2], r = col[0], v = col[1], bl = col[2];
+    if(gr>1e-6){
+      var wl = q2>1 ? 0.5-(uc-(q2-1))/gr : 0, wu = q2<6 ? 0.5-(q2-uc)/gr : 0;
+      if(wl>0){ var cl = cols[q2-1]; r += (cl[0]-r)*wl; v += (cl[1]-v)*wl; bl += (cl[2]-bl)*wl; }
+      if(wu>0){ var cu = cols[q2+1]; r += (cu[0]-r)*wu; v += (cu[1]-v)*wu; bl += (cu[2]-bl)*wu; }
+    }
+    var oo2 = o2*4; d[oo2] = r; d[oo2+1] = v; d[oo2+2] = bl; d[oo2+3] = mk[oo2+3];   // bord extérieur lissé par la transparence du masque
+  }
   ctx.putImageData(img,0,0); return hist;
+}
+/* Interpolation de Catmull-Rom en deux passes. Passe horizontale : pour chaque rangée de nœuds et chaque colonne de pixels,
+   valeur interpolée le long de la rangée, bornée par les deux nœuds encadrants. */
+var GB_H = [null,null,null,null,null], GB_V = {j:[0,0,0,0],w:[0,0,0,0],j0:0,j1:0};
+function crPoids(t,w){ var t2 = t*t, t3 = t2*t; w[0] = -0.5*t3+t2-0.5*t; w[1] = 1.5*t3-2.5*t2+1; w[2] = -1.5*t3+2*t2+0.5*t; w[3] = 0.5*t3-0.5*t2; }
+var CR_W = [0,0,0,0];
+function geoBicubH(g,F,W){
+  var nx = g.nx, ny = g.ny, n = ny*W;
+  for(var p=0;p<5;p++){
+    if(!g.has[p]){ GB_H[p] = null; continue; }
+    var A = GB_H[p]; if(!A || A.length<n) A = GB_H[p] = new Float32Array(n);
+    var C = g.C[p];
+    for(var px=0;px<W;px++){
+      var gx = (px+0.5)/F, i = Math.floor(gx), t = gx-i; crPoids(t,CR_W);
+      var i0 = i-1<0 ? 0 : i-1>nx-1 ? nx-1 : i-1, i1 = i<0 ? 0 : i>nx-1 ? nx-1 : i, i2 = i+1>nx-1 ? nx-1 : i+1, i3 = i+2>nx-1 ? nx-1 : i+2;
+      var w0 = CR_W[0], w1 = CR_W[1], w2 = CR_W[2], w3 = CR_W[3];
+      for(var j=0;j<ny;j++){
+        var b = j*nx, c1 = C[b+i1], c2 = C[b+i2], v = w0*C[b+i0]+w1*c1+w2*c2+w3*C[b+i3];
+        var mn = c1<c2 ? c1 : c2, mxv = c1<c2 ? c2 : c1; A[j*W+px] = v<mn ? mn : v>mxv ? mxv : v;
+      }
+    }
+  }
+  return GB_H;
+}
+function geoBicubV(gy,ny){                                     // poids verticaux d'une rangée de pixels
+  var j = Math.floor(gy), t = gy-j, V = GB_V; crPoids(t,V.w);
+  V.j[0] = j-1<0 ? 0 : j-1>ny-1 ? ny-1 : j-1; V.j[1] = j<0 ? 0 : j>ny-1 ? ny-1 : j; V.j[2] = j+1>ny-1 ? ny-1 : j+1; V.j[3] = j+2>ny-1 ? ny-1 : j+2;
+  return V;
+}
+function geoBicubVal(A,W,px,V){
+  var a1 = A[V.j[1]*W+px], a2 = A[V.j[2]*W+px], v = V.w[0]*A[V.j[0]*W+px]+V.w[1]*a1+V.w[2]*a2+V.w[3]*A[V.j[3]*W+px];
+  var mn = a1<a2 ? a1 : a2, mxv = a1<a2 ? a2 : a1; return v<mn ? mn : v>mxv ? mxv : v;
 }
 function masqueDe(m){
   var out = [];
@@ -3248,7 +3320,7 @@ function geoGrille(cad,C,has){
 }
 // Peint une grille et l'envoie à la carte ; rend l'histogramme des classes
 function geoImage(g,pieces){
-  var hist = geoPeindre(geoCanvas,g,pieces);
+  var hist = geoPeindre(geoCanvas,g,pieces,geoF(g));
   var w = lonOf(g.X0*g.s), e2 = lonOf((g.X0+g.nx-1)*g.s), so = latOf(g.Y0*g.s), no = latOf((g.Y0+g.ny-1)*g.s);
   map.getSource("geo").updateImage({url:geoCanvas.toDataURL("image/png"),coordinates:[[w,no],[e2,no],[e2,so],[w,so]]});
   map.setLayoutProperty("geo","visibility",ANIM.canvas ? "none" : "visible");                 // pendant la lecture, c'est le canevas animé qui s'affiche
@@ -5105,7 +5177,7 @@ function animCanevas(on){                                                       
   if(on){
     var g = GEO.grid; if(!g) return false;
     var w = lonOf(g.X0*g.s), e2 = lonOf((g.X0+g.nx-1)*g.s), so = latOf(g.Y0*g.s), no = latOf((g.Y0+g.ny-1)*g.s);
-    geoPeindre(geoCanvasA,g,ANIM.cache.cad.pieces);
+    geoPeindre(geoCanvasA,g,ANIM.cache.cad.pieces,geoF(g));
     src.setCoordinates([[w,no],[e2,no],[e2,so],[w,so]]);
     map.setLayoutProperty("geoA","visibility","visible"); map.setLayoutProperty("geo","visibility","none");
     animTexture();
@@ -5186,7 +5258,7 @@ function animDynEntre(da,db,f){
 }
 function animPeindre(i,f){                                                       // image de la position (i, f), dans le canevas animé
   var t0 = performance.now(), r = animGrilleEntre(i,f), d0 = DYN; DYN = r.dyn;
-  try{ geoPeindre(geoCanvasA,r.g,ANIM.cache.cad.pieces); } finally{ DYN = d0; }
+  try{ geoPeindre(geoCanvasA,r.g,ANIM.cache.cad.pieces,geoF(r.g)); } finally{ DYN = d0; }
   animTexture();
   var dt = performance.now()-t0; ANIM.cout = ANIM.cout ? 0.9*ANIM.cout+0.1*dt : dt;
 }
@@ -6396,6 +6468,8 @@ var BOT_FAQ = [
  {q:"En quoi Quel Air diffère-t-il de Geod'air, des sites des AASQA et de Prev'air ?",k:"differe difference outils existants comparables apporte ajoute interet nouveau sites officiels",s:"Objet",
   re:/\b(differ\w*|difference\w*|apporte\w*|ajoute\w*|interet|par rapport|compar\w*|mieux|plus)\b.{0,50}\b(outils?|sites?|services?|applications?)\b.{0,25}\b(existants?|autres|comparables|similaires|officiels)\b|\bgeod ?air\b.{0,60}\bprev ?air\b|\bprev ?air\b.{0,60}\bgeod ?air\b/,
   r:"<b>Geod'air</b> (LCSQA) est la base nationale des mesures, consultables station par station : Quel Air en tire une carte continue, heure par heure, avec son incertitude. Les <b>sites des AASQA</b> publient les cartes et les prévisions officielles de leur région, souvent issues de modèles fins à l'échelle de la rue : Quel Air met toutes les régions et les DROM sur la même carte, avec les mêmes règles, sans être officiel. <b>Prev'air</b> (Ineris) prévoit la qualité de l'air sur une maille d'environ 2 km : Quel Air s'en sert de guide, corrigé chaque heure par les mesures. Le bouton « Présentation » du panneau résume ces différences."},
+ {q:"Pourquoi les contours des zones sont-ils adoucis ?",k:"contours bords limites zones classes flous adoucis lisses pixelises escalier crenelage anticrenelage nets",re:/\b(contours?|bords?|limites?|frontieres?)\b[^?]{0,50}\b(flous?|floues?|adoucis?|lisses?|pixelis\w*|escaliers?|crenel\w*|nets?|nettes?|carres?|blocs?)\b|\b(anti)?crenel\w*/,s:"Principe d'affichage",
+  r:"C'est un lissage d'affichage, depuis le 13 décembre 2026. Les concentrations sont interpolées entre les nœuds du krigeage de façon bicubique (et non plus bilinéaire), puis classées pixel par pixel ; sur une bande d'un pixel de l'image, la couleur d'une limite se mélange à celle de la classe voisine (anticrénelage). La classe de chaque pixel ne change pas : la fiche au clic donne la classe exacte du point. Les contours restent une estimation : leur vraie précision dépend de la densité des stations de fond (voir « Quelle est la résolution de la carte ? »)."},
  {q:"Quelle est la résolution de la carte ?",k:"resolution spatiale maille taille finesse pixel km metres detail",re:/\b(flou\w*|pixelise\w*|trop gross\w*|mailles? (trop )?gross\w*|precision spatiale)\b/,s:"5.7",
   r:"Elle dépend du zoom. Le krigeage est calculé sur une trame liée à l'écran (un nœud tous les 12 à 24 pixels), guidée par Prev'air à environ 2 km ; sa vraie finesse reste limitée par la densité des stations de fond, une pour 2 900 km² en moyenne. Au zoom du quartier, l'effet des axes routiers ajoute un détail de quelques dizaines de mètres, simulé."},
  {q:"Comment afficher l'indice avec la grille européenne de 2025 ?",k:"grille 2025 aee europeenne revisee seuils bornes bas classement 2020 agence option afficher",nre:/\b(qu est-ce qu|c est quoi|que fait|role de|que veut dire)\w*\s+(l )?(aee|eea|indice europeen)\b/,s:"5.7",
