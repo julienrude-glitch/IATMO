@@ -314,6 +314,7 @@
   body.m #expo .expoLeg .t{overflow:hidden;text-overflow:clip} body.m #expo .expoLeg i{display:block;width:100%;height:4px;margin:0 0 3px;border-radius:1px}
   #expo table.expoT tfoot td{font-weight:650;border-top:2px solid rgba(255,255,255,.28)}
   #expo svg .ax{font-size:11px;fill:#9db2bc} #expo .axleg{font-size:12px;color:var(--muted);margin:2px 0 10px}
+  #expo .expoCpt{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}   /* compteur des heures en cours de calcul */
   #expo .expoCtl{display:flex;gap:8px;align-items:center;margin:0 0 8px} #expo .expoCtl select{flex:0 1 340px;max-width:340px;font-size:13px;padding:5px 8px}
   #expoJouer{background:var(--accent);color:#06222a;font-weight:700;padding:4px 12px;font-size:13px;min-width:40px;margin-left:0} #expoJouer:hover{background:#8ff6ef}
   #expo .expoLu{font-size:12.5px;color:var(--muted);min-height:2.7em;margin:0 0 4px;line-height:1.35} #expo .expoLu b{color:var(--txt);font-weight:600} #expo .expoLu span{white-space:nowrap}
@@ -532,7 +533,7 @@
 <p>Quel Air tient dans une page qui interroge directement les serveurs publics, complétée par une tâche GitHub Actions qui copie les sources trop lourdes pour le navigateur et recale chaque jour les paramètres de la descente d'échelle ; la version réelle ajoute un serveur, nécessaire pour le calcul fin et pour ne pas dépendre de la disponibilité des flux.</p>
 <figure><svg viewBox='0 0 760 572' role='img' aria-label='Le serveur Quel Air collecte, calcule puis sert la carte' font-size='13' font-family='inherit'><defs><marker id='cdc-arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='rgba(255,255,255,.38)'/></marker></defs><text x='24' y='30' font-size='15' font-weight='600' fill='#eef4f6'>Le serveur Quel Air collecte, calcule puis sert la carte</text><rect x='24' y='52' width='224' height='472' rx='8' fill='rgba(255,255,255,.05)' stroke='rgba(255,255,255,.38)'/><text x='40' y='73' font-size='11.5' fill='#9db2bc'>Sources publiques</text><rect x='268' y='52' width='224' height='472' rx='8' fill='rgba(255,255,255,.05)' stroke='rgba(255,255,255,.38)'/><text x='284' y='73' font-size='11.5' fill='#9db2bc'>Serveur Quel Air</text><rect x='512' y='228' width='224' height='120' rx='8' fill='rgba(255,255,255,.05)' stroke='rgba(255,255,255,.38)'/><text x='528' y='249' font-size='11.5' fill='#9db2bc'>Navigateur</text><g fill='none' stroke='rgba(255,255,255,.38)' stroke-width='1.25'><path d='M232 120H256'/><path d='M232 208H256'/><path d='M232 296H256'/><path d='M232 384H256'/><path d='M232 472H256'/><path d='M256 120V472'/><path d='M256 176H284' marker-end='url(#cdc-arrow)'/><path d='M380 212V252' marker-end='url(#cdc-arrow)'/><path d='M380 340V380' marker-end='url(#cdc-arrow)'/><path d='M476 416H502V296H528' marker-end='url(#cdc-arrow)'/><path d='M136 508V548H624V332' marker-end='url(#cdc-arrow)'/></g><rect x='40' y='84' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='52' y='108' font-weight='600' fill='#eef4f6'>Dossiers stations</text><text x='52' y='128' font-size='11.5' fill='#9db2bc'>Trafic, rue et bâti des</text><text x='52' y='144' font-size='11.5' fill='#9db2bc'>stations trafic (AASQA)</text><rect x='40' y='172' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='52' y='196' font-weight='600' fill='#eef4f6'>Geod'air (LCSQA)</text><text x='52' y='216' font-size='11.5' fill='#9db2bc'>Mesures horaires des</text><text x='52' y='232' font-size='11.5' fill='#9db2bc'>stations (temps réel)</text><rect x='40' y='260' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='52' y='284' font-weight='600' fill='#eef4f6'>Prev'air (Ineris)</text><text x='52' y='304' font-size='11.5' fill='#9db2bc'>Prévisions maille 2 km,</text><text x='52' y='320' font-size='11.5' fill='#9db2bc'>fichiers data.gouv.fr</text><rect x='40' y='348' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='52' y='372' font-weight='600' fill='#eef4f6'>Météo et trafic</text><text x='52' y='392' font-size='11.5' fill='#9db2bc'>Vent, pluie (AROME) ;</text><text x='52' y='408' font-size='11.5' fill='#9db2bc'>débits (Bison Futé, Paris)</text><rect x='40' y='436' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='52' y='460' font-weight='600' fill='#eef4f6'>Géoplateforme (IGN)</text><text x='52' y='480' font-size='11.5' fill='#9db2bc'>Photos aériennes, limites,</text><text x='52' y='496' font-size='11.5' fill='#9db2bc'>routes, bâti, géocodage</text><rect x='284' y='140' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='296' y='164' font-weight='600' fill='#eef4f6'>Collecte</text><text x='296' y='184' font-size='11.5' fill='#9db2bc'>À chaque publication ;</text><text x='296' y='200' font-size='11.5' fill='#9db2bc'>historique conservé</text><rect x='284' y='252' width='192' height='88' rx='8' fill='#50f0e6' fill-opacity='0.12' stroke='#50f0e6' stroke-width='2'/><text x='296' y='276' font-weight='600' fill='#eef4f6'>Descente d'échelle</text><text x='296' y='296' font-size='11.5' fill='#9db2bc'>règles calées sur mesures,</text><text x='296' y='312' font-size='11.5' fill='#9db2bc'>correction apprise</text><text x='296' y='328' font-size='11.5' fill='#9db2bc'>si elle est validée</text><rect x='284' y='380' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='296' y='404' font-weight='600' fill='#eef4f6'>Diffusion</text><text x='296' y='424' font-size='11.5' fill='#9db2bc'>Grilles horaires et mailles</text><text x='296' y='440' font-size='11.5' fill='#9db2bc'>fines, en cache</text><rect x='528' y='260' width='192' height='72' rx='8' fill='none' fill-opacity='1' stroke='rgba(255,255,255,.38)' stroke-width='1.25'/><text x='540' y='284' font-weight='600' fill='#eef4f6'>Carte Quel Air</text><text x='540' y='304' font-size='11.5' fill='#9db2bc'>Fond : krigeage horaire</text><text x='540' y='320' font-size='11.5' fill='#9db2bc'>Quartier : effet routier</text><text x='380' y='540' text-anchor='middle' font-size='11.5' fill='#9db2bc'>fonds de carte et recherche lus en direct</text></svg></figure>
 <p>Les mesures, la prévision et l'estimation fine passent par le serveur ; seuls les fonds de carte et la recherche d'adresse restent lus directement auprès de l'IGN. Le tableau compare, brique par brique, Quel Air et cette cible.</p>
-<table><thead><tr><th>Brique</th><th>Rôle</th><th>Quel Air</th><th>Version réelle</th></tr></thead><tbody><tr><td>Carte</td><td>Affichage, zoom continu, clic</td><td>MapLibre GL JS, fichier séparé gardé par le navigateur (intégré à la maquette locale)</td><td>Identique</td></tr><tr><td>Fonds</td><td>Satellite, limites, routes</td><td>Tuiles IGN lues en direct</td><td>Identique, avec cache</td></tr><tr><td>Collecte</td><td>Récupérer les mesures et les prévisions</td><td>Geod'air, Prev'air, AROME et trafic sont copiés par la tâche GitHub Actions toutes les 10 minutes ; Prev'air reste lisible sur data.gouv.fr en secours</td><td>Tâche planifiée côté serveur, à chaque publication ; historisation</td></tr><tr><td>Krigeage</td><td>Carte horaire du fond</td><td>Calcul dans le navigateur, sur l'emprise affichée</td><td>Grilles précalculées par heure et par polluant, servies en cache</td></tr><tr><td>Descente d'échelle</td><td>Effet routier au niveau quartier</td><td>Calcul dans le navigateur, avec des paramètres recalés chaque jour sur les mesures ; correction apprise en évaluation (§ 4.10)</td><td>Calcul côté serveur, à chaque échéance</td></tr><tr><td>Diffusion de l'estimation</td><td>Servir les mailles fines</td><td>Mailles générées à l'écran</td><td>Tuiles raster ou vectorielles précalculées, par échéance</td></tr><tr><td>Hébergement</td><td></td><td>Page GitHub Pages non indexée, données sur la branche <code>donnees</code></td><td>Serveur interne pour la démonstration</td></tr></tbody></table>
+<table><thead><tr><th>Brique</th><th>Rôle</th><th>Quel Air</th><th>Version réelle</th></tr></thead><tbody><tr><td>Carte</td><td>Affichage, zoom continu, clic</td><td>MapLibre GL JS, fichier séparé gardé par le navigateur (intégré à la maquette locale)</td><td>Identique</td></tr><tr><td>Fonds</td><td>Satellite, limites, routes</td><td>Tuiles IGN lues en direct</td><td>Identique, avec cache</td></tr><tr><td>Collecte</td><td>Récupérer les mesures et les prévisions</td><td>Geod'air, Prev'air, AROME et trafic sont copiés par la tâche GitHub Actions toutes les 10 minutes ; Prev'air reste lisible sur data.gouv.fr en secours</td><td>Tâche planifiée côté serveur, à chaque publication ; historisation</td></tr><tr><td>Krigeage</td><td>Carte horaire du fond</td><td>Calcul dans le navigateur, en arrière-plan (Web Workers), sur l'emprise affichée</td><td>Grilles précalculées par heure et par polluant, servies en cache</td></tr><tr><td>Descente d'échelle</td><td>Effet routier au niveau quartier</td><td>Calcul dans le navigateur, avec des paramètres recalés chaque jour sur les mesures ; correction apprise en évaluation (§ 4.10)</td><td>Calcul côté serveur, à chaque échéance</td></tr><tr><td>Diffusion de l'estimation</td><td>Servir les mailles fines</td><td>Mailles générées à l'écran</td><td>Tuiles raster ou vectorielles précalculées, par échéance</td></tr><tr><td>Hébergement</td><td></td><td>Page GitHub Pages non indexée, données sur la branche <code>donnees</code></td><td>Serveur interne pour la démonstration</td></tr></tbody></table>
 <p>Le calcul horaire, fait aujourd'hui dans le navigateur sur la seule emprise visible, gagnerait à être précalculé côté serveur : vingt-quatre grilles par jour et par polluant, plus celles de la prévision.</p>
 <h2 class="partie" id="partieNote">II. Note méthodologique</h2>
 
@@ -601,6 +602,7 @@
 <ul>
 <li><b>Tuiles.</b> Dans la version en ligne, un service worker (<code>sw.js</code>) garde les tuiles IGN déjà vues (jusqu'à 6 000) et la bibliothèque cartographique, et les ressert sans réseau ; la page elle-même est gardée en secours hors ligne. Sans effet sur la version ouverte comme simple fichier. Les fonds ne sont pas téléchargés d'avance : la vue satellite de la France à toutes les échelles pèse des centaines de gigaoctets.</li>
 <li><b>Poids.</b> La page pèse environ 1 Mo, 0,3 Mo une fois compressée pour le transfert. La bibliothèque cartographique MapLibre (0,85 Mo, 0,2 Mo compressée) est un fichier à part, nommé d'après sa version : téléchargée une fois, elle est ensuite reprise du cache. Les versions allégées des fichiers du LCSQA du jour et de la veille pèsent au plus environ 3,4 Mo, 0,25 Mo compressées, contre 17 Mo et 0,7 Mo pour les fichiers bruts.</li>
+<li><b>Calcul en arrière-plan.</b> Les calculs lourds du krigeage, l'ajustement des modèles (variogramme, validation croisée) et les valeurs aux nœuds de la grille ou aux mailles de population, tournent dans des fils d'exécution séparés (Web Workers, un à quatre selon le processeur), qui reçoivent le code même de la page : les résultats sont identiques au bit près. La carte reste utilisable pendant un zoom, un changement d'heure, l'animation, le calcul de la population exposée ou de l'onglet Évaluation, et plusieurs heures se calculent en parallèle. Sans Web Worker, ou si un fil échoue, les calculs se font dans la page, comme avant ; <code>?fils=0</code> à la fin de l'adresse impose ce mode.</li>
 <li><b>Ordre.</b> Le fond de carte s'affiche d'abord ; la lecture des mesures, les vignettes des DROM et le krigeage viennent après le premier affichage, puis la lecture de Prev'air (une fois par jour, grâce à la mémoire du navigateur). Une barre de chargement au centre de la carte suit le fond de carte puis Prev'air ; elle laisse la carte utilisable et disparaît à la fin.</li>
 </ul>
 <h2>4. Effet routier au niveau quartier</h2>
@@ -834,7 +836,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <ul>
 <li>Calcul sur une grille d'un nœud tous les douze à vingt-quatre pixels, interpolation bicubique des concentrations (Catmull-Rom, bornée par les quatre nœuds de la maille, sans dépassement), puis classement pixel par pixel, avec la grille de l'indice européen de l'AEE de 2020, ou avec la grille européenne révisée en 2025 si l'option « Bornes 2025 de l'AEE » est cochée ; les bornes sont appliquées aux valeurs horaires, particules comprises. L'indice est le plus mauvais sous-indice disponible ; la fiche au clic nomme le ou les polluants déterminants, sauf quand l'indice est « Bon ».</li><li>Image dessinée avec quatre à huit pixels par maille selon la finesse de l'écran (quatre au zoom du quartier) ; les limites de classes y sont adoucies sur un pixel (anticrénelage) : près d'une limite, la couleur se mélange à celle de la classe voisine, d'autant plus que la limite est proche, à parts égales sur la limite elle-même. La classe de chaque pixel n'est pas modifiée ; seuls les contours sont lissés. Depuis le 13 décembre 2026 (auparavant : interpolation bilinéaire et quatre pixels par maille, d'où des contours en escalier, surtout pendant l'animation).</li>
 <li>La carte est découpée au pixel par les contours des départements, avec un bord lissé. Le krigeage est calculé sur tout le rectangle affiché, donc jusqu'au trait de côte et aux frontières ; au-delà de la dernière station, il s'agit d'une extrapolation, qui tend vers la moyenne du domaine.</li>
-<li>Le bouton ▶ placé à côté du curseur d'heure fait défiler les heures, de la première à la dernière heure lue, chacune avec son propre krigeage et son propre calage horaire. Un clic met en pause sur l'heure affichée, le suivant reprend ; arrivée à 23 h, l'animation s'arrête sur cette heure, et un nouveau clic la relance à 0 h du jour affiché. La vitesse est fixe : une heure toutes les 0,9 s. <b>Frise des heures</b> : au lancement de l'animation, une frise de 0 h à 23 h apparaît en bas de la carte (en vue nationale, à égale distance du bas de l'écran et de la frontière sud ; sur smartphone, à la place de la barre du curseur). Un repère, surmonté de l'heure affichée (« 14 h », ou « 14 h prév. » sur fond orangé pour une heure prévue), y glisse au rythme de la lecture ; les cases sont pleines pour les heures mesurées, hachurées pour les heures prévues, sombres pour les heures sans données, et plus claires une fois passées. Un clic ou un glissement sur la frise met l'animation en pause et affiche l'heure disponible la plus proche ; les flèches du clavier passent d'une heure à l'autre. La frise reprend le bouton de lecture ; elle reste affichée en pause et à la fin de la lecture, et le bouton ✕ la masque jusqu'au prochain lancement. L'animation est fluide : au premier clic, la page calcule d'avance les grilles des heures à venir pour la vue affichée, par tranches qui laissent la carte utilisable ; elle ajuste d'abord les modèles de krigeage de toutes les heures (variogrammes et validation croisée, seuls calculs qui ne se découpent pas finement), puis calcule les grilles des premières heures : la lecture démarre quand la réserve d'heures prêtes suffit pour que le calcul des suivantes, au rythme mesuré sur les premières (compté double, la lecture occupant une partie du processeur), ne la rattrape pas ; sur un ordinateur courant, deux heures suffisent (le bouton affiche l'avancement). Le calcul se poursuit pendant la lecture, par tranches de 6 ms. S'il prend quand même du retard, la lecture ralentit progressivement à l'approche de la dernière heure prête, puis reprend sa vitesse, sans s'arrêter net sur une heure pleine. La position dans l'heure avance avec le temps écoulé depuis l'image précédente : une image lente ne décale pas la suite. Les vignettes des DROM de l'heure suivante sont calculées pendant l'heure en cours, une par image, et gardées en mémoire : le passage d'heure n'a qu'à les afficher. Le masque du territoire et le tampon de l'image sont gardés d'une image à l'autre, et tous les facteurs horaires (trafic, vent, pluie, température) sont interpolés entre deux heures, sans bascule à mi-heure. La lecture suit l'horloge de l'écran : à chaque image (30 par seconde, 20 sur smartphone, tant que des heures restent à calculer ; une fois toutes les heures prêtes, 60 par seconde sur ordinateur, 30 sur smartphone, si une image coûte peu ; moins si l'appareil ne suit pas), la position dans l'heure fixe l'interpolation linéaire des concentrations entre deux heures pleines, et l'image est dessinée dans un canevas lu directement par la carte, sans passer par une image PNG : les limites de classes glissent au lieu de sauter, au rythme choisi. Ces images intermédiaires ne sont pas des données : l'heure affichée, les fiches et la pause restent calées sur les heures pleines. Déplacer ou zoomer la carte, changer de polluant ou de jour arrête l'animation ; les grilles calculées sont gardées tant que la vue et les données ne changent pas, et la reprise après une pause est immédiate. Tout changement d'heure ou de jour l'arrête. À l'ouverture de la page, la carte se place sur la dernière heure renseignée par au moins 40 % des stations de l'heure la plus fournie ; les heures suivantes, publiées par les seuls DROM de l'océan Indien datés à leur heure locale, restent accessibles au curseur. Avec « Demain » (prévision expérimentale du lendemain), la carte s'ouvre sur 0 h. Un lien vers la page garde l'heure et la date affichées ; un simple rechargement de la page revient à la dernière heure, pour ne pas masquer les heures publiées depuis. Les mesures lues sont aussi gardées par le navigateur pour la journée : elles s'affichent tout de suite à l'ouverture, mais la copie GitHub est relue à chaque fois et les remplace dès qu'elle répond ; la mémoire ne sert seule que si la copie est injoignable, et le bandeau le signale.</li><li><b>Vidéo de l'animation</b> (bouton ● de la ligne « Heure ») : enregistre une lecture complète, de la première à la dernière heure, dans un fichier vidéo (MP4 dans Chrome et Edge, WebM dans Firefox), prêt à glisser dans une présentation. L'image reprend la partie visible de la carte (à droite du panneau sur ordinateur), les filets de vent, un cartouche (Quel Air, indice ou polluant, date, heure en grand, mesures ou prévision, légende), une barre de progression des heures et les sources ; jusqu'à 1 920 × 1 080 pixels, 30 images par seconde. L'enregistrement commence avec la lecture, une fois les heures préparées, et s'arrête une seconde après la dernière heure ; un second clic l'arrête plus tôt en gardant la vidéo. Tout se fait dans le navigateur.</li>
+<li>Le bouton ▶ placé à côté du curseur d'heure fait défiler les heures, de la première à la dernière heure lue, chacune avec son propre krigeage et son propre calage horaire. Un clic met en pause sur l'heure affichée, le suivant reprend ; arrivée à 23 h, l'animation s'arrête sur cette heure, et un nouveau clic la relance à 0 h du jour affiché. La vitesse est fixe : une heure toutes les 0,9 s. <b>Frise des heures</b> : au lancement de l'animation, une frise de 0 h à 23 h apparaît en bas de la carte (en vue nationale, à égale distance du bas de l'écran et de la frontière sud ; sur smartphone, à la place de la barre du curseur). Un repère, surmonté de l'heure affichée (« 14 h », ou « 14 h prév. » sur fond orangé pour une heure prévue), y glisse au rythme de la lecture ; les cases sont pleines pour les heures mesurées, hachurées pour les heures prévues, sombres pour les heures sans données, et plus claires une fois passées. Un clic ou un glissement sur la frise met l'animation en pause et affiche l'heure disponible la plus proche ; les flèches du clavier passent d'une heure à l'autre. La frise reprend le bouton de lecture ; elle reste affichée en pause et à la fin de la lecture, et le bouton ✕ la masque jusqu'au prochain lancement. L'animation est fluide : au premier clic, la page calcule d'avance les grilles des heures à venir pour la vue affichée, modèles de krigeage compris, en arrière-plan (§ 3.2) et deux heures à la fois ; la lecture démarre quand la réserve d'heures prêtes suffit pour que le calcul des suivantes, au rythme mesuré sur les premières (compté double, la lecture occupant une partie du processeur), ne la rattrape pas ; sur un ordinateur courant, deux heures suffisent (le bouton affiche l'avancement). Le calcul se poursuit pendant la lecture. Sans calcul en arrière-plan, la page ajuste d'abord les modèles de toutes les heures, puis calcule les grilles par tranches de 6 ms. S'il prend quand même du retard, la lecture ralentit progressivement à l'approche de la dernière heure prête, puis reprend sa vitesse, sans s'arrêter net sur une heure pleine. La position dans l'heure avance avec le temps écoulé depuis l'image précédente : une image lente ne décale pas la suite. Les vignettes des DROM de l'heure suivante sont calculées pendant l'heure en cours, une par image, et gardées en mémoire : le passage d'heure n'a qu'à les afficher. Le masque du territoire et le tampon de l'image sont gardés d'une image à l'autre, et tous les facteurs horaires (trafic, vent, pluie, température) sont interpolés entre deux heures, sans bascule à mi-heure. La lecture suit l'horloge de l'écran : à chaque image (30 par seconde, 20 sur smartphone, tant que des heures restent à calculer ; une fois toutes les heures prêtes, 60 par seconde sur ordinateur, 30 sur smartphone, si une image coûte peu ; moins si l'appareil ne suit pas), la position dans l'heure fixe l'interpolation linéaire des concentrations entre deux heures pleines, et l'image est dessinée dans un canevas lu directement par la carte, sans passer par une image PNG : les limites de classes glissent au lieu de sauter, au rythme choisi. Ces images intermédiaires ne sont pas des données : l'heure affichée, les fiches et la pause restent calées sur les heures pleines. Déplacer ou zoomer la carte, changer de polluant ou de jour arrête l'animation ; les grilles calculées sont gardées tant que la vue et les données ne changent pas, et la reprise après une pause est immédiate. Tout changement d'heure ou de jour l'arrête. À l'ouverture de la page, la carte se place sur la dernière heure renseignée par au moins 40 % des stations de l'heure la plus fournie ; les heures suivantes, publiées par les seuls DROM de l'océan Indien datés à leur heure locale, restent accessibles au curseur. Avec « Demain » (prévision expérimentale du lendemain), la carte s'ouvre sur 0 h. Un lien vers la page garde l'heure et la date affichées ; un simple rechargement de la page revient à la dernière heure, pour ne pas masquer les heures publiées depuis. Les mesures lues sont aussi gardées par le navigateur pour la journée : elles s'affichent tout de suite à l'ouverture, mais la copie GitHub est relue à chaque fois et les remplace dès qu'elle répond ; la mémoire ne sert seule que si la copie est injoignable, et le bandeau le signale.</li><li><b>Vidéo de l'animation</b> (bouton ● de la ligne « Heure ») : enregistre une lecture complète, de la première à la dernière heure, dans un fichier vidéo (MP4 dans Chrome et Edge, WebM dans Firefox), prêt à glisser dans une présentation. L'image reprend la partie visible de la carte (à droite du panneau sur ordinateur), les filets de vent, un cartouche (Quel Air, indice ou polluant, date, heure en grand, mesures ou prévision, légende), une barre de progression des heures et les sources ; jusqu'à 1 920 × 1 080 pixels, 30 images par seconde. L'enregistrement commence avec la lecture, une fois les heures préparées, et s'arrête une seconde après la dernière heure ; un second clic l'arrête plus tôt en gardant la vidéo. Tout se fait dans le navigateur.</li>
 <li>Outre-mer, les mesures arrivent avec plusieurs heures de décalage. Quand un territoire n'a aucune mesure de fond à l'heure choisie, la carte y utilise la dernière heure antérieure disponible, dans la limite de vingt-quatre heures, et la fiche l'indique. Les vignettes des DROM montrent le même fond krigé, sans effet de proximité routière.</li>
 <li>Au niveau quartier, le fond krigé reçoit l'incrément routier Δ<sub>p</sub> · T̂ · <i>F</i><sub>p</sub>, et l'ozone sa baisse par titration (§ 4.1, 4.2 et 4.3) : la carte de fond devient une carte avec proximité routière. La fiche donne alors les incréments ; le fond avant effet routier figure dans ses « Détails du calcul ».</li>
 </ul>
@@ -1168,7 +1170,7 @@ var map = new maplibregl.Map({
       {id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.25,"raster-brightness-max":0.92}}]}
 });
 var maps = [map], insets = {};
-window.__iatmo = {gp:function(){ return GP_MS; },setF:function(f){ GP_FT = f; },gpBanc:function(n){ var g = GEO.grid, c = document.createElement("canvas"), pc = GEO.cadre ? GEO.cadre.pieces : []; if(!g) return null; for(var i=0;i<n;i++) geoPeindre(c,g,pc,geoF(g)); return {F:geoF(g),W:c.width,H:c.height,nx:g.nx,ny:g.ny,s:g.s,zoom:map.getZoom()}; },relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);}};
+window.__iatmo = {kw:function(){ return {ok:KW.ok, nb:KW.nb, file:KW.file.length, occupes:KW.fils.filter(function(f){ return !f.libre; }).length, cache:KM.cache.size}; },gp:function(){ return GP_MS; },setF:function(f){ GP_FT = f; },gpBanc:function(n){ var g = GEO.grid, c = document.createElement("canvas"), pc = GEO.cadre ? GEO.cadre.pieces : []; if(!g) return null; for(var i=0;i<n;i++) geoPeindre(c,g,pc,geoF(g)); return {F:geoF(g),W:c.width,H:c.height,nx:g.nx,ny:g.ny,s:g.s,zoom:map.getZoom()}; },relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);}};
 var NAV = new maplibregl.NavigationControl({showCompass:false}); map.addControl(NAV,"top-right");
 // Ni échelle ni bouton « i » : les sources et leurs licences sont dans l'onglet Sources.
 map.on("error",function(e){ if(window.console) console.warn("carte :",e && e.error && e.error.message); });
@@ -1874,7 +1876,7 @@ function variogramme(xs,ys,zs){
 /* Krigeage ordinaire, forme duale. Avec valider : validation croisée « station retirée tour à tour » par la formule de Dubrule
    (erreur e_i = w_i / Q_ii, où Q est l'inverse de la matrice de krigeage et w = Q·[z ; 0]), qui départage les trois meilleurs
    variogrammes ajustés par moindres carrés ; vg impose un variogramme ; reel[i] = false exclut un point fictif du score. */
-function krigeModel(xs,ys,zs,opt){
+function krigeModel0(xs,ys,zs,opt){
   opt = opt || {};
   var n = zs.length;
   if(!n) return null;
@@ -1986,6 +1988,197 @@ function krigePredict(mod,x,y){
 function geoVal(gm,p,x,y,lon,lat){
   if(gm.drift){ var P = prevVal(p,lon,lat); if(P!=null) return Math.max(0,gm.drift.a+gm.drift.b*P+krigePredict(gm.drift.mod,x,y)); }
   return krigePredict(gm.mod,x,y);
+}
+/* ================= Calcul en arrière-plan (Web Workers, depuis le 14 décembre 2026) =================
+   Les deux calculs lourds du krigeage partent dans des fils d'exécution séparés, pour que la page ne se fige pas : l'ajustement des
+   modèles (variogramme et validation croisée de Dubrule) et les valeurs aux nœuds de la grille ou aux mailles de population. Les fils
+   reçoivent le code même des fonctions de la page (krigeModel0, variogramme, cholesky, krigePredict, geoVal…) : les résultats sont
+   identiques au bit près. geoModel reste le chef d'orchestre : appelé en mode « collecte », il note l'ajustement qui lui manque au lieu
+   de le faire ; les ajustements notés sont calculés en parallèle et gardés, puis geoModel est rejoué (trois tours au plus : stations qui
+   mesurent, stations fictives ajoutées, dérive Prev'air). Sans Web Worker (ou avec ?fils=0 dans l'adresse), ou en cas d'erreur d'un
+   fil, tout est calculé comme avant, dans la page. */
+var KM = {cache:new Map(), collecte:null, MIN:30}, KM_MANQUE = {manque:true}, KM_F = new Float64Array(1), KM_U = new Uint32Array(KM_F.buffer);
+function kmCle(xs,ys,zs,opt){                                                   // empreinte de 64 bits des données d'un ajustement
+  var h1 = -2128831035, h2 = -1756908916, n = zs.length, i;
+  function a(v){ KM_F[0] = v; var lo = KM_U[0], hi = KM_U[1];
+    h1 = Math.imul(h1^lo,16777619); h1 = Math.imul(h1^hi,16777619);
+    h2 = Math.imul(h2^lo,1540483477); h2 ^= h2>>>15; h2 = Math.imul(h2^hi,1540483477); h2 ^= h2>>>13; }
+  a(n); for(i=0;i<n;i++){ a(xs[i]); a(ys[i]); a(zs[i]); }
+  opt = opt||{}; a(opt.valider ? 1 : 0); a(opt.reel ? opt.reel.length : -1); if(opt.reel) for(i=0;i<opt.reel.length;i++) a(opt.reel[i] ? 1 : 0);
+  if(opt.vg){ a(opt.vg.sill); a(opt.vg.range); a(opt.vg.nug); a(opt.vg.v); } else a(-1);
+  return (h1>>>0).toString(36)+"."+(h2>>>0).toString(36);
+}
+function kmMeme(e,xs,ys,zs){ var n = zs.length, i; if(e.zs.length!==n) return false; for(i=0;i<n;i++) if(e.xs[i]!==xs[i] || e.ys[i]!==ys[i] || e.zs[i]!==zs[i]) return false; return true; }
+// Ajustement d'un modèle : déjà calculé par un fil (même empreinte, mêmes données), noté en mode collecte, ou calculé ici
+function krigeModel(xs,ys,zs,opt){
+  if(KM.cache.size || KM.collecte){
+    var c = kmCle(xs,ys,zs,opt), e = KM.cache.get(c);
+    if(e && kmMeme(e,xs,ys,zs)) return e.vus++ ? Object.assign({},e.r) : e.r;     // copie pour un second modèle aux mêmes données
+    if(KM.collecte && opt && opt.valider && zs.length>=KM.MIN){ KM.collecte.push({cle:c,xs:xs,ys:ys,zs:zs,opt:opt}); throw KM_MANQUE; }
+  }
+  return krigeModel0(xs,ys,zs,opt);
+}
+var KW = {fils:[], file:[], seq:0, ok:null, nb:0}, KW_ANNULE = {annule:true}, KW_CAP = {cad:3, spec:8, prev:12}, KW_IDS = new WeakMap();
+function kwFil(){                                                                // code exécuté dans chaque fil
+  self.onmessage = function(ev){
+    var m = ev.data, p, k;
+    if(m.type==="res"){ RES[m.genre].set(m.id,m.d); return; }
+    if(m.type==="oublie"){ RES[m.genre].delete(m.id); return; }
+    try{
+      if(m.type==="km"){
+        var r = krigeModel0(m.xs,m.ys,m.zs,m.opt), tr = [];
+        if(r){ r.xs = null; r.ys = null; if(r.simple) r.zs = null;
+          ["w","L","u","e","Q"].forEach(function(c){ var b = r[c] && r[c].buffer; if(b && tr.indexOf(b)<0) tr.push(b); }); }
+        self.postMessage({id:m.id, r:r}, tr); return;
+      }
+      if(m.type==="val"){
+        var cad = RES.cad.get(m.cad), sp = RES.spec.get(m.spec), n = m.o1-m.o0, out = [null,null,null,null,null], has = [false,false,false,false,false], tr2 = [];
+        if(!cad || !sp) throw new Error("ressource absente");
+        PREV = {}; for(p in m.prev) PREV[p] = RES.prev.get(m.prev[p]);
+        for(var o=m.o0;o<m.o1;o++){
+          var d = cad.dc[o]; if(d<0) continue; var dm = cad.noms[d];
+          for(k=0;k<m.pl.length;k++){
+            p = m.pl[k]; var gm = sp[p] && sp[p][dm]; if(!gm) continue;
+            if(!out[p]) out[p] = m.f64 ? new Float64Array(n).fill(NaN) : new Float32Array(n);
+            var v = geoVal(gm,p,cad.X[o],cad.Y[o],cad.LO[o],cad.LA[o]);
+            out[p][o-m.o0] = (m.f64 && v==null) ? NaN : v; has[p] = true;
+          }
+        }
+        out.forEach(function(a){ if(a) tr2.push(a.buffer); });
+        self.postMessage({id:m.id, out:out, has:has}, tr2); return;
+      }
+      throw new Error("message inconnu");
+    }catch(e){ self.postMessage({id:m.id, err:String(e && e.message || e)}); }
+  };
+}
+function kwDispo(){
+  if(KW.ok!==null) return KW.ok;
+  KW.ok = false;
+  try{
+    if(typeof Worker==="undefined" || typeof Blob==="undefined" || typeof URL==="undefined" || /[?&]fils=0(&|$)/.test(location.search)) return false;
+    var src = '"use strict";\n'+[krigeModel0,variogramme,cholesky,cholSolve,solve,inverse,krigePredict,prevVal,geoVal].map(String).join("\n")+
+      "\nvar RES = {cad:new Map(), spec:new Map(), prev:new Map()}, PREV = {};\n("+String(kwFil)+")();\n";
+    var url = URL.createObjectURL(new Blob([src],{type:"text/javascript"})), n = Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
+    for(var i=0;i<n;i++){
+      var f = {w:new Worker(url), libre:true, t:null, res:{cad:[], spec:[], prev:[]}};
+      f.w.onmessage = kwRecu.bind(null,f); f.w.onerror = kwPanne; KW.fils.push(f);
+    }
+    KW.ok = true; KW.nb = n;
+  }catch(e){ kwPanne(e); }
+  return KW.ok;
+}
+function kwPanne(e){                                                             // un fil en erreur : retour au calcul dans la page
+  if(window.console) console.warn("calcul en arrière-plan abandonné :",e && (e.message||e));
+  KW.ok = false;
+  var t = KW.file.slice(); KW.file = [];
+  KW.fils.forEach(function(f){ try{ f.w.terminate(); }catch(x){} if(f.t) t.push(f.t); f.t = null; });
+  KW.fils = []; t.forEach(function(x){ x.rej(new Error("calcul en arrière-plan indisponible")); });
+}
+function kwTache(msg,prio,res,groupe){
+  return new Promise(function(ok,rej){
+    if(!KW.ok){ rej(new Error("calcul en arrière-plan indisponible")); return; }
+    KW.file.push({msg:msg, prio:prio||0, res:res||[], groupe:groupe||"", ok:ok, rej:rej, seq:++KW.seq});
+    KW.file.sort(function(a,b){ return a.prio-b.prio || a.seq-b.seq; });
+    kwDistribuer();
+  });
+}
+function kwAnnuler(groupe){                                                      // tâches pas encore parties d'un groupe
+  KW.file = KW.file.filter(function(t){ if(t.groupe!==groupe) return true; t.rej(KW_ANNULE); return false; });
+}
+function kwDistribuer(){
+  KW.fils.forEach(function(f){
+    if(!f.libre || !KW.file.length) return;
+    var t = KW.file.shift();
+    t.res.forEach(function(r){ kwRessource(f,r); });
+    t.msg.id = t.seq; f.libre = false; f.t = t; f.w.postMessage(t.msg);
+  });
+}
+function kwRessource(f,r){                                                       // données envoyées une fois par fil (cadre, modèles, Prev'air)
+  var l = f.res[r.genre], i = l.indexOf(r.id);
+  if(i>=0){ l.splice(i,1); l.push(r.id); return; }
+  f.w.postMessage({type:"res", genre:r.genre, id:r.id, d:r.d}); l.push(r.id);
+  while(l.length>KW_CAP[r.genre]) f.w.postMessage({type:"oublie", genre:r.genre, id:l.shift()});
+}
+function kwRecu(f,ev){
+  var m = ev.data, t = f.t; f.t = null; f.libre = true;
+  if(t){ if(m.err) t.rej(new Error(m.err)); else t.ok(m); }
+  kwDistribuer();
+}
+/* Modèles d'une liste [p, hk, dom] : tours de collecte, ajustements en parallèle, puis geoModel rejoué (il range les modèles dans
+   GEO.models). Rejette KW_ANNULE si les données ont changé entre-temps. */
+function kwModeles(l,prio,groupe){
+  var ver = GEO.version, garde = [], fini = false;
+  function cle(m){ return m[1]+"|"+m[0]+"|"+m[2]; }
+  function fin(){ fini = true; garde.forEach(function(c){ var e = KM.cache.get(c); if(e && !--e.ref) KM.cache.delete(c); }); garde = []; }
+  function tour(k){
+    if(GEO.version!==ver) throw KW_ANNULE;
+    var dem = [], vus = {};
+    KM.collecte = dem;
+    try{ l.forEach(function(m){ if(GEO.models[cle(m)]!==undefined) return; try{ geoModel(m[0],m[1],m[2]); }catch(e){ if(e!==KM_MANQUE) throw e; } }); }
+    finally{ KM.collecte = null; }
+    dem = dem.filter(function(d){ if(vus[d.cle]) return false; vus[d.cle] = true; return true; });
+    if(!dem.length) return true;
+    if(k>=5){ l.forEach(function(m){ geoModel(m[0],m[1],m[2]); }); return true; }   // garde-fou : jamais atteint en principe
+    return Promise.all(dem.map(function(d){
+      return kwTache({type:"km", xs:d.xs, ys:d.ys, zs:d.zs, opt:d.opt},prio,[],groupe).then(function(rep){
+        var r = rep.r; if(fini || GEO.version!==ver) return;                       // demande abandonnée entre-temps : rien à garder
+        if(r){ r.xs = d.xs; r.ys = d.ys; if(r.simple) r.zs = d.zs; if(d.opt.vg && r.vg) r.vg = d.opt.vg; }
+        var e = KM.cache.get(d.cle);
+        if(e) e.ref++; else KM.cache.set(d.cle,{r:r, xs:d.xs, ys:d.ys, zs:d.zs, ref:1, vus:0});
+        garde.push(d.cle);
+      });
+    })).then(function(){ return tour(k+1); });
+  }
+  return Promise.resolve().then(function(){ return tour(0); }).then(function(x){ fin(); return x; },function(e){ fin(); throw e; });
+}
+function kwSlim(m){                                                              // ce qu'il faut d'un modèle pour prédire
+  if(!m) return null;
+  if(m.constant) return {constant:true, moy:m.moy};
+  if(m.simple) return {simple:true, n:m.n, xs:m.xs, ys:m.ys, zs:m.zs};
+  return {n:m.n, mu:m.mu, xs:m.xs, ys:m.ys, w:m.w, vg:{range:m.vg.range, sill:m.vg.sill}};
+}
+function kwSpec(gm){ return {mod:kwSlim(gm.mod), drift:gm.drift ? {a:gm.drift.a, b:gm.drift.b, mod:kwSlim(gm.drift.mod)} : null}; }
+function kwCadre(cad){                                                           // nœuds (grille de la vue, mailles de population)
+  var r = KW_IDS.get(cad); if(r) return r;
+  var N = cad.dom.length, noms = [], ix = {}, dc = new Int8Array(N);
+  for(var o=0;o<N;o++){ var d = cad.dom[o]; if(!d){ dc[o] = -1; continue; } if(ix[d]===undefined){ ix[d] = noms.length; noms.push(d); } dc[o] = ix[d]; }
+  r = {genre:"cad", id:"c"+(++KW.seq), d:{X:cad.X, Y:cad.Y, LO:cad.LO, LA:cad.LA, dc:dc, noms:noms}, noms:noms}; KW_IDS.set(cad,r); return r;
+}
+function kwPrev(pl){
+  var res = [], ids = {};
+  pl.forEach(function(p){ var g = PREV[p]; if(!g) return; var r = KW_IDS.get(g);
+    if(!r){ r = {genre:"prev", id:"p"+(++KW.seq), d:{nx:g.nx, ny:g.ny, lon0:g.lon0, dlon:g.dlon, lat0:g.lat0, dlat:g.dlat, data:g.data}}; KW_IDS.set(g,r); }
+    res.push(r); ids[p] = r.id; });
+  return {res:res, ids:ids};
+}
+// Valeurs krigées de tous les nœuds d'un cadre, découpés en tranches réparties entre les fils ; f64 : réels doubles et NaN sans valeur
+function kwValeurs(cad,sp,pl,f64,prio,groupe){
+  var C = kwCadre(cad), N = C.d.dc.length, pv = kwPrev(pl), S = {genre:"spec", id:"s"+(++KW.seq), d:sp}, res = [C,S].concat(pv.res);
+  var nb = Math.max(1,Math.min(3*KW.nb,Math.ceil(N/1500))), pas = Math.ceil(N/nb), jobs = [], o0;
+  for(o0=0;o0<N;o0+=pas) jobs.push(kwTache({type:"val", cad:C.id, spec:S.id, prev:pv.ids, o0:o0, o1:Math.min(N,o0+pas), pl:pl, f64:f64},prio,res,groupe));
+  return Promise.all(jobs).then(function(rs){
+    var out = [null,null,null,null,null], has = [false,false,false,false,false];
+    rs.forEach(function(r,k){ for(var p=0;p<5;p++){ if(r.has[p]) has[p] = true;
+      if(r.out[p]){ if(!out[p]) out[p] = f64 ? new Float64Array(N).fill(NaN) : new Float32Array(N); out[p].set(r.out[p],k*pas); } } });
+    return {C:out, has:has};
+  });
+}
+// Grille d'une heure pour un cadre de la carte : mêmes valeurs que grilleTravail + grilleAvance
+function kwGrille(cad,hk,prio,groupe){
+  var pl = cad.sel>=0 ? [cad.sel] : [0,1,2,3,4], ver = GEO.version, l = [];
+  if(!cad.doms){ var u = {}; for(var k=0;k<cad.dom.length;k++) if(cad.dom[k]) u[cad.dom[k]] = 1; cad.doms = Object.keys(u); }
+  cad.doms.forEach(function(dm){ pl.forEach(function(p){ l.push([p,hk,dm]); }); });
+  return kwModeles(l,prio,groupe).then(function(){
+    if(GEO.version!==ver) throw KW_ANNULE;
+    var sp = {};
+    l.forEach(function(m){ var gm = GEO.models[m[1]+"|"+m[0]+"|"+m[2]]; if(gm) (sp[m[0]] || (sp[m[0]] = {}))[m[2]] = kwSpec(gm); });
+    return kwValeurs(cad,sp,pl,false,prio,groupe);
+  });
+}
+// Modèles préparés en arrière-plan avant un calcul fait dans la page (courbes de la journée, onglet Évaluation) ; f appelée dans tous les cas
+function kwAvant(l,prio,groupe,f){
+  if(!l.length || !kwDispo()){ f(); return; }
+  kwModeles(l,prio,groupe).then(function(){ f(); },function(e){ f(); });
 }
 /* Modèle d'un polluant, d'une heure et d'un domaine. Une station de fond active qui ne mesure pas le polluant reçoit une
    valeur fictive : rapport PM2,5/PM10 médian des autres stations si l'autre fraction est mesurée, sinon krigeage des stations qui mesurent. */
@@ -3087,11 +3280,18 @@ function updateGeo(force){
   GEO.key = key;
   var cad = (GEO.cadre && GEO.cadre.cle===cle) ? GEO.cadre : geoCadre(cle,s,X0,Y0,X1-X0,Y1-Y0,trafic,pieces,roads,bucket,Math.max(80,0.5*s*k)/k);
   cad.pieces = pieces; GEO.cadre = cad;
-  var w0 = grilleTravail(cad,geoHour()); grilleAvance(w0,Infinity);
-  GEO.grid = geoGrille(cad,w0.C,w0.has);
-  GEO.hist = geoImage(GEO.grid,cad.pieces);
-  GEO.vide = cad.pieces.length>0 && !Object.keys(GEO.hist).length;
-  geoStatus();
+  var hk = geoHour(), dy = DYN;
+  function afficher(C,has){
+    var d0 = DYN; DYN = dy;
+    try{ GEO.grid = geoGrille(cad,C,has,hk); GEO.hist = geoImage(GEO.grid,cad.pieces); } finally{ DYN = d0; }
+    GEO.vide = cad.pieces.length>0 && !Object.keys(GEO.hist).length;
+    geoStatus();
+  }
+  function dansLaPage(){ var w0 = grilleTravail(cad,hk); grilleAvance(w0,Infinity); afficher(w0.C,w0.has); }
+  if(!kwDispo()){ dansLaPage(); return; }
+  kwAnnuler("vue");                                                              // la vue a changé : les calculs pas encore partis sont inutiles
+  kwGrille(cad,hk,0,"vue").then(function(r){ if(GEO.key===key && !ANIM.lecture) afficher(r.C,r.has); },
+    function(e){ if(e!==KW_ANNULE && GEO.key===key && !ANIM.lecture) dansLaPage(); });
 }
 // Nœuds de la vue (domaine, coordonnées) et proximité routière : indépendants de l'heure
 function geoCadre(cle,s,X0,Y0,nx,ny,trafic,pieces,roads,bucket,L){
@@ -3131,8 +3331,8 @@ function grilleAvance(w,budget){
   return true;
 }
 var C_VIDE = new Float32Array(0);
-function geoGrille(cad,C,has){
-  return {s:cad.s,X0:cad.X0,Y0:cad.Y0,nx:cad.nx,ny:cad.ny,T:cad.T,G:cad.G,C:C.map(function(a){ return a||C_VIDE; }),has:has,trafic:cad.trafic};
+function geoGrille(cad,C,has,hk){
+  return {s:cad.s,X0:cad.X0,Y0:cad.Y0,nx:cad.nx,ny:cad.ny,T:cad.T,G:cad.G,C:C.map(function(a){ return a||C_VIDE; }),has:has,trafic:cad.trafic,hk:hk};
 }
 // Peint une grille et l'envoie à la carte ; rend l'histogramme des classes
 function geoImage(g,pieces){
@@ -3245,8 +3445,9 @@ function geoPopup(e){
 var C24 = {n:0, tok:0};
 function heureParis(){ var h = parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10); return isNaN(h) ? 0 : h%24; }
 function courbeLancer(id,lon,lat,T,geom,p){
-  var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, pol = state.pol, g25 = state.g25;
-  (function pas(){
+  var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, pol = state.pol, g25 = state.g25, dm = domaine(lon,lat), l = [];
+  if(dm) hs.forEach(function(hk){ for(var q=0;q<5;q++) l.push([q,hk,dm]); });
+  kwAvant(l,1,"c24",function pas(){
     var el = document.getElementById(id);
     if(!el || tok!==C24.tok || GEO.version!==ver || state.pol!==pol || state.g25!==g25) return;
     var t0 = performance.now();
@@ -3261,7 +3462,7 @@ function courbeLancer(id,lon,lat,T,geom,p){
     el.querySelector(".c24c").innerHTML = courbeSvg(res,p,tok);
     el.querySelector(".c24t").innerHTML = courbeConseil(res,p);
     ficheVisible();
-  })();
+  });
 }
 function courbeSvg(res,p,tok){
   var W = 300, x0 = 26, x1 = 296, yS = 2, hS = 11, yT = 20, yB = 92, cw = (x1-x0)/24, g = grilleIATMO()[p];
@@ -3881,7 +4082,13 @@ function perfCalculer(fond){
     if(perfOuvert()){ perfAfficher(); }
   }
   function suite(){ if(PERF.fond && window.requestIdleCallback) requestIdleCallback(pas,{timeout:2000}); else setTimeout(pas,PERF.fond ? 40 : 0); }
-  if(fond) suite(); else setTimeout(pas,30);
+  function lancer(){ if(fond) suite(); else setTimeout(pas,30); }
+  if(!kwDispo()){ lancer(); return; }
+  // Avec les fils de calcul : modèles du polluant affiché, puis des trois autres, ajustés en arrière-plan ; la boucle ne fait plus que les relire
+  if(!fond) perfEtat("Calcul des indicateurs : ajustement des modèles en arrière-plan…");
+  var l0 = [], l1 = [];
+  tasks.forEach(function(t){ (t[1]===p0 ? l0 : l1).push([t[1],t[0],"metro"]); });
+  kwAvant(l0,3,"perf",function(){ if(id!==PERF.tache) return; kwAvant(l1,3,"perf",function(){ if(id===PERF.tache) lancer(); }); });
 }
 // Modèle avec sa factorisation (carte d'incertitude, fiche au clic) : recalculé si l'onglet Évaluation l'a libérée
 function geoModelSig(p,hk,dom){
@@ -4951,7 +5158,7 @@ function animStop(caler){
   if(ANIM.t){ clearTimeout(ANIM.t); ANIM.t = null; }
   var lecture = ANIM.lecture; ANIM.lecture = false;
   if(ANIM.raf){ cancelAnimationFrame(ANIM.raf); ANIM.raf = 0; }
-  if(ANIM.prep){ clearTimeout(ANIM.prep.t); ANIM.prep = null; }
+  if(ANIM.prep){ clearTimeout(ANIM.prep.t); ANIM.prep = null; if(KW.ok) kwAnnuler("anim"); }
   if(lecture && caler && animCacheOk()) animHeure(ANIM.i);                       // pause ou fin : heure pleine affichée, image fixe à jour
   else if(lecture){ updateGeoInsets(); geoStatus(); majAdresse(); }
   animCanevas(false);
@@ -4972,7 +5179,7 @@ function animHeure(i){                                                          
   state.geoI = i;
   if(!e){ updateScale(); updateGeo(true); majAdresse(); return; }
   DYN = e.dyn;
-  GEO.grid = geoGrille(c.cad,e.C,e.has);
+  GEO.grid = geoGrille(c.cad,e.C,e.has,c.hs[i]);
   GEO.key = c.cle+"|"+i+"|"+DYN.m.join();
   GEO.hist = geoImage(GEO.grid,c.cad.pieces);
   GEO.vide = c.cad.pieces.length>0 && !Object.keys(GEO.hist).length;
@@ -4983,7 +5190,7 @@ function animPasser(i){                                                         
   var c = ANIM.cache, e = c.g[i];
   animInsVis();
   state.geoI = i; DYN = e.dyn;
-  GEO.grid = geoGrille(c.cad,e.C,e.has);
+  GEO.grid = geoGrille(c.cad,e.C,e.has,c.hs[i]);
   GEO.key = c.cle+"|"+i+"|"+DYN.m.join();
   updateScale();
   setTimeout(function(){ if(ANIM.lecture) updateGeoInsets(); },0);                   // vignettes des DROM, après l'image
@@ -5029,6 +5236,50 @@ function animModelesAFaire(c,debut,fin){
   return l;
 }
 function animPreparer(debut,fin,pret){
+  var lancee = false, une = function(){ if(lancee) return; lancee = true; pret(); };
+  if(kwDispo()) animPreparerFils(debut,fin,une); else animPreparerPage(debut,fin,une);
+}
+/* Avec les fils de calcul (depuis le 14 décembre) : heure par heure, modèles compris, deux heures en cours à la fois pour que les fils
+   restent occupés ; la page ne fait que ranger les grilles. Rythme mesuré entre deux heures prêtes. Fil en panne : calcul dans la page. */
+function animPreparerFils(debut,fin,pret){
+  var c = ANIM.cache, todo = [], cpu = [], lance = false, N = fin-debut, jeton = {t:0, fils:true}, enCours = 0, tDer = performance.now(), i;
+  for(i=debut;i<=fin;i++) if(!c.g[i]) todo.push(i);
+  function prets(){ var k = 0; while(debut+k<=fin && c.g[debut+k]) k++; return k; }
+  function besoin(){
+    if(N<1) return 1;
+    var t = cpu.length ? 2*cpu.reduce(function(a,b){ return a+b; },0)/cpu.length : 0;
+    t = Math.max(t,1.2*ANIM.msNoeud*c.cad.nx*c.cad.ny);
+    return Math.min(N+1,Math.max(2,t>ANIM_V ? Math.ceil(2+N*(1-ANIM_V/t)) : 2));
+  }
+  function point(){
+    if(lance) return;
+    if(prets()>=besoin()){ lance = true; pret(); return; }
+    var b = besoin(); animBouton(Math.min(99,Math.round(100*Math.min(prets(),b)/b))+" %","Préparation de l'animation ; cliquer pour annuler",true);
+  }
+  if(prets()>=besoin()){ lance = true; pret(); }
+  if(!todo.length) return;
+  ANIM.prep = jeton;
+  function vivant(){ return ANIM.prep===jeton; }
+  function suivante(){
+    if(!vivant()) return;
+    if(!animCacheOk()){ animStop(); return; }
+    if(!todo.length){ if(!enCours) ANIM.prep = null; return; }
+    var h = todo.shift(), lect = ANIM.lecture; enCours++;
+    kwGrille(c.cad,c.hs[h],1,"anim").then(function(r){
+      enCours--; if(!vivant()) return;
+      if(!animCacheOk()){ animStop(); return; }
+      c.g[h] = {C:r.C,has:r.has,dyn:animDyn(h)};
+      var t = performance.now(), ms = t-tDer; tDer = t; cpu.push(ms);
+      if(lect && ANIM.lecture){ var mn = ms/(c.cad.nx*c.cad.ny); ANIM.msNoeud = ANIM.msNoeud ? 0.7*ANIM.msNoeud+0.3*mn : mn; }
+      point(); suivante();
+    },function(e){
+      enCours--; if(e===KW_ANNULE || !vivant()) return;
+      ANIM.prep = null; animPreparerPage(debut,fin,pret);
+    });
+  }
+  suivante(); suivante();
+}
+function animPreparerPage(debut,fin,pret){
   var c = ANIM.cache, todo = [], lance = false, mods = animModelesAFaire(c,debut,fin), cpu = [];
   for(var i=debut;i<=fin;i++) if(!c.g[i]) todo.push(i);
   var nm0 = mods.length, w = null, N = fin-debut;
@@ -5104,7 +5355,7 @@ document.getElementById("geoAnim").addEventListener("click",function(){
   if(!(ANIM.cache && ANIM.cache.cle===GEO.cle && ANIM.cache.cad===GEO.cadre && ANIM.cache.hs===GEO.hoursUse))
     ANIM.cache = {cle:GEO.cle, cad:GEO.cadre, hs:GEO.hoursUse, g:{}};
   var c = ANIM.cache, i0 = animCur();
-  if(GEO.grid && GEO.grid.T===c.cad.T && !c.g[i0]){                             // l'heure affichée est déjà calculée
+  if(GEO.grid && GEO.grid.T===c.cad.T && GEO.grid.hk===c.hs[i0] && !c.g[i0]){                             // l'heure affichée est déjà calculée
     var C0 = GEO.grid.C.map(function(a,p){ return GEO.grid.has[p] ? a : null; });
     c.g[i0] = {C:C0,has:GEO.grid.has,dyn:animDyn(i0)};
   }
@@ -5405,8 +5656,9 @@ function staFicheOutils(id,s,p){
 }
 // La journée en ce point de mesure : mesure Geod'air et valeur krigée au même point, heure par heure (calcul par tranches de 12 ms)
 function staCourbeLancer(id,s,p){
-  var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, g25 = state.g25;
-  (function pas(){
+  var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, g25 = state.g25, l = [];
+  hs.forEach(function(hk){ if(estPrev(hk) && domHour(s.dom,hk)===hk) l.push([p,hk,s.dom]); });
+  kwAvant(l,1,"c24",function pas(){
     var el = document.getElementById(id);
     if(!el || tok!==C24.tok || GEO.version!==ver || state.g25!==g25) return;
     var t0 = performance.now();
@@ -5419,7 +5671,7 @@ function staCourbeLancer(id,s,p){
     if(i<hs.length){ el.querySelector(".c24c").textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
     el.__sta = {s:s, p:p, res:res, tok:tok, ver:ver};
     staDessiner(el);
-  })();
+  });
 }
 function staDessiner(el){                                   // courbe sur 1 à 3 jours, à la largeur de la fiche
   var D = el && el.__sta; if(!D) return;
@@ -5647,6 +5899,13 @@ function expoPoints(){
     out.push({lon:lon, lat:lat, pop:m[2], r:m[3], dom:dom, x:kmX(dom,lon), y:kmY(dom,lat)}); });
   EXPO.pts = out; EXPO.hors = hors; return out;
 }
+function expoDoms(){ var u = {}; expoPoints().forEach(function(q){ u[q.dom] = 1; }); return Object.keys(u); }
+function expoCadre(){                                                            // mailles de population, au format d'un cadre de calcul
+  if(EXPO.cad) return EXPO.cad;
+  var pts = expoPoints(), n = pts.length, c = {X:new Float64Array(n), Y:new Float64Array(n), LO:new Float64Array(n), LA:new Float64Array(n), dom:new Array(n)};
+  pts.forEach(function(q,i){ c.X[i] = q.x; c.Y[i] = q.y; c.LO[i] = q.lon; c.LA[i] = q.lat; c.dom[i] = q.dom; });
+  return EXPO.cad = c;
+}
 function expoCle(hk){ return [GEO.version, hk, state.pol, state.g25 ? 1 : 0].join("|"); }
 // Une heure, calculée par tranches de 10 ms : population par classe (0 : sans donnée, 1 à 6), par région, et heure utilisée par territoire
 function expoHeure(hk){
@@ -5660,7 +5919,28 @@ function expoHeure(hk){
       if(c.hd){ dh[dom] = c.hd; for(var p=0;p<5;p++) if(P<0 || p===P) c.gm[p] = geoModel(p,hk,dom); }
       return c;
     }
-    (function pas(){
+    function finir(){ var r = {hk:hk, cl:cl, reg:reg, dh:dh, prev:estPrev(hk)}; EXPO.cache[cle] = r; res(r); }
+    if(kwDispo()){                                                               // en arrière-plan : modèles, puis valeurs aux mailles
+      var doms = expoDoms(), pl = P<0 ? [0,1,2,3,4] : [P], l = [];
+      doms.forEach(function(dm){ if(domHour(dm,hk)) pl.forEach(function(p){ l.push([p,hk,dm]); }); });
+      kwModeles(l,2,"expo").then(function(){
+        if(GEO.version!==ver) throw KW_ANNULE;
+        var sp = {};
+        doms.forEach(function(dm){ var c = modDom(dm); if(c.hd) pl.forEach(function(p){ if(c.gm[p]) (sp[p] || (sp[p] = {}))[dm] = kwSpec(c.gm[p]); }); });
+        return kwValeurs(expoCadre(),sp,pl,true,2,"expo");
+      }).then(function(r){
+        if(GEO.version!==ver){ rej(new Error("données rechargées")); return; }
+        for(var j=0;j<pts.length;j++){
+          var q = pts[j], c = modDom(q.dom), k = 0;
+          if(c.hd) for(var p=0;p<5;p++){ if(!c.gm[p] || !r.C[p]) continue; var v = r.C[p][j]; if(isFinite(v)) k = Math.max(k,classeG(p,v)); }
+          cl[k] += q.pop; reg[q.r][k] += q.pop;
+        }
+        finir();
+      },function(e){ if(GEO.version!==ver){ rej(new Error("données rechargées")); return; } pas(); });   // fil en panne : dans la page
+      return;
+    }
+    pas();
+    function pas(){
       if(GEO.version!==ver){ rej(new Error("données rechargées")); return; }
       var t0 = performance.now();
       while(i<pts.length && performance.now()-t0<10){
@@ -5669,8 +5949,8 @@ function expoHeure(hk){
         cl[k] += q.pop; reg[q.r][k] += q.pop;
       }
       if(i<pts.length){ setTimeout(pas,0); return; }
-      var r = {hk:hk, cl:cl, reg:reg, dh:dh, prev:estPrev(hk)}; EXPO.cache[cle] = r; res(r);
-    })();
+      finir();
+    }
   });
   EXPO.prom[cle] = pr; pr.then(function(){ delete EXPO.prom[cle]; },function(){ delete EXPO.prom[cle]; });
   return pr;
@@ -5722,12 +6002,13 @@ function expoDetail(){
     expoHeure(hk).then(function(r){ if(tok!==EXPO.tokD) return; expoKpi(r); expoRegions(r,[]); }); return;
   }
   if(ht) ht.hidden = false;
-  el.innerHTML = '<p class="muted">Calcul des heures de la journée…</p>';
+  el.innerHTML = '<p class="muted">Calcul des heures de la journée… <b class="expoCpt">0/'+hs.length+'</b></p>';
   expoHeure(hk).then(function(r){ if(tok!==EXPO.tokD) return; expoKpi(r); expoRegions(r,null); });
   (function suite(){
     if(tok!==EXPO.tokD || !expoVu()) return;
     if(i>=hs.length){ EXPO.jour = res; el.innerHTML = expoGraphe(res,hk); expoCourbesInit(res,hk); expoKpiPic(res); expoHeure(hk).then(function(r){ if(tok===EXPO.tokD) expoRegions(r,res); }); return; }
-    expoHeure(hs[i]).then(function(r){ res.push(r); i++; el.firstChild && (el.firstChild.textContent = "Calcul des heures de la journée… "+i+"/"+hs.length); setTimeout(suite,0); },function(){});
+    if(KW.ok) for(var a=1;a<=2;a++) if(hs[i+a]) expoHeure(hs[i+a]).catch(function(){});    // fils de calcul : les heures suivantes en même temps
+    expoHeure(hs[i]).then(function(r){ res.push(r); i++; var cpt = el.querySelector(".expoCpt"); if(cpt) cpt.textContent = i+"/"+hs.length; setTimeout(suite,0); },function(){});
   })();
 }
 function expoKpi(r){
@@ -5768,8 +6049,9 @@ function expoZoneVals(r){
   var i = POPU.regions.findIndex(function(x){ return x[0]===EXPO.zone; }); return i>=0 && r.reg[i] ? r.reg[i] : r.cl;
 }
 function expoGraphe(res,hkAff){
-  var opts = EXPO_ORDRE.map(function(c){ var x = POPU.regions.filter(function(y){ return y[0]===c; })[0];
-    return x ? '<option value="'+c+'"'+(EXPO.zone===c ? " selected" : "")+">"+esc(x[1])+"</option>" : ""; }).join("");
+  var opts = EXPO_ORDRE.map(function(c){ return POPU.regions.filter(function(y){ return y[0]===c; })[0]; }).filter(Boolean)   // régions par ordre alphabétique, DROM compris
+    .sort(function(a,b){ return a[1].localeCompare(b[1],"fr",{sensitivity:"base"}); })
+    .map(function(x){ return '<option value="'+x[0]+'"'+(EXPO.zone===x[0] ? " selected" : "")+">"+esc(x[1])+"</option>"; }).join("");
   if(EXPO.zone && opts.indexOf('value="'+EXPO.zone+'"')<0) EXPO.zone = "";
   return '<div class="expoCtl"><button type="button" id="expoJouer" class="mini" title="Tracer la journée de 0 h à 23 h" aria-label="Tracer la journée de 0 h à 23 h">▶</button>'+
     '<select id="expoZone" aria-label="Territoire du graphique"><option value="">France entière (métropole et DROM)</option>'+opts+'</select></div>'+
@@ -6203,7 +6485,7 @@ var BOT_FAQ = [
   r:"Non. Entre deux heures pleines, l'animation interpole linéairement les concentrations calculées pour chacune : les limites de classes glissent au lieu de sauter, mais ces images intermédiaires ne suivent pas le vent et ne sont pas des données. Chaque heure pleine, elle, est un vrai krigeage des mesures, ou des valeurs prévues, de cette heure."},
  {q:"Pourquoi l'animation saccade-t-elle ?",k:"animation saccade lente fluide rame",s:"Principe d'affichage",
   re:/\bsaccad\w*|\banimation\b.{0,30}\b(fluide|rame|lag|bloque\w*)\b/,
-  r:"L'animation calcule d'abord les modèles de krigeage de toutes les heures, puis les grilles des premières heures, assez pour que le calcul des suivantes, en tâche de fond, ne la rattrape pas ; elle défile ensuite à raison d'une heure toutes les 0,9 s, jusqu'à 60 images par seconde sur ordinateur une fois toutes les heures calculées. Si le calcul prend quand même du retard, elle ralentit progressivement au lieu de s'arrêter net ; les vignettes des DROM sont préparées d'avance. Sur un appareil modeste, elle reste moins fluide, et elle démarre après une préparation plus longue."},
+  r:"L'animation calcule d'abord les grilles des premières heures, modèles de krigeage compris, en arrière-plan, assez pour que le calcul des suivantes ne la rattrape pas ; elle défile ensuite à raison d'une heure toutes les 0,9 s, jusqu'à 60 images par seconde sur ordinateur une fois toutes les heures calculées. Si le calcul prend quand même du retard, elle ralentit progressivement au lieu de s'arrêter net ; les vignettes des DROM sont préparées d'avance. Sur un appareil modeste, elle reste moins fluide, et elle démarre après une préparation plus longue."},
  {q:"Pourquoi les valeurs diffèrent-elles du site de mon AASQA ?",k:"site aasqa differ ecart carte autre application airparif",s:"5.8",
   re:/\b(site|carte|application|appli)\b.{0,40}\b(aasqa|airparif|atmo|lig.?air|madininair|qualitair)\b|\b(differ\w*|ecart\w*|pas la meme)\b.{0,40}\b(aasqa|airparif)\b/,
   r:"Les cartes de concentration diffèrent : celles des AASQA viennent souvent de modèles de dispersion à fine échelle avec inventaire d'émissions et font référence dans leur région ; Quel Air krige les seules mesures temps réel des stations de fond, guidé par Prev'air, et simule l'effet routier. Près de chez vous, la carte de votre AASQA fait référence."},
