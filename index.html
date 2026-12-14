@@ -518,7 +518,7 @@
 </article></div>
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1>Quel <span class="ia">Air</span> – Méthodologie</h1>
-<p class="by">Mise à jour : <span id="methMaj">13 décembre 2026</span></p>
+<p class="by">Mise à jour : <span id="methMaj">14 décembre 2026</span></p>
 <div class="enbref"><b>En bref.</b> Quel Air cartographie, heure par heure, les concentrations de fond krigées à partir des mesures temps réel des stations de fond, en métropole et dans les DROM, et les classe en six classes, de « Bon » à « Extrêmement mauvais ». Après la dernière heure mesurée, une prévision prend le relais jusqu'à minuit, puis pour le lendemain. Au niveau quartier, il simule l'effet des axes routiers par des règles explicites dont les paramètres sont appris chaque jour des mesures aux stations trafic. Deux modèles d'apprentissage automatique (gradient boosting et perceptron) sont mis à l'épreuve pour corriger cet effet routier, sans être encore appliqués. L'onglet Évaluation mesure la justesse de ces calculs. Toutes les sources sont ouvertes (onglet Sources) ; Quel Air est expérimental et n'est pas un indice officiel.</div>
 <nav class="sommaire"><a href="#" data-cible="partieCdc">I. Cahier des charges</a><a href="#" data-cible="partieNote">II. Note méthodologique</a></nav>
 <h2 class="partie" id="partieCdc">I. Cahier des charges</h2>
@@ -6152,9 +6152,9 @@ function expoKpiPic(res){
   el.querySelector(".ks").textContent = bn>=50 ? "en air dégradé ou pire ("+pctTxt0(bn,POPU.total)+") à "+(+best.hk.slice(11,13))+" h"+(best.prev ? ", prévision" : "") : "aucun habitant en air dégradé ou pire dans la journée";
 }
 /* Heure par heure : courbes empilées de la part des habitants par classe, France entière ou région choisie dans la liste.
-   Le bouton ▶ trace la journée de 0 h à 23 h (environ 7 s), curseur et relevé de l'heure atteinte ; survol ou toucher : relevé
+   Le bouton ▶ trace la journée de 0 h à 23 h (environ 10 s ; 7 s jusqu'au 14/12/2026), curseur et relevé de l'heure atteinte ; survol ou toucher : relevé
    de l'heure pointée. Heures prévues hachurées, trait blanc : heure affichée sur la carte. */
-var EXPO_ANIM = {raf:0, p:1, on:false, t:0, dur:7000};
+var EXPO_ANIM = {raf:0, p:1, on:false, t:0, dur:10000};
 function expoZoneVals(r){
   if(!EXPO.zone) return r.cl;
   var i = POPU.regions.findIndex(function(x){ return x[0]===EXPO.zone; }); return i>=0 && r.reg[i] ? r.reg[i] : r.cl;
