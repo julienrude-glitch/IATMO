@@ -131,11 +131,6 @@
   .legend{list-style:none;margin:0 0 14px;padding:0}
   .legend li{display:flex;align-items:center;gap:9px;padding:2.5px 0;font-size:13px}
   .sw{width:26px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
-  .steps div{height:5px;border-radius:3px;background:rgba(255,255,255,.16)}
-  .steps div.on{background:var(--accent)}
-  #scaleTxt{font-size:13px;margin-bottom:2px}
-  #scaleSub{font-size:12px;color:var(--muted);margin-bottom:14px;min-height:34px}
   label.row{display:flex;align-items:center;gap:9px;font-size:13px;margin-bottom:9px;cursor:pointer}
   #optBox div.row{display:flex;align-items:center;gap:9px;font-size:13px;margin-bottom:9px} #optBox div.row label{display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap} select:disabled{opacity:.45;cursor:default}
   input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
@@ -215,8 +210,6 @@
   #hourLbl{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   select{font:inherit;font-size:12.5px;color:var(--txt);background:#12303c;border:1px solid var(--line);border-radius:6px;padding:4px 6px;flex:1}
   .hint{font-size:11.5px;color:var(--muted);margin:-3px 0 10px}
-  #check{font-size:12px;background:rgba(255,255,255,.06);border-radius:7px;padding:7px 9px;margin:0 0 12px;display:none}
-  #check b{font-weight:600}
   #insets{position:absolute;z-index:4;right:14px;top:80px;display:flex;flex-direction:column;gap:8px;transition:opacity .25s}   /* vignettes des DROM : colonne à droite de la carte, sous le zoom */
   #insets.off{opacity:0;pointer-events:none}
   /* Frise des heures (animation horaire) : en bas de la carte, entre le panneau et l'assistant ; en vue nationale, frisePlace() (app.js) la met à égale distance du bas de l'écran et de la frontière sud */
@@ -268,9 +261,6 @@
 
   #topBtns{margin:-4px 0 10px;gap:5px;flex-wrap:nowrap}   /* une seule ligne depuis le 6/12 (panneau élargi) */
   #topBtns button{padding:4px 8px;font-size:12px;white-space:nowrap;flex:1 1 auto;min-width:0}
-  #casBox{margin:0 0 12px}
-  #casBox select{width:100%}
-  #casTxt{margin:6px 0 0}
   .sheet{position:absolute;inset:0;z-index:20;background:rgba(6,16,22,.72);display:none;overflow:auto;padding:28px 16px}
   .sheet.on{display:block}
   .sheet h2.partie{font-size:24px;margin:44px 0 4px;padding-top:16px;border-top:2px solid var(--accent)} .sheet h2.partie:first-of-type{margin-top:22px}
@@ -365,7 +355,6 @@
   .accBoutons{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
   #accGo{background:var(--accent);color:#06222b;font-weight:650;border:0;padding:9px 18px;font-size:15px}
   #accMeth{padding:9px 14px;font-size:15px}
-  #accueil .accEd{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
   @media (max-width:640px){.accCartes{grid-template-columns:1fr}.accL{grid-template-columns:1fr;gap:2px}.accTete{display:none}.accL b{color:var(--accent)}}
 
   /* ---------- Version smartphone (body.m) ---------- */
@@ -407,7 +396,7 @@
   body.m .sheet{padding:0} body.m .sheet article{border-radius:0;border:0;padding:18px 16px 40px;font-size:15px;min-height:100%}
   body.m .sheetClose{margin:0 0 8px 8px;font-size:14px;padding:8px 12px}
   body.m .sheet table{display:block;overflow-x:auto;font-size:12.5px} body.m .sheet h1{font-size:23px}
-  body.m #check{font-size:13px}
+ 
   body.m #panHide,body.m #panShow{display:none!important}
   body.m #mheure{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(52px + env(safe-area-inset-bottom));padding:6px 10px}
   body.m.mh #mheure{display:block} body.m #mheure #hourRow{margin:0;gap:8px;font-size:14px;align-items:center;line-height:1} body.m #mheure input[type=range]{flex:1;min-width:0}
@@ -440,8 +429,7 @@
   <h1>Quel <span>Air</span></h1>
   <p class="tag">Indice de qualité de l'air, métropole et DROM</p>
 
-  <div class="go" id="topBtns"><button type="button" id="accBtn">Présentation</button><button type="button" id="methBtn">Méthodologie</button><button type="button" id="perfBtn">Évaluation</button><button type="button" id="srcBtn">Sources</button><button type="button" id="casBtn" hidden>Cas typiques</button></div>
-  <div id="casBox" hidden><select id="casSel" aria-label="Cas typiques"><option value="">Situation du jour (données réelles)</option></select><p class="hint" id="casTxt"></p></div>
+  <div class="go" id="topBtns"><button type="button" id="accBtn">Présentation</button><button type="button" id="methBtn">Méthodologie</button><button type="button" id="perfBtn">Évaluation</button><button type="button" id="srcBtn">Sources</button></div>
 
   <div id="status" class="status"><span class="dot"></span><div><b>Chargement…</b><span id="statusTxt">Lecture des mesures horaires</span></div></div>
 
@@ -450,7 +438,6 @@
 
   <h2>Affichage</h2>
   <div class="seg" id="segDay"><button type="button" data-v="0">Aujourd'hui</button><button type="button" data-v="1">Demain</button><button type="button" data-v="2" id="segDay2" hidden>Après-demain</button></div>
-  <div class="seg" id="segView" style="display:none"><button type="button" data-v="geodair">Indice Quel Air</button></div>
   <div id="geoBox" style="display:none"><p class="hint" id="geoStatus">Recherche des mesures horaires…</p>
     <div class="go" id="geoLire" style="display:none"><button type="button" id="geoLcsqa">Lire Geod'air</button>
     <a class="lnk" href="#" id="geoAutresLnk">Autres sources</a></div>
@@ -458,10 +445,6 @@
     <label class="row" title="Stations de fond qui alimentent le krigeage : pastille de la couleur de la classe mesurée ; à partir du zoom 8, la mesure puis la valeur krigée au même point. Clic sur une pastille : mesures de la station, jour en cours, veille et avant-veille, export Excel."><input type="checkbox" id="geoSta"> Stations de fond</label>
     <label class="row" title="Vent à 10 m d'AROME (Météo-France), à l'heure affichée. Les filets montrent le vent : ils ne déplacent pas la pollution calculée."><input type="checkbox" id="geoVent" checked> Filets de vent AROME</label>
     <label class="row" title="Indice Quel Air classé avec la grille européenne révisée en 2025, au lieu de celle de 2020"><input type="checkbox" id="g25Toggle"> Bornes 2025 de l'AEE</label>
-    </div>
-    <div id="optDesactive" hidden>   <!-- vue 3D et relief 3D masqués et désactivés depuis le 7 décembre -->
-    <label class="row" title="À partir du zoom 12, la carte s'incline et les bâtiments sont dessinés en relief (Plan IGN), en gris neutre : les couleurs restent au sol. Rotation : clic droit ou Ctrl + glisser. Plus lourd sur un poste modeste."><input type="checkbox" id="v3dToggle" disabled> Vue 3D au niveau quartier (bâtiments en relief)</label>
-    <label class="row" title="Relief du RGE ALTI® de l'IGN sous la carte, exagéré 1,5 fois et incliné pour faire voir les vallées (Arve, Grésivaudan…). Rotation : clic droit ou Ctrl + glisser. Plus lourd sur un poste modeste."><input type="checkbox" id="relToggle" disabled> Relief 3D <small class="muted">(altitudes IGN)</small></label>
     </div>
     <div id="prevAncreGeo"></div>
     <div id="geoAutres" style="display:none">
@@ -473,14 +456,12 @@
     <p class="hint">API de Geod'air : la clé se saisit dans PowerShell, jamais dans cette page ; 15 appels par heure, soit une lecture complète par heure.</p></div>
         <input type="file" id="geoFile" multiple accept=".csv,.nc" hidden></div>
   <div class="row" id="hourRow">Heure <input type="range" id="hour" min="0" max="23" value="8"><span id="hourLbl">8 h</span><button type="button" id="geoAnim" class="mini" title="Animer les heures" aria-pressed="false">▶</button><button type="button" id="geoRec" class="mini" title="Enregistrer une vidéo de l'animation des heures" aria-pressed="false">●</button></div>
-  <label class="row" id="pireRow" style="display:none"><input type="checkbox" id="pire"> Pire heure de la journée</label>
   <div class="seg" id="segPol"><button type="button" data-v="idx">Indice</button><button type="button" data-v="0">NO₂</button><button type="button" data-v="1">O₃</button><button type="button" data-v="2">PM₁₀</button><button type="button" data-v="3">PM₂,₅</button></div>
 
   <ul class="legend" id="legend"></ul>
   <ul class="legend" id="legPts"></ul>
   <div id="expoBox" hidden><h2>Population exposée</h2><div id="expoBar"></div><p class="hint" id="expoTxt">Calcul…</p></div>
 
-  <div id="prevAncre"></div>
   <div id="prevBox" hidden><div class="go"><button type="button" id="prevAuto">Lire Prev'air</button><button type="button" id="prevLoad">Fichiers…</button>
   <a class="lnk" href="https://www.data.gouv.fr/datasets/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france" target="_blank" rel="noopener">data.gouv.fr</a></div>
   <p class="hint" id="prevInfo"></p></div>
@@ -526,7 +507,7 @@
 <p>Quel Air est une carte web expérimentale de la qualité de l'air sur un fond satellite de la France métropolitaine et des DROM (Martinique, Guadeloupe, La Réunion, Guyane, Mayotte). Elle montre, heure par heure, les concentrations de fond spatialisées à partir des mesures temps réel des stations, les prolonge par une prévision jusqu'à la fin du lendemain, et les affine au niveau quartier par une estimation de l'effet des axes routiers, dont les paramètres sont calés chaque jour sur les mesures.</p>
 <p>Il repose sur trois couches de nature différente, que l'interface doit toujours distinguer :</p>
 <ul><li><b>Le fond mesuré</b> : les mesures horaires des stations de fond, spatialisées par krigeage, avec leur incertitude.</li><li><b>La prévision</b> : après la dernière heure mesurée, des valeurs prévues aux stations, krigées de la même façon et signalées « prév. ».</li><li><b>L'effet routier simulé</b> : au niveau quartier, un incrément ajouté au fond près des axes, par des règles calées sur les stations trafic.</li></ul>
-<p>Le projet vise d'abord une démonstration interne. Aucune de ces couches n'est un indice officiel, et l'interface ne doit pas les présenter comme tel.</p>
+<p>Aucune de ces couches n'est un indice officiel, et l'interface ne doit pas les présenter comme tel.</p>
 <h2>Principe d'affichage</h2>
 <p>La molette fait passer la carte par quatre niveaux ; au dernier, l'effet routier simulé s'ajoute au fond krigé.</p>
 <table><thead><tr><th>Niveau</th><th>Zoom carte</th><th>Ce qui est affiché</th><th>Origine de la couleur</th></tr></thead><tbody><tr><td>Vue nationale</td><td>jusqu'à 7</td><td>Carte krigée, vignettes des DROM</td><td>Fond krigé</td></tr><tr><td>Vue régionale</td><td>7 à 9,5</td><td>Carte krigée, limites départementales</td><td>Fond krigé</td></tr><tr><td>Commune</td><td>9,5 à 12</td><td>Carte krigée, contours et noms des communes</td><td>Fond krigé</td></tr><tr><td>Quartier</td><td>au-delà de 12</td><td>Carte krigée avec l'effet des axes routiers</td><td>Fond krigé et effet routier simulé</td></tr></tbody></table>
@@ -535,13 +516,13 @@
 <p>Commandes de Quel Air :</p>
 <ul><li><b>Présentation</b> : à la première visite, une page présente Quel Air et ce qui le distingue de Geod'air, des sites des AASQA et de Prev'air, et rappelle, sous son sous-titre, l'heure affichée et la grille de l'indice ; le bouton « Présentation », en haut du panneau, la rouvre. Le navigateur garde seulement la trace qu'elle a été vue (stockage local, sans cookie). Sur grand écran, elle s'élargit jusqu'à 1 440 px pour tenir sans défilement sur un écran de 23 pouces (1920 × 1080).</li><li><b>Recherche</b> d'une commune ou d'une adresse, qui centre la carte sur le lieu. <b>Ma position</b> (bouton en forme de cible) : la position est demandée au navigateur au clic seulement, avec l'accord de l'utilisateur, et ne quitte pas la page ; la carte s'y place et ouvre la fiche du point.</li><li><b>Aujourd'hui, demain ou après-demain</b> : « Demain » affiche la prévision expérimentale du lendemain, heure par heure, en commençant à 0 h (§ 5.9) ; « Après-demain », dans l'onglet Indice Quel Air, l'indice journalier prévu pour le surlendemain (§ 5.10) ; chaque choix est masqué tant que sa prévision n'est pas disponible. La pastille du haut du panneau donne la date des mesures et la dernière heure mesurée, ou la date de la prévision affichée.</li><li><b>Carte Quel Air</b> : carte des concentrations de fond krigées à partir des mesures horaires des stations de fond, classées avec la grille de l'indice européen de l'AEE de 2020 (grille révisée en 2025 en option), avec animation des heures et estimation de l'incertitude (§ 5) ; après la dernière heure mesurée, le curseur continue jusqu'à 23 h avec la prévision de Quel Air (§ 5.9).</li><li><b>Courbe de la journée</b> (fiche au clic) : au point cliqué, la concentration du polluant déterminant de l'heure affichée (ou du polluant choisi), heure par heure, sur fond des classes de ce polluant, avec un bandeau de l'indice ; trait plein et cases pleines pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; repère sur l'heure affichée. C'est le même calcul que la carte (krigeage et, au niveau quartier, effet routier avec les facteurs de chaque heure), refait au point par tranches courtes, si bien que la fiche s'ouvre tout de suite et que la courbe la complète. Dessous, les heures les plus favorables d'ici minuit (toute la journée pour demain) : la plus longue suite d'heures dans la meilleure classe, signalée « d'après la prévision » quand elle en comprend. Simple lecture du calcul, pas un conseil sanitaire.</li><li><b>Filets de vent AROME</b> (case de la rubrique Options, cochée par défaut, choix gardé par le navigateur) : des particules suivent le vent à 10 m d'AROME (copie GitHub, grille de 0,1° sur la métropole) à l'heure affichée ; pendant l'animation, le vent est interpolé entre deux heures, comme les concentrations. Chaque filet prend la couleur franche de la classe que la carte affiche là où il passe (un peu éclaircie pour les deux classes les plus sombres), avec un liseré sombre qui le détache de la carte, et reste blanc hors de la zone colorée : on suit le vent sur les zones dégradées. Plus le trait est opaque, plus le vent est fort (moins de 3, 3 à 7, plus de 7 m/s). Les filets sont effacés pendant les déplacements de la carte, et leur cadence est réduite de moitié pendant le calcul de l'animation. Ils montrent le vent, pas le transport de la pollution : la carte reste un krigeage des mesures, heure par heure ; pas de filets outre-mer.</li><li><b>Indice ou polluant</b> : indice (plus mauvais sous-indice) ou NO₂, O₃, PM₁₀, PM₂,₅.</li><li><b>Vignettes des DROM</b> en vue nationale, avec la mention « Aucune mesure de fond disponible » quand aucune station du territoire ne mesure.</li><li>Rubrique <b>Options</b> du panneau (sous la ligne d'état) : <b>Stations de fond</b>, <b>Filets de vent AROME</b> et <b>Bornes 2025 de l'AEE</b>. L'effet routier au niveau quartier, les axes routiers (avec les points de comptage du trafic : blancs pour Bison Futé, jaune orangé pour les capteurs de la Ville de Paris), l'effet routier modulé et le trafic réel sont toujours appliqués (§ 4).</li>
 <li><b>Largeur du panneau</b> : sur ordinateur, elle se règle en faisant glisser le bord droit du panneau, de 360 à 720 px (flèches gauche et droite au clavier ; double-clic : retour à 480 px). La carte, la frise des heures et le cadrage des vues suivent ; le navigateur garde la largeur choisie (stockage local, sans cookie).</li><li>Ligne d'état du panneau : nombre de stations, dernière heure mesurée, heure de la copie et alertes éventuelles. La validation croisée est dans l'onglet Évaluation, les sources et leur état de lecture dans l'onglet Sources.</li><li><b>Méthodologie</b> : ce cahier des charges, suivi de la note méthodologique détaillant les sources et les calculs. Elle se termine par un lien de téléchargement de la note méthodologique de synthèse, au format PDF.</li><li><b>Évaluation</b> : indicateurs de qualité des calculs, sur les mesures du jour et, pour 7 et 30 jours, sur l'historique (§ 6).</li><li><b>Assistant</b> (en bas à droite) : il apparaît quelques secondes après l'ouverture et répond aux questions sur Quel Air en cherchant dans cette méthodologie (plus de 160 questions fréquentes, puis recherche plein texte, sans IA générative, avec correction des fautes de frappe courantes) ; il cite le passage, propose de l'ouvrir et suggère des questions proches. Il donne aussi l'indice Quel Air à l'heure affichée, pour la France (répartition des classes aux stations de fond, polluant le plus souvent déterminant) ou pour une commune : une grande ville, une commune des tuiles affichées ou celle du centre de la carte, avec la plus mauvaise heure de la journée et les heures les plus favorables, d'après le fond krigé au point, à partir des seules données déjà chargées ; une commune inconnue de la page est proposée à la recherche, que l'utilisateur lance lui-même. Rien de ce qui est tapé ne quitte le navigateur. La bulle d'invitation, une fois fermée, ne revient pas de la journée ; sur smartphone, seul l'avatar apparaît.</li>
-<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille de 2020, ou grille européenne révisée en 2025 quand l'option « Bornes 2025 de l'AEE » est cochée. La page Présentation rappelle, sous son sous-titre, l'heure affichée et la grille (seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués aux valeurs horaires).</li><li><b>Stations de fond</b> (première case de la rubrique Options, décochée par défaut, gardée dans l'adresse de la page : st=1) : pastilles des stations de fond qui alimentent le krigeage, de la couleur de la classe mesurée à l'heure affichée ; à partir du zoom 8, la mesure, puis la valeur krigée au même point. La valeur krigée ne reproduit pas exactement la mesure : l'effet de pépite du variogramme lisse la carte. En mode « Indice », mesure et carte sont comparées sur les seuls polluants mesurés à la station ; pour une comparaison directe avec les couleurs de la carte, mieux vaut choisir un polluant. Aux heures prévues, les pastilles sont grises : pas encore de mesure. Une valeur atypique, écartée de la carte (§ 5.1), donne une pastille grise marquée « ⚠ écartée » ; la fiche la cite avec la médiane des stations voisines, la courbe la laisse en blanc et l'export Excel la range dans une colonne à part. Les valeurs suivent l'heure affichée, animation comprise. Au clic, une fiche donne la mesure de chaque polluant à l'heure affichée (aux heures prévues, la prévision Quel Air en ce point, valeur krigée des prévisions aux stations), puis « La journée en ce point de mesure » : la mesure de Geod'air heure par heure, prolongée en tirets orange par la prévision Quel Air. En mode « Indice », la courbe porte sur le polluant de la plus mauvaise classe mesurée. Les boutons « 24 h » et « 48 h » allongent la courbe à la veille et à l'avant-veille (tirets verticaux à minuit), lues à la demande dans l'archive quotidienne de la tâche GitHub (§ 2.2) : un jour de Paris s'étend sur deux ou trois fichiers à cause du décalage horaire, et les lignes de validité négative ou nulle en sont déjà écartées. Le bouton « Excel » exporte la durée affichée au format .xlsx : une ligne par heure de Paris avec le nom et le code de la station, ses mesures (NO, NO₂, O₃, PM₁₀, PM₂,₅, SO₂) et, aux heures prévues du jour, la prévision Quel Air ; un graphique réunit tous les polluants, chacun de sa couleur (prévision en tirets), et une feuille « Informations » rappelle les sources ; valeurs arrondies à l'entier. Sur ordinateur, la poignée en bas à droite de la fiche l'agrandit, et la courbe se redessine à la nouvelle taille ; sur smartphone, le bouton « Agrandir » la passe en plein écran.</li><li><b>Bornes 2025 de l'AEE</b> (case de la rubrique Options) : les concentrations horaires krigées sont classées avec la grille européenne révisée en 2025, aux seuils bien plus bas, pour en montrer l'effet. L'onglet Évaluation donne alors le taux de bonne classe sur cette grille. L'option est gardée dans l'adresse de la page (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Population exposée</b> (sous la légende) : nombre et part des habitants dans chaque classe de l'indice ou du polluant affiché, à l'heure affichée, avec une barre de répartition et une phrase de synthèse (« 4,2 millions d'habitants (6 %) en air dégradé ou pire à 15 h »). Le lien « Détail » ouvre un volet : classes à l'heure affichée (toutes sur une ligne sous la barre de répartition), pic de la journée, courbes empilées de la part des habitants par classe heure par heure, pour la France entière ou une région choisie dans une liste, que le bouton ▶ trace de 0 h à 23 h (heures prévues hachurées ; survol ou toucher : relevé de l'heure pointée), tableau par région avec une ligne Total, et export Excel (feuilles Heures, Régions, avec la même ligne Total en sommes, et Informations). Sur la ligne Total, « Au plus fort de la journée » est le pic national : les pics régionaux ne tombent pas à la même heure. Calcul dans le navigateur : la classe de la carte (fond krigé, dérive Prev'air quand elle est chargée, sans l'effet routier) est prise au centre de gravité de la population de chacune des 6 917 mailles de 0,1° (§ 2.3) ; outre-mer, à la dernière heure disponible. Exposition au fond, à l'adresse de résidence, sans les déplacements ni la proximité des grands axes ; ce n'est pas un indicateur réglementaire.</li><li><b>Adresse de la page</b> : elle suit la vue affichée (lieu, zoom, polluant, heure, options) et la rouvre telle quelle ; elle se copie depuis la barre du navigateur. Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche, « Ma position » et la date des mesures, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ; le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : fond de carte, puis prévisions Prev'air ; les mesures horaires sont lues en parallèle, et la pastille du haut du panneau en donne l'état.</li></ul>
+<li><b>Sources</b> : producteur, licence, branchement et fréquence d'actualisation de chaque donnée, avec l'état de lecture depuis l'ouverture de la page.</li><li><b>Légende</b> : quand un polluant est sélectionné, bornes de chaque classe en µg/m³ : grille de 2020, ou grille européenne révisée en 2025 quand l'option « Bornes 2025 de l'AEE » est cochée. La page Présentation rappelle, sous son sous-titre, l'heure affichée et la grille (seuils de l'indice européen de l'AEE d'avant sa révision de 2025, appliqués aux valeurs horaires).</li><li><b>Stations de fond</b> (première case de la rubrique Options, décochée par défaut, gardée dans l'adresse de la page : st=1) : pastilles des stations de fond qui alimentent le krigeage, de la couleur de la classe mesurée à l'heure affichée ; à partir du zoom 8, la mesure, puis la valeur krigée au même point. La valeur krigée ne reproduit pas exactement la mesure : l'effet de pépite du variogramme lisse la carte. En mode « Indice », mesure et carte sont comparées sur les seuls polluants mesurés à la station ; pour une comparaison directe avec les couleurs de la carte, mieux vaut choisir un polluant. Aux heures prévues, les pastilles sont grises : pas encore de mesure. Une valeur atypique, écartée de la carte (§ 5.1), donne une pastille grise marquée « ⚠ écartée » ; la fiche la cite avec la médiane des stations voisines, la courbe la laisse en blanc et l'export Excel la range dans une colonne à part. Les valeurs suivent l'heure affichée, animation comprise. Au clic, une fiche donne la mesure de chaque polluant à l'heure affichée (aux heures prévues, la prévision Quel Air en ce point, valeur krigée des prévisions aux stations), puis « La journée en ce point de mesure » : la mesure de Geod'air heure par heure, prolongée en tirets orange par la prévision Quel Air. En mode « Indice », la courbe porte sur le polluant de la plus mauvaise classe mesurée. Les boutons « 24 h » et « 48 h » allongent la courbe à la veille et à l'avant-veille (tirets verticaux à minuit), lues à la demande dans l'archive quotidienne de la tâche GitHub (§ 2.2) : un jour de Paris s'étend sur deux ou trois fichiers à cause du décalage horaire, et les lignes de validité négative ou nulle en sont déjà écartées. Le bouton « Excel » exporte la durée affichée au format .xlsx : une ligne par heure de Paris avec le nom et le code de la station, ses mesures (NO, NO₂, O₃, PM₁₀, PM₂,₅, SO₂) et, aux heures prévues du jour, la prévision Quel Air ; un graphique réunit tous les polluants, chacun de sa couleur (prévision en tirets), et une feuille « Informations » rappelle les sources ; valeurs arrondies à l'entier. Sur ordinateur, la poignée en bas à droite de la fiche l'agrandit, et la courbe se redessine à la nouvelle taille ; sur smartphone, le bouton « Agrandir » la passe en plein écran.</li><li><b>Bornes 2025 de l'AEE</b> (case de la rubrique Options) : les concentrations horaires krigées sont classées avec la grille européenne révisée en 2025, aux seuils bien plus bas, pour en montrer l'effet. L'onglet Évaluation donne alors le taux de bonne classe sur cette grille. L'option est gardée dans l'adresse de la page (g=25). À l'échelle du quartier, une seconde légende nomme les points de comptage du trafic présents à l'écran.</li><li><b>Population exposée</b> (sous la légende) : nombre et part des habitants dans chaque classe de l'indice ou du polluant affiché, à l'heure affichée, avec une barre de répartition et une phrase de synthèse (« 4,2 millions d'habitants (6 %) en air dégradé ou pire à 15 h »). Le lien « Détail » ouvre un volet : classes à l'heure affichée (toutes sur une ligne sous la barre de répartition), pic de la journée, courbes empilées de la part des habitants par classe heure par heure, pour la France entière ou une région choisie dans une liste, que le bouton ▶ trace de 0 h à 23 h (heures prévues hachurées ; survol ou toucher : relevé de l'heure pointée), tableau par région avec une ligne Total, et export Excel (feuilles Heures, Régions, avec la même ligne Total en sommes, et Informations). Sur la ligne Total, « Au plus fort de la journée » est le pic national : les pics régionaux ne tombent pas à la même heure. Calcul dans le navigateur, sans l'effet routier, sur 6 917 mailles de 0,1° (§ 2.3) : méthode et limites dans la rubrique « Méthode » du volet.</li><li><b>Adresse de la page</b> : elle suit la vue affichée (lieu, zoom, polluant, heure, options) et la rouvre telle quelle ; elle se copie depuis la barre du navigateur. Fond satellite et opacité de la couche d'indice fixes (60 %). Noms de villes : en vue nationale, jusqu'au zoom 6,5, une seule ville par territoire d'AASQA, soit les 18 capitales régionales de la métropole et des DROM ; puis les chefs-lieux de département jusqu'au zoom 9,5, et les chefs-lieux de commune au-delà. Le bouton ◀ masque le panneau pour montrer la carte en plein écran.</li><li><b>Smartphone</b> : sur un écran tactile étroit (téléphone, en vertical comme en horizontal), la page passe d'elle-même en affichage smartphone : barre du haut avec la recherche, « Ma position » et la date des mesures, carte en plein écran, légende en bas, fiche au clic remontée au-dessus du point, bandeau d'avertissement abrégé ; le panneau devient un tiroir ouvert par le bouton « Menu », qui se referme au choix d'une ville ; le curseur horaire et le bouton de lecture de l'animation sont posés sur une barre au-dessus de la légende, pour voir la carte s'animer ; Méthodologie, Évaluation et Sources s'ouvrent en plein écran, tableaux défilant à l'horizontale. Les vignettes des DROM laissent la place aux boutons « Outre-mer ». C'est la même page : rien à déposer en plus. Un lien en bas du tiroir rouvre la version ordinateur ; sur ordinateur, l'adresse terminée par <code>?vue=mobile</code> montre l'affichage smartphone (et <code>?vue=ordinateur</code> l'inverse).</li><li><b>Barre de chargement</b> au centre de la carte à l'ouverture : fond de carte, puis prévisions Prev'air ; les mesures horaires sont lues en parallèle, et la pastille du haut du panneau en donne l'état.</li></ul>
 <h2>Données</h2>
 <p>Toutes les sources de Quel Air sont ouvertes ; seule l'API de Geod'air, utilisée en secours, demande une inscription et une clé personnelle. Leur liste complète (producteur, licence, branchement, fréquence d'actualisation) est dans l'onglet Sources ; leur lecture et leurs limites sont décrites au § 2, leur acheminement jusqu'à la page au § 3.</p>
 <p>« L'instant t » de Quel Air est la dernière heure bien renseignée par les stations, une à deux heures avant l'heure réelle ; les heures suivantes sont prévues. Les heures des DROM, publiées à l'heure locale, sont converties en heure de Paris (§ 2.2).</p>
 <h2>Descente d'échelle par IA</h2>
 <p>Le modèle doit estimer, pour chaque maille fine, des concentrations par polluant, puis leur appliquer la grille de l'indice ; il ne doit pas prédire directement une classe.</p>
-<p><b>Ce que fait Quel Air.</b> La carte n'applique aucun modèle d'apprentissage automatique : ses règles sont explicites et leurs paramètres calés sur les mesures. Elle part du fond krigé à partir des stations de fond (§ 5) et ajoute près des axes un incrément routier modulé par le bâti, l'heure, le vent, la température, la pluie et le trafic, calé sur les mesures de Geod'air (§ 4). Deux modèles d'apprentissage automatique, un gradient boosting et un perceptron multicouche, sont entraînés chaque jour sur les écarts qui subsistent aux stations trafic, mais seulement évalués : la carte ne les appliquera que s'ils améliorent l'estimation sur des stations qu'ils n'ont jamais vues (partie II, § 4.10). Quel Air est expérimental et n'est pas un indice officiel.</p>
+<p><b>Ce que fait Quel Air.</b> La carte n'applique aucun modèle d'apprentissage automatique : ses règles sont explicites et leurs paramètres calés sur les mesures. Elle part du fond krigé à partir des stations de fond (§ 5) et ajoute près des axes un incrément routier modulé par le bâti, l'heure, le vent, la température, la pluie et le trafic, calé sur les mesures de Geod'air (§ 4). Deux modèles d'apprentissage automatique, un gradient boosting et un perceptron multicouche, sont entraînés chaque jour sur les écarts qui subsistent aux stations trafic, mais seulement évalués : la carte ne les appliquera que s'ils améliorent l'estimation sur des stations qu'ils n'ont jamais vues (partie II, § 4.10).</p>
 <p><b>Ce que doit faire la version réelle.</b></p>
 <table><thead><tr><th>Élément</th><th>Proposition</th></tr></thead><tbody><tr><td>Sorties</td><td>Concentrations de NO₂, O₃, PM₁₀, PM₂,₅ par maille (SO₂ laissé à la valeur communale), converties en sous-indices</td></tr><tr><td>Entrées dynamiques</td><td>Concentrations de fond (krigeage des stations, Prev'air à 2 km, cartes des AASQA), météorologie, heure et jour</td></tr><tr><td>Entrées statiques</td><td>Réseau routier et trafic, bâti et hauteur (rues canyon), occupation du sol, inventaire d'émissions spatialisé, relief</td></tr><tr><td>Données d'apprentissage</td><td>Cartes fine échelle des AASQA qui en produisent ; mesures des stations de fond et de proximité</td></tr><tr><td>Contrainte de cohérence</td><td>Loin des axes, l'estimation fine retrouve le fond krigé ; aux stations de fond, elle reste proche des mesures</td></tr><tr><td>Validation</td><td>Exclusion d'une région entière à l'apprentissage ; comparaison aux stations trafic ; scores par polluant et par classe</td></tr></tbody></table>
 <p><b>Limites à traiter dès la conception.</b></p>
@@ -577,7 +558,7 @@
 </ul>
 <h3>2.2 Geod'air (mesures aux stations)</h3>
 <ul>
-<li><b>Lecture principale.</b> Fichiers « temps réel » du LCSQA (<code>files.data.gouv.fr/ineris/lcsqa/…/temps-reel/AAAA/</code>), actualisés toutes les heures, sans clé ni quota, lus par leur copie sur le dépôt GitHub de Quel Air (§ 3.1), relue toutes les 10 minutes tant que la page est affichée : sans nouvelle mesure, rien n'est recalculé ; si l'heure affichée était la dernière, elle avance avec les nouvelles mesures, sinon elle est gardée. La ligne d'état du panneau tient en une ligne (stations, dernière heure mesurée, heure de la copie, alerte éventuelle). Les fichiers réels ne contiennent pas de coordonnées (voir « Coordonnées ») et datent les mesures au format AAAA/MM/JJ.</li>
+<li><b>Lecture principale.</b> Fichiers « temps réel » du LCSQA (<code>files.data.gouv.fr/ineris/lcsqa/…/temps-reel/AAAA/</code>), actualisés toutes les heures, sans clé ni quota, lus par leur copie sur le dépôt GitHub de Quel Air (§ 3.1), relue toutes les 10 minutes tant que la page est affichée : sans nouvelle mesure, rien n'est recalculé ; si l'heure affichée était la dernière, elle avance avec les nouvelles mesures, sinon elle est gardée. Les fichiers réels ne contiennent pas de coordonnées (voir « Coordonnées ») et datent les mesures au format AAAA/MM/JJ.</li>
 <li><b>API (secours).</b> API de Geod'air (<code>www.geodair.fr/api-ext</code>), sur inscription, clé transmise dans l'en-tête <code>apikey</code>. Deux appels par polluant : <code>statistique/export</code> (dates, polluant, type de donnée <code>a1</code> pour la moyenne horaire), qui renvoie un identifiant, puis <code>download</code>. Codes de polluant utilisés : 03 pour le NO₂, 08 pour l'O₃, 24 pour les PM₁₀, 39 pour les PM₂,₅ et 01 pour le SO₂.</li>
 <li><b>Relais local.</b> Appelée depuis une page d'une autre origine, l'API répond 403 alors que la même requête aboutit depuis sa propre page. Quel Air interroge donc <code>http://localhost:8765</code>, où un script PowerShell (bouton « Script » du panneau) écoute, ajoute la clé et transmet la requête à Geod'air. Le relais n'écoute que sur le poste, ne transmet que les services <code>statistique/export</code>, <code>download</code> et <code>station/export</code>, et ne conserve pas la clé. Les polluants sont demandés avec les codes du référentiel de Geod'air : 03 (NO₂), 08 (O₃), 24 (PM₁₀), 39 (PM₂,₅) et 01 (SO₂).</li>
 <li><b>Quota.</b> 15 appels par heure : une lecture des cinq polluants en consomme au moins dix. Les mesures lues sont gardées dans le navigateur pour la journée ; aucune lecture n'est lancée sans action de l'utilisateur.</li>
@@ -617,7 +598,7 @@
 <h3>3.2 Temps de chargement</h3>
 <ul>
 <li><b>Tuiles.</b> Dans la version en ligne, un service worker (<code>sw.js</code>) garde les tuiles IGN déjà vues (jusqu'à 6 000) et les ressert sans réseau ; la page elle-même est gardée en secours hors ligne. Sans effet sur la version ouverte comme simple fichier. Les fonds ne sont pas téléchargés d'avance : la vue satellite de la France à toutes les échelles pèse des centaines de gigaoctets.</li>
-<li><b>Poids.</b> La page pèse environ 1,6 Mo ; la note méthodologique en PDF est servie à côté d'elle (<code>note_methodologique.pdf</code> à la racine du dépôt).</li>
+<li><b>Poids.</b> La page pèse environ 1,9 Mo, 0,6 Mo une fois compressée pour le transfert, dont près de la moitié pour la bibliothèque cartographique MapLibre. Les fichiers du LCSQA du jour et de la veille pèsent jusqu'à 17 Mo, environ 0,7 Mo compressés.</li>
 <li><b>Ordre.</b> Le fond de carte s'affiche d'abord ; la lecture des mesures, les vignettes des DROM et le krigeage viennent après le premier affichage, puis la lecture de Prev'air (environ 12 Mo, une fois par jour grâce à la mémoire du navigateur). Une barre de chargement au centre de la carte suit le fond de carte puis Prev'air ; elle laisse la carte utilisable et disparaît à la fin.</li>
 </ul>
 <h2>4. Effet routier au niveau quartier</h2>
@@ -642,7 +623,7 @@ O₃ :  ΔO₃ = − min( B_O₃ ; (ΔNO₂ − f₀ · ΔNOₓ) · 2,00 / 1,91 
 <ul>
 <li><b>Pourquoi un incrément plutôt qu'un rapport.</b> Sur les couples de stations du 16 novembre 2026 (NO₂, 0 h à 10 h, 819 valeurs horaires), l'écart entre trafic et fond varie beaucoup moins avec le niveau de fond que leur rapport. Les valeurs horaires étant réparties en trois tiers selon le fond (3, 8 et 22 µg/m³ en moyenne), les stations trafic mesurent 7, 17 et 35 µg/m³ ; un rapport constant (1,82) donne 5, 14 et 41, soit une sous-estimation par fond bas et une surestimation par fond haut ; un incrément constant (9 µg/m³) donne 11, 16 et 31. Écart quadratique moyen : 12 µg/m³ avec un rapport constant, 11 avec un incrément constant ; avec un profil horaire, 11 et 10 (− 13 %). Une forme affine (trafic = 6 + 1,27 × fond), à peine meilleure que l'incrément constant sans profil horaire (3 % d'erreur en moins, 11 µg/m³ une fois arrondi), serait le compromis à évaluer sur un historique.</li>
 <li><b>Rapports du bilan 2024.</b> Le bilan de la qualité de l'air extérieur en France 2024 indique que les concentrations moyennes annuelles sont, sur l'ensemble des stations du territoire, 1,9 fois plus élevées à proximité du trafic routier qu'en fond urbain pour le NO₂, 1,3 fois pour les PM₁₀ et 1,3 fois pour les PM₂,₅. Ces rapports servent aux particules tant qu'elles ne sont pas calées.</li>
-<li><b>Ce que cela suppose.</b> L'incrément d'un axe quelconque est assimilé à celui des stations trafic, implantées là où l'exposition est forte, et il ne dépend pas du niveau de fond.</li>
+<li><b>Ce que cela suppose.</b> L'incrément d'un axe quelconque est assimilé à celui des stations trafic (§ 4.5), et il ne dépend pas du niveau de fond.</li>
 <li><b>Ozone : titration.</b> Près des axes, le NO émis consomme l'ozone (NO + O₃ → NO₂ + O₂). L'oxydant total Oₓ = O₃ + NO₂ (Clapp et Jenkin, 2001), exprimé en ppb, n'est donc accru que par le NO₂ émis directement à l'échappement : ΔO₃ = − (1 − φ) · ΔNO₂ en ppb, où φ est la part du supplément de NO₂ émise directement. Quel Air prend φ = 0,25, ordre de grandeur pour le parc actuel près de la voie (cette part croît quand on s'éloigne de l'axe, puisque le NO restant continue de réagir) ; conversions à 20 °C : 1,91 µg/m³ par ppb pour le NO₂, 2,00 pour l'O₃. Un incrément de 9 µg/m³ de NO₂ retire ainsi 7 µg/m³ d'ozone ; la baisse est plafonnée au fond d'ozone. Avec P5 (§ 4.4), la part émise directement est rapportée aux NOₓ et non plus au NO₂ : ΔO₃ = − (ΔNO₂ − f₀ · ΔNOₓ) en ppb, f₀ = 0,10 étant calé sur l'historique ; la titration varie alors avec l'ozone disponible, comme le NO₂. φ n'est pas calé : les rares stations trafic qui mesurent l'ozone le permettraient. La titration ne fait que baisser le sous-indice O₃ près des axes, où le NO₂ détermine le plus souvent l'indice.</li>
 <li><b>Incertitude.</b> L'incrément est ajouté sans modifier l'écart-type de krigeage du fond : la probabilité de classe de la fiche ne tient pas compte de l'erreur sur l'incrément lui-même.</li>
 </ul>
@@ -899,15 +880,15 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li><b>Effet routier aux stations documentées.</b> Incrément du NO₂ observé contre celui du modèle calé (§ 4.8) et du modèle proportionnel, avec a, c et les erreurs en validation croisée.</li>
 <li><b>Progression du calage.</b> Test à l'aveugle du calage du § 4.9 : pour chaque jour J, historique.py cale les paramètres sur les 30 jours d'archive qui précèdent J et les applique aux couples station trafic / stations de fond de J (10 km au plus), C = fond + Δ<sub>p</sub> · g<sub>p</sub>(h) · facteurs du vent et de la pluie (et, pour le NO₂, le calcul P5 sur les mêmes couples-heures, avec l'ozone de fond mesuré), avec le trafic et le confinement pour les stations documentées. Le fond est la moyenne mesurée aux stations de fond appariées. Trois erreurs quadratiques moyennes horaires sont comparées : fond seul, paramètres d'origine (incrément de référence du 16 novembre pour le NO₂, rapport 1,3 du bilan 2024 pour les particules, trafic proportionnel, confinement 1, vent en racine carrée, pluie 0,25) et paramètres calés. Gain = 1 − erreur / erreur du fond seul. Les intervalles à 90 % des paramètres viennent d'un tirage avec remise (bootstrap, Efron, 1979) des jours (incrément, vent, pluie) ou des stations documentées (trafic, confinement). Le gain doit rester au-dessus de celui des paramètres d'origine ; les variations des paramètres traduisent surtout la saison. Une vignette « NO₂ par les NOₓ (P5) » donne, sur les 7 derniers jours, l'erreur de P5 et celle du modèle calé sur le NO₂ pour les mêmes couples-heures, le biais de P5 et son état sur la carte (actif ou suspendu, § 4.4).</li>
 <li><b>Correction apprise des résidus</b> (§ 4.10). Apport de chaque candidat = 1 − erreur corrigée / erreur du modèle calé, à l'aveugle et, pour le NO₂, par agglomération écartée, sur 7 jours glissants. Le verdict provisoire retient le meilleur candidat, ou aucun s'ils ne font pas mieux que le modèle calé sur des stations jamais vues.</li>
-<li><b>Périodes de 7 et 30 jours.</b> Chaque jour, la tâche GitHub calcule pour la veille la validation croisée du krigeage (erreur, biais, bonne classe, MQI par polluant), en krigeage ordinaire seulement : les prévisions Prev'air passées ne sont pas archivées.</li>
+<li><b>Périodes de 7 et 30 jours.</b> Chaque jour, la tâche GitHub calcule pour la veille la validation croisée du krigeage (erreur, biais, bonne classe, MQI par polluant), en krigeage ordinaire seulement : les grilles Prev'air passées ne sont pas archivées, seulement leurs valeurs aux stations.</li>
 <li><b>Valeurs atypiques écartées aujourd'hui.</b> Liste des mesures du jour retirées de la carte par le test des voisins (§ 5.1) : heure, station, polluant, mesure et médiane des stations voisines ; tous polluants et territoires, quel que soit le choix en haut de l'onglet ; feuille « Valeurs atypiques » du classeur Excel.</li>
 <li><b>Délai de publication par AASQA.</b> Délai entre la fin de l'heure mesurée et sa première apparition dans la copie, à dix minutes près ; médiane et 90<sup>e</sup> centile par AASQA sur 30 jours.</li>
 <li><b>Diagnostic technique</b> (bloc replié en bas de l'onglet) : journal des copies de données, durée de lecture de chaque source et des calculs sur le poste, et outil de mesure du bâti livré par le Plan IGN selon le zoom, pour confirmer le seuil de 20 bâtiments par km².</li>
 <li><b>Exports.</b> En PDF par la fenêtre d'impression du navigateur, et en classeur Excel (données et graphiques natifs) pour le polluant et la période choisis.</li>
-<li><b>Archives pour la prévision.</b> La tâche GitHub garde les prévisions Prev'air du jour et du lendemain lues aux stations (une fois par jour, 400 jours) et les prévisions AROME telles qu'émises à 8 h, 12 h et 16 h aux stations, pour les heures restantes du jour (60 jours). Avec l'archive des prévisions de Quel Air, elles servent à évaluer la prévision sur des données réellement disponibles à l'heure de la prévision et à la comparer à Prev'air, comme Dutot et al. (2007) l'avaient fait avec CHIMERE (rubrique « Prévision »).</li>
+<li><b>Archives pour la prévision.</b> Les archives Prev'air et AROME de la tâche GitHub (§ 3.1) et celle des prévisions de Quel Air servent à évaluer la prévision sur des données réellement disponibles à l'heure de la prévision et à la comparer à Prev'air, comme Dutot et al. (2007) l'avaient fait avec CHIMERE (rubrique « Prévision »).</li>
 </ul>
 <h2>7. Note méthodologique de synthèse</h2>
-<p>Les choix de méthode et les options de Quel Air sont résumés dans une note de treize pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
+<p>Les choix de méthode et les options de Quel Air sont résumés dans une note de quatorze pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, effet routier au niveau quartier (incrément routier, titration, calage, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
 <p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 14 pages, 427 Ko)</a></p>
 <h2>8. Références</h2>
 <p>Ouvrages, articles, guides et textes utilisés pour les choix de méthode. Les sources de données (producteur, licence, adresse) sont listées dans l'onglet Sources.</p>
@@ -1122,13 +1103,6 @@ var GRILLE_AEE  = [[10,25,60,100,150],[60,100,120,160,180],[15,45,120,195,270],[
 // Effet du trafic sur chaque polluant dans la simulation (signe et intensité)
 // (les rapports trafic / fond appliqués près des axes sont définis plus bas : RATIO_TRAFIC)
 
-var AASQA = [["atmosud","https://www.atmosud.org"],["airparif","https://www.airparif.fr"],["auvergne","https://www.atmo-auvergnerhonealpes.fr"],
-  ["bourgogne","https://www.atmo-bfc.org"],["breizh","https://www.airbreizh.asso.fr"],["ligair","https://www.ligair.fr"],
-  ["corse","https://www.qualitaircorse.org"],["grandest","https://www.atmo-grandest.eu"],["hautsdefrance","https://www.atmo-hdf.fr"],
-  ["normandie","https://www.atmonormandie.fr"],["nouvelleaquitaine","https://www.atmo-nouvelleaquitaine.org"],
-  ["occitanie","https://www.atmo-occitanie.org"],["paysdelaloire","https://www.airpl.org"],["gwad","https://www.gwadair.fr"],
-  ["madinin","https://www.madininair.fr"],["guyane","https://www.atmo-guyane.org"],["reunion","https://www.atmo-reunion.net"]];
-var AASQA_DEFAUT = "https://www.atmo-france.org/la-qualite-de-lair-dans-votre-region";
 
 var GEOCODE = "https://data.geopf.fr/geocodage/search";
 var IA_ZOOM = 12, R = 6378137;
@@ -1140,10 +1114,8 @@ var DROM = [["972","Martinique",[-61.25,14.37,-60.78,14.9]],["971","Guadeloupe",
   ["974","La Réunion",[55.2,-21.42,55.85,-20.85]],["973","Guyane",[-54.7,2.1,-51.5,5.8]],["976","Mayotte",[44.98,-13.03,45.32,-12.62]]];
 
 var state = {
-  mode:"loading", day:0, dates:[], store:{},
-  rec:new Map(), epci:new Map(),
-  g25:false, view:"geodair", hour:8, pire:false, geoI:null, pol:"idx", opacity:.6,
-  version:0
+  mode:"loading", day:0, dates:[],
+  g25:false, geoI:null, pol:"idx", opacity:.6
 };
 
 /* ================= Chronométrage de la page (onglet Évaluation) =================
@@ -1170,26 +1142,13 @@ function noise(x,y){
   var i=Math.floor(x), j=Math.floor(y), u=smooth(x-i), v=smooth(y-j);
   return (hash2(i,j)*(1-u)+hash2(i+1,j)*u)*(1-v)+(hash2(i,j+1)*(1-u)+hash2(i+1,j+1)*u)*v;
 }
-// Répartition empirique du bruit, pour le ramener à une loi uniforme sur [0,1]
-var NOISE_Q = (function(){ var a=[]; for(var i=0;i<6000;i++) a.push(noise(hash2(i,1)*400,hash2(i,2)*400)); a.sort(function(x,y){return x-y;}); return a; })();
-function unif(v){ var lo=0, hi=NOISE_Q.length; while(lo<hi){ var m=(lo+hi)>>1; if(NOISE_Q[m]<v) lo=m+1; else hi=m; } return lo/NOISE_Q.length; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
-function codeNum(code){ var h=0, s=String(code); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%100003; return h; }
 function gauss(h,m,sd){ var d=Math.abs(h-m); if(d>12) d=24-d; return Math.exp(-d*d/(2*sd*sd)); }
 function rgb(hex){ var n=parseInt(hex.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
 
 /* ================= Classe affichée d'une commune ================= */
 // Sous-indices du jour : ceux du flux, sinon reconstitués à partir de l'indice global
-function subsJour(rec,code){
-  if(rec.s) return rec.s;
-  if(!rec.f){ var q=rec.q, lo=Math.max(1,q-1), dom=Math.floor(hash2(codeNum(code),3)*4); rec.f=[lo,lo,lo,lo,1]; rec.f[dom]=q; }
-  return rec.f;
-}
-// Concentration simulée d'une commune à partir de son sous-indice (rendu par commune, inactif dans la vue unique)
-var PROFIL_MAX = [1,1,1.25,1.25,1];
-function heureChoisie(){ return state.pire ? "max" : state.hour; }
-function quand(){ return state.pire ? "à la pire heure du jour" : "à "+state.hour+" h"; }
-function heureLbl(){ return state.pire ? "—" : state.hour+" h"; }
+// Profils horaires types des concentrations (stations fictives de démonstration, quand les mesures ne sont pas lues)
 function profil(p,h){
   if(p===0) return 0.35+0.65*Math.max(gauss(h,8,2),0.92*gauss(h,19,2.4));
   if(p===1) return 0.4+0.6*gauss(h,15,3.5);
@@ -1211,36 +1170,27 @@ function mesuresFin(){                         // dernière heure suffisamment r
 }
 /* Vue inscrite dans l'adresse de la page (après #), pour envoyer un lien qui rouvre la même vue */
 function lireAdresse(){ var o = {}; location.hash.replace(/^#/,"").split("&").forEach(function(kv){ var i = kv.indexOf("="); if(i>0) o[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1)); }); return o; }
-var ADR = lireAdresse(), ADR_GEOH = null, adrT = 0, FOND = "sat";
+var ADR = lireAdresse(), ADR_GEOH = null, adrT = 0;
 function majAdresse(){
   clearTimeout(adrT);
   adrT = setTimeout(function(){
     if(typeof map==="undefined" || !map.loaded) return;
-    var c = map.getCenter(), o = ["v="+state.view,"p="+state.pol,"z="+map.getZoom().toFixed(2),"c="+c.lng.toFixed(4)+","+c.lat.toFixed(4)];
-    if(state.day && !geoOn()) o.push("d=1");
-    if(geoOn() && geoHour()) o.push("h="+(+geoHour().slice(11,13)), "j="+geoHour().slice(0,10).replace(/\//g,"-"));
-    if(FOND==="plan") o.push("f=plan");
+    var c = map.getCenter(), o = ["p="+state.pol,"z="+map.getZoom().toFixed(2),"c="+c.lng.toFixed(4)+","+c.lat.toFixed(4)];
+    if(geoHour()) o.push("h="+(+geoHour().slice(11,13)), "j="+geoHour().slice(0,10).replace(/\//g,"-"));
     if(state.g25) o.push("g=25");
-    if(V3D.on) o.push("v3d=1");
-    if(REL.on) o.push("rel=1");
     if(STA.on) o.push("st=1");
     try{ history.replaceState(null,"",location.pathname+location.search+"#"+o.join("&")); }catch(e){}
   },300);
 }
 function appliquerAdresse(){
   var a = ADR;
-  state.view = "geodair"; press("segView","geodair");                          // vue unique : un lien d'une ancienne version ouvre la même carte
   if(a.p==="idx" || /^[0-4]$/.test(a.p||"")){ state.pol = a.p; press("segPol",a.p); }
-  if(a.h==="pire"){ state.pire = true; document.getElementById("pire").checked = true; }
-  else if(/^\d{1,2}$/.test(a.h||"")){
+  if(/^\d{1,2}$/.test(a.h||"")){
     // Geod'air : l'heure d'un lien n'est reprise que s'il porte aussi la date (j=) et qu'il ne s'agit pas d'un simple rechargement de la page,
     // sinon la carte s'ouvre sur la dernière heure bien renseignée (une heure gardée dans l'adresse masquait les heures publiées depuis)
     var nav = null; try{ nav = performance.getEntriesByType("navigation")[0]; }catch(e){}
-    if(state.view==="geodair"){ if(/^\d{4}-\d{2}-\d{2}$/.test(a.j||"") && !(nav && nav.type==="reload")) ADR_GEOH = {h:+a.h,j:a.j.replace(/-/g,"/")}; }
-    else state.hour = Math.min(23,+a.h); }
-  // ia=0 (anciens liens) ignoré depuis le 6 décembre : la case « Effet routier au niveau quartier » est masquée, l'effet routier ne pourrait plus être rétabli
+    if(/^\d{4}-\d{2}-\d{2}$/.test(a.j||"") && !(nav && nav.type==="reload")) ADR_GEOH = {h:+a.h,j:a.j.replace(/-/g,"/")}; }
   if(a.g==="25"){ state.g25 = true; document.getElementById("g25Toggle").checked = true; }
-  // v3d=1 et rel=1 (anciens liens) ignorés depuis le 7 décembre : vue 3D et relief 3D masqués et désactivés
   if(a.st==="1"){ document.getElementById("geoSta").checked = true; STA.lien = true; }
   if(a.c && a.z){ var cc = a.c.split(",").map(Number), zz = +a.z; if(isFinite(cc[0]) && isFinite(cc[1]) && isFinite(zz)) map.jumpTo({center:cc,zoom:zz}); }
 }
@@ -1249,8 +1199,6 @@ function classeAEE(p,v){ var c=1, g=GRILLE_AEE[p]; while(c<6 && v>g[c-1]) c++; r
 /* Grille de Quel Air : grille européenne de l'AEE de 2020 par défaut ; grille révisée en 2025 avec l'option « Bornes 2025 de l'AEE » */
 function grilleIATMO(){ return state.g25 ? GRILLE_AEE : GRILLE_2020; }
 function classeG(p,v){ var c=1, g=grilleIATMO()[p]; while(c<6 && v>g[c-1]) c++; return c; }
-function subsCourants(rec,code){ return subsJour(rec,code); }
-function classeAffichee(rec,code){ return state.pol!=="idx" ? subsJour(rec,code)[+state.pol]||0 : rec.q; }
 
 /* ================= Carte principale ================= */
 var SOURCES = {
@@ -1267,16 +1215,13 @@ var map = new maplibregl.Map({
   style:{version:8,
     glyphs:"https://data.geopf.fr/annexes/ressources/vectorTiles/fonts/{fontstack}/{range}.pbf",
     sources:{sat:SOURCES.sat, admin:SOURCES.admin,
-      plan:{type:"vector",minzoom:3,maxzoom:18,tiles:["https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf"]},
-      planr:{type:"raster",tileSize:256,maxzoom:19,tiles:["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"]} },
+      plan:{type:"vector",minzoom:3,maxzoom:18,tiles:["https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf"]} },
     layers:[{id:"fond",type:"background",paint:{"background-color":"#0d1b24"}},
-      {id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.25,"raster-brightness-max":0.92}},
-      {id:"planr",type:"raster",source:"planr",layout:{visibility:"none"},paint:{"raster-saturation":-0.75,"raster-opacity":0.9}}]}
+      {id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.25,"raster-brightness-max":0.92}}]}
 });
 var maps = [map], insets = {};
-map.__done = new Set();
-window.__iatmo = {gp:function(){ return GP_MS; },setF:function(f){ GP_FT = f; },gpBanc:function(n){ var g = GEO.grid, c = document.createElement("canvas"), pc = GEO.cadre ? GEO.cadre.pieces : []; if(!g) return null; for(var i=0;i<n;i++) geoPeindre(c,g,pc,geoF(g)); return {F:geoF(g),W:c.width,H:c.height,nx:g.nx,ny:g.ny,s:g.s,zoom:map.getZoom()}; },relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},conc:function(c,p,h){var r=state.rec.get(String(c));return r?concentration(r,String(c),p,h):null;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},selectCas:function(i){selectCas(i);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);},classeAffichee:classeAffichee};
-var NAV = new maplibregl.NavigationControl({showCompass:false}); map.addControl(NAV,"top-right");   // boussole ajoutée en vue 3D
+window.__iatmo = {gp:function(){ return GP_MS; },setF:function(f){ GP_FT = f; },gpBanc:function(n){ var g = GEO.grid, c = document.createElement("canvas"), pc = GEO.cadre ? GEO.cadre.pieces : []; if(!g) return null; for(var i=0;i<n;i++) geoPeindre(c,g,pc,geoF(g)); return {F:geoF(g),W:c.width,H:c.height,nx:g.nx,ny:g.ny,s:g.s,zoom:map.getZoom()}; },relire:function(){ GEO_RELU = 0; geoRelire(); },p5:function(){ return {actif:p5Actif(),par:p5Par(),txt:p5Txt(),dynHeure:dynHeure,routier:routier,incTxt:incTxt,effetTxt:effetTxt,dynRe:function(){ DYN = dyn(); return DYN; }}; },perft:function(){return PERFT;},map:map,state:state,calh:function(){return CALH;},calf:function(){return CALF;},perf:function(){return PERF;},bati:function(){return BATI;},arome:function(){return AROME;},aromeAt:function(a,b,c,d,e){return aromeAt(a,b,c,d,e);},traf:function(){return TRAF;},trafPres:function(a,b){return trafPres(a,b);},bati:function(){return BATI;},meteo:function(){return METEO;},dyn:function(){return DYN;},prevc:function(){return PREVC;},prev:function(){return PREV;},paris:function(){return PARIS;},cal:function(){return CAL;},km:function(a,b,c,d){return krigeModel(a,b,c,d);},kp:function(m,x,y){return krigePredict(m,x,y);},cal:function(){return CAL;},routier:function(fv,th){return routier(fv,th,null);},cvtest:function(p){var hk=geoHour();var gm=geoModel(p,hk,'metro');return gm&&{cv:gm.cv,vg:gm.mod.vg,ness:gm.mod.nessais,m1cv:gm.m1&&gm.m1.cv,m1vg:gm.m1&&gm.m1.vg};},probc:function(p,q,v,sg){return probClasse(p,q,v,sg);},sigma:function(p,lon,lat){var gm=geoModel(p,geoHour(),'metro');return gm&&gm.m1?krigeSigma(gm.m1,kmX('metro',lon),kmY('metro',lat)):null;},geo:function(){return GEO;},geoPoint:function(a,b,c){return geoPoint(a,b,c);},laea:function(a,b){return laea(a,b);},insets:insets,classeAEE:classeAEE,pointFin:function(a,b){return pointFin(a,b);}};
+var NAV = new maplibregl.NavigationControl({showCompass:false}); map.addControl(NAV,"top-right");
 // Ni échelle ni bouton « i » : les sources et leurs licences sont dans l'onglet Sources.
 map.on("error",function(e){ if(window.console) console.warn("carte :",e && e.error && e.error.message); });
 
@@ -1286,14 +1231,10 @@ function colorExpr(getter){
   e.push("rgba(0,0,0,0)");
   return e;
 }
-function communeOpacity(){
-  if(geoOn()) return 0.01;                                 // invisible, mais encore interrogeable au clic
-  return ["interpolate",["linear"],["zoom"],IA_ZOOM-0.4,state.opacity,IA_ZOOM+0.3,0.02];
-}
 
 map.on("load",function(){
-  map.addLayer({id:"commune-fill",type:"fill",source:"admin","source-layer":"commune",
-    paint:{"fill-color":colorExpr(["feature-state","q"]),"fill-opacity":communeOpacity(),"fill-antialias":false}});
+  map.addLayer({id:"commune-fill",type:"fill",source:"admin","source-layer":"commune",                    // invisible : sert au nom de la commune dans la fiche
+    paint:{"fill-color":"#000","fill-opacity":0.01,"fill-antialias":false}});
   map.addSource("geo",{type:"image",url:VIDE,coordinates:[[0,0.001],[0.001,0.001],[0.001,0],[0,0]]});
   map.addLayer({id:"geo",type:"raster",source:"geo",layout:{visibility:"none"},
     paint:{"raster-opacity":state.opacity,"raster-fade-duration":0,"raster-resampling":"linear"}});
@@ -1322,13 +1263,13 @@ map.on("load",function(){
     layout:{"text-field":["get","nom_du_chef_lieu"],"text-font":["Source Sans Pro Regular"],"text-size":12},
     paint:{"text-color":"#fff","text-halo-color":"rgba(13,27,36,.9)","text-halo-width":1.4}});
 
-  map.on("idle",function(){ if(ANIM.t || ANIM.lecture) return; resolveMissing(map); updateGeo(false); });   // pendant l'animation, chaque image rend la carte « idle »
+  map.on("idle",function(){ if(ANIM.t || ANIM.lecture) return; updateGeo(false); });   // pendant l'animation, chaque image rend la carte « idle »
   map.on("zoom",updateScale);
   map.on("click",onClick);
   map.on("mousemove","commune-fill",function(){ map.getCanvas().style.cursor="pointer"; });
   map.on("mouseleave","commune-fill",function(){ map.getCanvas().style.cursor=""; });
-  CARTE_PRETE = true; chMaj("carte",1,"fini"); chPrev();
-  updateScale(); appliquerAdresse(); selectDay(0); if(ADR.f==='plan') appliquerFond('plan');
+  chMaj("carte",1,"fini"); chPrev();
+  updateScale(); appliquerAdresse(); selectDay(0);
   if(STA.lien) staActiver(true);
   var suite = false, apres = function(){ if(suite) return; suite = true; buildInsets(); initGeo(); trafLire(); aromeLire(); calhLire(); };   // vignettes des DROM et Geod'air : après le premier affichage
   map.once("idle",apres); setTimeout(apres,4000);
@@ -1353,22 +1294,11 @@ function buildInsets(){
         style:{version:8,sources:{sat:SOURCES.sat,admin:SOURCES.admin},
           layers:[{id:"fond",type:"background",paint:{"background-color":"#0d1b24"}},
             {id:"sat",type:"raster",source:"sat",paint:{"raster-saturation":-0.25}},
-            {id:"commune-fill",type:"fill",source:"admin","source-layer":"commune",
-              paint:{"fill-color":colorExpr(["feature-state","q"]),"fill-opacity":0.72,"fill-antialias":false}},
             {id:"commune-line",type:"line",source:"admin","source-layer":"commune",paint:{"line-color":"#fff","line-opacity":0.3,"line-width":0.4}}]}});
     }catch(e){ return; }
-    m.__done = new Set(); m.__prefix = d[0]; m.__card = card;
+    m.__card = card;
     m.on("error",function(){});
-    m.on("load",function(){ maps.push(m); insets[d[0]] = m; applyTo(m); insetNotes(); m.on("idle",function(){ resolveMissing(m); }); });
-  });
-}
-function insetNotes(){
-  Object.keys(insets).forEach(function(pre){
-    var has = false;
-    state.rec.forEach(function(r,code){ if(!has && code.slice(0,3)===pre) has = true; });
-    if(geoOn()) return;
-    var nd = insets[pre].__card.querySelector(".nodata"); nd.textContent = "Pas de donnée";
-    nd.style.display = (state.mode==="reel" && !has) ? "flex" : "none";
+    m.on("load",function(){ maps.push(m); insets[d[0]] = m; });
   });
 }
 
@@ -1409,106 +1339,22 @@ function statutVue(){                     // pastille du haut : mesures du jour,
 }
 function selectDay(i){                    // aujourd'hui, demain (prévision expérimentale du lendemain) ou après-demain (indice journalier prévu)
   press("segDay",String(i));
-  state.cas = null;
-  state.day = i;
-  activer({rec:new Map(),epci:new Map(),mode:"iatmo"}); statutVue();
+  state.day = i; state.mode = "iatmo";
+  buildLegend(); refresh(); statutVue();
 }
 
 
-/* ================= Cas typiques : épisodes fictifs construits autour des seuils réglementaires ================= */
-var CAS_ACTIFS = false;                   // remettre à true (et retirer « hidden » du bouton) pour réactiver les cas typiques
-var SEUIL_PM10 = 50, SEUIL_O3 = 180;     // µg/m³ : valeur limite journalière PM10 ; seuil d'information O3 (maximum horaire)
-var ZONES = {                            // centre (lon, lat), étendue est-ouest et nord-sud (km), départements
-  hdf:{c:[2.8,50.0,90,80],d:["02","59","60","62","80"]},
-  idf:{c:[2.5,48.7,60,55],d:["75","77","78","91","92","93","94","95"]},
-  ges:{c:[5.6,48.7,150,90],d:["08","10","51","52","54","55","57","67","68","88"]},
-  ara:{c:[4.6,45.5,130,110],d:["01","03","07","15","26","38","42","43","63","69","73","74"]},
-  pac:{c:[6.0,43.9,110,80],d:["04","05","06","13","83","84"]},
-  occ:{c:[2.2,43.8,170,90],d:["09","11","12","30","31","32","34","46","48","65","66","81","82"]},
-  cvl:{c:[1.7,47.5,100,100],d:["18","28","36","37","41","45"]},
-  cor:{c:[9.1,42.1,45,80],d:["2A","2B"]},
-  mar:{c:[-61.0,14.65,60,60],d:["972"]},
-  gua:{c:[-61.5,16.2,70,70],d:["971"]}
-};
-function intensite(lon,lat,zones){
-  var m = 0, k = Math.cos(lat*Math.PI/180);
-  zones.forEach(function(z){ var c = ZONES[z].c, dx = (lon-c[0])*111*k/c[2], dy = (lat-c[1])*111/c[3], v = Math.exp(-(dx*dx+dy*dy)/2); if(v>m) m = v; });
-  return m;
-}
-function dansZones(dep,zones){ for(var i=0;i<zones.length;i++) if(ZONES[zones[i]].d.indexOf(dep)>=0) return true; return false; }
-// Chaque cas renvoie des concentrations journalières [NO2 max horaire, O3 max horaire, PM10 moyenne, PM2,5 moyenne, SO2 max horaire]
-var CAS = [
-  {nom:"Épisode hivernal aux PM₁₀",
-   txt:"Hauts-de-France, Île-de-France, Grand Est et Auvergne-Rhône-Alpes au-dessus de la valeur limite journalière des PM₁₀ (50 µg/m³ en moyenne journalière).",
-   f:function(lon,lat,dep,n){
-     var z = ["hdf","idf","ges","ara"], pm10 = 20+8*n+55*intensite(lon,lat,z);
-     if(dansZones(dep,z)) pm10 = Math.max(pm10,SEUIL_PM10+2+6*n);
-     pm10 = Math.min(pm10,80);
-     return [30+20*n+35*intensite(lon,lat,z),30+15*n,pm10,0.6*pm10,3];
-   }},
-  {nom:"Épisode estival à l'ozone",
-   txt:"Provence-Alpes-Côte d'Azur, Grand Est, Occitanie, Hauts-de-France, Île-de-France et Centre-Val de Loire au-dessus du seuil d'information de l'ozone (180 µg/m³ en maximum horaire du jour).",
-   f:function(lon,lat,dep,n){
-     var z = ["pac","ges","occ","hdf","idf","cvl"], I = intensite(lon,lat,z), o3 = 95+20*n+105*I;
-     if(dansZones(dep,z)) o3 = Math.max(o3,SEUIL_O3+1+8*n);
-     if(dep.slice(0,2)==="97") o3 = 40+15*n;                 // outre-mer hors épisode
-     return [22+15*n,Math.min(o3,225),18+8*n+6*I,9+4*n+3*I,2];
-   }},
-  {nom:"Poussières sahariennes (PM₁₀)",
-   txt:"Martinique, Guadeloupe, Corse et Provence-Alpes-Côte d'Azur au-dessus de la valeur limite journalière des PM₁₀ (50 µg/m³), avec une fraction fine faible.",
-   f:function(lon,lat,dep,n){
-     var a = ["mar","gua"], m = ["cor","pac"], pm10 = 18+8*n+85*intensite(lon,lat,a)+50*intensite(lon,lat,m);
-     if(dansZones(dep,a)) pm10 = Math.max(pm10,SEUIL_PM10+5+10*n);
-     if(dansZones(dep,m)) pm10 = Math.max(pm10,SEUIL_PM10+2+6*n);
-     return [15+12*n,70+20*n,pm10,0.3*pm10,2];
-   }}
-];
-function casRec(code,lon,lat){
-  var dep = code.slice(0,2)==="97" ? code.slice(0,3) : code.slice(0,2);
-  var conc = CAS[state.cas].f(lon,lat,dep,noise(lon*3.1+state.cas*17,lat*4.3+5));
-  var s = conc.map(function(v,p){ return classe2020(p,v); });
-  return {q:Math.max.apply(null,s),s:s,conc:conc,src:"",maj:"",reel:false,cas:true};
-}
-function activer(st){
-  state.rec = st.rec; state.epci = st.epci; state.mode = st.mode;
-  maps.forEach(function(m){ m.removeFeatureState({source:"admin",sourceLayer:"commune"}); m.__done = new Set(); });
-  map.setPaintProperty("commune-fill","fill-color",colorExpr(["feature-state","q"]));
-  buildLegend(); refresh(); insetNotes();
-}
-function selectCas(i){
-  state.cas = i; press("segDay","");
-  var key = "cas"+i;
-  if(!state.store[key]) state.store[key] = {rec:new Map(),epci:new Map(),mode:"cas"};
-  activer(state.store[key]);
-  setStatus("sim","Cas typique fictif : "+CAS[i].nom,esc(CAS[i].txt)+" Concentrations construites pour l'illustration, sans lien avec une situation observée.");
-  map.fitBounds([[-5.4,41.2],[9.8,51.3]],{padding:PAD});
-}
 
-/* Applique à chaque carte la classe à afficher pour le jour, la vue, l'heure et le polluant choisis */
-function applyTo(m){
-  state.rec.forEach(function(rec,code){
-    if(m.__prefix && code.slice(0,3)!==m.__prefix) return;
-    m.setFeatureState({source:"admin",sourceLayer:"commune",id:code},{q:classeAffichee(rec,code)});
-  });
-}
 var popup = null;
 function refresh(){
   if(popup){ popup.remove(); popup = null; }
   if(state.day===2 && !apresDispo()){ state.day = 0; press("segDay","0"); }       // après-demain : seulement dans l'onglet Indice Quel Air, prévision disponible
   prevChoisir();                                                            // Prev'air du jour affiché (demain : grilles J+1)
-  maps.forEach(applyTo); state.version++;
-  maps.forEach(resolveMissing);
-  if(map.getLayer("commune-fill")) map.setPaintProperty("commune-fill","fill-opacity",communeOpacity());
-  if(geoOn() && GEO.stations && !GEO.sim && (GEO.prevJour||0)!==(state.day||0)) geoPrepare();     // « Aujourd'hui / Demain »
-  updateGeo(true); updateScale(); insetNotes(); buildLegend(); majAdresse(); statutVue();
+  if(GEO.stations && !GEO.sim && (GEO.prevJour||0)!==(state.day||0)) geoPrepare();     // « Aujourd'hui / Demain »
+  updateGeo(true); updateScale(); buildLegend(); majAdresse(); statutVue();
 }
 var CITIES = [[2.35,48.86,1.9,55],[4.84,45.76,1.6,40],[5.38,43.3,1.6,40],[3.06,50.63,1.4,40],[7.75,48.58,1.3,30],
   [1.44,43.6,1.1,30],[-0.58,44.84,1.0,30],[-1.55,47.22,0.9,28],[5.72,45.19,1.4,25],[1.1,49.44,1.1,28],[7.27,43.7,1.2,25],[-1.68,48.11,0.7,25]];
-function simClass(lon,lat,seed){
-  var v = 1.25 + 0.9*noise(lon*1.3+7+seed*5.3,lat*1.9+3) + 0.5*noise(lon*5+1,lat*7+9+seed*2.1);
-  CITIES.forEach(function(c){ var dx=(lon-c[0])*73, dy=(lat-c[1])*111; v += c[2]*Math.exp(-(dx*dx+dy*dy)/(2*c[3]*c[3])); });
-  return Math.max(1,Math.min(5,Math.round(v)));
-}
 function firstCoord(g){
   if(!g) return null;
   var c = g.type==="Polygon" ? g.coordinates[0] : g.type==="MultiPolygon" ? g.coordinates[0][0] : null;
@@ -1516,31 +1362,7 @@ function firstCoord(g){
   var x=0,y=0; for(var i=0;i<c.length;i++){ x+=c[i][0]; y+=c[i][1]; }
   return [x/c.length,y/c.length];
 }
-// Communes sans enregistrement : valeur de l'EPCI (données réelles) ou champ fictif (mode simulation)
-function resolveMissing(m){
-  if(state.mode==="loading" || state.mode==="iatmo" || !m.getSource("admin")) return;   // communes non colorées : elles ne servent qu'au nom de la fiche
-  var feats = m.querySourceFeatures("admin",{sourceLayer:"commune"}), n = 0;
-  for(var k=0;k<feats.length;k++){
-    var f = feats[k], id = f.id; if(id==null || m.__done.has(id)) continue;
-    m.__done.add(id);
-    var rec = state.rec.get(id);
-    if(!rec){
-      if(state.mode==="reel"){
-        var sir = String(f.properties.codes_siren_des_epci||"").split(/[^0-9]+/);
-        for(var s=0;s<sir.length && !rec;s++){ var e = state.epci.get(sir[s]); if(e) rec = {q:e.q,s:e.s,src:e.src,maj:e.maj,reel:true,epci:true}; }
-      }else{
-        var c = firstCoord(f.geometry);
-        if(c) rec = state.mode==="cas" ? casRec(String(id),c[0],c[1]) : {q:simClass(c[0],c[1],state.day),s:null,src:"",maj:"",reel:false};
-      }
-      if(rec) state.rec.set(id,rec);
-    }
-    if(rec){ m.setFeatureState({source:"admin",sourceLayer:"commune",id:id},{q:classeAffichee(rec,id)}); n++; }
-  }
-  if(n && m===map) state.version++;
-}
 
-
-/* ================= Europe : indice européen modélisé de l'AEE (Copernicus CAMS ramené à 1 km), donnée réelle ================= */
 
 
 /* ================= Onglet « Geod'air » : concentrations de fond krigées à partir des mesures horaires aux stations =================
@@ -1558,7 +1380,6 @@ var STATIONS_REF = {"FR01011":[6.18083,49.11944],"FR01012":[6.22334,49.11028],"F
 function coordDe(code){ return GEO.coords[code] || STATIONS_REF[code] || null; }
 var GEO = {coords:{},ncoords:0,meas:null,hours:[],counts:{},sim:false,origine:"",version:0,models:{},stations:null,key:"",grid:null};
 function norm(v){ return String(v==null?"":v).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,""); }
-function geoOn(){ return state.view==="geodair"; }
 
 /* ---------- Lecture des fichiers ---------- */
 // Fichier de mesures (export « moyenne horaire » de l'API Geod'air, ou fichier temps réel du LCSQA) :
@@ -1858,7 +1679,7 @@ function prevhLire(){
 }
 function estPrev(hk){ return !!(hk && GEO.prevSet && GEO.prevSet[hk]); }
 // Après-demain (depuis le 08/12/2026) : indice journalier prévu aux stations (clé « apres » de la prévision), krigé comme une heure unique
-function apresDispo(){ var A = PREVH && PREVH.apres; return !!(geoOn() && A && A.jour && A.stations && Object.keys(A.stations).length>=10); }
+function apresDispo(){ var A = PREVH && PREVH.apres; return !!(A && A.jour && A.stations && Object.keys(A.stations).length>=10); }
 function geoPrevAjout(src,list){
   GEO.prevSet = {}; GEO.prevSt = null; GEO.prevFin = null; GEO.prevEmis = PREVH ? PREVH.emis : ""; GEO.prevJour = state.day||0; GEO.prevDemain = false; GEO.prevApres = false;
   if(GEO.sim || !PREVH || PREVH.jour!==parisDate(0)) return null;
@@ -2280,7 +2101,7 @@ var RATIO_TRAFIC = [1.9,1,1.3,1.3,1];        // proximité du trafic / fond urba
 var PREVJ = {0:{}, 1:{}, 2:{}};                 // grilles Prev'air valables aujourd'hui (0), demain (1) et après-demain (2)
 var PREV = PREVJ[0];                            // grilles en usage, par polluant : {nx,ny,lon0,dlon,lat0,dlat,data,date,nom,stat}
 // Jour Prev'air voulu : demain quand la carte montre la prévision du lendemain, après-demain pour l'indice d'après-demain
-function prevJourVoulu(){ return state.day===2 && apresDispo() ? 2 : state.day===1 && (!geoOn() || (PREVH && PREVH.lendemain)) ? 1 : 0; }
+function prevJourVoulu(){ return state.day===2 && apresDispo() ? 2 : state.day===1 && PREVH && PREVH.lendemain ? 1 : 0; }
 var PREV_OCCJ = {1:false, 2:false}, PREV_TJ = {1:0, 2:0};
 function prevChoisir(){                         // met en usage les grilles du jour affiché ; lit celles de demain à la demande
   var j = prevJourVoulu();
@@ -2385,10 +2206,10 @@ var prevMsg = "";
 function prevInfo(msg){
   if(msg!==undefined) prevMsg = msg;
   var el = document.getElementById("prevInfo"); if(!el) return;
-  var k = prevCles(), ge = geoOn(), t;
+  var k = prevCles(), t;
   if(k.length) t = "Prev'air chargé : "+esc(prevTxt())+". Il sert de dérive externe au krigeage pour ces polluants ; les autres sont krigés sans dérive.";
   else t = "Prev'air non chargé : krigeage sans dérive externe.";
-  var jr = ge && geoHour() ? geoHour().slice(0,10).replace(/\//g,"-") : (state.dates[state.day]||parisDate(0)), dv = k.length ? PREV[k[0]].date : "";
+  var jr = geoHour() ? geoHour().slice(0,10).replace(/\//g,"-") : (state.dates[state.day]||parisDate(0)), dv = k.length ? PREV[k[0]].date : "";
   if(dv && dv!==jr) t += "<br><b style='color:#ffb469'>Attention : cette prévision vaut pour le "+frDate(dv)+", pas pour le "+frDate(jr)+".</b>";
   el.innerHTML = t+(prevMsg ? "<br><b style='color:#ffb469'>"+esc(prevMsg)+"</b>" : "");
 }
@@ -2447,8 +2268,7 @@ function prevAuto(prog,jour){
 }
 
 /* ================= Barre de chargement à l'ouverture : carte, puis Prev'air ================= */
-var CH = {actif:true, t0:Date.now(), etapes:[{cle:"carte",lib:"Chargement du fond de carte de l'IGN…",f:0,etat:"cours"},{cle:"prev",lib:"Chargement de Prev'air…",f:0,etat:"attente"}]}, CARTE_PRETE = false;
-function chDetail(cle,t){ CH.etapes.forEach(function(e){ if(e.cle===cle) e.det = t; }); chMaj(cle); }
+var CH = {actif:true, t0:Date.now(), etapes:[{cle:"carte",lib:"Chargement du fond de carte de l'IGN…",f:0,etat:"cours"},{cle:"prev",lib:"Chargement de Prev'air…",f:0,etat:"attente"}]};
 function chMaj(cle,f,etat){
   if(!CH.actif) return;
   CH.etapes.forEach(function(e){ if(e.cle!==cle) return; if(f!=null) e.f = Math.max(e.f,Math.min(1,f)); if(etat) e.etat = etat; });
@@ -2474,7 +2294,7 @@ function chMaj(cle,f,etat){
   // Lenteurs : message sous la barre, pour savoir quelle étape attend
   var lent = function(){ if(!CH.actif || !el) return; var c = CH.etapes.filter(function(e){ return e.etat==="cours"; })[0], s = Math.round((Date.now()-CH.t0)/1000), m = el.querySelector(".ch-lent");
     if(!m){ m = document.createElement("div"); m.className = "ch-lent"; el.appendChild(m); }
-    m.textContent = !c ? "" : c.cle==="carte" ? "Fond de carte toujours attendu après "+s+" s : réseau lent, serveurs de l'IGN injoignables ou affichage 3D (WebGL) refusé par le navigateur."
+    m.textContent = !c ? "" : c.cle==="carte" ? "Fond de carte toujours attendu après "+s+" s : réseau lent, serveurs de l'IGN injoignables ou accélération graphique (WebGL) refusée par le navigateur."
       : "";
     setTimeout(lent,5000); };
   setTimeout(lent,15000);
@@ -2835,7 +2655,7 @@ function ventTemps(){                                                           
   if(b && f>0){ var Jb = AROME.jours[b.slice(0,10).replace(/\//g,"-")], hb = +b.slice(11,13); if(Jb && Jb.h[hb]){ J1 = Jb; h1 = hb; } else f = 0; }
   return {J0:J0, h0:h0, J1:J1, h1:h1, f:f};
 }
-function ventActif(){ return VENT.on && geoOn() && AROME.ok && !!AROME.g && !document.hidden; }
+function ventActif(){ return VENT.on && AROME.ok && !!AROME.g && !document.hidden; }
 function ventTaille(){
   if(!VENT.cv){
     VENT.cv = document.createElement("canvas"); VENT.cv.id = "ventCv"; VENT.cv.setAttribute("aria-hidden","true");
@@ -2958,13 +2778,13 @@ function dynHeure(iso,h){
 // Facteurs de la vue courante : l'heure affichée, sinon la moyenne de la journée
 function dyn(){
   var iso = state.dates[state.day] || parisDate(state.day), h = null, i, d;
-  if(geoOn()){ var hk = geoHour(); if(hk){ iso = hk.slice(0,10).replace(/\//g,"-"); h = +hk.slice(11,13); } }
+  var hk = geoHour(); if(hk){ iso = hk.slice(0,10).replace(/\//g,"-"); h = +hk.slice(11,13); }
   if(h!=null){ d = dynHeure(iso,h); d.mode = "heure"; d.h = h; d.iso = iso; return d; }
   var all = []; for(i=0;i<24;i++) all.push(dynHeure(iso,i));
-  var pire = false, m = [1,1,1,1,1], vx = all.map(function(a){ return a.mx; });
-  [0,2,3].forEach(function(p){ var v = all.map(function(a){ return a.m[p]; }); m[p] = pire ? Math.max.apply(null,v) : v.reduce(function(x,y){return x+y;},0)/24; });
+  var m = [1,1,1,1,1], vx = all.map(function(a){ return a.mx; });
+  [0,2,3].forEach(function(p){ var v = all.map(function(a){ return a.m[p]; }); m[p] = v.reduce(function(x,y){return x+y;},0)/24; });
   var tj = all.filter(function(a){ return a.t!=null; }).map(function(a){ return a.t; });
-  return {m:m,mx:pire ? Math.max.apply(null,vx) : vx.reduce(function(x,y){return x+y;},0)/24,mode:pire?"pire":"jour",iso:iso,t:tj.length ? tj.reduce(function(x,y){return x+y;},0)/tj.length : null};
+  return {m:m,mx:vx.reduce(function(x,y){return x+y;},0)/24,mode:"jour",iso:iso,t:tj.length ? tj.reduce(function(x,y){return x+y;},0)/tj.length : null};
 }
 var DYN = {m:[1,1,1,1,1],mx:1,mode:"fixe"};
 // Multiplicateur appliqué au fond : proximité routière T̂, bâti K, facteurs dynamiques
@@ -3023,7 +2843,7 @@ function effetTxt(K){
       "bâti × "+f2(K ? K.fb : 1)+(!K || K.K==null ? " (non lu)" : ""));
   if(d.mode==="heure") t += ", profil horaire × "+f2(d.ft)+" ("+d.ftSrc+")"+(d.u!=null ? ", vent "+f2(d.u)+" m/s × "+f2(d.fv)+", pluie "+f2(d.p)+" mm/h × "+f2(d.fp)+" (PM₁₀)" : ", vent et pluie non lus")+
     (p5Actif() ? " ; NOₓ (P5) : profil × "+f2(d.ftx)+", vent × "+f2(d.fvx)+(d.t!=null ? ", température "+fr1(d.t)+" °C × "+f2(d.ftp) : ", température non lue")+", pluie × "+f2(d.fpx) : "");
-  else t += d.mode==="pire" ? ", pire heure de la journée pour le trafic et la météo" : ", trafic et météo en moyenne sur la journée";
+  else t += ", trafic et météo en moyenne sur la journée";
   return t+".";
 }
 // Ligne d'information P5 : état, incrément de NOₓ, facteurs (calés ou par défaut), conversion, règle d'emploi
@@ -3217,7 +3037,7 @@ function insetProp(m,quoi,couche,prop,val){
   if(quoi==="p") m.setPaintProperty(couche,prop,val); else m.setLayoutProperty(couche,prop,val);
 }
 var INS_T = 0;
-function insetsPlusTard(){ if(!INS_T) INS_T = setTimeout(function(){ INS_T = 0; if(geoOn() && !ANIM.lecture) updateGeoInsets(); },50); }   // une seule mise à jour pour plusieurs vignettes au repos
+function insetsPlusTard(){ if(!INS_T) INS_T = setTimeout(function(){ INS_T = 0; if(!ANIM.lecture) updateGeoInsets(); },50); }   // une seule mise à jour pour plusieurs vignettes au repos
 function updateGeoInsets(){
   DROM.forEach(function(d){
     var m = insets[d[0]]; if(!m) return;
@@ -3227,8 +3047,7 @@ function updateGeoInsets(){
       m.__canvas = document.createElement("canvas");
       m.on("idle",insetsPlusTard);                                                     // pendant la lecture, c'est le passage d'heure qui les met à jour
     }
-    var on = geoOn() && state.mode!=="loading" && GEO.stations;
-    insetProp(m,"p","commune-fill","fill-opacity",on ? 0 : 0.72);
+    var on = state.mode!=="loading" && GEO.stations;
     var note = m.__card.querySelector(".nodata");
     if(!on){ insetProp(m,"l","geo","visibility","none"); m.__geoKey = ""; return; }
     var hk = geoHour(), pieces = masqueDe(m);
@@ -3244,7 +3063,7 @@ function updateGeoInsets(){
   });
 }
 function insetsAvance(i){                                                        // calcul d'avance d'une vignette de l'heure i (au plus une par appel)
-  if(!ANIM.insVis || !geoOn()) return;
+  if(!ANIM.insVis) return;
   var hk = ANIM.cache && ANIM.cache.hs[i]; if(!hk) return;
   for(var k=0;k<DROM.length;k++){
     var d = DROM[k], m = insets[d[0]]; if(!m || !m.__canvas || !m.__pieces) continue;
@@ -3255,7 +3074,7 @@ function insetsAvance(i){                                                       
 function updateGeo(force){
   updateGeoInsets();
   if(!map.getLayer("geo")) return;
-  if(!geoOn() || state.mode==="loading"){ if(GEO.grid){ GEO.grid = null; GEO.key = ""; map.setLayoutProperty("geo","visibility","none"); } return; }
+  if(state.mode==="loading"){ if(GEO.grid){ GEO.grid = null; GEO.key = ""; map.setLayoutProperty("geo","visibility","none"); } return; }
   if(!GEO.stations) geoPrepare();
   var z = map.getZoom(), b = map.getBounds(), k = Math.cos(map.getCenter().lat*Math.PI/180);
   var mpp = 2*Math.PI*R/(512*Math.pow(2,z)), s = 12*mpp;                    // un nœud de calcul tous les 12 pixels
@@ -3432,7 +3251,7 @@ function courbeLancer(id,lon,lat,T,geom,p){
   var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, pol = state.pol, g25 = state.g25;
   (function pas(){
     var el = document.getElementById(id);
-    if(!el || tok!==C24.tok || GEO.version!==ver || !geoOn() || state.pol!==pol || state.g25!==g25) return;
+    if(!el || tok!==C24.tok || GEO.version!==ver || state.pol!==pol || state.g25!==g25) return;
     var t0 = performance.now();
     while(i<hs.length && performance.now()-t0<12){
       var sv = state.geoI, d0 = DYN, r = null, hk = hs[i];
@@ -3506,13 +3325,13 @@ function initGeo(){
     if(m && m.meas && m.jour===parisDate(0)){
       GEO.meas = m.meas; GEO.counts = m.counts||{}; GEO.hours = Object.keys(GEO.counts).sort(); GEO.exclus = m.exclus||{}; GEO.traf = m.traf||{};
       GEO.coords = m.coords||GEO.coords; GEO.ncoords = Object.keys(GEO.coords).length; GEO.origine = (m.origine||"mesures")+" (mémoire du navigateur, relecture en cours)"; GEO.ajout = true;
-      geoPrepare(); if(geoOn()) refresh(); memoire = true;
+      geoPrepare(); refresh(); memoire = true;
     }
   }catch(e){}
   lcsqaLire(true).then(function(ok){
     if(ok) return;
-    if(memoire){ GEO.origine = GEO.origine.replace("relecture en cours","copie GitHub injoignable"); GEO.version++; if(geoOn()) refresh(); }
-    else{ geoPrepare(); if(geoOn()) refresh(); }
+    if(memoire){ GEO.origine = GEO.origine.replace("relecture en cours","copie GitHub injoignable"); GEO.version++; refresh(); }
+    else{ geoPrepare(); refresh(); }
   });
 }
 document.getElementById("geoApi").addEventListener("click",geoApi);
@@ -3551,19 +3370,6 @@ function roadWeight(symbo){
   if(s.indexOf("REGIONALE")>=0) return 0.7;
   if(s.indexOf("LOCALE_1")>=0 || s.indexOf("LOCALE_2")>=0) return 0.3;
   return 0;
-}
-function pointInRing(x,y,r){
-  var inside=false;
-  for(var i=0,j=r.length-1;i<r.length;j=i++){
-    var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];
-    if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside;
-  }
-  return inside;
-}
-function pointInPoly(x,y,poly){
-  if(!pointInRing(x,y,poly[0])) return false;
-  for(var h=1;h<poly.length;h++) if(pointInRing(x,y,poly[h])) return false;
-  return true;
 }
 /* ================= Trafic réel du réseau national non concédé (Bison Futé, copie GitHub) =================
    Points de comptage : débit (véh/h) et vitesse (km/h), dernier état et moyennes horaires du jour.
@@ -3615,8 +3421,7 @@ function trafGeo(){
 }
 // Heure de trafic à retenir : heure affichée, sinon moyenne du jour (-1)
 function trafHeure(){
-  if(geoOn()){ var hk = geoHour(); return hk && hk.slice(0,10).replace(/\//g,"-")===TRAF.jour ? +hk.slice(11,13) : -1; }
-  return -1;
+  var hk = geoHour(); return hk && hk.slice(0,10).replace(/\//g,"-")===TRAF.jour ? +hk.slice(11,13) : -1;
 }
 function trafVal(p,h){
   var q = null, v = null, i, n = 0, sq = 0, sv = 0, nv = 0;
@@ -3702,14 +3507,6 @@ function parisPeriode(){
   var p = ty+" moyen, "+(J.length>1 ? "sur les "+J.length+" jours publiés du "+f(J[0])+" au "+f(J[J.length-1]) : "sur le seul jour publié, le "+f(J[0]));
   return PTRAF.dernier<parisDate(-2) ? p+" ; publication de la Ville arrêtée au "+f(PTRAF.dernier) : p+", publié en J-1";
 }
-function parisTxt(){
-  if(!parisProche()) return null;
-  if(PTRAF.ok) return "trafic réel : "+PTRAF.pts.length.toLocaleString("fr-FR")+" capteurs permanents de la Ville de Paris (rues et boulevard périphérique ; "+parisPeriode()+")"+
-    (TRAF.info ? ", "+(TRAF.info.np||0)+" rattachés aux axes affichés" : "")+" ; autoroutes et nationales franciliennes (DiRIF) : données pas encore diffusées sur le point d'accès national";
-  if(PTRAF.busy) return "trafic réel : lecture des capteurs de la Ville de Paris…";
-  if(PTRAF.err!=null) return "trafic réel : capteurs de la Ville de Paris non lus (copie GitHub : "+PTRAF.err+") ; le jeu Bison Futé ne couvre pas encore l'Île-de-France (réseau de la DiRIF)";
-  return null;
-}
 function trafTxt(t){
   if(!t) return "";
   if(t.paris) return "Trafic de l'axe le plus proche (capteurs permanents de la Ville de Paris"+(t.lib ? ", "+t.lib.replace(/_/g," ") : "")+", "+parisPeriode()+", "+(TRAF.info && TRAF.info.h>=0 ? TRAF.info.h+" h" : "moyenne du jour")+") : "+
@@ -3794,52 +3591,42 @@ function seg(id,cb){
     press(id,v); cb(v);
   });
 }
-function polNom(){ return state.pol==="idx" ? "Indice" : "Sous-indice "+POL[+state.pol][1]; }
 function updateScale(){
   staMaj(); expoMaj();
   var z = map.getZoom(), lvl = z<7 ? 0 : z<9.5 ? 1 : z<IA_ZOOM ? 2 : 3;
-  var quoi = polNom()+".";
-  var sub = lvl<3 ? quoi : "Estimation simulée. Zoomez pour affiner.";
-  var ge = geoOn();
-  if(ge){ sub = "Concentrations de fond krigées à partir des stations, classées avec "+(state.g25 ? "la grille européenne de 2025" : "la grille européenne de 2020")+(state.pol==="idx"?"":" — "+POL[+state.pol][1])+"."+
-    (lvl===3 ? " Effet des axes routiers ajouté près des axes (estimation simulée)." : " Zoomez pour faire apparaître l'effet des axes routiers."); }
   var ban = document.getElementById("ia-banner"), msg = [], court = "";
-  if(lvl===3) msg.push("<b>Estimation simulée</b> — le rendu fin illustre le principe de la descente d'échelle ; ce n'est pas un indice officiel.");
-  if(state.mode==="cas") msg.push("<b>Cas typique fictif</b> — "+esc(CAS[state.cas].nom)+" : concentrations construites autour des seuils réglementaires, sans lien avec une situation observée.");
   // Bandeau d'une ligne, à contour vert pour Quel Air ; orange pour les rendus simulés ou fictifs
   var vert = false, NOM = '<b class="nm">Quel <span>Air</span></b>';            // court : version abrégée si la fenêtre est étroite
-  var ghp = ge && estPrev(geoHour()) ? geoHour().slice(11,13)+" h" : "", gja = ge && ghp && GEO.prevApres ? frDate(geoHour().slice(0,10).replace(/\//g,"-")).slice(0,5) : "";
+  var ghp = estPrev(geoHour()) ? geoHour().slice(11,13)+" h" : "", gja = ghp && GEO.prevApres ? frDate(geoHour().slice(0,10).replace(/\//g,"-")).slice(0,5) : "";
   if(gja){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour après-demain, "+gja+"</b> : indice journalier krigé à partir des valeurs prévues aux stations de fond (météo ARPEGE). Indice expérimental, non officiel."];
     court = NOM+" — prévision expérimentale, après-demain "+gja+" (journée). Indice expérimental, non officiel."; }
-  else if(ge && ghp && GEO.prevDemain){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour demain "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (météo AROME). Indice expérimental, non officiel."];
+  else if(ghp && GEO.prevDemain){ vert = true; msg = [NOM+" — <b class='nm'>prévision expérimentale pour demain "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (météo AROME). Indice expérimental, non officiel."];
     court = NOM+" — prévision expérimentale, demain "+ghp+". Indice expérimental, non officiel."; }
-  else if(ge && ghp){ vert = true; msg = [NOM+" — <b class='nm'>prévision pour "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (mesures temps réel et météo AROME). Indice expérimental, non officiel."];
+  else if(ghp){ vert = true; msg = [NOM+" — <b class='nm'>prévision pour "+ghp+"</b> : fond krigé à partir des valeurs prévues aux stations de fond (mesures temps réel et météo AROME). Indice expérimental, non officiel."];
     court = NOM+" — prévision pour "+ghp+". Indice expérimental, non officiel."; }
-  else if(ge){ vert = true; msg = [NOM+" — fond krigé à partir des stations de fond urbaines, périurbaines et rurales ; "+
+  else{ vert = true; msg = [NOM+" — fond krigé à partir des stations de fond urbaines, périurbaines et rurales ; "+
     (GEO.sim ? "<b>stations fictives</b>, faute de fichiers lus." : "mesures temps réel.")+" Indice expérimental, non officiel."];
     court = NOM+" — fond krigé"+(GEO.sim ? ", <b>stations fictives</b>" : ", mesures temps réel")+". Indice expérimental, non officiel."; }
-  if(MOBILE){ msg = []; vert = ge; court = ""; if(ge) msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : gja ? "après-demain "+gja+", journée (expérimental)" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); else if(lvl===3) msg.push("<b>Estimation simulée</b> au niveau quartier"); if(state.mode==="cas") msg.push("<b>Cas fictif</b>"); }
+  if(MOBILE){ msg = []; vert = true; court = ""; msg.push(NOM+" · "+(GEO.sim ? "<b>stations fictives</b>" : gja ? "après-demain "+gja+", journée (expérimental)" : ghp ? (GEO.prevDemain ? "demain "+ghp+" (expérimental)" : "prévision "+ghp) : "mesures temps réel")); }
   ban.innerHTML = msg.join(MOBILE?" · ":"<br>"); ban.classList.toggle("vert",vert); ban.style.display = msg.length ? "block" : "none";
   if(msg.length) bandeauAjuste(ban, msg.length===1 ? court : "");
   document.getElementById("insets").className = z<7 ? "" : "off";
-  document.getElementById("geoBox").style.display = ge ? "block" : "none";
-  document.getElementById("segDay").style.display = ge && !(PREVH && PREVH.lendemain) && !apresDispo() ? "none" : "";   // Indice Quel Air : « Demain » = prévision expérimentale du lendemain
+  document.getElementById("geoBox").style.display = "block";
+  document.getElementById("segDay").style.display = !(PREVH && PREVH.lendemain) && !apresDispo() ? "none" : "";   // Indice Quel Air : « Demain » = prévision expérimentale du lendemain
   var b2 = document.getElementById("segDay2"); if(b2) b2.hidden = !apresDispo();                  // « Après-demain » : indice journalier prévu, onglet Indice Quel Air
-  var b1 = document.querySelector('#segDay [data-v="1"]'); if(b1) b1.hidden = !!(ge && !(PREVH && PREVH.lendemain));
-  var pb = document.getElementById("prevBox"), ancre = document.getElementById(ge ? "prevAncreGeo" : "prevAncre");
+  var b1 = document.querySelector('#segDay [data-v="1"]'); if(b1) b1.hidden = !(PREVH && PREVH.lendemain);
+  var pb = document.getElementById("prevBox"), ancre = document.getElementById("prevAncreGeo");
   if(pb && ancre && ancre.nextElementSibling!==pb) ancre.parentNode.insertBefore(pb,ancre.nextSibling);   // Prev'air sous « Lire Geod'air »
   prevInfo();
   var hr = document.getElementById("hour");
-  if(ge){ var nh = GEO.hoursUse ? GEO.hoursUse.length : 1; hr.min = 0; hr.max = Math.max(0,nh-1); hr.value = state.geoI||0; hr.disabled = false;
-    document.getElementById("hourLbl").textContent = geoHour() ? geoHour().slice(11,13)+" h"+(estPrev(geoHour()) ? " prév." : "") : "—"; }
-  else{ hr.min = 0; hr.max = 23; hr.value = state.hour; hr.disabled = state.pire; document.getElementById("hourLbl").textContent = heureLbl(); }
-  document.getElementById("hourRow").style.display = ge && !GEO.prevApres ? "flex" : "none";   // après-demain : un seul indice journalier, pas de curseur
-  document.getElementById("hourRow").classList.toggle("prev",!!(ge && GEO.prevSet && Object.keys(GEO.prevSet).length));
-  if(MOBILE) document.body.classList.toggle("mh",ge && !GEO.prevApres);   // téléphone : curseur horaire posé sur la carte
+  var nh = GEO.hoursUse ? GEO.hoursUse.length : 1; hr.min = 0; hr.max = Math.max(0,nh-1); hr.value = state.geoI||0; hr.disabled = false;
+    document.getElementById("hourLbl").textContent = geoHour() ? geoHour().slice(11,13)+" h"+(estPrev(geoHour()) ? " prév." : "") : "—";
+  document.getElementById("hourRow").style.display = !GEO.prevApres ? "flex" : "none";   // après-demain : un seul indice journalier, pas de curseur
+  document.getElementById("hourRow").classList.toggle("prev",!!(GEO.prevSet && Object.keys(GEO.prevSet).length));
+  if(MOBILE) document.body.classList.toggle("mh",!GEO.prevApres);   // téléphone : curseur horaire posé sur la carte
   document.body.classList.toggle("insOn",z<7); friseMaj(); ventMaj();
-  document.getElementById("pireRow").style.display = "none";
-  document.getElementById("viewHint").textContent = ge && geoHour() && GEO.prevApres && estPrev(geoHour()) ? "Prévision expérimentale Quel Air de l'indice journalier du "+frDate(geoHour().slice(0,10).replace(/\//g,"-"))+" (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), calculée à "+prevhEmisTxt()+" à partir des mesures et de la météo ARPEGE de Météo-France prévue."+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
-    : ge && geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
+  document.getElementById("viewHint").textContent = geoHour() && GEO.prevApres && estPrev(geoHour()) ? "Prévision expérimentale Quel Air de l'indice journalier du "+frDate(geoHour().slice(0,10).replace(/\//g,"-"))+" (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), calculée à "+prevhEmisTxt()+" à partir des mesures et de la météo ARPEGE de Météo-France prévue."+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
+    : geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
     : "Mesures horaires du "+geoHeureTxt()+" (heure de Paris).")+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.") : "";
 }
 /* Le bandeau tient sur une ligne : la police descend par demi-points (jusqu'à 10,5 px) si le texte dépasse la largeur disponible */
@@ -3881,11 +3668,6 @@ function ficheVisible(){
   });
 }
 function lib(q){ return CLASSES[q] ? CLASSES[q].lib : "—"; }
-function siteAasqa(src){
-  var k = String(src||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
-  for(var i=0;i<AASQA.length;i++) if(k.indexOf(AASQA[i][0])>=0) return AASQA[i][1];
-  return AASQA_DEFAUT;
-}
 function onClick(e){
   if(STA.on && map.getLayer("stations")){ var b = 6, f = map.queryRenderedFeatures([[e.point.x-b,e.point.y-b],[e.point.x+b,e.point.y+b]],{layers:["stations"]}); if(f.length && staFiche(f[0].properties.code,e.lngLat)) return; }
   geoPopup(e);
@@ -4345,10 +4127,9 @@ function perfCalageG(){
     return '<div><div class="kl">'+P.t+'</div>'+s+'</div>'; });
   h += '<h3>Stabilité des paramètres calés</h3><div class="leg"><span><i style="background:#50f0e6"></i>valeur calée sur les 30 jours précédents</span><span><i style="background:rgba(80,240,230,.3);height:8px"></i>intervalle à 90 %</span><span><i class="tir"></i>valeur d\'origine</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 18px">'+mini.join("")+'</div>';
-  h += '<p class="muted">Calcul quotidien de la tâche GitHub, après 4 h. Pour chaque jour, les paramètres sont calés sur les 30 jours d\'archive qui le précèdent, puis appliqués aux couples station trafic / stations de fond de ce jour (10 km au plus) : le modèle n\'est jamais noté sur les données qui ont servi à le caler. '+
-    'Le fond est la moyenne mesurée aux stations de fond appariées, ce qui isole l\'incrément routier ; l\'erreur est l\'écart quadratique moyen horaire à la station trafic. Paramètres d\'origine : incrément de référence du 16 novembre pour le NO₂ (+ 9 µg/m³) et son profil des jours ouvrés, rapport 1,3 du bilan 2024 pour les particules, trafic proportionnel et confinement 1, dilution par le vent en racine carrée, effet de la pluie 0,25. '+
-    'Comme sur la carte, le vent, le trafic et le confinement calés ne s\'appliquent qu\'à partir de 7 jours d\'historique ; l\'effet de la pluie prend la valeur pluriannuelle k = 0,5 (historique Geod\'air 2023-2026), le calage sur 30 jours n\'étant qu\'un contrôle. Intervalles à 90 % : jours tirés avec remise pour l\'incrément, le vent et la pluie, stations documentées tirées avec remise pour le trafic et le confinement. '+
-    'Le modèle n\'apprend pas au-delà de sa fenêtre : une fois celle-ci pleine (30 jours), les variations traduisent surtout la saison ; il progresse ensuite avec de nouveaux dossiers de stations ou de meilleures données de trafic.</p>';
+  h += '<p class="muted">Calcul quotidien de la tâche GitHub, après 4 h : pour chaque jour, paramètres calés sur les 30 jours d\'archive qui le précèdent, puis notés sur ce jour, jamais sur les données qui ont servi à les caler. '+
+    'Comme sur la carte, le vent, le trafic et le confinement calés ne s\'appliquent qu\'à partir de 7 jours d\'historique, et la pluie garde la valeur pluriannuelle k = 0,5. '+
+    'Une fois la fenêtre pleine (30 jours), les variations traduisent surtout la saison. Fond apparié, paramètres d\'origine et intervalles à 90 % : méthodologie, § 6.</p>';
   el.innerHTML = h;
 }
 /* Correction apprise des résidus (tâche GitHub) : deux candidats, gradient boosting et perceptron multicouche, comparés au
@@ -4410,10 +4191,8 @@ function perfCorrectionG(J,G,K,nomK,n,X,dfr,pleine){
         sb += '<rect x="'+x1+'" y="'+(y+ci*11)+'" width="'+w.toFixed(1)+'" height="10" rx="2" fill="'+cd.c+'"'+tipAttr(cd.nom+" · "+c+" : l'erreur augmente de "+pctTxt(v)+" % quand cette variable est mélangée")+'/><text x="'+(x1+w+6).toFixed(1)+'" y="'+(y+ci*11+9)+'" class="ax">'+pctTxt(v)+' %</text>'; }); });
     h += '<h3>Variables utiles à la correction (NO₂, '+dfr((im[0]||im[1]).j)+')</h3><div class="leg">'+CAND.map(function(cd){ return '<span><i style="background:'+cd.c+'"></i>'+cd.nom+'</span>'; }).join("")+'</div>'+sb+'</svg><p class="axleg">Hausse de l\'erreur quand la variable est mélangée (en % de l\'erreur du candidat ce jour-là)</p>';
   }
-  h += '<p class="muted">Le modèle calé reste la base. Deux candidats apprennent, sur les 30 jours de la fenêtre, l\'écart résiduel entre la mesure à la station trafic et « fond + incrément calé », à partir de variables que la carte connaît aussi : heure, week-end, vent et pluie AROME, niveau de fond, incrément du modèle et, pour les stations documentées, trafic, rapport hauteur / largeur et distance à la bordure. '+
-    'Gradient boosting (scikit-learn, arbres de régression additionnés) avec contraintes de monotonie : correction croissante avec le trafic, décroissante avec la distance à la bordure et, pour le NO₂, avec le vent. Perceptron multicouche (scikit-learn, 32 puis 16 neurones, ReLU) : variables normalisées, valeurs absentes remplacées par la moyenne avec un indicateur, arrêt anticipé, moyenne de 3 graines (2 en validation croisée), 20 000 heures tirées au hasard pour l\'apprentissage. '+
-    'Deux évaluations : à l\'aveugle sur le jour suivant, toutes stations, et, pour le NO₂, en écartant tour à tour un cinquième des zones de surveillance (ZAS) : la correction est apprise sans leurs stations, puis appliquée à elles. Seule la seconde dit ce que la correction apporterait sur la carte, faite surtout de lieux sans station ; un apport à l\'aveugle nettement supérieur signale une correction qui retient les particularités des stations connues. '+
-    'Importance : hausse de l\'erreur quand la variable est mélangée entre les heures. La carte n\'applique aucune des deux corrections ; elle n\'aurait d\'intérêt qu\'avec un apport par agglomération écartée positif et stable.</p>';
+  h += '<p class="muted">Le modèle calé reste la base. Deux candidats, un gradient boosting et un perceptron, apprennent sur les 30 jours de la fenêtre l\'écart résiduel à la station trafic ; ils sont évalués à l\'aveugle sur le jour suivant et, pour le NO₂, sur des zones de surveillance écartées tour à tour, seule évaluation qui dise ce que la correction apporterait sur la carte. '+
+    'Importance : hausse de l\'erreur quand la variable est mélangée entre les heures. La carte n\'applique aucune des deux corrections. Variables, réglages et critère d\'adoption : méthodologie, § 4.10.</p>';
   return h;
 }
 /* ---------- Export Excel de l'onglet Évaluation : classeur .xlsx écrit dans la page (aucune bibliothèque), pour le polluant et la
@@ -4877,7 +4656,7 @@ function perfAtyp(){
     return '<tr><td>'+(+x.hk.slice(11,13))+' h</td><td>'+esc(x.s.nom)+'</td><td>'+esc(x.s.org||"—")+'</td><td>'+POL[x.p][1]+'</td><td>'+fr0(a.v)+'</td><td>'+(a.med!=null ? fr0(a.med)+' ('+a.n+' stations)' : 'plafond de '+fr0(ATYP.PLAF[x.p])+', '+a.n+' voisine'+(a.n>1 ? 's' : ''))+'</td></tr>'; }).join("");
   el.innerHTML = (L.length ? '<table><thead><tr><th>Heure (Paris)</th><th>Station</th><th>AASQA</th><th>Polluant</th><th>Mesure (µg/m³)</th><th>Médiane des voisines (µg/m³)</th></tr></thead><tbody>'+corps+'</tbody></table>'
       : '<p>Aucune valeur écartée aujourd\'hui.</p>')+
-    '<p class="muted">Une mesure de fond est écartée de la carte quand elle dépasse nettement les stations de fond voisines du même polluant (au moins 3, à moins de 150 km, sur le même territoire) : écart à leur médiane de plus de 100 µg/m³ (NO₂, PM₂,₅, SO₂) ou 150 µg/m³ (O₃, PM₁₀), et valeur plus de 4 fois (NO₂), 3 fois (O₃) ou 5 fois (particules, SO₂) supérieure. Seuils calés sur l\'archive temps réel du 21 octobre au 8 décembre 2026 (40 valeurs écartées sur 914 000), puis vérifiés sur 2023-2025 : aucune valeur d\'ozone écartée en trois ans, au plus 0,005 % des valeurs horaires pour les autres polluants. Défaut de mesure ou source très locale : la valeur n\'est pas jugée fausse, seulement non représentative du fond. Aujourd\'hui, tous polluants et territoires, quel que soit le choix en haut de l\'onglet.</p>';
+    '<p class="muted">Test des voisins (méthodologie, § 5.1) : une mesure de fond nettement au-dessus des stations de fond voisines du même polluant est écartée de la carte ; elle n\'est pas jugée fausse, seulement non représentative du fond. Aujourd\'hui, tous polluants et territoires, quel que soit le choix en haut de l\'onglet.</p>';
 }
 // ---------- Bâti livré par le Plan IGN selon le zoom : mesure au centre de la carte, pour vérifier le seuil de densité ----------
 var BATIZ = {busy:false, res:null};
@@ -4965,7 +4744,7 @@ function perfTemps(){
     var code = a.getAttribute("data-st"), hk = a.getAttribute("data-hk");
     box.classList.remove("on"); tip.style.display = "none";
     if(hk){ var i = (GEO.hoursUse||[]).indexOf(hk); if(i>=0) state.geoI = i; }
-    if(!geoOn()) document.querySelector("#segView button[data-v='geodair']").click(); else { updateScale(); updateGeo(true); majAdresse(); }
+    updateScale(); updateGeo(true); majAdresse();
     var pv = String(PERF.pol); if(state.pol!==pv) document.querySelector("#segPol button[data-v='"+pv+"']").click();
     if(code){ var s = (GEO.stations||[]).filter(function(x){ return x.code===code; })[0] || (GEO.traf && GEO.traf[code]); if(s) map.jumpTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),10.5)}); }
   });
@@ -4980,14 +4759,6 @@ krigeModel = chronoF("Krigeage d'un polluant à une heure",krigeModel);
 updateGeo = chronoF("Carte Quel Air (krigeage et peinture)",updateGeo,function(ms){ return ms>2; });
 batiUpdate = chronoF("Lecture du bâti (Plan IGN)",batiUpdate,function(ms){ return ms>1; });
 refresh = chronoF("Mise à jour de la carte et de la légende",refresh,function(ms){ return ms>5; });
-/* ---------- Cas typiques ---------- */
-(function(){
-  var sel = document.getElementById("casSel"), box = document.getElementById("casBox");
-  CAS.forEach(function(c,i){ var o = document.createElement("option"); o.value = String(i); o.textContent = c.nom; sel.appendChild(o); });
-  if(!CAS_ACTIFS) return;                                  // partie « épisodes » retirée temporairement de l'interface
-  document.getElementById("casBtn").addEventListener("click",function(){ box.hidden = !box.hidden; if(!box.hidden) sel.focus(); });
-  sel.addEventListener("change",function(){ if(this.value==="") selectDay(state.day||0); else selectCas(+this.value); });
-})();
 
 /* ---------- Version smartphone : barre du haut et volet de réglages ---------- */
 function tiroir(on){ document.getElementById("side").classList.toggle("open",on); }
@@ -5002,23 +4773,15 @@ if(MOBILE){
   ["accBtn","methBtn","perfBtn","srcBtn"].forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ tiroir(false); }); });   // les fiches s'ouvrent en plein écran
   // Curseur horaire, lecture et vitesse de l'animation : sortis du tiroir, sur une barre au-dessus de la légende, pour voir la carte s'animer
   document.getElementById("mheure").appendChild(document.getElementById("hourRow"));
-  document.getElementById("segView").addEventListener("click",function(e){ var b = e.target.closest("button"); if(b && b.getAttribute("data-v")!=="actuel") setTimeout(function(){ tiroir(false); },150); });
   var vo = document.getElementById("vueOrdi"); if(vo) vo.addEventListener("click",function(e){ e.preventDefault(); location.href = location.pathname+"?vue=ordinateur"+location.hash; });
 }
 else { var vm = document.getElementById("vueOrdi"); if(vm) vm.parentNode.style.display = "none"; }
 
 /* ---------- Commandes ---------- */
 buildLegend();
-press("segDay","0"); press("segView","geodair"); press("segPol","idx");
+press("segDay","0"); press("segPol","idx");
 seg("segDay",function(v){ selectDay(+v); });
-seg("segView",function(v){ if(animActif()) animStop(); state.view = v; refresh(); });
 seg("segPol",function(v){ state.pol = v; refresh(); legPtsMaj(); });
-function appliquerFond(f){
-  FOND = f==="plan" ? "plan" : "sat"; press("segFond",FOND);
-  if(map.getLayer("planr")) map.setLayoutProperty("planr","visibility",FOND==="plan" ? "visible" : "none");
-  if(map.getLayer("sat")) map.setLayoutProperty("sat","visibility",FOND==="plan" ? "none" : "visible");
-  majAdresse();
-}
 document.getElementById("panHide").addEventListener("click",function(){ document.body.classList.add("nopan"); });
 document.getElementById("panShow").addEventListener("click",function(){ document.body.classList.remove("nopan"); });
 (function(){                                                // largeur du panneau réglable à la poignée de son bord droit (ordinateur, depuis le 12/12/2026)
@@ -5060,7 +4823,6 @@ document.getElementById("panShow").addEventListener("click",function(){ document
   if(window.ResizeObserver) new ResizeObserver(caler).observe(side); else setInterval(caler, 1000);
 })();
 
-var hourRaf = 0;
 var curDeb = 0;
 /* Animation des heures lues et prévues, avec pause ; une heure toutes les 0,9 s
    (bouton de vitesse ×1 / ×2 du 1er au 5 décembre, retiré le 5 décembre).
@@ -5082,8 +4844,7 @@ function animActif(){ return !!(ANIM.t || ANIM.raf || ANIM.prep || ANIM.lecture)
    un clic ou un glissement choisit l'heure, ▶ / ⏸ lance ou suspend l'animation, ✕ la masque (depuis le 4 décembre) */
 var FRISE = {on:false, el:null, h:-1};
 function friseHeures(){                                    // heures de la frise : clés « AAAA/MM/JJ HH » des heures mesurées et prévues
-  if(geoOn()) return GEO.hoursUse || [];
-  var l = []; for(var h=0;h<24;h++) l.push("0000/00/00 "+(h<10?"0":"")+h); return l;
+  return GEO.hoursUse || [];
 }
 function friseH(hk){ return hk ? +hk.slice(11,13) : null; }
 function friseConstruire(){
@@ -5122,11 +4883,9 @@ function friseAller(h){                                     // heure choisie sur
   if(best<0) return;
   if(animActif()) animStop(true);
   if(best===animCur()) return;
-  if(geoOn()){ if(popup){ popup.remove(); popup = null; } state.geoI = best; updateScale(); clearTimeout(curDeb); curDeb = setTimeout(function(){ updateGeo(true); majAdresse(); },120); }
-  else animSet(best);
+  if(popup){ popup.remove(); popup = null; } state.geoI = best; updateScale(); clearTimeout(curDeb); curDeb = setTimeout(function(){ updateGeo(true); majAdresse(); },120);
 }
 function friseVoir(on){
-  if(on && !geoOn()) on = false;
   var d = friseConstruire(); FRISE.on = on; d.hidden = !on; document.body.classList.toggle("frOn",on);
   if(on){ FRISE.h = -1; friseMaj(); frisePlace(); }
 }
@@ -5152,7 +4911,6 @@ function frisePlace(){
 }
 function friseMaj(i,f){                                     // position du curseur : heure i (indice) et fraction f vers la suivante, pendant la lecture
   if(typeof FRISE==="undefined" || !FRISE || !FRISE.on || !FRISE.el) return;
-  if(!geoOn()){ friseVoir(false); return; }
   var d = FRISE.el, hs = friseHeures(); if(i==null){ i = animCur(); f = 0; }
   var h0 = friseH(hs[i]); if(h0==null) return;
   var h1 = hs[i+1] ? friseH(hs[i+1]) : h0, pos = h0+(f||0)*(h1>h0 ? h1-h0 : 0), prev = estPrev(hs[i]);
@@ -5165,7 +4923,6 @@ function friseMaj(i,f){                                     // position du curse
       c.className = (st || "nd")+(st && h<=h0 ? " passe" : ""); c.title = h+" h : "+(st==="mes" ? "mesures" : st==="prv" ? "prévision" : "non disponible"); });
     cur.querySelector("b").textContent = h0+" h"+(prev ? " prév." : "");
     var piste = d.querySelector(".frPiste"); piste.setAttribute("aria-valuenow",h0); piste.setAttribute("aria-valuetext",h0+" h"+(prev ? ", prévision" : ""));
-    d.querySelector(".frLeg").style.display = geoOn() ? "" : "none";
   }
   var pl = d.querySelector(".frPlay"), act = animActif(); pl.textContent = act ? (ANIM.lecture || ANIM.t ? "⏸" : "…") : "▶"; pl.title = act ? "Mettre en pause" : "Animer les heures";
 }
@@ -5186,7 +4943,7 @@ function animCanevas(on){                                                       
   else if(ANIM.canvas){
     ANIM.canvas = false;
     map.setLayoutProperty("geoA","visibility","none");
-    if(geoOn() && GEO.grid) map.setLayoutProperty("geo","visibility","visible");
+    if(GEO.grid) map.setLayoutProperty("geo","visibility","visible");
   }
   return true;
 }
@@ -5199,19 +4956,18 @@ function animStop(caler){
   if(ANIM.raf){ cancelAnimationFrame(ANIM.raf); ANIM.raf = 0; }
   if(ANIM.prep){ clearTimeout(ANIM.prep.t); ANIM.prep = null; }
   if(lecture && caler && animCacheOk()) animHeure(ANIM.i);                       // pause ou fin : heure pleine affichée, image fixe à jour
-  else if(lecture && geoOn()){ updateGeoInsets(); geoStatus(); majAdresse(); }
+  else if(lecture){ updateGeoInsets(); geoStatus(); majAdresse(); }
   animCanevas(false);
   ANIM.f = 0;
   animBouton("▶","Animer les heures",false);
 }
-function animMax(){ return geoOn() ? (GEO.hoursUse ? GEO.hoursUse.length-1 : 0) : 23; }
-function animCur(){ return geoOn() ? (state.geoI||0) : state.hour; }
+function animMax(){ return GEO.hoursUse ? GEO.hoursUse.length-1 : 0; }
+function animCur(){ return state.geoI||0; }
 function animSet(v){
   if(popup){ popup.remove(); popup = null; }
-  if(geoOn()){ state.geoI = v; updateScale(); updateGeo(true); majAdresse(); }
-  else{ state.hour = v; refresh(); }
+  state.geoI = v; updateScale(); updateGeo(true); majAdresse();
 }
-function animCacheOk(){ var c = ANIM.cache; return !!(c && geoOn() && GEO.cle===c.cle && GEO.cadre===c.cad && GEO.hoursUse===c.hs); }
+function animCacheOk(){ var c = ANIM.cache; return !!(c && GEO.cle===c.cle && GEO.cadre===c.cad && GEO.hoursUse===c.hs); }
 function animDyn(i){ var sv = state.geoI; state.geoI = i; var d = dyn(); state.geoI = sv; return d; }
 function animHeure(i){                                                           // heure pleine, mise à jour complète (pause, fin)
   var c = ANIM.cache, e = c && c.g[i];
@@ -5344,8 +5100,7 @@ function animBoucle(ts){
 }
 document.getElementById("geoAnim").addEventListener("click",function(){
   if(animActif()){ animStop(true); return; }                                    // pause (ou annulation du calcul) : on reste sur l'heure pleine
-  if(!geoOn() || animMax()<1) return;
-  if(state.pire){ state.pire = false; document.getElementById("pire").checked = false; }
+  if(animMax()<1) return;
   friseVoir(true);
   updateGeo(false);                                                              // cadre de la vue à jour
   if(animCur()>=animMax()) animSet(0);                                           // déjà à la fin : on repart du début
@@ -5457,7 +5212,7 @@ function recFin(garder){
 }
 function recDemarrer(){
   if(REC.on){ if(animActif()) animStop(true); if(REC.mr) recFin(true); else recFin(false); return; }
-  REC.mime = recMime(); if(!REC.mime || !geoOn() || animMax()<1 || !GEO.stations) return;
+  REC.mime = recMime(); if(!REC.mime || animMax()<1 || !GEO.stations) return;
   if(animActif()) animStop(true);
   var cont = map.getContainer().getBoundingClientRect(), side = document.getElementById("side"), x0 = 0, mc = map.getCanvas();
   if(!MOBILE && side && !document.body.classList.contains("nopan")){ var rs = side.getBoundingClientRect(); if(rs.width>0 && rs.right<cont.right-300) x0 = Math.max(0,rs.right+6-cont.left); }
@@ -5474,153 +5229,9 @@ function recDemarrer(){
 (function(){ var b = document.getElementById("geoRec"); if(!b) return; if(!recMime()){ b.hidden = true; return; } b.addEventListener("click",recDemarrer); })();
 document.getElementById("hour").addEventListener("input",function(){
   if(animActif()) animStop();
-  if(geoOn()){ state.geoI = +this.value; updateScale(); clearTimeout(curDeb); curDeb = setTimeout(function(){ if(popup){ popup.remove(); popup = null; } updateGeo(true); },200); return; }
-  state.hour = +this.value; document.getElementById("hourLbl").textContent = heureLbl(); majAdresse();
-  if(hourRaf) return;
-  hourRaf = requestAnimationFrame(function(){ hourRaf = 0; refresh(); });
-});
-document.getElementById("pire").addEventListener("change",function(){
-  state.pire = this.checked; document.getElementById("hour").disabled = state.pire;
-  document.getElementById("hourLbl").textContent = heureLbl(); refresh();
+  state.geoI = +this.value; updateScale(); clearTimeout(curDeb); curDeb = setTimeout(function(){ if(popup){ popup.remove(); popup = null; } updateGeo(true); },200);
 });
 document.getElementById("g25Toggle").addEventListener("change",function(){ state.g25 = this.checked; refresh(); if(perfOuvert()) perfAfficher(); });
-/* ---------- Vue 3D au niveau quartier (option, depuis le 5 décembre) ----------
-   À partir du zoom 12 (niveau quartier), la carte s'incline de 50° et les bâtiments du Plan IGN (emprise et hauteur) sont dessinés en
-   relief à partir du zoom 13, en gris neutre : les couleurs restent au sol (estimation au quartier, effet routier, krigeage), les façades
-   ne portent aucune valeur, faute de précision au bâtiment. En dessous du zoom 11, la carte revient à plat. Rotation : clic droit
-   ou Ctrl + glisser (deux doigts sur écran tactile) ; la boussole remet la carte face au nord et à plat. */
-var V3D = {on:false, anim:false, lien:false};
-function v3dCouche(){
-  if(map.getLayer("bati3d") || !map.getSource("plan")) return;
-  map.addLayer({id:"bati3d",type:"fill-extrusion",source:"plan","source-layer":"bati_surf",minzoom:13,layout:{visibility:"none"},
-    paint:{"fill-extrusion-color":"#d3dce0","fill-extrusion-opacity":0.75,"fill-extrusion-vertical-gradient":true,"fill-extrusion-base":0,
-      "fill-extrusion-height":["interpolate",["linear"],["zoom"],13,0,14,["coalesce",["to-number",["get","hauteur"]],6]]}},"reg-nom");
-}
-function v3dNav(compas){
-  try{ map.removeControl(NAV); }catch(e){}
-  NAV = new maplibregl.NavigationControl({showCompass:compas,visualizePitch:compas}); map.addControl(NAV,"top-right");
-}
-function v3dBouger(o){ V3D.anim = true; map.easeTo(Object.assign({duration:1100},o)); map.once("moveend",function(){ V3D.anim = false; }); }
-function v3dPitch(){                                                              // inclinaison selon le zoom
-  if(!V3D.on || V3D.anim) return;
-  var z = map.getZoom(), p = map.getPitch();
-  if(z>=IA_ZOOM && p<5) v3dBouger({pitch:50});
-  else if(z<IA_ZOOM-1 && !REL.on && (p>0.5 || Math.abs(map.getBearing())>0.5)) v3dBouger({pitch:0,bearing:0});   // relief : la carte reste inclinée
-}
-function v3dActiver(on){
-  V3D.on = on; v3dCouche();
-  if(map.getLayer("bati3d")) map.setLayoutProperty("bati3d","visibility",on ? "visible" : "none");
-  v3dNav(on || REL.on);
-  if(on) v3dPitch(); else if(!REL.on && (map.getPitch()>0.5 || Math.abs(map.getBearing())>0.5)) v3dBouger({pitch:0,bearing:0});
-  majAdresse();
-}
-document.getElementById("v3dToggle").addEventListener("change",function(){ v3dActiver(this.checked); });
-map.on("zoomend",function(){ v3dPitch(); });
-
-/* ================= Relief 3D (option, depuis le 5 décembre) =================
-   Altitudes du RGE ALTI® de l'IGN : couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES du WMS raster de la Géoplateforme, au format
-   BIL 32 bits (réels en mètres, petit-boutiste), demandée tuile par tuile en Web Mercator puis convertie à la volée au codage
-   « Terrarium » que MapLibre lit (protocole relief://). Là où l'IGN ne donne pas d'altitude (Suisse, Italie, mer), les tuiles
-   Terrain Tiles d'AWS (Mapzen) comblent les pixels, la mer restant à 0 m ; après trois échecs de suite, l'IGN n'est plus
-   interrogé pendant la session. Relief exagéré 1,5 fois, ombrage léger sous la carte Quel Air, qui se pose sur le relief ; les tuiles
-   d'altitude servent au relief et à l'ombrage, et les 64 dernières sont gardées en mémoire. */
-var REL = {on:false, lien:false, echecs:0, ign:0, secours:0, cv:null, memo:new Map()};
-var REL_R = 20037508.342789244;
-function relIgn(z,x,y){
-  var t = 2*REL_R/Math.pow(2,z), bb = [-REL_R+x*t,REL_R-(y+1)*t,-REL_R+(x+1)*t,REL_R-y*t].map(function(v){ return v.toFixed(2); }).join(",");
-  var u = "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=&FORMAT=image/x-bil;bits=32&CRS=EPSG:3857&BBOX="+bb+"&WIDTH=256&HEIGHT=256";
-  return fetch(u).then(function(r){ if(!r.ok) throw new Error("IGN "+r.status); return r.arrayBuffer(); })
-    .then(function(b){ if(b.byteLength!==262144) throw new Error("IGN : réponse inattendue"); return new Float32Array(b); });
-}
-function relAws(z,x,y){                                                       // altitudes Terrarium d'AWS, décodées
-  return fetch("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+z+"/"+x+"/"+y+".png")
-    .then(function(r){ if(!r.ok) throw new Error("AWS "+r.status); return r.blob(); })
-    .then(function(b){ return createImageBitmap(b); })
-    .then(function(im){
-      if(!REL.cv){ REL.cv = document.createElement("canvas"); REL.cv.width = REL.cv.height = 256; }
-      var c = REL.cv.getContext("2d",{willReadFrequently:true}); c.clearRect(0,0,256,256); c.drawImage(im,0,0,256,256);
-      var d = c.getImageData(0,0,256,256).data, f = new Float32Array(65536);
-      for(var i=0;i<65536;i++) f[i] = Math.max(0,d[4*i]*256+d[4*i+1]+d[4*i+2]/256-32768);
-      return f;
-    });
-}
-function relCoder(f){                                                             // altitudes → image Terrarium
-  var px = new Uint8ClampedArray(262144);
-  for(var i=0;i<65536;i++){ var v = (f[i]===f[i] ? f[i] : 0)+32768, e = Math.floor(v); px[4*i] = e>>8; px[4*i+1] = e&255; px[4*i+2] = Math.floor((v-e)*256); px[4*i+3] = 255; }
-  return createImageBitmap(new ImageData(px,256,256));
-}
-function relAltitudes(z,x,y){                                                    // altitudes d'une tuile, gardées en mémoire (64 tuiles)
-  var k = z+"/"+x+"/"+y, pr = REL.memo.get(k);
-  if(pr){ REL.memo.delete(k); REL.memo.set(k,pr); return pr; }
-  var ign = REL.echecs<3 ? relIgn(z,x,y).then(function(f){ REL.echecs = 0; REL.ign++; return f; },function(){ REL.echecs++; return null; }) : Promise.resolve(null);
-  pr = ign.then(function(f){
-    var trous = 0, i;
-    if(f) for(i=0;i<65536;i++){ var h = f[i]; if(!(h>-500 && h<9000)){ f[i] = NaN; trous++; } }
-    if(f && !trous) return f;
-    return relAws(z,x,y).then(function(a){ REL.secours++; if(!f) return a; for(i=0;i<65536;i++) if(f[i]!==f[i]) f[i] = a[i]; return f; },
-      function(e){ if(!f) throw e; return f; });                                     // trous laissés à 0 m si AWS ne répond pas
-  });
-  pr.catch(function(){ REL.memo.delete(k); });
-  REL.memo.set(k,pr);
-  if(REL.memo.size>64) REL.memo.delete(REL.memo.keys().next().value);
-  return pr;
-}
-maplibregl.addProtocol("relief",function(params){
-  var m = /^relief:\/\/(\d+)\/(\d+)\/(\d+)/.exec(params.url); if(!m) return Promise.reject(new Error("relief : adresse"));
-  return relAltitudes(+m[1],+m[2],+m[3]).then(function(f){ return relCoder(f).then(function(bm){ return {data:bm}; }); });
-});
-function relCouches(){
-  if(map.getSource("relief")) return;
-  map.addSource("relief",{type:"raster-dem",tiles:["relief://{z}/{x}/{y}"],tileSize:256,encoding:"terrarium",maxzoom:13,
-    attribution:"Relief : IGN, RGE ALTI® ; hors de France : Terrain Tiles (AWS, Mapzen)"});
-  map.addSource("relief-ombre",{type:"raster-dem",tiles:["relief://{z}/{x}/{y}"],tileSize:256,encoding:"terrarium",maxzoom:13});   // source à part pour l'ombrage (mêmes tuiles, gardées en mémoire)
-  map.addLayer({id:"ombrage",type:"hillshade",source:"relief-ombre",layout:{visibility:"none"},
-    paint:{"hillshade-exaggeration":0.35,"hillshade-shadow-color":"#07121a","hillshade-accent-color":"#07121a","hillshade-highlight-color":"rgba(255,255,255,0.35)"}},"commune-fill");
-}
-/* MapLibre 4 ne pose une source image sur le relief que dans la tuile « centrale » de l'image et ses tuiles parentes ou filles :
-   la carte Quel Air, qui déborde de cette tuile, était coupée. Correctif : pour les sources image de la page (geo, geoA, fine), toutes
-   les tuiles de relief qui recoupent l'image la reçoivent, avec la même matrice de projection généralisée. */
-function relOrtho(l,r,b,t){ var o = new Float64Array(16), lr = 1/(l-r), bt = 1/(b-t); o[0] = -2*lr; o[5] = -2*bt; o[10] = -2; o[12] = (l+r)*lr; o[13] = (t+b)*bt; o[14] = -1; o[15] = 1; return o; }
-function relImageBornes(tileID){
-  var b = null;
-  ["geo","geoA"].forEach(function(id){
-    var src = map.getSource(id); if(!src || !src.tileID || !src.coordinates || !src.tileID.equals(tileID.canonical)) return;
-    src.coordinates.forEach(function(c){
-      var x = (c[0]+180)/360, y = 0.5-Math.log(Math.tan(Math.PI/4+c[1]*Math.PI/360))/(2*Math.PI);
-      if(!b) b = {x0:x,x1:x,y0:y,y1:y}; else{ b.x0 = Math.min(b.x0,x); b.x1 = Math.max(b.x1,x); b.y0 = Math.min(b.y0,y); b.y1 = Math.max(b.y1,y); }
-    });
-  });
-  return b;
-}
-function relCorrectif(){
-  try{
-    var tsc = map.terrain && map.terrain.sourceCache; if(!tsc || tsc.__iatmo || typeof tsc.getTerrainCoords!=="function" || !tsc._renderableTilesKeys) return;
-    var orig = tsc.getTerrainCoords.bind(tsc); tsc.__iatmo = true;
-    tsc.getTerrainCoords = function(tileID){
-      var b = relImageBornes(tileID); if(!b) return orig(tileID);
-      var out = {}, E = 8192, I = tileID.canonical;
-      tsc._renderableTilesKeys.forEach(function(key){
-        var T = tsc._tiles[key] && tsc._tiles[key].tileID; if(!T || T.wrap!==tileID.wrap) return;   // une seule copie du monde : pas de double tracé
-        var t = T.canonical, n = Math.pow(2,t.z), tx0 = t.x/n, ty0 = t.y/n, ts = 1/n;
-        if(tx0>=b.x1 || tx0+ts<=b.x0 || ty0>=b.y1 || ty0+ts<=b.y0) return;          // tuile de relief hors de l'image
-        var k = Math.pow(2,I.z-t.z), X0 = (t.x*k-I.x)*E, Y0 = (t.y*k-I.y)*E, S = k*E;
-        var co = tileID.clone(); co.posMatrix = relOrtho(X0,X0+S,Y0,Y0+S); out[key] = co;
-      });
-      return out;
-    };
-  }catch(e){ if(window.console) console.warn("relief : correctif non appliqué",e); }
-}
-function relActiver(on){
-  REL.on = on; relCouches();
-  map.setLayoutProperty("ombrage","visibility",on ? "visible" : "none");
-  try{ map.setTerrain(on ? {source:"relief",exaggeration:1.5} : null); if(on) relCorrectif(); }catch(e){}
-  v3dNav(on || V3D.on);
-  if(on){ if(map.getPitch()<5) v3dBouger({pitch:55}); }
-  else if(V3D.on) v3dPitch();
-  else if(map.getPitch()>0.5 || Math.abs(map.getBearing())>0.5) v3dBouger({pitch:0,bearing:0});
-  updateScale(); majAdresse();
-}
-document.getElementById("relToggle").addEventListener("change",function(){ relActiver(this.checked); });
 
 /* ================= Stations de fond (option, depuis le 5 décembre) =================
    Pastille colorée par la classe de la mesure à l'heure affichée ; étiquette (zoom 8 et plus) : la mesure, puis la valeur krigée
@@ -6095,7 +5706,7 @@ function expoPanneau(r){
 function expoMaj(){
   if(typeof EXPO==="undefined" || !EXPO || typeof POPU!=="object") return;
   var box = document.getElementById("expoBox"); if(!box) return;
-  var hk = geoOn() && GEO.stations && !GEO.sim ? geoHour() : null; box.hidden = !hk; if(!hk) return;
+  var hk = GEO.stations && !GEO.sim ? geoHour() : null; box.hidden = !hk; if(!hk) return;
   var tok = ++EXPO.tok, c = EXPO.cache[expoCle(hk)];
   if(c && EXPO.ver===GEO.version){ expoPanneau(c); return; }
   clearTimeout(EXPO.t); EXPO.t = setTimeout(function(){ expoHeure(hk).then(function(r){ if(tok===EXPO.tok) expoPanneau(r); if(expoVu()) expoDetail(); },function(){}); }, animActif() ? 700 : 60);
@@ -6312,7 +5923,7 @@ function legPtsMaj(){
   var vu = map.getZoom()>=IA_ZOOM-0.4 && map.getLayoutProperty("comptages","visibility")!=="none" && TRAF.pts.length>0, nb = 0, np = 0;
   if(vu){ var b = map.getBounds(); TRAF.pts.forEach(function(q){ if(b.contains([q.lon,q.lat])){ if(q.paris) np++; else nb++; } }); }
   var h = (nb||np) ? "<li class='leg-t'>Points de comptage du trafic (pas de mesure de l'air)</li>" : "";
-  var st = STA.on && geoOn();
+  var st = STA.on;
   if(st) h = "<li class='leg-t'>Stations de fond</li><li><span class='pt' style='background:#c9d6dc;border:1.5px solid #fff'></span>Couleur : classe mesurée ; étiquette (zoom 8 et plus) : mesure, puis valeur krigée</li>"+
     (state.pol==="idx" ? "<li class='leg-n'>En mode Indice, chaque station est comparée sur les seuls polluants qu'elle mesure : choisissez un polluant pour comparer directement à la carte.</li>" : "")+h;
   if(nb) h += "<li><span class='pt' style='background:#ffffff'></span>Bison Futé, réseau national</li>";
@@ -6670,7 +6281,7 @@ var BOT_FAQ = [
   r:"Je suis l'assistant de Quel Air. Je ne génère pas de texte : je retrouve dans la méthodologie les passages qui répondent à votre question, et je vous indique où les lire. Je donne aussi l'indice Quel Air à l'heure affichée, pour la France ou pour une commune (« Qualité de l'air à Lyon ? »), à partir des données déjà chargées par la page. Rien de ce que vous tapez ne quitte votre navigateur."},
  {q:"La carte ne s'affiche pas : que faire ?",k:"affiche pas charge bug ecran noir blanc probleme marche fonctionne navigateur webgl pare-feu recharger panne",s:"",
   re:/\b(ne s affiche pas|s affiche pas|ne s affiche plus|n apparait pas|ecran noir|ecran blanc|page blanche|ne charge pas|charge pas|ne se charge pas|ne marche pas|marche pas|ne marche plus|ne fonctionne pas|fonctionne pas|ne fonctionne plus|bugu?e?s?|plante|bloquee?s?|rien ne s affiche|ne repond plus|figee?s?)\b/, nre:/\b(tu|assistant|reponses?|comprends?|questions?|chat|demain|inversions?|pollution|polluants?|particules|anticyclon\w*|brouillard)\b/,
-  r:"Le bandeau d'état, en haut du panneau, dit ce qui charge ou ce qui a échoué. Rechargez d'abord la page : les données sont relues. La carte demande un navigateur à jour qui affiche la 3D (WebGL) : Firefox, Edge, Chrome ou Safari récents. Sur un poste d'entreprise, un pare-feu peut bloquer certains serveurs (Géoplateforme de l'IGN, data.gouv.fr, GitHub) : l'onglet Sources indique alors la source en échec. Si le problème persiste, signalez-le à l'auteur (lien dans l'onglet Sources)."},
+  r:"Le bandeau d'état, en haut du panneau, dit ce qui charge ou ce qui a échoué. Rechargez d'abord la page : les données sont relues. La carte demande un navigateur à jour, avec l'accélération graphique (WebGL) : Firefox, Edge, Chrome ou Safari récents. Sur un poste d'entreprise, un pare-feu peut bloquer certains serveurs (Géoplateforme de l'IGN, data.gouv.fr, GitHub) : l'onglet Sources indique alors la source en échec. Si le problème persiste, signalez-le à l'auteur (lien dans l'onglet Sources)."},
  {q:"Pourquoi la carte est-elle rouge ou violette ?",k:"rouge violet bordeaux mauvais tres extremement couleur pourquoi",s:"Principe d",
   re:/\b(rouges?|violet\w*|pourpres?|bordeaux)\b/, nre:/\b(points?|jaunes?|orange\w*|quartier|rues?|routes?|axes?|mailles?)\b/,
   r:"Le rouge correspond à « Mauvais », le bordeaux à « Très mauvais » et le violet à « Extrêmement mauvais » : ce sont les concentrations horaires krigées, classées avec la grille de l'AEE de 2020. Avec l'option « Bornes 2025 de l'AEE », bien plus sévère (« Bon » sous 10 µg/m³ de NO₂, contre 40), la même pollution paraît plus dégradée. Un clic donne le polluant déterminant."},
@@ -6790,7 +6401,7 @@ var BOT_FAQ = [
   r:"Une tâche GitHub Actions du dépôt de Quel Air copie, toutes les 10 minutes, les mesures du LCSQA, le trafic de Bison Futé et de la Ville de Paris, la météo AROME et la prévision du jour, puis les publie sur la branche « donnees ». Elle est déclenchée par le service gratuit cron-job.org, avec un jeton limité à cette seule action. Ces sources ne se lisent pas directement depuis une page web, ou demandent un décodage trop lourd pour le navigateur."},
  {q:"Quels navigateurs sont compatibles ?",k:"navigateur firefox chrome edge safari iphone android compatible",s:"",
   re:/\b(navigateurs?|firefox|chrome|edge|safari|iphone|ipad|android|macos|windows|linux)\b/, nre:/\b(installer|application|appli|ecran d accueil|cookies?)\b/,
-  r:"Les navigateurs récents qui affichent la 3D (WebGL) : Firefox, Edge, Chrome ou Safari, sur ordinateur comme sur smartphone (iPhone, Android). Sur un écran tactile étroit, la page passe d'elle-même en affichage smartphone. Sur un poste d'entreprise, un pare-feu peut bloquer certaines sources : l'onglet Sources le signale."},
+  r:"Les navigateurs récents, avec l'accélération graphique (WebGL) : Firefox, Edge, Chrome ou Safari, sur ordinateur comme sur smartphone (iPhone, Android). Sur un écran tactile étroit, la page passe d'elle-même en affichage smartphone. Sur un poste d'entreprise, un pare-feu peut bloquer certaines sources : l'onglet Sources le signale."},
  {q:"Combien de données la page consomme-t-elle ?",k:"consommation donnees poids volume forfait mega mo octets",s:"3.2",
   re:/\b(consomm\w*|forfait|poids de la page|volume de donnees|megaoctets?|mo de donnees)\b/,
   r:"La page pèse environ 1,5 Mo. S'y ajoutent les fonds de carte de la zone affichée, les mesures du jour et, une fois par jour, les prévisions Prev'air (environ 12 Mo), ensuite gardés par le navigateur."},
@@ -6984,7 +6595,6 @@ var BOT_VILLES = [["Paris","75056",2.3488,48.8534],["Lyon","69123",4.835,45.758]
   ["Annecy","74010",6.129,45.899],["Mulhouse","68224",7.338,47.75],["Fort-de-France","97209",-61.073,14.607],["Basse-Terre","97105",-61.726,15.998],
   ["Pointe-à-Pitre","97120",-61.536,16.241],["Cayenne","97302",-52.326,4.933],["Saint-Denis (La Réunion)","97411",55.451,-20.879],
   ["Saint-Denis (Seine-Saint-Denis)","93066",2.357,48.936],["Mamoudzou","97611",45.227,-12.781]];
-var BOT_ARR = {"75056":[75101,20],"69123":[69381,9],"13055":[13201,16]};          // Paris, Lyon, Marseille : arrondissements si l'AASQA les diffuse
 function botNomNorm(s){ return botNorm(s).replace(/\([^)]*\)/g," ").replace(/[^a-z0-9]+/g," ").trim(); }
 var BOT_TEMPS = /\b(aujourd hui|demain|apres[ -]demain|maintenant|en ce moment|actuellement|ce matin|ce midi|ce soir|cet apres midi|cette nuit|du jour|ce jour|en direct)\b/;
 function botLieu(texte){
@@ -7046,11 +6656,11 @@ function botLive(texte){
   if(lieu && lieu.ici && !(map.getZoom()>=9)) return false;                     // « chez moi » sans lieu affiché : la question fréquente explique la recherche
   if(jour===2 && !(PREVH && PREVH.apres && PREVH.apres.stations)){ botMsg("<p>La prévision d'après-demain (indice journalier, expérimental) n'est pas disponible pour l'instant : elle est recalculée à chaque copie des données, avec la météo ARPEGE de Météo-France.</p>"); return true; }
   if(!GEO.stations || !GEO.hoursUse || !GEO.hoursUse.length){ botMsg("<p>Les mesures horaires sont en cours de lecture : reposez la question dans un instant.</p>"); return true; }
-  var affiche = geoOn() && GEO.prevApres ? 2 : GEO.prevDemain ? 1 : 0, nj = ["aujourd'hui","demain","après-demain"], bj = ["« Aujourd'hui »","« Demain »","« Après-demain » (onglet Indice Quel Air)"];
+  var affiche = GEO.prevApres ? 2 : GEO.prevDemain ? 1 : 0, nj = ["aujourd'hui","demain","après-demain"], bj = ["« Aujourd'hui »","« Demain »","« Après-demain » (onglet Indice Quel Air)"];
   if(jour!==affiche){                                                            // jour demandé différent du jour affiché : proposer de basculer
     if(jour===1 && !(PREVH && PREVH.lendemain)){ botMsg("<p>La prévision de demain n'est pas encore disponible : elle est recalculée à chaque copie des données.</p>"); return true; }
     var d = botMsg("<p>La carte montre "+nj[affiche]+". Pour "+["les mesures du jour","la prévision de demain","l'indice prévu pour après-demain"][jour]+", affichez "+bj[jour]+", puis reposez la question.</p><button type='button' class='botLien'>Afficher "+nj[jour]+" ↗</button>");
-    d.querySelector(".botLien").addEventListener("click",function(){ if(jour===2 && !geoOn()){ state.view = "geodair"; press("segView","geodair"); } selectDay(jour); setTimeout(function(){ botRepondre(texte); },1500); });
+    d.querySelector(".botLien").addEventListener("click",function(){ selectDay(jour); setTimeout(function(){ botRepondre(texte); },1500); });
     return true;
   }
   botLiveRepondre(jour,lieu);
