@@ -18,6 +18,8 @@
 #    PM2,5 et SO2, pour caler le modèle sur un historique.
 # 6. Prévision jusqu'à minuit aux stations de fond de métropole (depuis le 26/11/2026) : script prevision.py et modèles prevision_modeles.npz
 #    de la branche principale, appliqués aux mesures de l'archive et à la météo AROME copiée ; prevision/derniere.json, lu par la carte.
+# 8. Depuis le 14/12/2026 : versions allégées des fichiers du LCSQA (lcsqa/compact/) et grilles Prev'air réduites (prevair/grilles/),
+#    lues en premier par la carte (les fichiers bruts et data.gouv.fr restent le secours).
 # 7. Morphologie autour des stations trafic (depuis le 30/11/2026) : script morpho_stations.py de la branche principale, BD TOPO de l'IGN
 #    (service WFS de la Géoplateforme), calcul unique gardé dans stations/morpho.json.
 # À enregistrer dans le dépôt sous le nom .github/workflows/copie_lcsqa.yml
@@ -199,6 +201,62 @@ jobs:
           limite = (dt.datetime.now(ZoneInfo("Europe/Paris")) - dt.timedelta(days=180)).strftime("%Y-%m-%d")
           for fa in glob.glob("out/archive/lcsqa/*.csv.gz"):
               if os.path.basename(fa)[:10] < limite: os.remove(fa)
+          PY
+          python3 - <<'PY' || echo "Versions allégées non produites : la carte lira les fichiers bruts"
+          # Versions allégées des fichiers du LCSQA (lcsqa/compact/, même nom de fichier), lues en premier par la carte ; le fichier brut reste le secours.
+          # Gardés : les colonnes lues par la carte, les polluants affichés (NO2, O3, PM10, PM2,5, SO2) et les mesures valides (validité > 0) ; pour la
+          # veille, seulement les heures à partir de 17 h (la carte n'en garde que celles qui tombent le jour même à Paris, DROM compris). Une station dont
+          # aucune ligne n'est gardée en garde une, sans valeur, pour que la carte l'écarte encore si elle n'est pas de fond. Les lignes sont découpées
+          # comme le fait la carte (point-virgule, guillemets retirés), pour qu'elle lise la version allégée exactement comme le fichier brut.
+          import json, os, re, sys, unicodedata
+          DOS = sys.argv[1] if len(sys.argv) > 1 else "out/lcsqa"
+          POL = {"NO2", "O3", "PM10", "PM2.5", "PM25", "SO2"}
+          NUM = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+          def norm(v): return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", str(v).lower()))
+          def nombre(s):                                                              # comme parseFloat
+              m = NUM.match(s.lstrip()); return float(m.group(0)) if m else float("nan")
+          def alleger(src, dst, veille):
+              with open(src, encoding="utf-8", errors="replace", newline="") as f: lignes = f.read().split("\n")
+              tete = [norm(c.replace('"', "")) for c in lignes[0].lstrip("\ufeff").rstrip("\r").split(";")]
+              def col(t):
+                  for i, c in enumerate(tete):
+                      if t(c): return i
+                  return -1
+              I = [col(lambda c: re.match(r"^datede.*but$", c)), col(lambda c: c == "organisme"), col(lambda c: c == "codesite"), col(lambda c: c == "nomsite"),
+                   col(lambda c: "implantation" in c), col(lambda c: c == "polluant"), col(lambda c: "influence" in c), col(lambda c: c == "valeur"),
+                   col(lambda c: c.startswith("validit"))]
+              if min(I[0], I[2], I[5], I[7]) < 0: raise ValueError("colonnes attendues absentes")
+              out, vues, gardees = [], {}, set()
+              for l in lignes[1:]:
+                  l = l.rstrip("\r")
+                  if not l: continue
+                  c = l.split(";"); r = [c[i].replace('"', "").strip() if 0 <= i < len(c) else "" for i in I]
+                  if r[5].upper() not in POL: continue
+                  vues.setdefault(r[2], r)
+                  v = nombre(r[7].replace(",", "."))
+                  if v != v or abs(v) == float("inf"): continue
+                  if I[8] >= 0 and not nombre(r[8]) > 0: continue                     # mesures invalides écartées, quelle qu'en soit la raison
+                  if veille and re.match(r"^\d{4}[/-]\d{2}[/-]\d{2}[ T]\d{2}", r[0]) and int(r[0][11:13]) < 17: continue
+                  out.append(r); gardees.add(r[2])
+              for code, r in vues.items():
+                  if code not in gardees: out.append(r[:7] + ["", ""])
+              with open(dst, "w", encoding="utf-8", newline="") as f:
+                  f.write("Date de début;Organisme;code site;nom site;type d'implantation;Polluant;type d'influence;valeur;validité\n")
+                  f.write("".join(";".join(r) + "\n" for r in out))
+              return len(lignes) - 1, len(out)
+          etat = json.load(open(DOS + "/etat.json", encoding="utf-8")); compacts = {}
+          os.makedirs(DOS + "/compact", exist_ok=True)
+          jours = sorted(etat.get("fichiers", {}))
+          for d in jours:
+              nom = etat["fichiers"][d]
+              try:
+                  n, k = alleger(DOS + "/" + nom, DOS + "/compact/" + nom, d != jours[-1])
+                  compacts[d] = "compact/" + nom
+                  print("version allégée", nom, ":", n, "→", k, "lignes,", os.path.getsize(DOS + "/" + nom) // 1024, "→", os.path.getsize(DOS + "/compact/" + nom) // 1024, "Ko")
+              except Exception as e: print("version allégée impossible :", nom, str(e)[:120])
+          if compacts:
+              etat["compacts"] = compacts
+              json.dump(etat, open(DOS + "/etat.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           PY
 
       - name: Trafic Bison Futé (réseau national non concédé)
@@ -968,6 +1026,95 @@ jobs:
           print("Prev'air archivé :", fo, len(valeurs), "stations,", sorted(fichiers))
           PY
 
+      - name: Grilles Prev'air réduites pour la carte (J0 à J+2)
+        id: grilles
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c "import h5py, numpy" 2>/dev/null || python3 -m pip install -q --user --break-system-packages h5py numpy >/dev/null 2>&1 || python3 -m pip install -q --user h5py numpy >/dev/null
+          python3 - <<'PY'
+          # Grilles Prev'air réduites, lues en premier par la carte (data.gouv.fr reste le secours). Pour chaque prévision émise la veille ou le jour même
+          # et valable du jour à J+2 : un fichier prevair/grilles/AAAA-MM-JJ_jN.bin.gz (date d'émission, échéance) avec les quatre polluants (maximum
+          # horaire pour O3 et NO2, moyenne pour les particules ; l'autre statistique à défaut). Valeurs au dixième de µg/m³ (entiers de 16 bits,
+          # 65535 = sans valeur), codées par écart à la maille précédente de la même ligne (zigzag), octets forts puis octets faibles, le tout compressé
+          # en gzip : environ 0,4 Mo par fichier au lieu de 13 Mo de NetCDF. Index : prevair/grilles/index.json. Vérification au plus toutes les
+          # 20 minutes une fois les prévisions du jour complètes ; seuls les fichiers nouveaux ou modifiés sur data.gouv.fr sont téléchargés.
+          import json, os, re, io, gzip, glob, struct, time, datetime as dt, urllib.request
+          from zoneinfo import ZoneInfo
+          import numpy as np, h5py
+          PARIS = ZoneInfo("Europe/Paris")
+          API = os.environ.get("PREVAIR_API") or "https://www.data.gouv.fr/api/1/datasets/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france/"
+          now = dt.datetime.fromisoformat(os.environ["QA_MAINTENANT"]) if os.environ.get("QA_MAINTENANT") else dt.datetime.now(PARIS)
+          auj = now.date(); AUJ = auj.isoformat(); T0 = time.time(); FORCE = os.environ.get("FORCE") == "true"
+          D = "out/prevair/grilles"; os.makedirs(D, exist_ok=True); FI = D + "/index.json"
+          POLS = ("O3", "NO2", "PM10", "PM25")
+          def jour(d, n=0): return (dt.date.fromisoformat(d) + dt.timedelta(days=n)).isoformat()
+          def lire(u, delai=60): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "IATMO"}), timeout=delai).read()
+          try: idx = json.load(open(FI, encoding="utf-8"))
+          except Exception: idx = {}
+          gr = {k: g for k, g in (idx.get("grilles") or {}).items() if g.get("cible", "") >= AUJ and os.path.exists(D + "/" + g.get("fichier", "?"))}
+          for f in glob.glob(D + "/*.bin.gz"):                                        # prévisions passées : retirées
+              if os.path.basename(f) not in {g["fichier"] for g in gr.values()}: os.remove(f)
+          complet = all(any(g["cible"] == jour(AUJ, n) and g["emis"] == AUJ and len(g.get("pols", {})) == 4 for g in gr.values()) for n in range(3))
+          verif = idx.get("verif", "")
+          if not FORCE and complet and verif and (now - dt.datetime.fromisoformat(verif)).total_seconds() < 1200:
+              print("Grilles Prev'air du jour complètes, vérifiées il y a moins de 20 minutes"); raise SystemExit(0)
+          jeu = json.loads(lire(API))
+          motif = re.compile(r"prevision\.(\d{8})\.(moy|max)j(\d)\.(o3|no2|pm10|pm25)\.", re.I); voulu = {}
+          for r in jeu.get("resources", []):
+              m = motif.search(r.get("title") or "") or motif.search(r.get("url") or "")
+              if not m: continue
+              emis = f"{m[1][:4]}-{m[1][4:6]}-{m[1][6:]}"; ech = int(m[3]); cible = jour(emis, ech); pol = m[4].upper(); stat = m[2].lower()
+              if emis not in (jour(AUJ, -1), AUJ) or not (AUJ <= cible <= jour(AUJ, 2)): continue
+              pref = (stat == ("max" if pol in ("O3", "NO2") else "moy"))
+              k = f"{emis}_j{ech}"; c = voulu.setdefault(k, {"emis": emis, "ech": ech, "cible": cible, "pols": {}})
+              anc = c["pols"].get(pol)
+              if anc is None or (pref and not anc["pref"]):
+                  c["pols"][pol] = {"pref": pref, "stat": stat, "url": r["url"], "sig": r["url"] + "|" + str(r.get("checksum") or r.get("last_modified") or ""),
+                                    "nom": f"prevair.prevision.{m[1]}.{stat}j{ech}.{pol.lower()}.nc"}
+          def coder(V):
+              q = np.where(np.isfinite(V) & (V >= 0) & (V < 5000), np.round(np.nan_to_num(V) * 10), 65535).astype(np.int64)
+              d = np.diff(q, axis=1, prepend=0) & 0xFFFF                               # écart à la maille précédente de la ligne (1re maille : valeur)
+              s = np.where(d >= 32768, d - 65536, d)
+              z = (((s << 1) ^ (s >> 15)) & 0xFFFF).astype(np.uint16).ravel()          # zigzag : petits écarts, petits nombres
+              return (z >> 8).astype(np.uint8).tobytes() + (z & 255).astype(np.uint8).tobytes()
+          fait = 0
+          for k in sorted(voulu, key=lambda k: (voulu[k]["emis"] != AUJ, voulu[k]["ech"])):   # émission du jour d'abord, J0 d'abord
+              c = voulu[k]; sig = {p: v["sig"] for p, v in c["pols"].items()}
+              if not FORCE and k in gr and gr[k].get("sources") == sig: continue
+              if time.time() - T0 > 150: print("Budget de temps atteint : suite au prochain passage"); break
+              champs, blocs = [], []
+              for pol in POLS:
+                  v = c["pols"].get(pol)
+                  if not v: continue
+                  try:
+                      with h5py.File(io.BytesIO(lire(v["url"], 120)), "r") as h:
+                          var = [x for x in h.keys() if x not in ("lat", "lon", "time") and getattr(h[x], "ndim", 0) == 3][0]
+                          la, lo, V = h["lat"][:].astype(float), h["lon"][:].astype(float), h[var][0].astype(float)
+                  except Exception as e: print("lecture impossible :", v["url"], str(e)[:100]); continue
+                  if V.shape == (lo.size, la.size): V = V.T
+                  if V.shape != (la.size, lo.size) or la.size < 50 or lo.size < 50: print("grille inattendue :", v["nom"], V.shape); continue
+                  champs.append({"pol": pol, "stat": v["stat"], "nom": v["nom"], "nx": int(lo.size), "ny": int(la.size), "lon0": float(lo[0]), "dlon": float(lo[1] - lo[0]),
+                                 "lat0": float(la[0]), "dlat": float(la[1] - la[0])})
+                  blocs.append(coder(V))
+              if not champs: continue
+              tete = json.dumps({"v": 1, "q": 0.1, "emis": c["emis"], "ech": c["ech"], "cible": c["cible"], "champs": champs}, separators=(",", ":")).encode()
+              brut = b"QAPV" + struct.pack("<I", len(tete)) + tete + b"".join(blocs)
+              nom = k + ".bin.gz"
+              with open(D + "/" + nom, "wb") as fo: fo.write(gzip.compress(brut, 9, mtime=0))
+              lus = [x["pol"] for x in champs]
+              gr[k] = {"emis": c["emis"], "ech": c["ech"], "cible": c["cible"], "fichier": nom, "octets": os.path.getsize(D + "/" + nom),
+                       "pols": {x["pol"]: x["stat"] for x in champs}, "sources": {p: s for p, s in sig.items() if p in lus}}
+              fait += 1; print("grille", nom, ":", ", ".join(lus), f"({gr[k]['octets'] // 1024} Ko)")
+          for f in glob.glob(D + "/*.bin.gz"):
+              if os.path.basename(f) not in {g["fichier"] for g in gr.values()}: os.remove(f)
+          json.dump({"maj": idx.get("maj", "") if not fait else now.isoformat(timespec="seconds"), "verif": now.isoformat(timespec="seconds"), "grilles": gr},
+                    open(FI, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+          print("Grilles Prev'air :", fait, "écrite(s) ;", len(gr), "disponible(s) :", ", ".join(sorted(gr)))
+          PY
+
       - name: Prévision jusqu'à minuit aux stations de fond (modèles appris, prévision AROME)
         id: prevision
         continue-on-error: true
@@ -1050,12 +1197,13 @@ jobs:
           printf '%s\n' "Copie automatique de données publiques pour IATMO." \
             "Licences : Licence Ouverte (Etalab), sauf trafic/paris.json, base dérivée du jeu « Comptage routier – Données trafic issues des capteurs permanents » de la Ville de Paris, diffusée sous ODbL (Open Database License) : toute réutilisation cite « Ville de Paris » et reste sous ODbL. Sources à citer : Météo-France (arome/), LCSQA – Geod'air (lcsqa/, archive/), Bison Futé (trafic/points.json), IGN – BD TOPO (stations/morpho.json)." \
             "Contenu :" \
-            "- lcsqa/ : fichiers temps réel du LCSQA (data.gouv.fr), jour et veille ;" \
+            "- lcsqa/ : fichiers temps réel du LCSQA (data.gouv.fr), jour et veille ; lcsqa/compact/ : versions allégées lues par la carte (colonnes utiles, mesures valides) ;" \
             "- trafic/ : débits et vitesses Bison Futé sur le réseau national non concédé (data.gouv.fr) : fichiers bruts du moment, dernier état par point, points.json pour IATMO, archive horaire de 60 jours ; paris.json : débits horaires des capteurs permanents de la Ville de Paris (opendata.paris.fr, ODbL), profil type par jour de la semaine et par heure (médiane des 4 derniers jours de ce type publiés, hors jours fériés et vacances scolaires de la zone C), tiré de l'archive quotidienne paris_jours/ (56 jours) ;" \
             "- arome/ : vent à 10 m, pluie, température et humidité à 2 m AROME (Météo-France) heure par heure, aujourd'hui et demain : métropole sur une grille de 0,1° (AAAA-MM-JJ.bin et ta-AAAA-MM-JJ.bin, 30 jours gardés), DROM en AROME Outre-Mer (om-AAAA-MM-JJ.bin, om-ta-AAAA-MM-JJ.bin) ; jours du 21/10 au 21/11/2026 restaurés aux seules stations trafic (Open-Meteo) ;" \
             "- arome/previsions/ : prévisions AROME telles qu'émises à 8 h, 12 h et 16 h, aux stations, pour les heures restantes du jour (60 jours) ;" \
             "- arome/cl-AAAA-MM-JJ.bin, cl.json, cl_stations/ : hauteur de couche limite et rayonnement solaire AROME 0,025° heure par heure, aujourd'hui et demain, grille de 0,1° (7 jours gardés) ; valeurs de la veille aux stations (400 jours) ;" \
             "- prevair/ : prévisions Prev'air (Ineris) du jour, du lendemain et des deux jours suivants (j0 à j3, selon ce que publie l'Ineris) lues aux stations, une fois par jour (400 jours) ;" \
+            "- prevair/grilles/ : grilles Prev'air réduites pour la carte (quatre polluants au dixième de µg/m³, compressées), valables du jour à J+2, émises la veille ou le jour même, et leur index ;" \
             "- prevision/ : prévision d'IATMO jusqu'à minuit aux stations de fond de métropole (derniere.json, lu par la carte ; archive/ : prévisions telles qu'émises, une par heure, 60 jours ; modeles.npz : copie des modèles de la branche principale) ;" \
             "- archive/lcsqa/ : mesures horaires du LCSQA par station (NO, NO2, NOx, O3, PM10, PM2,5, SO2), un fichier compressé par jour sur 180 jours, et table des stations ;" \
             "- suivi/ : journal des passages (3 jours), première apparition de chaque heure du LCSQA (30 jours) et performances quotidiennes du krigeage (90 jours), progression du calage (calage_jours.json, 400 jours), lus par l'onglet Évaluation ;" \
