@@ -3084,6 +3084,8 @@
   },
   "coord_erreur": "https://air.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query?where=1%3D1&outFields=%2A&outSR=4326&returnGeometry=true&f=json&resul ; https://forest.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query?where=1%3D1&outFields=%2A&outSR=4326&returnGeometry=true&f=json",
   "coord_manquantes": 7111,
-  "pays_api": 38
+  "pays_api": 38,
+  "fin": "2026-12-17T19:46:33",
+  "minutes": 7.9
  }
 ]
