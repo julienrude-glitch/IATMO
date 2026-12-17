@@ -83,14 +83,36 @@ def metadonnees(journal):
          "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",)), "fuseau": col("timezone") or col("time", "zone")}
     journal["meta_correspondance"] = C
     if not C["sp"]: raise RuntimeError(f"colonne du point de prélèvement introuvable parmi {cols}")
-    meta = {}
+    meta = {"sp": {}, "st": {}}                                    # par point de prélèvement, et par (pays, code de station)
     for r in lecteur:
-        k = norm(r.get(C["sp"], ""))
-        if k and k not in meta: meta[k] = {n: (r.get(c, "") if c else "") for n, c in C.items()}
-    journal["meta_points"] = len(meta)
-    journal["meta_types"] = dict(_compte(v["type"] for v in meta.values()))
-    journal["meta_zones"] = dict(_compte(v["zone"] for v in meta.values()))
+        info = {n: (r.get(c, "") if c else "") for n, c in C.items()}
+        k = norm(info["sp"])
+        if k and k not in meta["sp"]: meta["sp"][k] = info
+        cle = (info["pays"].strip().upper(), info["station"].strip().upper())
+        if all(cle) and cle not in meta["st"]: meta["st"][cle] = info
+    journal["meta_points"] = len(meta["sp"]); journal["meta_stations"] = len(meta["st"])
+    journal["meta_types"] = dict(_compte(v["type"] for v in meta["sp"].values()))
+    journal["meta_zones"] = dict(_compte(v["zone"] for v in meta["sp"].values()))
+    journal["meta_fuseaux"] = dict(_compte(v["fuseau"].split("/")[-1] for v in meta["st"].values()))
     return meta, lignes[:200]
+
+def trouver(meta, ident, cc=""):
+    """Métadonnées d'un point : identifiant exact, sinon code de station contenu dans l'identifiant (SPO-FR01001_7 → FR01001)."""
+    loc = str(ident).strip()
+    if "/" in loc: cc = cc or loc.split("/", 1)[0]; loc = loc.split("/")[-1]
+    i = meta["sp"].get(loc.lower())
+    if i is not None: return i
+    meilleur = None
+    for tok in re.split(r"[^A-Za-z0-9]+", loc):
+        if len(tok) >= 4:
+            j = meta["st"].get((cc.upper(), tok.upper()))
+            if j is not None and (meilleur is None or len(tok) > meilleur[0]): meilleur = (len(tok), j)
+    return meilleur[1] if meilleur else None
+
+def decalage(fuseau):                                              # « …/timezone/UTC+01 » → 1 ; inconnu → None
+    m_ = re.search(r"UTC([+-]\d{1,2})?(?::?(\d{2}))?\s*$", str(fuseau))
+    if not m_: return None
+    return int(m_.group(1) or 0) + (0.5 if m_.group(2) == "30" else 0)
 
 def _compte(it):
     d = {}
@@ -101,7 +123,7 @@ def ecrire_stations(meta):
     with gzip.open("stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
         w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin", "fuseau"]
         w.writerow(cles)
-        for k in sorted(meta): w.writerow([meta[k][c] for c in cles])
+        for k in sorted(meta["sp"]): w.writerow([meta["sp"][k][c] for c in cles])
 
 # ---------- Liste des fichiers d'un pays et d'un jeu
 def liste(pays, jeu, polluants=None):
@@ -179,9 +201,9 @@ def traiter_pays(pays, meta, journal):
             b = u.rsplit("/", 1)[-1].rsplit(".", 1)[0]
             m = re.search(r"_(\d+)$", b)
             if voulus and m and int(m.group(1)) not in voulus: return "polluant"
-            info = meta.get(norm(b))
+            info = trouver(meta, b, pays)
             if STATIONS == "fond" and info is not None and info["type"].strip().lower() != "background": return "type"
-            return "" if info is not None or not meta else "inconnu"
+            return "" if info is not None or not meta["sp"] else "inconnu"
         tri = [utile(u) for u in urls]
         S["ecartes_polluant"] = tri.count("polluant"); S["ecartes_type"] = tri.count("type"); S["inconnus_meta"] = tri.count("inconnu")
         urls = [u for u, k in zip(urls, tri) if k in ("", "inconnu")]
@@ -208,17 +230,16 @@ def traiter_pays(pays, meta, journal):
         if "echecs" in S: S["echecs"] = S["echecs"][:20]
         print(pays, nomjeu, f"{ok} fichiers, {err} erreurs, {S.get('lignes_gardees', 0)} lignes gardées")
     # Jointure aux métadonnées, choix des stations, doublons E1a/E2a, écriture par année et par polluant
-    vus, joints, garde_sp = set(), set(), {}
+    vus, joints, garde_sp, infos = set(), set(), {}, {}
     total = 0; fichiers = []
     for an in sorted(par_an):
         t = pa.concat_tables(par_an[an])
-        sps = t["sp"].unique().to_pylist()
-        for s in sps:
-            k = norm(s); vus.add(s)
-            if k in meta: joints.add(s)
-            if s not in garde_sp:
-                info = meta.get(k)
-                garde_sp[s] = STATIONS == "toutes" or (info is not None and info["type"].strip().lower() == "background")
+        for s in t["sp"].unique().to_pylist():
+            vus.add(s)
+            if s not in infos: infos[s] = trouver(meta, s, pays)
+            info = infos[s]
+            if info is not None: joints.add(s)
+            garde_sp[s] = STATIONS == "toutes" or (info is not None and info["type"].strip().lower() == "background")
         par_an[an] = t
     J["points"] = len(vus); J["points_joints"] = len(joints)
     taux = len(joints) / len(vus) if vus else 0.0
@@ -229,6 +250,15 @@ def traiter_pays(pays, meta, journal):
     garde = pa.array([s for s, g in garde_sp.items() if g or not filtrer], pa.string())
     J["points_gardes"] = len(garde)
     os.makedirs(f"{OUT}/horaire/{pays}", exist_ok=True)
+    # Table des points gardés : station, type, zone, coordonnées, fuseau des heures publiées (t + decalage_h = heure locale fixe ; t − decalage_h = TU)
+    dec = {}
+    with open(f"{OUT}/horaire/{pays}/points.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["sp", "station", "type", "zone", "lon", "lat", "alt", "fuseau", "decalage_h"])
+        for s in sorted(garde.to_pylist()):
+            i = infos.get(s) or {}
+            d = decalage(i.get("fuseau", "")) if i else None; dec[str(d)] = dec.get(str(d), 0) + 1
+            w.writerow([s, i.get("station", ""), i.get("type", ""), i.get("zone", ""), i.get("lon", ""), i.get("lat", ""), i.get("alt", ""), i.get("fuseau", "").split("/")[-1], "" if d is None else d])
+    J["decalages"] = dec
     for an in sorted(par_an):
         t = par_an[an]
         t = t.filter(pc.is_in(t["sp"], value_set=garde))
@@ -276,11 +306,18 @@ Source : service de téléchargement de l'Agence européenne pour l'environnemen
 données validées E1a (prioritaires) et données provisoires E2a ; métadonnées des points de prélèvement : discomap.eea.europa.eu.
 Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script aee_mesures.py de la branche principale.
 
-- horaire/PAYS/ANNEE_POLLUANT.parquet : colonnes sp (point de prélèvement), t (début de l'heure, tel que publié par l'AEE),
+- horaire/PAYS/ANNEE_POLLUANT.parquet : colonnes sp (point de prélèvement), t (début de l'heure, tel que publié par l'AEE : heure
+  fixe du pays, sans heure d'été ; t − decalage_h = TU, decalage_h dans points.csv ; vérifié pour la France le 17/12/2026 :
+  UTC+1, séries identiques à Geod'air décalées d'une heure),
   v (µg/m³, arrondi au dixième), val (validité AEE, toujours ≥ 1 : les lignes non valides sont écartées), ver (vérification :
   1 validée, 2 préliminaire, 3 non vérifiée), src (2 = E1a, 1 = E2a). Une heure présente dans E1a n'est jamais reprise de E2a,
   même si E1a la déclare non valide.
-- stations.csv.gz : point de prélèvement, station, pays, polluant, coordonnées, altitude, type (background, traffic, industrial), zone.
+- horaire/PAYS/points.csv : points gardés, avec station (code européen), type, zone, coordonnées, altitude, fuseau et decalage_h.
+- stations.csv.gz : tous les points de prélèvement des métadonnées de l'AEE (station, pays, polluant, coordonnées, altitude,
+  type : background, traffic, industrial ; zone ; fuseau). Rapprochement : identifiant exact, sinon code de station contenu
+  dans le nom du fichier (SPO-FR01001_7 → FR01001).
+- Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
+  jusqu'à fin septembre 2025.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
 - essai/ : sorties du mode essai (France, 15 fichiers par jeu de données, fichiers bruts décrits en clair).
 """
@@ -290,7 +327,7 @@ def main():
     with open("LISEZMOI.md", "w") as f: f.write(LISEZMOI)
     journal = {"mode": MODE, "lance": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "polluants": POLLUANTS, "annees": [AN1, AN2],
                "mois": [MO1, MO2], "stations": STATIONS, "pays": {}}
-    meta, extrait = {}, []
+    meta, extrait = {"sp": {}, "st": {}}, []
     try:
         meta, extrait = metadonnees(journal)
         if not ESSAI: ecrire_stations(meta)
