@@ -474,6 +474,76 @@
     "fichiers_ecrits": 39,
     "octets_ecrits": 8249611,
     "fin": "2026-12-17T19:26:16"
+   },
+   "CY": {
+    "pays": "CY",
+    "debut": "2026-12-17T19:26:18",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 4,
+      "ecartes_polluant": 0,
+      "ecartes_type": 2,
+      "inconnus_meta": 0,
+      "fichiers": 2,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/CY/SPO-CY0002R_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/CY/SPO-CY0002R_00007_101.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "octets": 3611872,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 227908,
+      "agg": {
+       "hour": 227908
+      },
+      "validite": {
+       "1": 225842,
+       "-1": 2066
+      },
+      "verification": {
+       "1": 227908
+      },
+      "unite": {
+       "ug.m-3": 227908
+      },
+      "lignes_gardees": 114192,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2025-09-30 23:00:00",
+      "telecharges": 2,
+      "erreurs": 0,
+      "minutes": 0.0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0
+     }
+    },
+    "points": 2,
+    "points_joints": 2,
+    "taux_jointure": 1.0,
+    "types_gardes": {
+     "background": 2
+    },
+    "points_gardes": 2,
+    "decalages": {
+     "1": 2
+    },
+    "lignes_non_valides": 813,
+    "lignes_ecrites": 113379,
+    "fichiers_ecrits": 26,
+    "octets_ecrits": 704768,
+    "fin": "2026-12-17T19:26:20"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
