@@ -91,6 +91,47 @@
     "fichiers_ecrits": 39,
     "octets_ecrits": 1351212,
     "fin": "2026-12-17T19:24:34"
+   },
+   "AL": {
+    "pays": "AL",
+    "debut": "2026-12-17T19:24:36",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 4,
+      "ecartes_polluant": 0,
+      "ecartes_type": 4,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0
+     }
+    },
+    "points": 0,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "types_gardes": {},
+    "points_gardes": 0,
+    "decalages": {},
+    "lignes_ecrites": 0,
+    "fichiers_ecrits": 0,
+    "octets_ecrits": 0,
+    "fin": "2026-12-17T19:24:37"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
