@@ -1,0 +1,100 @@
+# Quel Air / projet ozone-température : mesures horaires des stations européennes de l'AEE (tâche ponctuelle, lancée à la main).
+# Source : service de téléchargement de l'Agence européenne pour l'environnement (fichiers Parquet), données validées E1a (2013 à
+# l'année validée la plus récente) et provisoires E2a (depuis 2023), E1a prioritaires ; métadonnées des points de prélèvement (type
+# de station, zone, coordonnées) sur discomap.eea.europa.eu. L'environnement de calcul de Claude n'atteint pas ces serveurs : la
+# tâche les lit depuis GitHub et publie le résultat dans la branche « aee » du dépôt (séparée du site).
+# Réduction : polluants choisis (O3, NO2 et NO par défaut), mois d'avril à septembre, stations de fond, lignes non valides écartées,
+# valeurs en µg/m³ arrondies au dixième ; un fichier Parquet par pays, année et polluant (horaire/FR/2019_O3.parquet).
+# Script : aee_mesures.py à la racine de la branche principale (lu à chaque lancement).
+# Mode « essai » d'abord : France, 15 fichiers par jeu de données, fichiers bruts décrits en clair dans essai/ (quelques minutes),
+# pour vérifier le format avant le mode « complet ». En mode complet, la tâche publie après chaque pays, s'arrête d'elle-même après
+# 5 heures et reprend là où elle s'est arrêtée si on la relance (pays déjà faits avec les mêmes réglages sautés, sauf « Refaire »).
+# À la main : onglet Actions, « Mesures européennes (AEE) », « Run workflow ».
+# À enregistrer dans le dépôt sous le nom .github/workflows/aee_mesures.yml
+name: Mesures européennes (AEE)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "essai (France, quelques fichiers) ou complet"
+        type: choice
+        options: [essai, complet]
+        default: essai
+      pays:
+        description: "Codes pays séparés par des virgules (FR,DE,IT…) ; vide = tous les pays (essai : FR)"
+        default: ""
+      polluants:
+        description: "Polluants (notations AEE)"
+        default: "O3,NO2,NO"
+      annees:
+        description: "Années (AAAA-AAAA)"
+        default: "2013-2026"
+      mois:
+        description: "Mois (M-M)"
+        default: "4-9"
+      stations:
+        description: "Stations : fond seulement, ou toutes"
+        type: choice
+        options: [fond, toutes]
+        default: fond
+      refaire:
+        description: "Refaire les pays déjà terminés"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aee-mesures
+  cancel-in-progress: false
+
+jobs:
+  aee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+      MODE: ${{ inputs.mode }}
+      PAYS: ${{ inputs.pays }}
+      POLLUANTS: ${{ inputs.polluants }}
+      ANNEES: ${{ inputs.annees }}
+      MOIS: ${{ inputs.mois }}
+      STATIONS: ${{ inputs.stations }}
+      REFAIRE: ${{ inputs.refaire }}
+      BUDGET_MIN: "300"
+    steps:
+      - name: Reprendre la branche aee
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q h && cd h
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          # La branche n'est créée que si GitHub confirme qu'elle n'existe pas ; illisible ou GitHub injoignable : arrêt
+          set +e; git ls-remote --exit-code --heads origin aee >/dev/null 2>&1; rc=$?; set -e
+          if [ "$rc" -eq 0 ]; then
+            ok=0; for k in 1 2 3; do if git fetch -q --depth 1 origin aee; then ok=1; break; fi; echo "lecture impossible, nouvel essai dans 20 s"; sleep 20; done
+            if [ "$ok" -ne 1 ]; then echo "::error::Branche aee existante mais illisible : arrêt"; exit 1; fi
+            git checkout -q -B aee FETCH_HEAD; echo "Branche aee reprise"
+          elif [ "$rc" -eq 2 ]; then git checkout -q --orphan aee; echo "Branche aee créée"
+          else echo "::error::GitHub injoignable (code $rc) : arrêt"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Script et bibliothèques
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! curl -fsSL --retry 3 --max-time 60 -o /tmp/aee_mesures.py "https://raw.githubusercontent.com/${REPO}/main/aee_mesures.py"; then
+            echo "::error::aee_mesures.py absent de la racine de la branche principale"; exit 1; fi
+          python3 -c "import pyarrow" 2>/dev/null || python3 -m pip install -q --user --break-system-packages pyarrow >/dev/null 2>&1 || python3 -m pip install -q --user pyarrow >/dev/null
+          python3 -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
+
+      - name: Télécharger, réduire et publier, pays par pays
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd h
+          python3 /tmp/aee_mesures.py
