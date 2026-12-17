@@ -1,0 +1,13 @@
+sp,station,type,zone,lon,lat,alt,fuseau,decalage_h
+LT/SPO-LT00001_00008_101,LT00001,background,urban,nan,nan,116,UTC+01,1
+LT/SPO-LT00002_00007_100,LT00002,background,urban,nan,nan,170,UTC+01,1
+LT/SPO-LT00002_00008_100,LT00002,background,urban,nan,nan,170,UTC+01,1
+LT/SPO-LT00012_00007_101,LT00012,background,urban,nan,nan,52,UTC+01,1
+LT/SPO-LT00012_00008_100,LT00012,background,urban,nan,nan,52,UTC+01,1
+LT/SPO-LT00044_00007_100,LT00044,background,urban,nan,nan,73,UTC+01,1
+LT/SPO-LT00044_00008_100,LT00044,background,urban,nan,nan,73,UTC+01,1
+LT/SPO-LT00051_00007_500,LT00051,background,rural,nan,nan,180,UTC+01,1
+LT/SPO-LT00052_00007_100,LT00052,background,rural-remote,nan,nan,130,UTC+01,1
+LT/SPO-LT00053_00007_500,LT00053,background,rural,nan,nan,155,UTC+01,1
+LT/SPO-LT00053_00008_101,LT00053,background,rural,nan,nan,155,UTC+01,1
+LT/SPO-LT00054_00007_500,LT00054,background,rural,nan,nan,5,UTC+01,1

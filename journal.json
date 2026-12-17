@@ -1597,6 +1597,81 @@
     "fichiers_ecrits": 33,
     "octets_ecrits": 51982507,
     "fin": "2026-12-17T19:35:26"
+   },
+   "LT": {
+    "pays": "LT",
+    "debut": "2026-12-17T19:35:36",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 28,
+      "ecartes_polluant": 0,
+      "ecartes_type": 16,
+      "inconnus_meta": 0,
+      "fichiers": 12,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/LT/SPO-LT00002_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/LT/SPO-LT00002_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/LT/SPO-LT00012_00007_101.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/LT/SPO-LT00044_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/LT/SPO-LT00044_00008_100.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "octets": 17547074,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 1297440,
+      "agg": {
+       "hour": 1297440
+      },
+      "validite": {
+       "1": 1136077,
+       "-99": 6611,
+       "-1": 91056,
+       "2": 63696
+      },
+      "verification": {
+       "1": 1297440
+      },
+      "unite": {
+       "ug.m-3": 1297440
+      },
+      "lignes_gardees": 650016,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2025-09-30 23:00:00",
+      "telecharges": 12,
+      "erreurs": 0,
+      "minutes": 0.0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0
+     }
+    },
+    "points": 12,
+    "points_joints": 12,
+    "taux_jointure": 1.0,
+    "types_gardes": {
+     "background": 12
+    },
+    "points_gardes": 12,
+    "decalages": {
+     "1": 12
+    },
+    "lignes_non_valides": 45911,
+    "lignes_ecrites": 604105,
+    "fichiers_ecrits": 26,
+    "octets_ecrits": 1993249,
+    "fin": "2026-12-17T19:35:47"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
