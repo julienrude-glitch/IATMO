@@ -24,6 +24,7 @@ CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO"
 UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
 T0 = time.time()
 OUT = "essai" if ESSAI else "."
+COORD_URL = os.environ.get("AEE_COORD", "https://air.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query")
 PAUSE = float(os.environ.get("AEE_PAUSE", "15"))                   # attente entre deux essais (s), multipliée par le rang de l'essai
 UA = {"User-Agent": "Quel Air (recherche ozone-temperature)"}
 
@@ -96,6 +97,35 @@ def metadonnees(journal):
     journal["meta_fuseaux"] = dict(_compte(v["fuseau"].split("/")[-1] for v in meta["st"].values()))
     return meta, lignes[:200]
 
+def coordonnees(journal):
+    """Coordonnées des stations (couche « AQ Stations » du service cartographique de l'AEE), par code européen de station."""
+    import urllib.parse
+    out, off, champs, cle = {}, 0, None, None
+    while True:
+        q = {"where": "1=1", "outFields": "*", "outSR": "4326", "returnGeometry": "true", "f": "json", "resultOffset": off, "resultRecordCount": 2000}
+        st, brut = requete(COORD_URL + "?" + urllib.parse.urlencode(q), delai=300)
+        if st != 200: raise RuntimeError(f"coordonnées : HTTP {st} {brut[:200]!r}")
+        d = json.loads(brut)
+        if "error" in d: raise RuntimeError(f"coordonnées : {str(d['error'])[:300]}")
+        feats = d.get("features", [])
+        if champs is None:
+            champs = [f.get("name") for f in d.get("fields", [])]; journal["coord_champs"] = champs; journal["coord_exemple"] = feats[:2]
+            cle = next((c for c in champs if "eoi" in c.lower()), None) or next((c for c in champs if "station" in c.lower() and "code" in c.lower()), None)
+            journal["coord_cle"] = cle
+            if not cle: raise RuntimeError(f"code de station introuvable parmi {champs}")
+        for f in feats:
+            a, g = f.get("attributes") or {}, f.get("geometry") or {}
+            code = str(a.get(cle) or "").strip().upper()
+            if code and g.get("x") is not None and g.get("y") is not None: out.setdefault(code, (round(g["x"], 5), round(g["y"], 5)))
+        off += len(feats)
+        if not feats or (not d.get("exceededTransferLimit") and len(feats) < 2000) or off > 300000: break
+    journal["coord_stations"] = len(out)
+    return out
+
+def vide(x):
+    try: return x is None or str(x).strip() == "" or float(x) != float(x)
+    except Exception: return True
+
 def trouver(meta, ident, cc=""):
     """Métadonnées d'un point : identifiant exact, sinon code de station contenu dans l'identifiant (SPO-FR01001_7 → FR01001)."""
     loc = str(ident).strip()
@@ -120,7 +150,7 @@ def _compte(it):
     return sorted(d.items(), key=lambda kv: -kv[1])[:30]
 
 def ecrire_stations(meta):
-    with gzip.open("stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
+    with gzip.open(f"{OUT}/stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
         w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin", "fuseau"]
         w.writerow(cles)
         for k in sorted(meta["sp"]): w.writerow([meta["sp"][k][c] for c in cles])
@@ -316,6 +346,8 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
 - stations.csv.gz : tous les points de prélèvement des métadonnées de l'AEE (station, pays, polluant, coordonnées, altitude,
   type : background, traffic, industrial ; zone ; fuseau). Rapprochement : identifiant exact, sinon code de station contenu
   dans le nom du fichier (SPO-FR01001_7 → FR01001).
+- Coordonnées : celles des métadonnées si présentes, sinon celles de la couche « AQ Stations » du service cartographique de l'AEE
+  (air.discomap.eea.europa.eu), par code de station. Le fuseau des métadonnées valait UTC+01 pour toutes les stations le 17/12/2026.
 - Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
   jusqu'à fin septembre 2025.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
@@ -330,7 +362,15 @@ def main():
     meta, extrait = {"sp": {}, "st": {}}, []
     try:
         meta, extrait = metadonnees(journal)
-        if not ESSAI: ecrire_stations(meta)
+        try:                                                       # coordonnées absentes de l'extrait quotidien : complétées par code de station
+            co = coordonnees(journal); n = 0
+            for info in list(meta["sp"].values()) + list(meta["st"].values()):
+                if (vide(info["lon"]) or vide(info["lat"])) and info["station"].strip().upper() in co:
+                    info["lon"], info["lat"] = co[info["station"].strip().upper()]; n += 1
+            journal["coord_completees"] = n
+        except Exception as e: journal["coord_erreur"] = str(e)[:400]; print("coordonnées :", e)
+        journal["coord_manquantes"] = sum(1 for v in meta["st"].values() if vide(v["lon"]) or vide(v["lat"]))
+        ecrire_stations(meta)
     except Exception as e:
         journal["meta_erreur"] = str(e)[:500]; print("métadonnées :", e)
         if not ESSAI and STATIONS == "fond": _ecrire_journal(journal); publier("AEE : métadonnées indisponibles"); raise SystemExit("métadonnées indisponibles : arrêt (stations de fond impossibles à choisir)")
