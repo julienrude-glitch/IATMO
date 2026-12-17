@@ -21,4 +21,6 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
 - Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
   jusqu'à fin septembre 2025.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
+- Mode « stations » de la tâche : relit les métadonnées et les coordonnées de l'AEE et refait stations.csv.gz et les points.csv de
+  tous les pays publiés, sans retélécharger les mesures (à lancer quand les services de l'AEE répondent).
 - essai/ : sorties du mode essai (France, 15 fichiers par jeu de données, fichiers bruts décrits en clair).
