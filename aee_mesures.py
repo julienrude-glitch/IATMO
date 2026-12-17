@@ -295,15 +295,7 @@ def traiter_pays(pays, meta, journal):
     garde = pa.array([s for s, g in garde_sp.items() if g], pa.string())
     J["points_gardes"] = len(garde)
     os.makedirs(f"{OUT}/horaire/{pays}", exist_ok=True)
-    # Table des points gardés : station, type, zone, coordonnées, fuseau des heures publiées (t + decalage_h = heure locale fixe ; t − decalage_h = TU)
-    dec = {}
-    with open(f"{OUT}/horaire/{pays}/points.csv", "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["sp", "station", "type", "zone", "lon", "lat", "alt", "fuseau", "decalage_h"])
-        for s in sorted(garde.to_pylist()):
-            i = infos.get(s) or {}
-            d = decalage(i.get("fuseau", "")) if i else None; dec[str(d)] = dec.get(str(d), 0) + 1
-            w.writerow([s, i.get("station", ""), i.get("type", ""), i.get("zone", ""), i.get("lon", ""), i.get("lat", ""), i.get("alt", ""), i.get("fuseau", "").split("/")[-1], "" if d is None else d])
-    J["decalages"] = dec
+    J["decalages"] = ecrire_points(f"{OUT}/horaire/{pays}/points.csv", garde.to_pylist(), infos)
     for an in sorted(par_an):
         t = par_an[an]
         t = t.filter(pc.is_in(t["sp"], value_set=garde))
@@ -330,6 +322,34 @@ def traiter_pays(pays, meta, journal):
     trop = [f for f in fichiers if f[2] > 95e6]
     if trop: J["alerte_taille"] = trop
     return J
+
+def ecrire_points(chemin, sps, infos):
+    """Table des points : station, type, zone, coordonnées, fuseau des heures publiées (t + decalage_h = heure locale fixe ; t − decalage_h = TU)."""
+    dec = {}
+    with open(chemin, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["sp", "station", "type", "zone", "lon", "lat", "alt", "fuseau", "decalage_h"])
+        for s in sorted(sps):
+            i = infos.get(s) or {}
+            d = decalage(i.get("fuseau", "")) if i else None; dec[str(d)] = dec.get(str(d), 0) + 1
+            w.writerow([s, i.get("station", ""), i.get("type", ""), i.get("zone", ""), i.get("lon", ""), i.get("lat", ""), i.get("alt", ""), i.get("fuseau", "").split("/")[-1], "" if d is None else d])
+    return dec
+
+def mode_stations(meta, journal):
+    """Mode « stations » : refait points.csv de chaque pays déjà publié avec les métadonnées et coordonnées du jour, sans retélécharger."""
+    for pays in sorted(os.listdir("horaire")) if os.path.isdir("horaire") else []:
+        rep = f"horaire/{pays}"
+        fic = sorted(f for f in os.listdir(rep) if f.endswith(".parquet"))
+        if not fic: continue
+        sps = set()
+        for f in fic: sps.update(pq.read_table(f"{rep}/{f}", columns=["sp"]).column("sp").unique().to_pylist())
+        infos = {s: trouver(meta, s, pays) for s in sps}
+        joints = [s for s in sps if infos[s] is not None]
+        coords = [s for s in joints if not (vide(infos[s]["lon"]) or vide(infos[s]["lat"]))]
+        dec = ecrire_points(f"{rep}/points.csv", sorted(sps), infos)
+        journal["pays"][pays] = {"pays": pays, "points": len(sps), "points_joints": len(joints), "taux_jointure": round(len(joints) / len(sps), 3),
+                                 "avec_coordonnees": len(coords), "decalages": dec,
+                                 "types": dict(_compte((infos[s] or {}).get("type", "inconnu") or "vide" for s in sps))}
+        print(pays, f"{len(sps)} points, {len(joints)} rapprochés, {len(coords)} avec coordonnées")
 
 def _essayer(u):
     try: return telecharger(u)
@@ -368,6 +388,8 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
 - Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
   jusqu'à fin septembre 2025.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
+- Mode « stations » de la tâche : relit les métadonnées et les coordonnées de l'AEE et refait stations.csv.gz et les points.csv de
+  tous les pays publiés, sans retélécharger les mesures (à lancer quand les services de l'AEE répondent).
 - essai/ : sorties du mode essai (France, 15 fichiers par jeu de données, fichiers bruts décrits en clair).
 """
 
@@ -391,6 +413,11 @@ def main():
     except Exception as e:
         journal["meta_erreur"] = str(e)[:500]; print("métadonnées :", e)
         if not ESSAI and STATIONS == "fond": _ecrire_journal(journal); publier("AEE : métadonnées indisponibles"); raise SystemExit("métadonnées indisponibles : arrêt (stations de fond impossibles à choisir)")
+    if MODE == "stations":
+        if not meta["sp"]: _ecrire_journal(journal); publier("AEE stations : métadonnées indisponibles"); raise SystemExit("métadonnées indisponibles : rien n'est changé")
+        mode_stations(meta, journal)
+        journal["fin"] = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"); journal["minutes"] = round((time.time() - T0) / 60, 1)
+        _ecrire_journal(journal); publier("AEE stations : métadonnées, coordonnées et tables des points"); return
     if ESSAI:
         with open("essai/metadonnees_extrait.csv", "w") as f: f.write("\n".join(extrait))
         try: journal["pays_api"] = pays_disponibles()[1]                # format de la liste des pays, pour le mode complet sans pays choisi
