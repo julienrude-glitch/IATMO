@@ -1,0 +1,306 @@
+# Mesures horaires des stations européennes (AEE, service de téléchargement Parquet) : téléchargement, réduction, publication.
+# Lancé par .github/workflows/aee_mesures.yml dans le dossier de la branche « aee » ; variables d'environnement : MODE, PAYS, POLLUANTS,
+# ANNEES, MOIS, STATIONS, REFAIRE, BUDGET_MIN, PUBLIER (0 pour les essais locaux).
+import os, io, re, csv, gzip, json, time, subprocess, urllib.request, urllib.error, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
+
+API = os.environ.get("AEE_API", "https://eeadmz1-downloads-api-appservice.azurewebsites.net")
+META_URL = os.environ.get("AEE_META", "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv")
+MODE = os.environ.get("MODE", "essai")
+ESSAI = MODE == "essai"
+PAYS = [p.strip().upper() for p in os.environ.get("PAYS", "").split(",") if p.strip()] or (["FR"] if ESSAI else [])
+POLLUANTS = [p.strip() for p in os.environ.get("POLLUANTS", "O3,NO2,NO").split(",") if p.strip()]
+a = os.environ.get("ANNEES", "2013-2026").split("-"); AN1, AN2 = int(a[0]), int(a[-1])
+m = os.environ.get("MOIS", "4-9").split("-"); MO1, MO2 = int(m[0]), int(m[-1])
+STATIONS = os.environ.get("STATIONS", "fond")                     # « fond » ou « toutes »
+REFAIRE = os.environ.get("REFAIRE", "false") == "true"
+BUDGET = float(os.environ.get("BUDGET_MIN", "300")) * 60
+PUBLIER = os.environ.get("PUBLIER", "1") == "1"
+JEUX = [(2, "E1a"), (1, "E2a")]                                    # validées 2013-…, puis provisoires (depuis 2023) ; E1a prioritaire
+CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO": 38, "PM2.5": 6001}
+UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
+T0 = time.time()
+OUT = "essai" if ESSAI else "."
+UA = {"User-Agent": "Quel Air (recherche ozone-temperature)"}
+
+def requete(url, corps=None, essais=4, delai=600):
+    for k in range(essais):
+        try:
+            data = json.dumps(corps).encode() if corps is not None else None
+            h = dict(UA, **({"Content-Type": "application/json"} if corps is not None else {}))
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method="POST" if corps is not None else "GET"), timeout=delai) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            txt = e.read()[:500]
+            if e.code < 500 and e.code != 429: return e.code, txt
+            err = f"HTTP {e.code}"
+        except Exception as e:
+            err = f"{type(e).__name__}: {str(e)[:200]}"
+        time.sleep(15 * (k + 1))
+    raise RuntimeError(f"{url} : {err}")
+
+def norm(sp):                                                      # identifiant de point de prélèvement comparable : sans préfixe pays, en minuscules
+    return str(sp).strip().split("/")[-1].lower()
+
+def publier(msg):
+    if not PUBLIER: print("(non publié)", msg); return
+    subprocess.run(["git", "add", "-A"], check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0: return
+    subprocess.run(["git", "commit", "-qm", msg], check=True)
+    for k in range(3):
+        if subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/aee"]).returncode == 0: print("publié :", msg); return
+        time.sleep(15)
+    raise SystemExit("échec de la publication")
+
+# ---------- Métadonnées des stations (point de prélèvement → station, type, zone, coordonnées)
+def metadonnees(journal):
+    st, brut = requete(META_URL, delai=900)
+    if st != 200: raise RuntimeError(f"métadonnées : HTTP {st} {brut[:200]!r}")
+    txt = brut.decode("utf-8-sig", "replace")
+    lignes = txt.splitlines()
+    sep = max([",", ";", "\t"], key=lambda s: lignes[0].count(s))
+    lecteur = csv.DictReader(io.StringIO(txt), delimiter=sep)
+    cols = lecteur.fieldnames or []
+    journal["meta_colonnes"] = cols
+    def col(*mots, exclure=()):
+        for c in cols:
+            l = c.lower()
+            if all(w in l for w in mots) and not any(x in l for x in exclure): return c
+    C = {"sp": col("sampling", "point", exclure=("type", "name")), "station": col("eoi") or col("station", "code") or col("station", "id"),
+         "pays": col("country"), "polluant": col("pollutant"), "lon": col("longitude"), "lat": col("latitude"), "alt": col("altitude"),
+         "type": col("station", "type"), "zone": col("station", "area") or col("area"), "nom": col("station", "name"),
+         "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",))}
+    journal["meta_correspondance"] = C
+    if not C["sp"]: raise RuntimeError(f"colonne du point de prélèvement introuvable parmi {cols}")
+    meta = {}
+    for r in lecteur:
+        k = norm(r.get(C["sp"], ""))
+        if k and k not in meta: meta[k] = {n: (r.get(c, "") if c else "") for n, c in C.items()}
+    journal["meta_points"] = len(meta)
+    journal["meta_types"] = dict(_compte(v["type"] for v in meta.values()))
+    journal["meta_zones"] = dict(_compte(v["zone"] for v in meta.values()))
+    return meta, lignes[:200]
+
+def _compte(it):
+    d = {}
+    for x in it: d[x] = d.get(x, 0) + 1
+    return sorted(d.items(), key=lambda kv: -kv[1])[:30]
+
+def ecrire_stations(meta):
+    with gzip.open("stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
+        w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin"]
+        w.writerow(cles)
+        for k in sorted(meta): w.writerow([meta[k][c] for c in cles])
+
+# ---------- Liste des fichiers d'un pays et d'un jeu
+def liste(pays, jeu):
+    corps = {"countries": [pays], "cities": [], "pollutants": POLLUANTS, "dataset": jeu,
+             "dateTimeStart": f"{AN1}-01-01T00:00:00Z", "dateTimeEnd": f"{AN2}-12-31T23:59:59Z", "aggregationType": "hour", "source": "API"}
+    st, brut = requete(API + "/ParquetFile/urls", corps)
+    if st != 200: raise RuntimeError(f"liste {pays} jeu {jeu} : HTTP {st} {brut[:300]!r}")
+    txt = brut.decode("utf-8", "replace")
+    return [l.strip().strip('"') for l in txt.splitlines() if l.strip().strip('"').lower().startswith("http")], txt[:2000]
+
+# ---------- Lecture et réduction d'un fichier Parquet
+def reduire(contenu, stats):
+    t = pq.read_table(io.BytesIO(contenu))
+    noms = {c.lower(): c for c in t.column_names}
+    def c(n): return t.column(noms[n.lower()]) if n.lower() in noms else None
+    if not stats.get("schema"): stats["schema"] = str(t.schema)
+    n0 = t.num_rows; stats["lignes_lues"] = stats.get("lignes_lues", 0) + n0
+    agg, val, ver, uni = c("AggType"), c("Validity"), c("Verification"), c("Unit")
+    start, valeur, sp, pol = c("Start"), c("Value"), c("Samplingpoint"), c("Pollutant")
+    if start is None or valeur is None or sp is None: raise RuntimeError(f"colonnes inattendues : {t.column_names}")
+    if not pa.types.is_timestamp(start.type):
+        start = pc.strptime(pc.cast(start, pa.string()), format="%Y-%m-%d %H:%M:%S", unit="s", error_is_null=True)
+    start = pc.cast(start, pa.timestamp("s"))
+    for nom, col in (("agg", agg), ("validite", val), ("verification", ver), ("unite", uni)):
+        if col is not None:
+            d = stats.setdefault(nom, {})
+            for x in pc.value_counts(col).to_pylist(): d[str(x["values"])] = d.get(str(x["values"]), 0) + x["counts"]
+    masque = pc.is_valid(start)                                    # la validité est appliquée après le choix E1a / E2a (voir traiter_pays)
+    if agg is not None: masque = pc.and_(masque, pc.equal(pc.cast(agg, pa.string()), "hour"))
+    an, mo = pc.year(start), pc.month(start)
+    masque = pc.and_(masque, pc.and_(pc.and_(pc.greater_equal(an, AN1), pc.less_equal(an, AN2)), pc.and_(pc.greater_equal(mo, MO1), pc.less_equal(mo, MO2))))
+    fac = pa.array([1.0] * n0, pa.float64())
+    if uni is not None and n0:                                     # µg/m³ ; mg/m³ converti ; autre unité écartée (comptée dans « unite »)
+        u = pc.cast(uni, pa.string()); uq = pc.unique(u)
+        fac = pc.take(pa.array([UNITES.get(x, float("nan")) if x is not None else 1.0 for x in uq.to_pylist()], pa.float64()), pc.index_in(u, value_set=uq))
+        masque = pc.and_(masque, pc.invert(pc.is_nan(fac)))
+    if pol is not None and pa.types.is_integer(pol.type): pid = pc.cast(pol, pa.int16())
+    elif pol is not None and n0:                                   # identifiant sous forme d'adresse (…/pollutant/7) : numéro final
+        u = pc.cast(pol, pa.string()); uq = pc.unique(u)
+        def num(x):
+            f = re.findall(r"(\d+)\s*$", str(x)) if x is not None else []
+            return int(f[-1]) if f else CODES.get(str(x), -1)
+        pid = pc.take(pa.array([num(x) for x in uq.to_pylist()], pa.int16()), pc.index_in(u, value_set=uq))
+    else: pid = pa.array([-1] * n0, pa.int16())
+    r = pa.table({"sp": pc.cast(sp, pa.string()), "pol": pid, "t": start,
+                  "v": pc.cast(pc.round(pc.multiply(pc.cast(valeur, pa.float64()), fac), 1), pa.float32()),
+                  "val": pc.cast(pc.fill_null(val, -1), pa.int8()) if val is not None else pa.array([1] * n0, pa.int8()),
+                  "ver": pc.cast(ver, pa.int8()) if ver is not None else pa.array([0] * n0, pa.int8())}).filter(masque)
+    stats["lignes_gardees"] = stats.get("lignes_gardees", 0) + r.num_rows
+    if r.num_rows:
+        tmin, tmax = pc.min(r["t"]).as_py(), pc.max(r["t"]).as_py()
+        stats["t_min"] = min(filter(None, [stats.get("t_min"), str(tmin)])); stats["t_max"] = max(filter(None, [stats.get("t_max"), str(tmax)]))
+    return r
+
+def telecharger(url):
+    st, brut = requete(url, delai=600)
+    if st != 200: raise RuntimeError(f"HTTP {st}")
+    return brut
+
+# ---------- Un pays
+def traiter_pays(pays, meta, journal):
+    J = {"pays": pays, "debut": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "jeux": {}}
+    par_an, prio = {}, {}
+    for jeu, nomjeu in JEUX:
+        S = {}; J["jeux"][nomjeu] = S
+        try: urls, brut = liste(pays, jeu)
+        except Exception as e: S["erreur"] = str(e)[:300]; print(pays, nomjeu, "liste impossible :", e); continue
+        S["fichiers"] = len(urls); S["exemples"] = urls[:5]; S["hote"] = sorted({u.split("/")[2] for u in urls})
+        if ESSAI:
+            with open(f"essai/urls_{pays}_{nomjeu}.txt", "w") as f: f.write(brut + ("\n…" if len(brut) >= 2000 else ""))
+            urls = urls[:15]
+        ok = err = 0; t1 = time.time()
+        with ThreadPoolExecutor(8) as ex:
+            for u, res in zip(urls, ex.map(lambda u: _essayer(u), urls)):
+                if isinstance(res, Exception): err += 1; S.setdefault("echecs", []).append(f"{u.split('/')[-1]} : {str(res)[:120]}"); continue
+                ok += 1; S["octets"] = S.get("octets", 0) + len(res)
+                try: r = reduire(res, S)
+                except Exception as e: err += 1; S.setdefault("echecs", []).append(f"{u.split('/')[-1]} : lecture {str(e)[:120]}"); continue
+                if ESSAI and ok <= 2:                              # deux fichiers bruts décrits en clair, pour vérifier le format
+                    tb = pq.read_table(io.BytesIO(res))
+                    with open(f"essai/brut_{pays}_{nomjeu}_{ok}.txt", "w") as f:
+                        f.write(u + "\n\n" + str(tb.schema) + "\n\n" + "\n".join(json.dumps(x, default=str) for x in tb.slice(0, 40).to_pylist()))
+                if r.num_rows == 0: continue
+                r = r.append_column("src", pa.array([jeu] * r.num_rows, pa.int8()))
+                ans = pc.year(r["t"])
+                for an in pc.unique(ans).to_pylist(): par_an.setdefault(an, []).append(r.filter(pc.equal(ans, an)))
+        S.update(telecharges=ok, erreurs=err, minutes=round((time.time() - t1) / 60, 1))
+        if "echecs" in S: S["echecs"] = S["echecs"][:20]
+        print(pays, nomjeu, f"{ok} fichiers, {err} erreurs, {S.get('lignes_gardees', 0)} lignes gardées")
+    # Jointure aux métadonnées, choix des stations, doublons E1a/E2a, écriture par année et par polluant
+    vus, joints, garde_sp = set(), set(), {}
+    total = 0; fichiers = []
+    for an in sorted(par_an):
+        t = pa.concat_tables(par_an[an])
+        sps = t["sp"].unique().to_pylist()
+        for s in sps:
+            k = norm(s); vus.add(s)
+            if k in meta: joints.add(s)
+            if s not in garde_sp:
+                info = meta.get(k)
+                garde_sp[s] = STATIONS == "toutes" or (info is not None and info["type"].strip().lower() == "background")
+        par_an[an] = t
+    J["points"] = len(vus); J["points_joints"] = len(joints)
+    taux = len(joints) / len(vus) if vus else 0.0
+    J["taux_jointure"] = round(taux, 3)
+    filtrer = STATIONS != "toutes"
+    if filtrer and vus and taux < 0.5:
+        J["alerte"] = "moins de la moitié des points retrouvés dans les métadonnées : toutes les stations gardées"; filtrer = False
+    garde = pa.array([s for s, g in garde_sp.items() if g or not filtrer], pa.string())
+    J["points_gardes"] = len(garde)
+    os.makedirs(f"{OUT}/horaire/{pays}", exist_ok=True)
+    for an in sorted(par_an):
+        t = par_an[an]
+        t = t.filter(pc.is_in(t["sp"], value_set=garde))
+        if t.num_rows == 0: continue
+        t = t.sort_by([("pol", "ascending"), ("sp", "ascending"), ("t", "ascending"), ("src", "descending")])   # E1a (2) avant E2a (1)
+        # doublons (même point, même polluant, même heure) : la première ligne (E1a) est gardée
+        t = t.combine_chunks()
+        cle = pc.binary_join_element_wise(t["sp"], pc.cast(t["pol"], pa.string()), pc.cast(pc.cast(t["t"], pa.int64()), pa.string()), "|").combine_chunks()
+        t = t.filter(pc.not_equal(cle, pa.concat_arrays([pa.array([""]), cle[:-1]])))
+        # Validité, après le choix E1a / E2a : une heure déclarée non valide dans les données validées n'est pas remplacée par la donnée provisoire
+        ok = pc.and_(pc.greater_equal(t["val"], 1), pc.is_valid(t["v"]))
+        J["lignes_non_valides"] = J.get("lignes_non_valides", 0) + t.num_rows - pc.sum(pc.cast(ok, pa.int64())).as_py()
+        t = t.filter(ok)
+        for pid in pc.unique(t["pol"]).to_pylist():
+            sub = t.filter(pc.equal(t["pol"], pid))
+            nom = {v: k for k, v in CODES.items()}.get(pid, str(pid)).replace(" as NO2", "").replace(".", "")
+            chemin = f"{OUT}/horaire/{pays}/{an}_{nom}.parquet"
+            sub = sub.select(["sp", "t", "v", "val", "ver", "src"]).cast(pa.schema([("sp", pa.dictionary(pa.int32(), pa.string())), ("t", pa.timestamp("s")), ("v", pa.float32()),
+                                                     ("val", pa.int8()), ("ver", pa.int8()), ("src", pa.int8())]))
+            pq.write_table(sub, chemin, compression="zstd", compression_level=9)
+            total += sub.num_rows; fichiers.append([chemin, sub.num_rows, os.path.getsize(chemin)])
+    J["lignes_ecrites"] = total; J["fichiers_ecrits"] = len(fichiers); J["octets_ecrits"] = sum(f[2] for f in fichiers)
+    J["fin"] = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
+    trop = [f for f in fichiers if f[2] > 95e6]
+    if trop: J["alerte_taille"] = trop
+    return J
+
+def _essayer(u):
+    try: return telecharger(u)
+    except Exception as e: return e
+
+def pays_disponibles():
+    st, brut = requete(API + "/Country")
+    if st != 200: raise RuntimeError(f"liste des pays : HTTP {st}")
+    d = json.loads(brut)
+    out = []
+    for x in d:
+        code = x.get("countryCode") or x.get("code") or x.get("CountryCode") if isinstance(x, dict) else x
+        if code: out.append(str(code).upper())
+    return out, d
+
+LISEZMOI = """# Mesures horaires des stations européennes (AEE)
+
+Source : service de téléchargement de l'Agence européenne pour l'environnement (fichiers Parquet, eeadmz1-downloads-api-appservice.azurewebsites.net),
+données validées E1a (prioritaires) et données provisoires E2a ; métadonnées des points de prélèvement : discomap.eea.europa.eu.
+Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script aee_mesures.py de la branche principale.
+
+- horaire/PAYS/ANNEE_POLLUANT.parquet : colonnes sp (point de prélèvement), t (début de l'heure, tel que publié par l'AEE),
+  v (µg/m³, arrondi au dixième), val (validité AEE, toujours ≥ 1 : les lignes non valides sont écartées), ver (vérification :
+  1 validée, 2 préliminaire, 3 non vérifiée), src (2 = E1a, 1 = E2a). Une heure présente dans E1a n'est jamais reprise de E2a,
+  même si E1a la déclare non valide.
+- stations.csv.gz : point de prélèvement, station, pays, polluant, coordonnées, altitude, type (background, traffic, industrial), zone.
+- journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
+- essai/ : sorties du mode essai (France, 15 fichiers par jeu de données, fichiers bruts décrits en clair).
+"""
+
+def main():
+    os.makedirs("essai" if ESSAI else "horaire", exist_ok=True)
+    with open("LISEZMOI.md", "w") as f: f.write(LISEZMOI)
+    journal = {"mode": MODE, "lance": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "polluants": POLLUANTS, "annees": [AN1, AN2],
+               "mois": [MO1, MO2], "stations": STATIONS, "pays": {}}
+    meta, extrait = {}, []
+    try:
+        meta, extrait = metadonnees(journal)
+        if not ESSAI: ecrire_stations(meta)
+    except Exception as e:
+        journal["meta_erreur"] = str(e)[:500]; print("métadonnées :", e)
+        if not ESSAI and STATIONS == "fond": _ecrire_journal(journal); publier("AEE : métadonnées indisponibles"); raise SystemExit("métadonnées indisponibles : arrêt (stations de fond impossibles à choisir)")
+    if ESSAI:
+        with open("essai/metadonnees_extrait.csv", "w") as f: f.write("\n".join(extrait))
+        try: journal["pays_api"] = pays_disponibles()[1]                # format de la liste des pays, pour le mode complet sans pays choisi
+        except Exception as e: journal["pays_api_erreur"] = str(e)[:300]
+    pays = PAYS
+    if not pays:
+        try: pays, brut = pays_disponibles(); journal["pays_api"] = brut if ESSAI else len(pays)
+        except Exception as e: raise SystemExit(f"liste des pays impossible : {e}")
+    fait = json.load(open("fait.json")) if os.path.exists("fait.json") else {}
+    params = {"polluants": POLLUANTS, "annees": [AN1, AN2], "mois": [MO1, MO2], "stations": STATIONS}
+    for p in pays:
+        if not ESSAI and not REFAIRE and fait.get(p, {}).get("params") == params: print(p, ": déjà fait"); continue
+        if time.time() - T0 > BUDGET: journal["arret"] = f"budget de temps atteint avant {p} : relancer pour continuer"; print(journal["arret"]); break
+        try: J = traiter_pays(p, meta, journal)
+        except Exception as e: J = {"pays": p, "erreur": str(e)[:500]}; print(p, "erreur :", e)
+        journal["pays"][p] = J
+        if not ESSAI and "erreur" not in J and J.get("lignes_ecrites", 0) > 0:
+            fait[p] = {"params": params, "date": J["fin"], "lignes": J["lignes_ecrites"]}
+            json.dump(fait, open("fait.json", "w"), indent=1)
+        _ecrire_journal(journal)
+        publier(f"AEE {MODE} : {p}")
+    journal["fin"] = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"); journal["minutes"] = round((time.time() - T0) / 60, 1)
+    _ecrire_journal(journal); publier(f"AEE {MODE} : journal")
+
+def _ecrire_journal(journal):
+    if ESSAI: json.dump(journal, open("essai/journal.json", "w"), indent=1, ensure_ascii=False, default=str); return
+    tous = json.load(open("journal.json")) if os.path.exists("journal.json") else []
+    if tous and tous[-1].get("lance") == journal["lance"]: tous[-1] = journal
+    else: tous.append(journal)
+    json.dump(tous[-30:], open("journal.json", "w"), indent=1, ensure_ascii=False, default=str)
+
+if __name__ == "__main__":
+    main()
