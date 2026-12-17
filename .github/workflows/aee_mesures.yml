@@ -9,6 +9,8 @@
 # Mode « essai » d'abord : France, 15 fichiers par jeu de données, fichiers bruts décrits en clair dans essai/ (quelques minutes),
 # pour vérifier le format avant le mode « complet ». En mode complet, la tâche publie après chaque pays, s'arrête d'elle-même après
 # 5 heures et reprend là où elle s'est arrêtée si on la relance (pays déjà faits avec les mêmes réglages sautés, sauf « Refaire »).
+# Mode « stations » (17/12/2026) : relit les métadonnées et les coordonnées des stations de l'AEE et refait stations.csv.gz et les
+# tables points.csv de tous les pays déjà publiés, sans retélécharger les mesures (services de l'AEE en panne le 17/12 au soir).
 # À la main : onglet Actions, « Mesures européennes (AEE) », « Run workflow ».
 # À enregistrer dans le dépôt sous le nom .github/workflows/aee_mesures.yml
 name: Mesures européennes (AEE)
@@ -17,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "essai (France, quelques fichiers) ou complet"
+        description: "essai (France, quelques fichiers), complet, ou stations (métadonnées et coordonnées seulement)"
         type: choice
-        options: [essai, complet]
+        options: [essai, complet, stations]
         default: essai
       pays:
         description: "Codes pays séparés par des virgules (FR,DE,IT…) ; vide = tous les pays (essai : FR)"
