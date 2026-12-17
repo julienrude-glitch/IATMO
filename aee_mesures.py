@@ -19,7 +19,8 @@ STATIONS = os.environ.get("STATIONS", "fond")                     # « fond » o
 REFAIRE = os.environ.get("REFAIRE", "false") == "true"
 BUDGET = float(os.environ.get("BUDGET_MIN", "300")) * 60
 PUBLIER = os.environ.get("PUBLIER", "1") == "1"
-JEUX = [(2, "E1a"), (1, "E2a")]                                    # validées 2013-…, puis provisoires (depuis 2023) ; E1a prioritaire
+JEUX = [(2, "E1a"), (1, "E2a")]
+EXCLUS = {"traffic", "industrial"}                                 # « fond » : tout point qui n'est pas explicitement trafic ou industriel                                    # validées 2013-…, puis provisoires (depuis 2023) ; E1a prioritaire
 CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO": 38, "PM2.5": 6001}
 UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
 T0 = time.time()
@@ -247,7 +248,7 @@ def traiter_pays(pays, meta, journal):
         def utile(u):                                              # (le polluant n'est pas lu dans le nom : format propre à chaque pays)
             b = u.rsplit("/", 1)[-1].rsplit(".", 1)[0]
             info = trouver(meta, b, pays)
-            if STATIONS == "fond" and info is not None and info["type"].strip().lower() != "background": return "type"
+            if STATIONS == "fond" and info is not None and info["type"].strip().lower() in EXCLUS: return "type"
             return "" if info is not None or not meta["sp"] else "inconnu"
         tri = [utile(u) for u in urls]
         S["ecartes_polluant"] = tri.count("polluant"); S["ecartes_type"] = tri.count("type"); S["inconnus_meta"] = tri.count("inconnu")
@@ -284,15 +285,14 @@ def traiter_pays(pays, meta, journal):
             if s not in infos: infos[s] = trouver(meta, s, pays)
             info = infos[s]
             if info is not None: joints.add(s)
-            garde_sp[s] = STATIONS == "toutes" or (info is not None and info["type"].strip().lower() == "background")
+            garde_sp[s] = STATIONS == "toutes" or info is None or info["type"].strip().lower() not in EXCLUS
         par_an[an] = t
     J["points"] = len(vus); J["points_joints"] = len(joints)
     taux = len(joints) / len(vus) if vus else 0.0
     J["taux_jointure"] = round(taux, 3)
-    filtrer = STATIONS != "toutes"
-    if filtrer and vus and taux < 0.5:
-        J["alerte"] = "moins de la moitié des points retrouvés dans les métadonnées : toutes les stations gardées"; filtrer = False
-    garde = pa.array([s for s, g in garde_sp.items() if g or not filtrer], pa.string())
+    if vus and taux < 0.5: J["alerte"] = "moins de la moitié des points retrouvés dans les métadonnées (points inconnus gardés)"
+    J["types_gardes"] = dict(_compte((infos.get(s) or {}).get("type", "inconnu") or "vide" for s, g in garde_sp.items() if g))
+    garde = pa.array([s for s, g in garde_sp.items() if g], pa.string())
     J["points_gardes"] = len(garde)
     os.makedirs(f"{OUT}/horaire/{pays}", exist_ok=True)
     # Table des points gardés : station, type, zone, coordonnées, fuseau des heures publiées (t + decalage_h = heure locale fixe ; t − decalage_h = TU)
@@ -357,6 +357,8 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
   v (µg/m³, arrondi au dixième), val (validité AEE, toujours ≥ 1 : les lignes non valides sont écartées), ver (vérification :
   1 validée, 2 préliminaire, 3 non vérifiée), src (2 = E1a, 1 = E2a). Une heure présente dans E1a n'est jamais reprise de E2a,
   même si E1a la déclare non valide.
+- Stations de fond : tout point qui n'est pas explicitement de type traffic ou industrial dans les métadonnées (type vide ou point
+  inconnu : gardé ; le type est dans points.csv).
 - horaire/PAYS/points.csv : points gardés, avec station (code européen), type, zone, coordonnées, altitude, fuseau et decalage_h.
 - stations.csv.gz : tous les points de prélèvement des métadonnées de l'AEE (station, pays, polluant, coordonnées, altitude,
   type : background, traffic, industrial ; zone ; fuseau). Rapprochement : identifiant exact, sinon code de station contenu
