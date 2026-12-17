@@ -1,0 +1,8 @@
+sp,station,type,zone,lon,lat,alt,fuseau,decalage_h
+MT/SPO-MT00004_00007_100,MT00004,background,urban,nan,nan,56,UTC+01,1
+MT/SPO-MT00004_00008_100,MT00004,background,urban,nan,nan,56,UTC+01,1
+MT/SPO-MT00004_00038_100,MT00004,background,urban,nan,nan,56,UTC+01,1
+MT/SPO-MT00007_00007_100,MT00007,background,rural-regional,nan,nan,114,UTC+01,1
+MT/SPO-MT00007_00008_100,MT00007,background,rural-regional,nan,nan,114,UTC+01,1
+MT/SPO-MT00007_00038_100,MT00007,background,rural-regional,nan,nan,114,UTC+01,1
+MT/SPO-MT00008_00007_100,MT00008,background,urban,nan,nan,86,UTC+01,1
