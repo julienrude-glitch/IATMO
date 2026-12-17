@@ -871,6 +871,7 @@ a ∈ [0 ; 1], c ∈ [0 ; 1,5] : grille ; D : moindres carrés ; modèle proport
 <li><b>Pourquoi une régression.</b> Le champ Prev'air est une moyenne ou un maximum journalier, la mesure est horaire : <i>a</i> et <i>b</i> remettent le champ à l'échelle de l'heure. Les coefficients et le R² sont donnés dans la fiche au clic.</li>
 <li><b>Effet.</b> Entre les stations, la carte suit la structure du modèle (agglomérations, vallées, littoral) au lieu de tendre vers la moyenne. Le détail à 2 km n'apparaît qu'en zoomant, la carte étant calculée sur une trame liée à l'écran.</li>
 <li><b>Limite.</b> Les champs publiés sont eux-mêmes déjà combinés aux observations (variable nommée <code>…_kriging</code> dans le fichier) : pour la prévision du jour, c'est une dérive légitime ; avec une analyse de la veille, on utiliserait deux fois les mêmes mesures.</li>
+<li><b>Dérive d'urbanisation (O₃ et PM₁₀, depuis le 17 décembre 2026).</b> Une seconde variable s'ajoute à Prev'air : U = log₁₀(1 + population pondérée par un noyau gaussien de 5 km), tirée de la grille de population intégrée à la page (§ 2.3). La régression devient z = a + b · P + c · U (gardée si la pente <i>b</i> reste positive) ; quand Prev'air manque ou ne remplit pas les conditions, z = a + c · U. Sur la carte, U est borné à la plage des stations de la régression, pour ne pas extrapoler dans les zones vides (haute montagne, grands massifs). Motif : un krigeage unique tire la campagne vers les niveaux urbains ; l'ozone, consommé en ville par le NO, y était sous-estimé. Validation croisée station retirée sur les stations de fond de métropole : avec Prev'air (24 novembre – 10 décembre 2026), erreur réduite de 4 % pour l'O₃ et de 1 % pour les PM₁₀ sur l'ensemble des stations, de 8 % aux stations rurales, où le biais de l'ozone passe de −7 à −3 µg/m³ ; sans Prev'air (21 octobre – 15 décembre 2026), réduite de 7 % (O₃) et 3 % (PM₁₀), de 15 et 19 % aux stations rurales. Pour le NO₂ et les PM₂,₅, l'ajout à Prev'air n'apportait rien sur l'ensemble des stations : ils gardent la dérive Prev'air seule. La fiche au clic indique la dérive utilisée et son R².</li>
 </ul>
 <h3>5.6 Validation croisée et incertitude</h3>
 <pre>Q = A⁻¹,   w = Q · [z ; 0]
@@ -2153,9 +2154,33 @@ function krigePredict(mod,x,y){
 }
 // Valeur de fond en un point : dérive Prev'air + résidu krigé si la dérive existe et couvre le point, krigeage ordinaire sinon
 function geoVal(gm,p,x,y,lon,lat){
-  if(gm.drift){ var P = prevVal(p,lon,lat); if(P!=null) return Math.max(0,gm.drift.a+gm.drift.b*P+krigePredict(gm.drift.mod,x,y)); }
+  var d = gm.drift;
+  if(d){ var P = d.b ? prevVal(p,lon,lat) : 0; if(P!=null) return Math.max(0,d.a+d.b*P+(d.c ? d.c*Math.min(d.uM,Math.max(d.um,urbVal(lon,lat))) : 0)+krigePredict(d.mod,x,y)); }
   return krigePredict(gm.mod,x,y);
 }
+/* ================= Dérive d'urbanisation (O₃ et PM₁₀, depuis le 17 décembre 2026) =================
+   Variable : log10(1 + population pondérée par un noyau gaussien de 5 km), tirée de la grille de population intégrée à la page (POPU).
+   Ajoutée à la régression sur Prev'air (z = a + b·P + c·U), ou seule quand Prev'air manque (z = a + c·U) ; sur la carte, U est borné
+   à la plage des stations de la régression (pas d'extrapolation dans les zones vides, montagne, littoral). Validation croisée station
+   retirée, 24/11-10/12/2026 : avec Prev'air, erreur −4 % (O₃) et −1 % (PM₁₀) sur l'ensemble des stations de fond, −8 % aux stations
+   rurales ; sans Prev'air, 21/10-15/12/2026 : −7 % (O₃) et −3 % (PM₁₀), −15 et −19 % aux stations rurales. */
+var URB_POL = {1:true, 2:true}, URB_SIG = 5, URB_PTS = null, URB_IX = null, URB_MEMO = new Map();
+function urbPts(){
+  if(!URB_PTS){ URB_PTS = []; POPU.m.forEach(function(m){ URB_PTS.push(m[0]/100, m[1]/100, m[2]); }); }
+  return URB_PTS;
+}
+function urbVal(lon,lat){                                                      // mémorisée au 1/10 000 de degré : la population ne change pas d'une heure à l'autre
+  var cle = (Math.round(lon*1e4)+2e6)*2e6+Math.round(lat*1e4)+1e6, v = URB_MEMO.get(cle); if(v!==undefined) return v;
+  if(URB_MEMO.size>3e5) URB_MEMO.clear();
+  var P = URB_PTS || urbPts(), i, j, k, l, o, dx, dy, d2, s = 0, s2 = 2*URB_SIG*URB_SIG, cl = Math.cos(lat*Math.PI/180), gx = Math.floor(lon*10), gy = Math.floor(lat*10);
+  if(!URB_IX){ URB_IX = {}; for(i=0;i<P.length;i+=3){ k = Math.floor(P[i]*10)+":"+Math.floor(P[i+1]*10); (URB_IX[k] || (URB_IX[k] = [])).push(i); } }
+  for(i=gx-3;i<=gx+3;i++) for(j=gy-2;j<=gy+2;j++){
+    l = URB_IX[i+":"+j]; if(!l) continue;
+    for(k=0;k<l.length;k++){ o = l[k]; dx = (P[o]-lon)*111.32*cl; dy = (P[o+1]-lat)*110.57; d2 = dx*dx+dy*dy; if(d2<900) s += P[o+2]*Math.exp(-d2/s2); }
+  }
+  v = Math.log10(1+s); URB_MEMO.set(cle,v); return v;
+}
+function deriveNom(d){ return d.b && d.c ? "Prev'air et population" : d.b ? "Prev'air" : "population"; }
 /* ================= Calcul en arrière-plan (Web Workers, depuis le 14 décembre 2026) =================
    Les deux calculs lourds du krigeage partent dans des fils d'exécution séparés, pour que la page ne se fige pas : l'ajustement des
    modèles (variogramme et validation croisée de Dubrule) et les valeurs aux nœuds de la grille ou aux mailles de population. Les fils
@@ -2223,8 +2248,8 @@ function kwDispo(){
   KW.ok = false;
   try{
     if(typeof Worker==="undefined" || typeof Blob==="undefined" || typeof URL==="undefined" || /[?&]fils=0(&|$)/.test(location.search)) return false;
-    var src = '"use strict";\n'+[krigeModel0,variogramme,cholesky,cholSolve,solve,inverse,krigePredict,prevVal,geoVal].map(String).join("\n")+
-      "\nvar RES = {cad:new Map(), spec:new Map(), prev:new Map()}, PREV = {};\n("+String(kwFil)+")();\n";
+    var src = '"use strict";\n'+[krigeModel0,variogramme,cholesky,cholSolve,solve,inverse,krigePredict,prevVal,urbVal,geoVal].map(String).join("\n")+
+      "\nvar RES = {cad:new Map(), spec:new Map(), prev:new Map()}, PREV = {}, URB_SIG = "+URB_SIG+", URB_IX = null, URB_MEMO = new Map(), URB_PTS = "+JSON.stringify(urbPts())+";\n("+String(kwFil)+")();\n";
     var url = URL.createObjectURL(new Blob([src],{type:"text/javascript"})), n = Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
     for(var i=0;i<n;i++){
       var f = {w:new Worker(url), libre:true, t:null, res:{cad:[], spec:[], prev:[]}};
@@ -2304,7 +2329,7 @@ function kwSlim(m){                                                             
   if(m.simple) return {simple:true, n:m.n, xs:m.xs, ys:m.ys, zs:m.zs};
   return {n:m.n, mu:m.mu, xs:m.xs, ys:m.ys, w:m.w, vg:{range:m.vg.range, sill:m.vg.sill}};
 }
-function kwSpec(gm){ return {mod:kwSlim(gm.mod), drift:gm.drift ? {a:gm.drift.a, b:gm.drift.b, mod:kwSlim(gm.drift.mod)} : null}; }
+function kwSpec(gm){ return {mod:kwSlim(gm.mod), drift:gm.drift ? {a:gm.drift.a, b:gm.drift.b, c:gm.drift.c||0, um:gm.drift.um, uM:gm.drift.uM, mod:kwSlim(gm.drift.mod)} : null}; }
 function kwCadre(cad){                                                           // nœuds (grille de la vue, mailles de population)
   var r = KW_IDS.get(cad); if(r) return r;
   var N = cad.dom.length, noms = [], ix = {}, dc = new Int8Array(N);
@@ -2386,23 +2411,47 @@ function geoModel(p,hk0,dom){
     var m2 = Object.keys(fict).length ? krigeModel(pts.map(function(a){return a.x;}),pts.map(function(a){return a.y;}),pts.map(function(a){return a.z;}),
       m1 && m1.vg ? {valider:true,vg:m1.vg,reel:pts.map(function(a){ return a.reel; })} : {}) : m1;
     res = {hk:hk,mod:m2||m1,m1:m1,codes1:mes.map(function(s){ return s.code; }),z1:mes.map(function(s){ return s.h[hk][p]; }),codes2:pts.map(function(a){ return a.code; }),z2:pts.map(function(a){ return a.z; }),nmes:mes.length,nfict:Object.keys(fict).length,fict:fict,act:act,vg:(m2||m1).vg||null,cv:(m2||m1).cv||null};
-    // Dérive externe (métropole) : z = a + b · Prev'air, ajusté aux stations, puis krigeage ordinaire des résidus
-    if(dom==="metro" && PREV[p]){
-      var q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,P:prevVal(p,a.lon,a.lat),reel:a.reel,code:a.code}; }).filter(function(a){ return a.P!=null; }), n = q.length;
-      if(n>=10){
-        var sP = 0, sz = 0, sPP = 0, sPz = 0, szz = 0; q.forEach(function(a){ sP += a.P; sz += a.z; sPP += a.P*a.P; sPz += a.P*a.z; szz += a.z*a.z; });
-        var vP = sPP/n-(sP/n)*(sP/n), cv = sPz/n-(sP/n)*(sz/n), vz = szz/n-(sz/n)*(sz/n);
-        if(vP>1e-6 && vz>1e-6){
-          var bb = cv/vP, aa = sz/n-bb*sP/n, r2 = cv*cv/(vP*vz);
-          if(bb>0 && r2>=0.05){
-            var mr = krigeModel(q.map(function(a){return a.x;}),q.map(function(a){return a.y;}),q.map(function(a){ return a.z-(aa+bb*a.P); }),{valider:true,reel:q.map(function(a){ return a.reel; })});
-            if(mr){ res.drift = {a:aa,b:bb,r2:r2,n:n,mod:mr,codes:q.map(function(a){ return a.code; }),z:q.map(function(a){ return a.z; }),reel:q.map(function(a){ return a.reel; })}; if(mr.cv) res.cv = mr.cv; }
-          }
-        }
+    // Dérive externe (métropole) : z = a + b · Prev'air (+ c · urbanisation pour l'O₃ et les PM₁₀), ajustée aux stations, puis krigeage ordinaire des résidus
+    if(dom==="metro" && (PREV[p] || URB_POL[p])){
+      var dv = deriveAjuster(p,pts);
+      if(dv){
+        var q = dv.q; dv.um = Infinity; dv.uM = -Infinity; q.forEach(function(a){ if(a.U<dv.um) dv.um = a.U; if(a.U>dv.uM) dv.uM = a.U; });   // pas d'extrapolation au-delà des stations
+        var mr = krigeModel(q.map(function(a){return a.x;}),q.map(function(a){return a.y;}),q.map(function(a){ return a.z-(dv.a+dv.b*a.P+dv.c*a.U); }),{valider:true,reel:q.map(function(a){ return a.reel; })});
+        if(mr){ res.drift = {a:dv.a,b:dv.b,c:dv.c,um:dv.um,uM:dv.uM,r2:dv.r2,n:q.length,mod:mr,codes:q.map(function(a){ return a.code; }),z:q.map(function(a){ return a.z; }),reel:q.map(function(a){ return a.reel; })}; if(mr.cv) res.cv = mr.cv; }
       }
     }
   }
   GEO.models[key] = res; return res;
+}
+// Coefficients de la dérive. Prev'air : pente positive et R² ≥ 0,05 (sinon pas de dérive Prev'air). O₃ et PM₁₀ : urbanisation ajoutée
+// (régression à deux variables, gardée si la pente de Prev'air y reste positive), ou seule quand Prev'air manque ou ne convient pas.
+function deriveMco(q,avecP){                                                    // moindres carrés z = a (+ b·P) + c·U ; null si mal posé
+  var k = avecP ? 3 : 2, A = new Array(k*k).fill(0), B = new Array(k).fill(0), i, j, n = q.length, sz = 0, szz = 0;
+  q.forEach(function(a){ var v = avecP ? [1,a.P,a.U] : [1,a.U]; for(i=0;i<k;i++){ B[i] += v[i]*a.z; for(j=0;j<k;j++) A[i*k+j] += v[i]*v[j]; } sz += a.z; szz += a.z*a.z; });
+  var co = solve(A,B); if(!co) return null; for(i=0;i<k;i++) if(!isFinite(co[i])) return null;
+  var sse = 0; q.forEach(function(a){ var e = a.z-(co[0]+(avecP ? co[1]*a.P+co[2]*a.U : co[1]*a.U)); sse += e*e; });
+  var st = szz-sz*sz/n; if(!(st>1e-6)) return null;
+  return {a:co[0], b:avecP ? co[1] : 0, c:avecP ? co[2] : co[1], r2:1-sse/st};
+}
+function deriveAjuster(p,pts){
+  var urb = !!URB_POL[p], dP = null, q;
+  if(PREV[p]){
+    q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,P:prevVal(p,a.lon,a.lat),U:urb ? urbVal(a.lon,a.lat) : 0,reel:a.reel,code:a.code}; }).filter(function(a){ return a.P!=null; });
+    var n = q.length;
+    if(n>=10){
+      var sP = 0, sz = 0, sPP = 0, sPz = 0, szz = 0; q.forEach(function(a){ sP += a.P; sz += a.z; sPP += a.P*a.P; sPz += a.P*a.z; szz += a.z*a.z; });
+      var vP = sPP/n-(sP/n)*(sP/n), cv = sPz/n-(sP/n)*(sz/n), vz = szz/n-(sz/n)*(sz/n);
+      if(vP>1e-6 && vz>1e-6){
+        var bb = cv/vP, aa = sz/n-bb*sP/n, r2 = cv*cv/(vP*vz);
+        if(bb>0 && r2>=0.05) dP = {a:aa,b:bb,c:0,r2:r2,q:q};
+      }
+    }
+  }
+  if(!urb) return dP;
+  if(dP){ var m = deriveMco(dP.q,true); return m && m.b>0 ? {a:m.a,b:m.b,c:m.c,r2:m.r2,q:dP.q} : dP; }
+  q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,P:0,U:urbVal(a.lon,a.lat),reel:a.reel,code:a.code}; });
+  if(q.length<10) return null;
+  var m2 = deriveMco(q,false); return m2 ? {a:m2.a,b:0,c:m2.c,r2:m2.r2,q:q} : null;
 }
 var RATIO_TRAFIC = [1.9,1,1.3,1.3,1];        // proximité du trafic / fond urbain, moyennes annuelles (bilan de la qualité de l'air extérieur en France 2024)
 /* ================= Prev'air : champs journaliers à 2 km (grilles réduites de la copie GitHub, ou data.gouv.fr en NetCDF 4) =================
@@ -3219,7 +3268,7 @@ function geoPoint(lon,lat,T,geom){
   var x = kmX(dom,lon), y = kmY(dom,lat), fond = [null,null,null,null,null], val = [null,null,null,null,null], subs = [0,0,0,0,0], th = Math.min(1,T||0), derive = [], K = th>0 ? locale(mx(lon),my(lat),geom,geom?0:null) : null;
   for(var p=0;p<5;p++){
     var gm = geoModel(p,hk,dom); if(!gm) continue;
-    fond[p] = geoVal(gm,p,x,y,lon,lat); if(gm.drift && prevVal(p,lon,lat)!=null) derive.push(POL[p][1]+" (R² "+f2(gm.drift.r2)+")");
+    fond[p] = geoVal(gm,p,x,y,lon,lat); if(gm.drift && (!gm.drift.b || prevVal(p,lon,lat)!=null)) derive.push(POL[p][1]+" ("+deriveNom(gm.drift)+", R² "+f2(gm.drift.r2)+")");
   }
   var rt = routier(fond,th,K), inc = rt.inc;
   for(p=0;p<5;p++){ if(fond[p]==null) continue; val[p] = rt.val[p]; subs[p] = classeG(p,val[p]); }
@@ -3603,7 +3652,7 @@ function geoPopup(e){
       (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : "Tous les polluants disponibles y sont mesurés."));
     if(abs.length) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
   }
-  det.push((r.derive.length ? "Krigeage avec dérive externe Prev'air "+prevEchTxt()+" : "+r.derive.join(", ")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+(GEO.prevApres && prv ? " Indice journalier ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
+  det.push((r.derive.length ? "Krigeage avec dérive externe : "+r.derive.join(", ")+(r.derive.some(function(t){ return /Prev'air/.test(t); }) ? " ; Prev'air "+prevEchTxt() : "")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+(GEO.prevApres && prv ? " Indice journalier ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
     : " Heure de Paris ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.")));
   h += '<div class="maj">'+(GEO.sim ? "Valeurs fictives de démonstration." : prv ? (GEO.prevDemain || GEO.prevApres ? "Prévision expérimentale, " : "Prévision, ")+"à partir de données temps réel non validées." : "Données temps réel, non validées.")+"</div>"+
     (GEO.sim ? "" : ficheBoutonPartage())+details(det)+"</div>";
@@ -4327,7 +4376,7 @@ function perfAgreger(H,pols){
       var a = 0;
       paires.forEach(function(q){ var e = q[2]-q[1]; a += e*e; sb += e; if(classe2020(p,q[1])===classe2020(p,Math.max(0,q[2]))) ok++; if(classeAEE(p,q[1])===classeAEE(p,Math.max(0,q[2]))) ok25++; (series[q[0]] || (series[q[0]] = [])).push([q[1],Math.max(0,q[2])]); });
       sm += a; cm += paires.length; s1 += a1; c1 += n1;
-      parH.push({hk:hk, carte:paires.length ? Math.sqrt(a/paires.length) : null, seul:n1 ? Math.sqrt(a1/n1) : null, n:paires.length, derive:!!gm.drift, r2:gm.drift ? gm.drift.r2 : null});
+      parH.push({hk:hk, carte:paires.length ? Math.sqrt(a/paires.length) : null, seul:n1 ? Math.sqrt(a1/n1) : null, n:paires.length, derive:!!gm.drift, dnom:gm.drift ? deriveNom(gm.drift) : null, r2:gm.drift ? gm.drift.r2 : null});
     });
     // MQI de FAIRMODE (version 4.1) par station, sur ses heures du jour (au moins 6), puis 90e centile des stations. Seul le NO₂ s'évalue
     // heure par heure ; l'O₃ (maximum sur 8 h) et les particules (moyenne journalière) n'ont qu'une valeur par jour : périodes de 7 et 30 jours.
@@ -4460,15 +4509,16 @@ function perfHeuresG(P,nom){
   function ligne(k,c,da){ var pts = ph.filter(function(q){ return q[k]!=null; }).map(function(q){ return X(hk2h(q.hk)).toFixed(1)+","+Y(q[k]).toFixed(1); }); return pts.length>1 ? '<polyline fill="none" stroke="'+c+'" stroke-width="2.4"'+(da?' stroke-dasharray="5 4"':'')+' points="'+pts.join(" ")+'"/>' : ""; }
   h += ligne("seul","rgba(255,255,255,.45)",true)+ligne("carte",COUL_POL[PERF.pol],false);
   ph.forEach(function(q){
-    var t = hk2h(q.hk), tx = t+" h : erreur "+pfr(q.carte,0)+" µg/m³ avec la méthode de la carte"+(q.derive ? " (dérive Prev'air, R² "+pfr(q.r2,2)+")" : " (krigeage seul, pas de dérive)")+" · krigeage seul "+pfr(q.seul,0)+" µg/m³ · "+q.n+" stations\nClic : afficher cette heure sur la carte";
+    var t = hk2h(q.hk), tx = t+" h : erreur "+pfr(q.carte,0)+" µg/m³ avec la méthode de la carte"+(q.derive ? " (dérive "+(q.dnom||"Prev'air")+", R² "+pfr(q.r2,2)+")" : " (krigeage seul, pas de dérive)")+" · krigeage seul "+pfr(q.seul,0)+" µg/m³ · "+q.n+" stations\nClic : afficher cette heure sur la carte";
     if(q.carte!=null) h += '<circle class="pt" data-hk="'+q.hk+'" cx="'+X(t)+'" cy="'+Y(q.carte)+'" r="4.5" fill="'+COUL_POL[PERF.pol]+'"'+tipAttr(tx)+'/>';
     if(q.seul!=null) h += '<circle class="pt" data-hk="'+q.hk+'" cx="'+X(t)+'" cy="'+Y(q.seul)+'" r="3.5" fill="rgba(255,255,255,.55)"'+tipAttr(tx)+'/>';
   });
   h += '<text transform="translate(14,'+((ym+y0)/2)+') rotate(-90)" class="ax" text-anchor="middle">µg/m³</text></svg>';     // unité le long de l'axe des ordonnées
   var gain = P.rmse!=null && P.rmseSeul ? 100*(1-P.rmse/P.rmseSeul) : null, avec = P.parH.some(function(q){ return q.derive; });
-  el.innerHTML = '<div class="leg"><span><i style="background:'+COUL_POL[PERF.pol]+'"></i>méthode de la carte'+(avec ? " (krigeage avec dérive Prev'air)" : "")+'</span><span><i class="tir"></i>krigeage seul</span></div>'+h+
-    '<p class="muted">'+(avec ? "Apport de Prev'air sur la journée : erreur "+(gain>=0 ? "réduite" : "augmentée")+" de "+pfr(Math.abs(gain),0)+" % ("+pfr(P.rmse,0)+" contre "+pfr(P.rmseSeul,0)+" µg/m³)." : "Pas de dérive Prev'air pour le "+nom+" aujourd'hui (prévision non lue, ou régression trop faible) : les deux courbes se confondent.")+'</p>';
+  el.innerHTML = '<div class="leg"><span><i style="background:'+COUL_POL[PERF.pol]+'"></i>méthode de la carte'+(avec ? " (krigeage avec dérive externe)" : "")+'</span><span><i class="tir"></i>krigeage seul</span></div>'+h+
+    '<p class="muted">'+(avec ? "Apport de la dérive externe ("+derivesTxt(P.parH)+") sur la journée : erreur "+(gain>=0 ? "réduite" : "augmentée")+" de "+pfr(Math.abs(gain),0)+" % ("+pfr(P.rmse,0)+" contre "+pfr(P.rmseSeul,0)+" µg/m³)." : "Pas de dérive externe pour le "+nom+" aujourd'hui (Prev'air non lu, ou régression trop faible) : les deux courbes se confondent.")+'</p>';
 }
+function derivesTxt(parH){ var u = {}; parH.forEach(function(q){ if(q.derive && q.dnom) u[q.dnom] = 1; }); return Object.keys(u).join(" ; ") || "Prev'air"; }
 // Effet routier aux stations trafic documentées (NO₂) : incrément observé contre modèle calé, et ancien modèle
 function perfRouteG(){
   var el = document.getElementById("perfRoute"); if(!el) return;
@@ -4827,8 +4877,8 @@ function xlsxEvaluation(){
   if(!per){
     var P = PERF.res ? PERF.res.pol[p] : null;
     if(P && P.parH && P.parH.length){
-      var L = [[H("Heure"),H("Stations"),H("Erreur, méthode de la carte (µg/m³)"),H("Erreur, krigeage seul (µg/m³)"),H("Dérive Prev'air"),H("R² de la dérive")]];
-      P.parH.forEach(function(q){ L.push([hk2h(q.hk)+" h", ent(q.n), ent(q.carte), ent(q.seul), q.carte==null ? null : q.derive ? "oui" : "non", n2(q.r2)]); });
+      var L = [[H("Heure"),H("Stations"),H("Erreur, méthode de la carte (µg/m³)"),H("Erreur, krigeage seul (µg/m³)"),H("Dérive externe"),H("R² de la dérive")]];
+      P.parH.forEach(function(q){ L.push([hk2h(q.hk)+" h", ent(q.n), ent(q.carte), ent(q.seul), q.carte==null ? null : q.derive ? (q.dnom||"Prev'air") : "non", n2(q.r2)]); });
       F.push({nom:"Heures", lignes:L, larg:[10,10,22,22,14,14], fige:0, graphiques:[{type:"line", titre:"Erreur de krigeage heure par heure, "+nom+" (validation croisée)", r0:0, r1:1, r2:L.length-1, cat:0,
         series:[{col:2},{col:3, couleur:"7F7F7F", tirets:true}], ty:"µg/m³", pos:place(6,0)}]});
     }
@@ -6741,7 +6791,10 @@ var BOT_FAQ = [
   r:"Près des routes, le monoxyde d'azote (NO) émis par les véhicules réagit avec l'ozone (O₃) pour donner du NO₂ : l'ozone baisse le long des axes, le NO₂ monte. Quel Air en tient compte au zoom du quartier, où la baisse de l'ozone est déduite de la hausse du NO₂."},
  {q:"Qu'est-ce que la dérive externe ?",k:"derive externe prevair krigeage regression",s:"5.5",
   re:/derive externe/,
-  r:"En métropole, quand la prévision Prev'air du jour est chargée, le krigeage des mesures s'appuie sur elle : la carte Prev'air (maille d'environ 2 km), remise à l'échelle de l'heure par une régression sur les mesures, donne la structure spatiale, et le krigeage corrige l'écart aux stations. C'est un krigeage avec dérive externe ; les coefficients de la régression sont donnés dans la fiche au clic."},
+  r:"En métropole, quand la prévision Prev'air du jour est chargée, le krigeage des mesures s'appuie sur elle : la carte Prev'air (maille d'environ 2 km), remise à l'échelle de l'heure par une régression sur les mesures, donne la structure spatiale, et le krigeage corrige l'écart aux stations. C'est un krigeage avec dérive externe ; les coefficients de la régression sont donnés dans la fiche au clic. Pour l'ozone et les PM₁₀, la densité de population autour du point s'ajoute à Prev'air (ou le remplace quand Prev'air manque) : elle corrige la tendance du krigeage à étendre les niveaux urbains à la campagne."},
+ {q:"La population sert-elle au calcul de la carte ?",k:"population densite urbanisation derive campagne rural ozone pm10",s:"5.5",
+  re:/(population|densite|urbanisation).{0,40}(carte|krigeage|derive|calcul)|(carte|krigeage|derive|calcul).{0,40}(population|densite|urbanisation)/,
+  r:"Oui, depuis le 17 décembre 2026, pour l'ozone et les PM₁₀ : la densité de population dans un rayon de quelques kilomètres (grille INSEE intégrée à la page) entre dans la régression du krigeage, avec Prev'air ou seule quand Prev'air manque. En ville, l'ozone est consommé par le NO et les particules sont un peu plus élevées ; sans cette variable, la carte étendait ces niveaux à la campagne (ozone sous-estimé d'environ 7 µg/m³ aux stations rurales). Gain mesuré en validation croisée : erreur réduite de 4 à 7 % pour l'ozone, de 1 à 3 % pour les PM₁₀, nettement plus aux stations rurales. La population sert aussi à la rubrique « Population exposée »."},
  {q:"Qu'est-ce que le variogramme ?",k:"variogramme portee pepite palier distance",s:"5.3",
   re:/\bvariogramme\b|\bportee\b|\bpepite\b|\bpalier\b/,
   r:"Le variogramme décrit comment l'écart entre deux stations croît avec leur distance. Quel Air l'ajuste à chaque heure, par polluant et par domaine (métropole, chaque DROM) : modèle exponentiel, portée pratique choisie entre 30 et 350 km, pépite (part de variabilité très locale) entre 2 et 40 %. Il fixe le poids de chaque station dans le krigeage et l'incertitude affichée."},
