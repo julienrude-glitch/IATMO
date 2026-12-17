@@ -24,7 +24,9 @@ CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO"
 UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
 T0 = time.time()
 OUT = "essai" if ESSAI else "."
-COORD_URL = os.environ.get("AEE_COORD", "https://air.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query")
+COORD_URLS = [u for u in os.environ.get("AEE_COORD", "").split(",") if u] or [
+    "https://air.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query",
+    "https://forest.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query"]
 PAUSE = float(os.environ.get("AEE_PAUSE", "15"))                   # attente entre deux essais (s), multipliée par le rang de l'essai
 UA = {"User-Agent": "Quel Air (recherche ozone-temperature)"}
 
@@ -81,16 +83,19 @@ def metadonnees(journal):
     C = {"sp": col("sampling", "point", exclure=("type", "name")), "station": col("eoi") or col("station", "code") or col("station", "id"),
          "pays": col("country"), "polluant": col("pollutant"), "lon": col("longitude"), "lat": col("latitude"), "alt": col("altitude"),
          "type": col("station", "type"), "zone": col("station", "area") or col("area"), "nom": col("station", "name"),
-         "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",)), "fuseau": col("timezone") or col("time", "zone")}
+         "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",)), "fuseau": col("timezone") or col("time", "zone"),
+         "nat": col("natcode") or col("national", "code")}
     journal["meta_correspondance"] = C
     if not C["sp"]: raise RuntimeError(f"colonne du point de prélèvement introuvable parmi {cols}")
-    meta = {"sp": {}, "st": {}}                                    # par point de prélèvement, et par (pays, code de station)
+    meta = {"sp": {}, "st": {}, "nat": {}}                         # par point de prélèvement, par (pays, code européen), par (pays, code national)
     for r in lecteur:
         info = {n: (r.get(c, "") if c else "") for n, c in C.items()}
         k = norm(info["sp"])
         if k and k not in meta["sp"]: meta["sp"][k] = info
         cle = (info["pays"].strip().upper(), info["station"].strip().upper())
         if all(cle) and cle not in meta["st"]: meta["st"][cle] = info
+        cn = (info["pays"].strip().upper(), info["nat"].strip().upper())
+        if all(cn) and cn not in meta["nat"]: meta["nat"][cn] = info
     journal["meta_points"] = len(meta["sp"]); journal["meta_stations"] = len(meta["st"])
     journal["meta_types"] = dict(_compte(v["type"] for v in meta["sp"].values()))
     journal["meta_zones"] = dict(_compte(v["zone"] for v in meta["sp"].values()))
@@ -99,6 +104,13 @@ def metadonnees(journal):
 
 def coordonnees(journal):
     """Coordonnées des stations (couche « AQ Stations » du service cartographique de l'AEE), par code européen de station."""
+    err = []
+    for url in COORD_URLS:
+        try: return _coordonnees(url, journal)
+        except Exception as e: err.append(str(e)[:200])
+    raise RuntimeError(" ; ".join(err))
+
+def _coordonnees(COORD_URL, journal):
     import urllib.parse
     out, off, champs, cle = {}, 0, None, None
     while True:
@@ -127,16 +139,20 @@ def vide(x):
     except Exception: return True
 
 def trouver(meta, ident, cc=""):
-    """Métadonnées d'un point : identifiant exact, sinon code de station contenu dans l'identifiant (SPO-FR01001_7 → FR01001)."""
+    """Métadonnées d'un point : identifiant exact, sinon code de station, européen ou national, contenu dans l'identifiant, seul ou en
+    joignant deux ou trois morceaux voisins (SPO-FR01001_7 → FR01001 ; SPO.01.0001.1557.8.1 → 010001 ; SP_01022001_7_8 → 01022001)."""
     loc = str(ident).strip()
     if "/" in loc: cc = cc or loc.split("/", 1)[0]; loc = loc.split("/")[-1]
     i = meta["sp"].get(loc.lower())
     if i is not None: return i
+    toks = [t for t in re.split(r"[^A-Za-z0-9]+", loc) if t]
+    cands = set(toks) | {toks[k] + toks[k + 1] for k in range(len(toks) - 1)} | {toks[k] + toks[k + 1] + toks[k + 2] for k in range(len(toks) - 2)}
     meilleur = None
-    for tok in re.split(r"[^A-Za-z0-9]+", loc):
-        if len(tok) >= 4:
-            j = meta["st"].get((cc.upper(), tok.upper()))
-            if j is not None and (meilleur is None or len(tok) > meilleur[0]): meilleur = (len(tok), j)
+    for c in cands:
+        if len(c) < 4: continue
+        for d in ("st", "nat"):
+            j = meta.get(d, {}).get((cc.upper(), c.upper()))
+            if j is not None and (meilleur is None or len(c) > meilleur[0] or (len(c) == meilleur[0] and d == "st")): meilleur = (len(c), j)
     return meilleur[1] if meilleur else None
 
 def decalage(fuseau):                                              # « …/timezone/UTC+01 » → 1 ; inconnu → None
@@ -151,7 +167,7 @@ def _compte(it):
 
 def ecrire_stations(meta):
     with gzip.open(f"{OUT}/stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
-        w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin", "fuseau"]
+        w = csv.writer(f); cles = ["sp", "station", "nat", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin", "fuseau"]
         w.writerow(cles)
         for k in sorted(meta["sp"]): w.writerow([meta["sp"][k][c] for c in cles])
 
@@ -198,6 +214,8 @@ def reduire(contenu, stats):
             return int(f[-1]) if f else CODES.get(str(x), -1)
         pid = pc.take(pa.array([num(x) for x in uq.to_pylist()], pa.int16()), pc.index_in(u, value_set=uq))
     else: pid = pa.array([-1] * n0, pa.int16())
+    voulus = pa.array(sorted({CODES[p] for p in POLLUANTS if p in CODES}), pa.int16())
+    if len(voulus): masque = pc.and_(masque, pc.is_in(pid, value_set=voulus))
     r = pa.table({"sp": pc.cast(sp, pa.string()), "pol": pid, "t": start,
                   "v": pc.cast(pc.round(pc.multiply(pc.cast(valeur, pa.float64()), fac), 1), pa.float32()),
                   "val": pc.cast(pc.fill_null(val, -1), pa.int8()) if val is not None else pa.array([1] * n0, pa.int8()),
@@ -226,11 +244,8 @@ def traiter_pays(pays, meta, journal):
         except Exception as e: S["erreur"] = str(e)[:300]; print(pays, nomjeu, "liste impossible :", e); continue
         S["fichiers_liste"] = len(urls)
         # Tri avant téléchargement : le nom de fichier est le point de prélèvement (SPO-FR01001_7), terminé par le code du polluant
-        voulus = {CODES[p] for p in POLLUANTS if p in CODES}
-        def utile(u):
+        def utile(u):                                              # (le polluant n'est pas lu dans le nom : format propre à chaque pays)
             b = u.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-            m = re.search(r"_(\d+)$", b)
-            if voulus and m and int(m.group(1)) not in voulus: return "polluant"
             info = trouver(meta, b, pays)
             if STATIONS == "fond" and info is not None and info["type"].strip().lower() != "background": return "type"
             return "" if info is not None or not meta["sp"] else "inconnu"
@@ -359,7 +374,7 @@ def main():
     with open("LISEZMOI.md", "w") as f: f.write(LISEZMOI)
     journal = {"mode": MODE, "lance": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "polluants": POLLUANTS, "annees": [AN1, AN2],
                "mois": [MO1, MO2], "stations": STATIONS, "pays": {}}
-    meta, extrait = {"sp": {}, "st": {}}, []
+    meta, extrait = {"sp": {}, "st": {}, "nat": {}}, []
     try:
         meta, extrait = metadonnees(journal)
         try:                                                       # coordonnées absentes de l'extrait quotidien : complétées par code de station
