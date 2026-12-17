@@ -6,7 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 
 API = os.environ.get("AEE_API", "https://eeadmz1-downloads-api-appservice.azurewebsites.net")
-META_URL = os.environ.get("AEE_META", "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv")
+META_URLS = [u for u in os.environ.get("AEE_META", "").split(",") if u] or [
+    "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv",   # métadonnées du visualiseur de l'AEE
+    "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv"]                               # extrait quotidien (secours)
 MODE = os.environ.get("MODE", "essai")
 ESSAI = MODE == "essai"
 PAYS = [p.strip().upper() for p in os.environ.get("PAYS", "").split(",") if p.strip()] or (["FR"] if ESSAI else [])
@@ -22,6 +24,7 @@ CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO"
 UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
 T0 = time.time()
 OUT = "essai" if ESSAI else "."
+PAUSE = float(os.environ.get("AEE_PAUSE", "15"))                   # attente entre deux essais (s), multipliée par le rang de l'essai
 UA = {"User-Agent": "Quel Air (recherche ozone-temperature)"}
 
 def requete(url, corps=None, essais=4, delai=600):
@@ -37,7 +40,7 @@ def requete(url, corps=None, essais=4, delai=600):
             err = f"HTTP {e.code}"
         except Exception as e:
             err = f"{type(e).__name__}: {str(e)[:200]}"
-        time.sleep(15 * (k + 1))
+        time.sleep(PAUSE * (k + 1))
     raise RuntimeError(f"{url} : {err}")
 
 def norm(sp):                                                      # identifiant de point de prélèvement comparable : sans préfixe pays, en minuscules
@@ -55,8 +58,15 @@ def publier(msg):
 
 # ---------- Métadonnées des stations (point de prélèvement → station, type, zone, coordonnées)
 def metadonnees(journal):
-    st, brut = requete(META_URL, delai=900)
-    if st != 200: raise RuntimeError(f"métadonnées : HTTP {st} {brut[:200]!r}")
+    erreurs = []
+    for url in META_URLS:
+        try:
+            st, brut = requete(url, delai=900)
+            if st == 200 and brut.count(b"\n") >= 2: break
+            erreurs.append(f"{url} : HTTP {st}")
+        except Exception as e: erreurs.append(str(e)[:200])
+    else: raise RuntimeError(" ; ".join(erreurs))
+    journal["meta_source"] = url; journal["meta_erreurs_avant"] = erreurs
     txt = brut.decode("utf-8-sig", "replace")
     lignes = txt.splitlines()
     sep = max([",", ";", "\t"], key=lambda s: lignes[0].count(s))
@@ -70,7 +80,7 @@ def metadonnees(journal):
     C = {"sp": col("sampling", "point", exclure=("type", "name")), "station": col("eoi") or col("station", "code") or col("station", "id"),
          "pays": col("country"), "polluant": col("pollutant"), "lon": col("longitude"), "lat": col("latitude"), "alt": col("altitude"),
          "type": col("station", "type"), "zone": col("station", "area") or col("area"), "nom": col("station", "name"),
-         "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",))}
+         "debut": col("begin") or col("start"), "fin": col("end", exclure=("legend",)), "fuseau": col("timezone") or col("time", "zone")}
     journal["meta_correspondance"] = C
     if not C["sp"]: raise RuntimeError(f"colonne du point de prélèvement introuvable parmi {cols}")
     meta = {}
@@ -89,13 +99,13 @@ def _compte(it):
 
 def ecrire_stations(meta):
     with gzip.open("stations.csv.gz", "wt", encoding="utf-8", newline="") as f:
-        w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin"]
+        w = csv.writer(f); cles = ["sp", "station", "pays", "polluant", "lon", "lat", "alt", "type", "zone", "nom", "debut", "fin", "fuseau"]
         w.writerow(cles)
         for k in sorted(meta): w.writerow([meta[k][c] for c in cles])
 
 # ---------- Liste des fichiers d'un pays et d'un jeu
-def liste(pays, jeu):
-    corps = {"countries": [pays], "cities": [], "pollutants": POLLUANTS, "dataset": jeu,
+def liste(pays, jeu, polluants=None):
+    corps = {"countries": [pays], "cities": [], "pollutants": POLLUANTS if polluants is None else polluants, "dataset": jeu,
              "dateTimeStart": f"{AN1}-01-01T00:00:00Z", "dateTimeEnd": f"{AN2}-12-31T23:59:59Z", "aggregationType": "hour", "source": "API"}
     st, brut = requete(API + "/ParquetFile/urls", corps)
     if st != 200: raise RuntimeError(f"liste {pays} jeu {jeu} : HTTP {st} {brut[:300]!r}")
@@ -157,8 +167,24 @@ def traiter_pays(pays, meta, journal):
     par_an, prio = {}, {}
     for jeu, nomjeu in JEUX:
         S = {}; J["jeux"][nomjeu] = S
-        try: urls, brut = liste(pays, jeu)
+        try:
+            urls, brut = liste(pays, jeu)
+            if not urls:                                           # liste vide : nouvel essai sans filtre de polluant, tri par le nom de fichier
+                urls, brut = liste(pays, jeu, []); S["repli_sans_polluant"] = len(urls)
         except Exception as e: S["erreur"] = str(e)[:300]; print(pays, nomjeu, "liste impossible :", e); continue
+        S["fichiers_liste"] = len(urls)
+        # Tri avant téléchargement : le nom de fichier est le point de prélèvement (SPO-FR01001_7), terminé par le code du polluant
+        voulus = {CODES[p] for p in POLLUANTS if p in CODES}
+        def utile(u):
+            b = u.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+            m = re.search(r"_(\d+)$", b)
+            if voulus and m and int(m.group(1)) not in voulus: return "polluant"
+            info = meta.get(norm(b))
+            if STATIONS == "fond" and info is not None and info["type"].strip().lower() != "background": return "type"
+            return "" if info is not None or not meta else "inconnu"
+        tri = [utile(u) for u in urls]
+        S["ecartes_polluant"] = tri.count("polluant"); S["ecartes_type"] = tri.count("type"); S["inconnus_meta"] = tri.count("inconnu")
+        urls = [u for u, k in zip(urls, tri) if k in ("", "inconnu")]
         S["fichiers"] = len(urls); S["exemples"] = urls[:5]; S["hote"] = sorted({u.split("/")[2] for u in urls})
         if ESSAI:
             with open(f"essai/urls_{pays}_{nomjeu}.txt", "w") as f: f.write(brut + ("\n…" if len(brut) >= 2000 else ""))
@@ -275,6 +301,13 @@ def main():
         with open("essai/metadonnees_extrait.csv", "w") as f: f.write("\n".join(extrait))
         try: journal["pays_api"] = pays_disponibles()[1]                # format de la liste des pays, pour le mode complet sans pays choisi
         except Exception as e: journal["pays_api_erreur"] = str(e)[:300]
+        diag = {}                                                      # données provisoires (E2a) : quelles requêtes rendent des fichiers ?
+        for nom, pays_, jeu, pols in (("FR_E2a_notations", "FR", 1, POLLUANTS), ("FR_E2a_sans_polluant", "FR", 1, []),
+                                      ("FR_E2a_adresses", "FR", 1, [f"http://dd.eionet.europa.eu/vocabulary/aq/pollutant/{CODES[p]}" for p in POLLUANTS if p in CODES]),
+                                      ("DE_E2a_notations", "DE", 1, POLLUANTS), ("FR_E1a_sans_polluant", "FR", 2, [])):
+            try: u, b = liste(pays_, jeu, pols); diag[nom] = {"fichiers": len(u), "exemples": u[:3], "debut_reponse": b[:300]}
+            except Exception as e: diag[nom] = {"erreur": str(e)[:300]}
+        journal["diag_e2a"] = diag
     pays = PAYS
     if not pays:
         try: pays, brut = pays_disponibles(); journal["pays_api"] = brut if ESSAI else len(pays)
