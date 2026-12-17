@@ -1,0 +1,167 @@
+[
+ {
+  "mode": "complet",
+  "lance": "2026-12-17T19:16:49",
+  "polluants": [
+   "O3",
+   "NO2",
+   "NO"
+  ],
+  "annees": [
+   2013,
+   2026
+  ],
+  "mois": [
+   4,
+   9
+  ],
+  "stations": "fond",
+  "pays": {
+   "AD": {
+    "pays": "AD",
+    "debut": "2026-12-17T19:24:31",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 5,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 5,
+      "fichiers": 5,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0008.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0945A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0038.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0944A-0007.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "octets": 11846271,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 857092,
+      "agg": {
+       "hour": 857092
+      },
+      "validite": {
+       "1": 741541,
+       "-1": 115551
+      },
+      "verification": {
+       "1": 818060,
+       "3": 39032
+      },
+      "unite": {
+       "ug.m-3": 857092
+      },
+      "lignes_gardees": 274137,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2025-09-30 23:00:00",
+      "telecharges": 5,
+      "erreurs": 0,
+      "minutes": 0.0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0
+     }
+    },
+    "points": 5,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "alerte": "moins de la moitié des points retrouvés dans les métadonnées (points inconnus gardés)",
+    "types_gardes": {
+     "inconnu": 5
+    },
+    "points_gardes": 5,
+    "decalages": {
+     "None": 5
+    },
+    "lignes_non_valides": 19186,
+    "lignes_ecrites": 254951,
+    "fichiers_ecrits": 39,
+    "octets_ecrits": 1351212,
+    "fin": "2026-12-17T19:24:34"
+   }
+  },
+  "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
+  "meta_erreurs_avant": [
+   "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv : HTTP 503"
+  ],
+  "meta_colonnes": [
+   "Countrycode",
+   "Timezone",
+   "Namespace",
+   "AirQualityNetwork",
+   "AirQualityStation",
+   "AirQualityStationEoICode",
+   "AirQualityStationNatCode",
+   "SamplingPoint",
+   "SamplingProcess",
+   "Sample",
+   "AirPollutantCode",
+   "AirPollutant",
+   "Projection",
+   "Longitude",
+   "Latitude",
+   "Altitude",
+   "MeasurementType",
+   "MeasurementMethod",
+   "AirQualityStationType",
+   "AirQualityStationArea",
+   "EquivalenceDemonstrated",
+   "MeasurementEquipment",
+   "InletHeight",
+   "BuildingDistance",
+   "KerbDistance"
+  ],
+  "meta_correspondance": {
+   "sp": "SamplingPoint",
+   "station": "AirQualityStationEoICode",
+   "pays": "Countrycode",
+   "polluant": "AirPollutantCode",
+   "lon": "Longitude",
+   "lat": "Latitude",
+   "alt": "Altitude",
+   "type": "AirQualityStationType",
+   "zone": "AirQualityStationArea",
+   "nom": null,
+   "debut": null,
+   "fin": null,
+   "fuseau": "Timezone",
+   "nat": "AirQualityStationNatCode"
+  },
+  "meta_points": 43925,
+  "meta_stations": 7111,
+  "meta_types": {
+   "background": 21307,
+   "traffic": 10340,
+   "": 6274,
+   "industrial": 6004
+  },
+  "meta_zones": {
+   "urban": 23976,
+   "suburban": 9880,
+   "rural": 4280,
+   "": 2424,
+   "rural-regional": 1586,
+   "rural-nearcity": 993,
+   "rural-remote": 786
+  },
+  "meta_fuseaux": {
+   "UTC+01": 7111
+  },
+  "coord_erreur": "https://air.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query?where=1%3D1&outFields=%2A&outSR=4326&returnGeometry=true&f=json&resul ; https://forest.discomap.eea.europa.eu/arcgis/rest/services/AirQuality/AirQualityDownloadServiceEUMonitoringStations/MapServer/0/query?where=1%3D1&outFields=%2A&outSR=4326&returnGeometry=true&f=json",
+  "coord_manquantes": 7111,
+  "pays_api": 38
+ }
+]
