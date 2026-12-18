@@ -6,8 +6,10 @@
 # donnees, coordonnées de stations_ref.json), plus les stations de fond de l'AEE fermées depuis, dès que la branche aee aura leurs
 # coordonnées. Autre pays (entrée « pays ») : stations de fond de la branche aee dont les coordonnées sont connues.
 # Quotas gratuits d'Open-Meteo : 10 000 appels décomptés par jour ; une saison de 183 jours compte 14 appels, soit environ 61 000 pour
-# 311 stations et 14 saisons. La tâche s'arrête d'elle-même à 8 000 appels par jour (toutes relances du jour comprises, journal.json),
+# 313 stations et 14 saisons. La tâche s'arrête d'elle-même à 8 000 appels par jour (toutes relances du jour comprises, journal.json),
 # reprend là où elle s'est arrêtée et commence par les années récentes : 2023-2026 en deux à trois jours, le reste en une semaine environ.
+# Open-Meteo met 1 à 2 minutes à rendre une saison d'ERA5 : six requêtes simultanées (18/12/2026 ; une seule au premier passage complet,
+# 124 saisons en 3 heures), avec un écart minimal commun de 0,8 s par appel décompté (moins de 4 500 par heure).
 # Lancement automatique chaque matin (7 h 41 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
 # on peut alors désactiver la tâche (Actions, « Météo ERA5 aux stations », menu « … », Disable workflow).
 # À la main : onglet Actions, « Météo ERA5 aux stations », « Run workflow » ; mode « essai » d'abord (3 stations, saison 2026).
@@ -58,7 +60,7 @@ concurrency:
 jobs:
   era5:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 345
     env:
       REPO: ${{ github.repository }}
       TOKEN: ${{ github.token }}
@@ -69,7 +71,8 @@ jobs:
       MOIS: ${{ inputs.mois }}
       BUDGET: ${{ inputs.budget }}
       REFAIRE: ${{ inputs.refaire }}
-      BUDGET_MIN: "180"
+      BUDGET_MIN: "320"
+      PARALLELE: "6"
     steps:
       - name: Reprendre la branche era5
         shell: bash
