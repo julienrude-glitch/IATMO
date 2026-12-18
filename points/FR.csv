@@ -2,106 +2,106 @@ station,lon,lat,alt,implantation,source,coord,grille_lon,grille_lat,alt_open_met
 FR01011,6.18083,49.11944,192.0,Urbaine,lcsqa,quel_air,6.25,49.0,189.0
 FR01012,6.22334,49.11028,204.0,Urbaine,lcsqa,quel_air,6.25,49.0,205.0
 FR01014,6.05834,48.915,179.0,Urbaine,lcsqa,quel_air,6.0,49.0,184.0
-FR01018,6.12277,49.1075,170.0,Périurbaine,lcsqa,quel_air,,,
-FR01020,6.15694,49.35834,154.0,Urbaine,lcsqa,quel_air,,,
-FR01021,6.20139,49.39444,151.0,Périurbaine,lcsqa,quel_air,,,
-FR02001,5.17194,43.48623,6.0,Périurbaine,lcsqa,quel_air,,,
-FR02004,5.04273,43.41666,107.0,Urbaine,lcsqa,quel_air,,,
-FR02021,5.1177,43.33125,,Périurbaine,lcsqa,quel_air,,,
-FR02022,4.62921,43.67511,15.0,Urbaine,lcsqa,quel_air,,,
-FR02041,5.1011,43.639,,Urbaine,lcsqa,quel_air,,,
-FR02043,5.22228,43.41653,,Urbaine,lcsqa,quel_air,,,
-FR03014,5.36012,43.34805,,Urbaine,lcsqa,quel_air,,,
-FR03027,5.72736,43.3352,675.0,Rurale près des villes,lcsqa,quel_air,,,
-FR03029,5.44091,43.53028,188.0,Urbaine,lcsqa,quel_air,,,
-FR03037,5.51138,43.28334,72.0,Périurbaine,lcsqa,quel_air,,,
-FR03043,5.39472,43.30529,,Urbaine,lcsqa,quel_air,,,
-FR03048,5.46123,43.55578,293.0,Périurbaine,lcsqa,quel_air,,,
-FR03064,6.01151,43.1359,62.0,Périurbaine,lcsqa,quel_air,,,
-FR03070,6.76839,43.43787,,Périurbaine,lcsqa,quel_air,,,
-FR03071,5.92418,43.13111,,Urbaine,lcsqa,quel_air,,,
-FR03080,4.80434,43.94967,31.0,Urbaine,lcsqa,quel_air,,,
-FR03084,4.85673,43.96014,22.0,Périurbaine,lcsqa,quel_air,,,
-FR03086,5.36204,43.88012,205.0,Périurbaine,lcsqa,quel_air,,,
-FR03088,5.06741,44.06035,104.0,Périurbaine,lcsqa,quel_air,,,
-FR04002,2.29435,48.93032,28.0,Urbaine,lcsqa,quel_air,,,
-FR04004,2.34667,48.89167,60.0,Urbaine,lcsqa,quel_air,,,
-FR04014,2.3939,48.83722,40.0,Urbaine,lcsqa,quel_air,,,
-FR04017,2.27806,48.88139,36.0,Urbaine,lcsqa,quel_air,,,
-FR04018,2.3847,48.9039,42.0,Urbaine,lcsqa,quel_air,,,
-FR04023,2.04306,49.04639,85.0,Urbaine,lcsqa,quel_air,,,
-FR04024,2.44472,48.99083,65.0,Périurbaine,lcsqa,quel_air,,,
-FR04029,2.13056,48.79917,125.0,Périurbaine,lcsqa,quel_air,,,
-FR04034,2.37579,48.7759,95.0,Urbaine,lcsqa,quel_air,,,
-FR04037,2.36028,48.82861,57.0,Urbaine,lcsqa,quel_air,,,
-FR04038,1.88333,48.58194,152.0,Rurale régionale,lcsqa,quel_air,,,
-FR04048,2.34389,49.10028,140.0,Rurale régionale,lcsqa,quel_air,,,
-FR04049,2.16556,48.67944,159.0,Périurbaine,lcsqa,quel_air,,,
-FR04051,2.22361,48.95139,56.0,Urbaine,lcsqa,quel_air,,,
-FR04055,2.34462,48.86212,,Urbaine,lcsqa,quel_air,,,
-FR04059,2.36167,48.93722,31.0,Urbaine,lcsqa,quel_air,,,
-FR04060,2.2933,48.8572,31.0,Urbaine,lcsqa,quel_air,,,
-FR04063,1.7033,48.9964,32.0,Périurbaine,lcsqa,quel_air,,,
-FR04066,2.23694,48.36417,134.0,Rurale régionale,lcsqa,quel_air,,,
-FR04069,2.66139,48.54139,56.0,Périurbaine,lcsqa,quel_air,,,
-FR04098,2.63528,48.84028,80.0,Urbaine,lcsqa,quel_air,,,
-FR04099,2.48444,48.84056,,Urbaine,lcsqa,quel_air,,,
-FR04100,2.50722,48.88195,85.0,Urbaine,lcsqa,quel_air,,,
-FR04101,2.5175,48.81639,74.0,Urbaine,lcsqa,quel_air,,,
-FR04142,2.75028,49.02806,162.0,Rurale régionale,lcsqa,quel_air,,,
-FR04149,2.4572,48.7067,68.0,Urbaine,lcsqa,quel_air,,,
-FR04150,2.24056,48.89139,58.0,Urbaine,lcsqa,quel_air,,,
-FR04156,2.4525,48.9025,51.0,Urbaine,lcsqa,quel_air,,,
-FR04158,1.86638,49.06309,122.0,Rurale régionale,lcsqa,quel_air,,,
-FR04179,2.26989,48.83039,,Urbaine,lcsqa,quel_air,,,
-FR04181,1.83053,48.63373,,Périurbaine,lcsqa,quel_air,,,
-FR04319,2.57528,48.95555,65.0,Périurbaine,lcsqa,quel_air,,,
-FR04323,2.42917,48.62722,81.0,Urbaine,lcsqa,quel_air,,,
-FR04324,3.05833,48.76167,120.0,Rurale régionale,lcsqa,quel_air,,,
-FR04328,2.6453,48.3547,127.0,Rurale régionale,lcsqa,quel_air,,,
-FR05037,0.17573,49.50391,,Urbaine,lcsqa,quel_air,,,
-FR05040,0.2437,49.41511,,Urbaine,lcsqa,quel_air,,,
-FR05070,0.20169,49.505,15.0,Urbaine,lcsqa,quel_air,,,
-FR05074,0.1007,49.48963,5.0,urban,aee,quel_air,,,
-FR05080,0.26687,49.50362,,Périurbaine,lcsqa,quel_air,,,
-FR05082,0.10925,49.348,45.0,Périurbaine,lcsqa,quel_air,,,
-FR05087,0.7587,49.49842,10.0,Rurale régionale,lcsqa,quel_air,,,
-FR05090,0.10064,49.51469,,Urbaine,lcsqa,quel_air,,,
-FR06001,3.50804,50.35853,33.0,Urbaine,lcsqa,quel_air,,,
-FR06003,3.06586,50.37822,26.0,Urbaine,lcsqa,quel_air,,,
-FR06011,3.39593,50.32276,34.0,Périurbaine,lcsqa,quel_air,,,
-FR06133,3.85003,50.09225,148.0,Rurale près des villes,lcsqa,quel_air,,,
-FR07004,3.11383,45.79728,340.0,Urbaine,lcsqa,quel_air,,,
-FR07022,3.60067,46.65267,235.0,Rurale régionale,lcsqa,quel_air,,,
-FR07031,3.27736,45.10472,,Rurale régionale,lcsqa,quel_air,,,
-FR07052,2.44108,44.92008,,Urbaine,lcsqa,quel_air,,,
-FR07054,3.887,45.039,,Urbaine,lcsqa,quel_air,,,
-FR07056,4.22601,44.98377,,Rurale régionale,lcsqa,quel_air,,,
-FR07057,3.34064,46.56197,,Urbaine,lcsqa,quel_air,,,
-FR07058,2.59395,46.34072,,Urbaine,lcsqa,quel_air,,,
-FR07059,3.42569,46.13043,,Urbaine,lcsqa,quel_air,,,
-FR07060,3.04611,45.76411,,Périurbaine,lcsqa,quel_air,,,
-FR07061,3.12225,45.89674,,Périurbaine,lcsqa,quel_air,,,
-FR08003,3.86626,43.6113,41.0,Urbaine,lcsqa,quel_air,,,
-FR08016,3.88681,43.5915,8.0,Urbaine,lcsqa,quel_air,,,
-FR08017,3.9118,43.5705,5.0,Périurbaine,lcsqa,quel_air,,,
-FR08018,3.80021,43.6926,130.0,Périurbaine,lcsqa,quel_air,,,
-FR08022,3.50484,43.2875,20.0,Périurbaine,lcsqa,quel_air,,,
-FR08023,3.18878,43.4068,71.0,Rurale régionale,lcsqa,quel_air,,,
-FR08209,4.67958,43.9426,,Rurale près des villes,lcsqa,quel_air,,,
-FR08614,4.3744,43.8344,40.0,Urbaine,lcsqa,quel_air,,,
-FR08617,4.26581,43.9254,75.0,Périurbaine,lcsqa,quel_air,,,
-FR08712,2.83988,42.7198,61.0,Périurbaine,lcsqa,quel_air,,,
-FR08714,2.90053,42.6955,25.0,Urbaine,lcsqa,quel_air,,,
-FR09003,-1.15368,46.16265,10.0,Urbaine,lcsqa,quel_air,,,
-FR09008,-1.11709,46.13513,10.0,Périurbaine,lcsqa,quel_air,,,
-FR09015,0.35846,46.58696,119.0,Urbaine,lcsqa,quel_air,,,
-FR09103,0.16716,45.64743,83.0,Urbaine,lcsqa,quel_air,,,
-FR09302,-0.39591,46.14323,93.0,Rurale régionale,lcsqa,quel_air,,,
-FR09303,-0.48286,46.32003,,Urbaine,lcsqa,quel_air,,,
-FR09304,-0.13563,46.8238,,Périurbaine,lcsqa,quel_air,,,
-FR09404,0.34558,46.584,,Urbaine,lcsqa,quel_air,,,
-FR10004,2.42004,51.04858,,Urbaine,lcsqa,quel_air,,,
+FR01018,6.12277,49.1075,170.0,Périurbaine,lcsqa,quel_air,6.0,49.0,169.0
+FR01020,6.15694,49.35834,154.0,Urbaine,lcsqa,quel_air,6.25,49.25,158.0
+FR01021,6.20139,49.39444,151.0,Périurbaine,lcsqa,quel_air,6.25,49.5,156.0
+FR02001,5.17194,43.48623,6.0,Périurbaine,lcsqa,quel_air,5.25,43.5,7.0
+FR02004,5.04273,43.41666,107.0,Urbaine,lcsqa,quel_air,5.0,43.5,104.0
+FR02021,5.1177,43.33125,,Périurbaine,lcsqa,quel_air,5.0,43.5,16.0
+FR02022,4.62921,43.67511,15.0,Urbaine,lcsqa,quel_air,4.75,43.75,25.0
+FR02041,5.1011,43.639,,Urbaine,lcsqa,quel_air,5.0,43.75,84.0
+FR02043,5.22228,43.41653,,Urbaine,lcsqa,quel_air,5.25,43.5,16.0
+FR03014,5.36012,43.34805,,Urbaine,lcsqa,quel_air,5.25,43.5,62.0
+FR03027,5.72736,43.3352,675.0,Rurale près des villes,lcsqa,quel_air,5.75,43.25,657.0
+FR03029,5.44091,43.53028,188.0,Urbaine,lcsqa,quel_air,5.5,43.5,195.0
+FR03037,5.51138,43.28334,72.0,Périurbaine,lcsqa,quel_air,5.75,43.25,74.0
+FR03043,5.39472,43.30529,,Urbaine,lcsqa,quel_air,5.25,43.5,71.0
+FR03048,5.46123,43.55578,293.0,Périurbaine,lcsqa,quel_air,5.5,43.5,300.0
+FR03064,6.01151,43.1359,62.0,Périurbaine,lcsqa,quel_air,6.0,43.25,54.0
+FR03070,6.76839,43.43787,,Périurbaine,lcsqa,quel_air,6.75,43.5,7.0
+FR03071,5.92418,43.13111,,Urbaine,lcsqa,quel_air,6.0,43.25,31.0
+FR03080,4.80434,43.94967,31.0,Urbaine,lcsqa,quel_air,4.75,44.0,29.0
+FR03084,4.85673,43.96014,22.0,Périurbaine,lcsqa,quel_air,4.75,44.0,24.0
+FR03086,5.36204,43.88012,205.0,Périurbaine,lcsqa,quel_air,5.25,44.0,216.0
+FR03088,5.06741,44.06035,104.0,Périurbaine,lcsqa,quel_air,5.0,44.0,114.0
+FR04002,2.29435,48.93032,28.0,Urbaine,lcsqa,quel_air,2.25,49.0,31.0
+FR04004,2.34667,48.89167,60.0,Urbaine,lcsqa,quel_air,2.25,49.0,68.0
+FR04014,2.3939,48.83722,40.0,Urbaine,lcsqa,quel_air,2.5,48.75,48.0
+FR04017,2.27806,48.88139,36.0,Urbaine,lcsqa,quel_air,2.25,49.0,46.0
+FR04018,2.3847,48.9039,42.0,Urbaine,lcsqa,quel_air,2.5,49.0,45.0
+FR04023,2.04306,49.04639,85.0,Urbaine,lcsqa,quel_air,2.0,49.0,93.0
+FR04024,2.44472,48.99083,65.0,Périurbaine,lcsqa,quel_air,2.5,49.0,72.0
+FR04029,2.13056,48.79917,125.0,Périurbaine,lcsqa,quel_air,2.25,48.75,131.0
+FR04034,2.37579,48.7759,95.0,Urbaine,lcsqa,quel_air,2.5,48.75,100.0
+FR04037,2.36028,48.82861,57.0,Urbaine,lcsqa,quel_air,2.25,48.75,59.0
+FR04038,1.88333,48.58194,152.0,Rurale régionale,lcsqa,quel_air,2.0,48.5,159.0
+FR04048,2.34389,49.10028,140.0,Rurale régionale,lcsqa,quel_air,2.25,49.0,139.0
+FR04049,2.16556,48.67944,159.0,Périurbaine,lcsqa,quel_air,2.25,48.75,167.0
+FR04051,2.22361,48.95139,56.0,Urbaine,lcsqa,quel_air,2.25,49.0,58.0
+FR04055,2.34462,48.86212,,Urbaine,lcsqa,quel_air,2.25,48.75,35.0
+FR04059,2.36167,48.93722,31.0,Urbaine,lcsqa,quel_air,2.25,49.0,38.0
+FR04060,2.2933,48.8572,31.0,Urbaine,lcsqa,quel_air,2.25,48.75,44.0
+FR04063,1.7033,48.9964,32.0,Périurbaine,lcsqa,quel_air,1.75,49.0,32.0
+FR04066,2.23694,48.36417,134.0,Rurale régionale,lcsqa,quel_air,2.25,48.25,120.0
+FR04069,2.66139,48.54139,56.0,Périurbaine,lcsqa,quel_air,2.75,48.5,61.0
+FR04098,2.63528,48.84028,80.0,Urbaine,lcsqa,quel_air,2.75,48.75,81.0
+FR04099,2.48444,48.84056,,Urbaine,lcsqa,quel_air,2.5,48.75,91.0
+FR04100,2.50722,48.88195,85.0,Urbaine,lcsqa,quel_air,2.5,49.0,81.0
+FR04101,2.5175,48.81639,74.0,Urbaine,lcsqa,quel_air,2.5,48.75,75.0
+FR04142,2.75028,49.02806,162.0,Rurale régionale,lcsqa,quel_air,2.75,49.0,171.0
+FR04149,2.4572,48.7067,68.0,Urbaine,lcsqa,quel_air,2.5,48.75,71.0
+FR04150,2.24056,48.89139,58.0,Urbaine,lcsqa,quel_air,2.25,49.0,60.0
+FR04156,2.4525,48.9025,51.0,Urbaine,lcsqa,quel_air,2.5,49.0,53.0
+FR04158,1.86638,49.06309,122.0,Rurale régionale,lcsqa,quel_air,1.75,49.0,127.0
+FR04179,2.26989,48.83039,,Urbaine,lcsqa,quel_air,2.25,48.75,34.0
+FR04181,1.83053,48.63373,,Périurbaine,lcsqa,quel_air,1.75,48.75,168.0
+FR04319,2.57528,48.95555,65.0,Périurbaine,lcsqa,quel_air,2.5,49.0,65.0
+FR04323,2.42917,48.62722,81.0,Urbaine,lcsqa,quel_air,2.5,48.75,90.0
+FR04324,3.05833,48.76167,120.0,Rurale régionale,lcsqa,quel_air,3.0,48.75,123.0
+FR04328,2.6453,48.3547,127.0,Rurale régionale,lcsqa,quel_air,2.75,48.25,130.0
+FR05037,0.17573,49.50391,,Urbaine,lcsqa,quel_air,0.25,49.5,75.0
+FR05040,0.2437,49.41511,,Urbaine,lcsqa,quel_air,0.25,49.5,12.0
+FR05070,0.20169,49.505,15.0,Urbaine,lcsqa,quel_air,0.25,49.5,7.0
+FR05074,0.1007,49.48963,5.0,urban,aee,quel_air,0.25,49.5,7.0
+FR05080,0.26687,49.50362,,Périurbaine,lcsqa,quel_air,0.25,49.5,95.0
+FR05082,0.10925,49.348,45.0,Périurbaine,lcsqa,quel_air,0.0,49.25,48.0
+FR05087,0.7587,49.49842,10.0,Rurale régionale,lcsqa,quel_air,0.75,49.5,14.0
+FR05090,0.10064,49.51469,,Urbaine,lcsqa,quel_air,0.25,49.5,94.0
+FR06001,3.50804,50.35853,33.0,Urbaine,lcsqa,quel_air,3.5,50.25,46.0
+FR06003,3.06586,50.37822,26.0,Urbaine,lcsqa,quel_air,3.0,50.5,29.0
+FR06011,3.39593,50.32276,34.0,Périurbaine,lcsqa,quel_air,3.5,50.25,33.0
+FR06133,3.85003,50.09225,148.0,Rurale près des villes,lcsqa,quel_air,3.75,50.0,150.0
+FR07004,3.11383,45.79728,340.0,Urbaine,lcsqa,quel_air,3.0,45.75,341.0
+FR07022,3.60067,46.65267,235.0,Rurale régionale,lcsqa,quel_air,3.5,46.75,234.0
+FR07031,3.27736,45.10472,,Rurale régionale,lcsqa,quel_air,3.25,45.0,1040.0
+FR07052,2.44108,44.92008,,Urbaine,lcsqa,quel_air,2.5,45.0,611.0
+FR07054,3.887,45.039,,Urbaine,lcsqa,quel_air,4.0,45.0,626.0
+FR07056,4.22601,44.98377,,Rurale régionale,lcsqa,quel_air,4.25,45.0,1192.0
+FR07057,3.34064,46.56197,,Urbaine,lcsqa,quel_air,3.25,46.5,221.0
+FR07058,2.59395,46.34072,,Urbaine,lcsqa,quel_air,2.5,46.25,203.0
+FR07059,3.42569,46.13043,,Urbaine,lcsqa,quel_air,3.5,46.25,259.0
+FR07060,3.04611,45.76411,,Périurbaine,lcsqa,quel_air,3.0,45.75,522.0
+FR07061,3.12225,45.89674,,Périurbaine,lcsqa,quel_air,3.0,46.0,326.0
+FR08003,3.86626,43.6113,41.0,Urbaine,lcsqa,quel_air,3.75,43.5,40.0
+FR08016,3.88681,43.5915,8.0,Urbaine,lcsqa,quel_air,3.75,43.5,16.0
+FR08017,3.9118,43.5705,5.0,Périurbaine,lcsqa,quel_air,3.75,43.5,5.0
+FR08018,3.80021,43.6926,130.0,Périurbaine,lcsqa,quel_air,3.75,43.75,126.0
+FR08022,3.50484,43.2875,20.0,Périurbaine,lcsqa,quel_air,3.5,43.5,25.0
+FR08023,3.18878,43.4068,71.0,Rurale régionale,lcsqa,quel_air,3.25,43.5,70.0
+FR08209,4.67958,43.9426,,Rurale près des villes,lcsqa,quel_air,4.75,44.0,83.0
+FR08614,4.3744,43.8344,40.0,Urbaine,lcsqa,quel_air,4.25,43.75,42.0
+FR08617,4.26581,43.9254,75.0,Périurbaine,lcsqa,quel_air,4.25,44.0,75.0
+FR08712,2.83988,42.7198,61.0,Périurbaine,lcsqa,quel_air,2.75,42.75,60.0
+FR08714,2.90053,42.6955,25.0,Urbaine,lcsqa,quel_air,3.0,42.75,45.0
+FR09003,-1.15368,46.16265,10.0,Urbaine,lcsqa,quel_air,-1.25,46.25,12.0
+FR09008,-1.11709,46.13513,10.0,Périurbaine,lcsqa,quel_air,-1.0,46.25,10.0
+FR09015,0.35846,46.58696,119.0,Urbaine,lcsqa,quel_air,0.25,46.5,120.0
+FR09103,0.16716,45.64743,83.0,Urbaine,lcsqa,quel_air,0.25,45.75,91.0
+FR09302,-0.39591,46.14323,93.0,Rurale régionale,lcsqa,quel_air,-0.5,46.25,100.0
+FR09303,-0.48286,46.32003,,Urbaine,lcsqa,quel_air,-0.5,46.25,21.0
+FR09304,-0.13563,46.8238,,Périurbaine,lcsqa,quel_air,-0.25,46.75,120.0
+FR09404,0.34558,46.584,,Urbaine,lcsqa,quel_air,0.25,46.5,112.0
+FR10004,2.42004,51.04858,,Urbaine,lcsqa,quel_air,2.5,51.0,10.0
 FR10016,1.84308,50.94729,,Urbaine,lcsqa,quel_air,,,
 FR10017,2.33236,51.03276,,Urbaine,lcsqa,quel_air,,,
 FR10025,1.76917,50.94989,2.0,Périurbaine,lcsqa,quel_air,,,
