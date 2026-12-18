@@ -6,11 +6,13 @@
 #   PAYS      FR (défaut) ; autre code : stations de fond de l'AEE dont les coordonnées sont connues (branche aee)
 #   ANNEES    2013-2026 ; MOIS 4-9 (avril à septembre, comme les mesures de l'AEE)
 #   BUDGET    appels décomptés par Open-Meteo par jour (UTC), toutes relances comprises (8000 ; limite gratuite : 10 000)
-#   SEC_APPEL pause par appel décompté (0,8 s : moins de 5 000 par heure) ; BUDGET_MIN durée maximale d'un passage (180 min)
+#   SEC_APPEL écart minimal par appel décompté, toutes requêtes confondues (0,8 s : moins de 4 500 par heure) ; PARALLELE requêtes
+#             simultanées (6) ; BUDGET_MIN durée maximale d'un passage (320 min)
 #   REFAIRE   true : retélécharger les fichiers existants ; PUBLIER 0 : pas de git (essais locaux)
 #   REF_JSON, LCSQA_CSV, AEE_DIR : stations_ref.json (main), archive/lcsqa/stations.csv (donnees), dossier horaire/ (aee)
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
-import os, csv, json, math, time, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
+import os, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
+from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 import pyarrow as pa, pyarrow.parquet as pq
 
 T0 = time.time()
@@ -22,7 +24,8 @@ a = (os.environ.get("ANNEES") or "2013-2026").split("-"); AN1, AN2 = int(a[0]), 
 m = (os.environ.get("MOIS") or "4-9").split("-"); MO1, MO2 = int(m[0]), int(m[-1])
 BUDGET = int(os.environ.get("BUDGET") or 8000)
 SEC = float(os.environ.get("SEC_APPEL") or 0.8)
-DUREE = float(os.environ.get("BUDGET_MIN") or 180) * 60
+PARALLELE = max(1, int(os.environ.get("PARALLELE") or 6))            # requêtes simultanées (Open-Meteo répond en 1 à 2 minutes par saison)
+DUREE = float(os.environ.get("BUDGET_MIN") or 320) * 60
 REFAIRE = os.environ.get("REFAIRE") == "true"
 PUBLIER = os.environ.get("PUBLIER", "1") == "1"
 BRANCHE = os.environ.get("BRANCHE") or "era5"
@@ -107,26 +110,36 @@ def saison(an):
 def poids(d1, d2, nv): return math.ceil(((d2 - d1).days + 1) / 14) * math.ceil(nv / 10)      # décompte d'Open-Meteo
 JOURNAL = lire_json("journal.json", {"jours": {}, "passages": []})
 def aujourdhui(): return dt.datetime.now(dt.timezone.utc).date().isoformat()
+VERROU = threading.Lock()
 def utilises(): return JOURNAL["jours"].get(aujourdhui(), 0)
-def compter(n): JOURNAL["jours"][aujourdhui()] = utilises() + n
-etat = {"dernier": 0.0, "pause": 0.0}
+def compter(n):
+    with VERROU: JOURNAL["jours"][aujourdhui()] = utilises() + n
+etat = {"prochain": 0.0, "stop": False}
+STATS = {"requetes": 0, "secondes": 0.0, "reprises": 0, "max": 0.0}
+def creneau(w):                                                       # cadence commune à toutes les requêtes : SEC secondes par appel décompté
+    with VERROU:
+        t = max(time.time(), etat["prochain"]); etat["prochain"] = t + SEC * w
+    if t > time.time(): time.sleep(t - time.time())
 
 def obtenir(p, d1, d2, variables):                                    # rend (json, None) ou (None, (code, message))
     q = {"latitude": p["lat"], "longitude": p["lon"], "start_date": d1.isoformat(), "end_date": d2.isoformat(),
          "hourly": ",".join(variables), "models": MODELE, "timezone": "GMT", "wind_speed_unit": "ms"}
     essais = 0
     while True:
-        attente = etat["pause"] - (time.time() - etat["dernier"])
-        if attente > 0: time.sleep(attente)
-        w = poids(d1, d2, len(variables)); etat["dernier"] = time.time(); etat["pause"] = SEC * w
+        if etat["stop"]: return None, (429, "arrêt demandé")
+        w = poids(d1, d2, len(variables)); creneau(w); t1 = time.time()
+        if essais:
+            with VERROU: STATS["reprises"] += 1
         try:
-            with urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers=UA), timeout=180) as r:
-                compter(w); return json.loads(r.read()), None
+            with urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers=UA), timeout=300) as r:
+                brut = r.read(); dur = time.time() - t1; compter(w)
+                with VERROU: STATS["requetes"] += 1; STATS["secondes"] += dur; STATS["max"] = max(STATS["max"], dur)
+                return json.loads(brut), None
         except urllib.error.HTTPError as e:
             corps = e.read().decode("utf-8", "replace")[:300]
             if e.code == 429:                                                 # quota du jour : arrêt ; quota de la minute ou de l'heure : pause
                 if "daily" not in corps.lower() and essais < 2: essais += 1; print(p["station"], ": quota atteint, pause de 10 minutes (", corps, ")"); time.sleep(float(os.environ.get("PAUSE429", 600))); continue
-                print(p["station"], ": quota atteint (", corps, ")"); return None, (429, corps)
+                print(p["station"], ": quota atteint (", corps, ")"); etat["stop"] = True; return None, (429, corps)
             compter(w)
             if e.code >= 500 and essais < 4: essais += 1; print(p["station"], f": erreur du serveur (HTTP {e.code}), nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
             return None, (e.code, corps)
@@ -177,23 +190,38 @@ def main():
     variables = [v for v in variables if v not in vides]
     if not variables: raise SystemExit(f"{MODELE} : aucune des variables demandées")
     if vides: print("::warning::Variables sans valeur, non téléchargées : " + ", ".join(vides))
-    faits, echecs, arret, ecrits = 0, [], None, []
-    for an, p in faire:
-        if time.time() - T0 > DUREE - 300: arret = "durée maximale du passage atteinte"; break
-        d1, d2 = saison(an); w = poids(d1, d2, len(variables))
-        if utilises() + w > BUDGET: arret = f"budget du jour atteint ({utilises()} appels décomptés)"; break
-        f = f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"
-        j, err = obtenir(p, d1, d2, variables)
-        if err:
-            if err[0] == 429: arret = "quota d'Open-Meteo épuisé"; break
-            echecs.append(f"{p['station']} {an}"); print(p["station"], an, ": abandonné pour ce passage (HTTP", err[0], ")", err[1][:150]); continue
-        pb = ecrire(f, p, an, j, variables)
-        if pb: echecs.append(f"{p['station']} {an}"); print(p["station"], an, ":", pb); continue
-        faits += 1; ecrits.append(f)
-        i = infos.setdefault(p["station"], {})
-        i.update({k: ("" if v is None else v) for k, v in p.items()}); i.update({"grille_lon": j.get("longitude"), "grille_lat": j.get("latitude"), "alt_open_meteo": j.get("elevation")})
-        if faits % 25 == 0 or faits == 1: print(f"{faits}/{len(faire)} : {p['station']} {an} ; appels décomptés aujourd'hui : {utilises()}")
-        if faits % 100 == 0: fin_passage(pts, infos, taches, faits, echecs, None, variables, publier_msg=f"ERA5 {PAYS} : {faits} fichiers de plus")
+    faits, echecs, arret, reserve = 0, [], None, 0
+    def travail(an, p):                                               # dans un fil : téléchargement et écriture d'une saison
+        d1, d2 = saison(an); j, err = obtenir(p, d1, d2, variables)
+        if err: return an, p, None, err, None
+        return an, p, j, None, ecrire(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet", p, an, j, variables)
+    file = list(faire); encours = {}
+    print(f"Requêtes simultanées : {PARALLELE} ; écart minimal : {SEC} s par appel décompté")
+    with ThreadPoolExecutor(PARALLELE) as ex:
+        while file or encours:
+            while file and len(encours) < PARALLELE and not arret:            # nouvelles requêtes tant que le budget, la durée et le quota le permettent
+                if time.time() - T0 > DUREE - 600: arret = "durée maximale du passage atteinte"; break
+                an, p = file[0]; w = poids(*saison(an), len(variables))
+                if utilises() + reserve + w > BUDGET: arret = f"budget du jour atteint ({utilises() + reserve} appels décomptés)"; break
+                file.pop(0); reserve += w; encours[ex.submit(travail, an, p)] = w
+            if not encours: break
+            faits_, _ = wait(list(encours), return_when=FIRST_COMPLETED)
+            for fu in faits_:
+                reserve -= encours.pop(fu)
+                an, p, j, err, pb = fu.result()
+                if err:
+                    if err[0] == 429:
+                        if not arret: arret = "quota d'Open-Meteo épuisé"
+                        if err[1] != "arrêt demandé": file.insert(0, (an, p))
+                        continue
+                    echecs.append(f"{p['station']} {an}"); print(p["station"], an, ": abandonné pour ce passage (HTTP", err[0], ")", err[1][:150]); continue
+                if pb: echecs.append(f"{p['station']} {an}"); print(p["station"], an, ":", pb); continue
+                faits += 1
+                i = infos.setdefault(p["station"], {})
+                i.update({k: ("" if v is None else v) for k, v in p.items()}); i.update({"grille_lon": j.get("longitude"), "grille_lat": j.get("latitude"), "alt_open_meteo": j.get("elevation")})
+                if faits % 25 == 0 or faits == 1:
+                    print(f"{faits}/{len(faire)} : {p['station']} {an} ; appels décomptés aujourd'hui : {utilises()} ; durée moyenne d'une requête : {STATS['secondes'] / max(1, STATS['requetes']):.0f} s")
+                if faits % 100 == 0: fin_passage(pts, infos, taches, faits, echecs, None, variables, publier_msg=f"ERA5 {PAYS} : {faits} fichiers de plus")
     fin_passage(pts, infos, taches, faits, echecs, arret, variables, publier_msg=f"{MODELE} {PAYS} : {faits} fichiers" + (f" (arrêt : {arret})" if arret else ""), final=True)
     restants = sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))
     print(f"Fichiers téléchargés : {faits} ; échecs : {len(echecs)} ; restants : {restants}" + (f" (≈ {restants * w1} appels, ≈ {math.ceil(restants * w1 / BUDGET)} jour(s) de budget)" if restants else ""))
@@ -211,9 +239,12 @@ def fin_passage(pts, infos, taches, faits, echecs, arret, variables, publier_msg
     if final and (faits or echecs or arret):
         JOURNAL["passages"] = (JOURNAL.get("passages", []) + [{"fin": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "mode": MODE, "modele": MODELE,
             "pays": PAYS, "points": len(pts), "fichiers": faits, "echecs": echecs[:50], "arret": arret, "variables": variables,
-            "appels_du_jour": utilises(), "restants": sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))}])[-60:]
-    JOURNAL["jours"] = dict(sorted(JOURNAL["jours"].items())[-30:])
-    json.dump(JOURNAL, open("journal.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            "appels_du_jour": utilises(), "requetes": STATS["requetes"], "duree_moyenne_s": round(STATS["secondes"] / max(1, STATS["requetes"]), 1),
+            "duree_max_s": round(STATS["max"], 1), "reprises": STATS["reprises"], "parallele": PARALLELE, "duree_passage_min": round((time.time() - T0) / 60, 1), "restants": sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))}])[-60:]
+    with VERROU:
+        JOURNAL["jours"] = dict(sorted(JOURNAL["jours"].items())[-30:])
+        json.dump(JOURNAL, open("journal.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(".gitignore", "w").write("*.tmp\n")                              # fichiers en cours d'écriture par les fils
     open("LISEZMOI.md", "w", encoding="utf-8").write(LISEZMOI)
     publier(publier_msg)
 
