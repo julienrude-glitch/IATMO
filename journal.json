@@ -1,6 +1,6 @@
 {
  "jours": {
-  "2026-12-18": 1444
+  "2026-12-18": 1780
  },
  "passages": [
   {
@@ -26,6 +26,30 @@
    ],
    "appels_du_jour": 43,
    "restants": 0
+  },
+  {
+   "fin": "2026-12-18T17:29:18+00:00",
+   "mode": "complet",
+   "modele": "era5",
+   "pays": "FR",
+   "points": 313,
+   "fichiers": 124,
+   "echecs": [],
+   "arret": "durée maximale du passage atteinte",
+   "variables": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "wind_speed_100m",
+    "wind_direction_100m",
+    "shortwave_radiation",
+    "cloud_cover",
+    "boundary_layer_height"
+   ],
+   "appels_du_jour": 1780,
+   "restants": 4255
   }
  ]
 }
