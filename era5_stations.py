@@ -1,0 +1,238 @@
+# Météo horaire ERA5 aux stations de fond (API d'archive d'Open-Meteo, réanalyses ERA5 ou ERA5-Land, licence CC BY 4.0),
+# pour le projet ozone-température (Gilles Foret, Matthias Beekmann). Lancé par .github/workflows/era5_stations.yml dans le
+# dossier de la branche « era5 » du dépôt. Variables d'environnement (toutes facultatives) :
+#   MODE      essai (3 stations, saison la plus récente) ou complet (défaut)
+#   MODELE    era5 (défaut, 0,25°, 10 variables) ou era5_land (0,1°, 6 variables de surface)
+#   PAYS      FR (défaut) ; autre code : stations de fond de l'AEE dont les coordonnées sont connues (branche aee)
+#   ANNEES    2013-2026 ; MOIS 4-9 (avril à septembre, comme les mesures de l'AEE)
+#   BUDGET    appels décomptés par Open-Meteo par jour (UTC), toutes relances comprises (8000 ; limite gratuite : 10 000)
+#   SEC_APPEL pause par appel décompté (0,8 s : moins de 5 000 par heure) ; BUDGET_MIN durée maximale d'un passage (180 min)
+#   REFAIRE   true : retélécharger les fichiers existants ; PUBLIER 0 : pas de git (essais locaux)
+#   REF_JSON, LCSQA_CSV, AEE_DIR : stations_ref.json (main), archive/lcsqa/stations.csv (donnees), dossier horaire/ (aee)
+# Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
+import os, csv, json, math, time, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
+import pyarrow as pa, pyarrow.parquet as pq
+
+T0 = time.time()
+API = os.environ.get("METEO_API") or "https://archive-api.open-meteo.com/v1/archive"
+MODE = os.environ.get("MODE") or "complet"; ESSAI = MODE == "essai"
+MODELE = os.environ.get("MODELE") or "era5"
+PAYS = (os.environ.get("PAYS") or "FR").strip().upper()
+a = (os.environ.get("ANNEES") or "2013-2026").split("-"); AN1, AN2 = int(a[0]), int(a[-1])
+m = (os.environ.get("MOIS") or "4-9").split("-"); MO1, MO2 = int(m[0]), int(m[-1])
+BUDGET = int(os.environ.get("BUDGET") or 8000)
+SEC = float(os.environ.get("SEC_APPEL") or 0.8)
+DUREE = float(os.environ.get("BUDGET_MIN") or 180) * 60
+REFAIRE = os.environ.get("REFAIRE") == "true"
+PUBLIER = os.environ.get("PUBLIER", "1") == "1"
+BRANCHE = os.environ.get("BRANCHE") or "era5"
+REF_JSON = os.environ.get("REF_JSON") or "/tmp/entrees/stations_ref.json"
+LCSQA_CSV = os.environ.get("LCSQA_CSV") or "/tmp/entrees/stations.csv"
+AEE_DIR = os.environ.get("AEE_DIR") or "/tmp/entrees/aee"
+DELAI_ERA5 = 6                                                       # jours : ERA5 paraît avec environ 5 jours de retard
+if MODELE not in ("era5", "era5_land"): raise SystemExit(f"Modèle inconnu : {MODELE} (era5 ou era5_land)")
+VARS = {"era5": ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "wind_speed_100m",
+                 "wind_direction_100m", "shortwave_radiation", "cloud_cover", "boundary_layer_height"],
+        "era5_land": ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "shortwave_radiation"]}[MODELE]
+DECIMALES = {"temperature_2m": 1, "precipitation": 1, "wind_speed_10m": 1, "wind_speed_100m": 1}   # les autres variables : à l'unité
+UA = {"User-Agent": "Quel Air (recherche ozone-temperature)"}
+
+def norm(s): return "".join(c for c in unicodedata.normalize("NFD", str(s or "").lower()) if unicodedata.category(c) != "Mn")
+def flt(x):
+    try:
+        v = float(x); return v if math.isfinite(v) else None
+    except (TypeError, ValueError): return None
+def lire_json(f, defaut):
+    try: return json.load(open(f, encoding="utf-8"))
+    except Exception: return defaut
+def publier(msg):
+    if not PUBLIER: print("(non publié)", msg); return
+    subprocess.run(["git", "add", "-A"], check=True)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0: return
+    subprocess.run(["git", "commit", "-qm", msg], check=True)
+    for k in range(3):
+        if subprocess.run(["git", "push", "-q", "origin", f"HEAD:refs/heads/{BRANCHE}"]).returncode == 0: print("publié :", msg); return
+        time.sleep(15)
+    raise SystemExit("échec de la publication")
+
+# ---------- Stations
+def metro(lon, lat): return -5.5 < lon < 10.0 and 41.0 < lat < 51.5          # France métropolitaine et Corse
+def est_fond_lcsqa(r): i, f = norm(r.get("implantation")), norm(r.get("influence")); return ("rural" in i or "urbain" in i) and "fond" in f
+
+def lire_points():
+    aee = {}
+    f = os.path.join(AEE_DIR, PAYS, "points.csv")
+    if os.path.exists(f):
+        for r in csv.DictReader(open(f, encoding="utf-8")):
+            s = (r.get("station") or "").strip()
+            if not s: continue
+            e = aee.setdefault(s, {"types": set(), "zones": set(), "lon": None, "lat": None, "alt": None})
+            e["types"].add((r.get("type") or "").strip()); e["zones"].add((r.get("zone") or "").strip())
+            lo, la = flt(r.get("lon")), flt(r.get("lat"))
+            if lo is not None and la is not None and e["lon"] is None: e["lon"], e["lat"] = lo, la
+            if e["alt"] is None: e["alt"] = flt(r.get("alt"))
+    print(f"Stations de l'AEE ({PAYS}) : {len(aee)}" + ("" if aee else " (fichier points.csv absent)"))
+    def fond_aee(e): return "background" in e["types"] and not (e["types"] & {"traffic", "industrial"})
+    pts = []
+    if PAYS == "FR":
+        ref = lire_json(REF_JSON, {}); lcsqa = {}
+        if os.path.exists(LCSQA_CSV):
+            for r in csv.DictReader(open(LCSQA_CSV, encoding="utf-8"), delimiter=";"): lcsqa[r["code"]] = r
+        print(f"Stations du LCSQA : {len(lcsqa)} ; coordonnées de Quel Air : {len(ref)}")
+        if not lcsqa or not ref: raise SystemExit("Liste des stations du LCSQA ou coordonnées de Quel Air illisibles : arrêt")
+        for code in sorted(set(lcsqa) | set(aee)):
+            r, e = lcsqa.get(code), aee.get(code)
+            if r is not None:                                                  # classement actuel du LCSQA prioritaire
+                if not est_fond_lcsqa(r): continue
+                impl, src = r.get("implantation", ""), "lcsqa"
+            elif e is not None and fond_aee(e): impl, src = "/".join(sorted(z for z in e["zones"] if z)), "aee"
+            else: continue
+            if e and e["lon"] is not None: lon, lat, cs = e["lon"], e["lat"], "aee"
+            elif code in ref: lon, lat, cs = ref[code][0], ref[code][1], "quel_air"
+            else: continue                                                     # station fermée sans coordonnées : à reprendre avec les métadonnées de l'AEE
+            if not metro(lon, lat): continue
+            pts.append({"station": code, "lon": round(lon, 5), "lat": round(lat, 5), "alt": e["alt"] if e else None, "implantation": impl, "source": src, "coord": cs})
+        nsans = sum(1 for c, e in aee.items() if fond_aee(e) and c not in lcsqa and e["lon"] is None and c not in ref)
+        if nsans: print(f"Stations de fond de l'AEE sans coordonnées (fermées depuis) : {nsans}, à ajouter quand les métadonnées de l'AEE seront lisibles")
+    else:
+        for code, e in sorted(aee.items()):
+            if fond_aee(e) and e["lon"] is not None:
+                pts.append({"station": code, "lon": round(e["lon"], 5), "lat": round(e["lat"], 5), "alt": e["alt"], "implantation": "/".join(sorted(z for z in e["zones"] if z)), "source": "aee", "coord": "aee"})
+    return pts
+
+# ---------- Saisons, poids et budget
+def saison(an):
+    fin = dt.date(an, MO2, 1) + dt.timedelta(days=32); fin = fin.replace(day=1) - dt.timedelta(days=1)
+    return dt.date(an, MO1, 1), fin
+def poids(d1, d2, nv): return math.ceil(((d2 - d1).days + 1) / 14) * math.ceil(nv / 10)      # décompte d'Open-Meteo
+JOURNAL = lire_json("journal.json", {"jours": {}, "passages": []})
+def aujourdhui(): return dt.datetime.now(dt.timezone.utc).date().isoformat()
+def utilises(): return JOURNAL["jours"].get(aujourdhui(), 0)
+def compter(n): JOURNAL["jours"][aujourdhui()] = utilises() + n
+etat = {"dernier": 0.0, "pause": 0.0}
+
+def obtenir(p, d1, d2, variables):                                    # rend (json, None) ou (None, (code, message))
+    q = {"latitude": p["lat"], "longitude": p["lon"], "start_date": d1.isoformat(), "end_date": d2.isoformat(),
+         "hourly": ",".join(variables), "models": MODELE, "timezone": "GMT", "wind_speed_unit": "ms"}
+    essais = 0
+    while True:
+        attente = etat["pause"] - (time.time() - etat["dernier"])
+        if attente > 0: time.sleep(attente)
+        w = poids(d1, d2, len(variables)); etat["dernier"] = time.time(); etat["pause"] = SEC * w
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers=UA), timeout=180) as r:
+                compter(w); return json.loads(r.read()), None
+        except urllib.error.HTTPError as e:
+            corps = e.read().decode("utf-8", "replace")[:300]
+            if e.code == 429:                                                 # quota du jour : arrêt ; quota de la minute ou de l'heure : pause
+                if "daily" not in corps.lower() and essais < 2: essais += 1; print(p["station"], ": quota atteint, pause de 10 minutes (", corps, ")"); time.sleep(float(os.environ.get("PAUSE429", 600))); continue
+                print(p["station"], ": quota atteint (", corps, ")"); return None, (429, corps)
+            compter(w)
+            if e.code >= 500 and essais < 4: essais += 1; print(p["station"], f": erreur du serveur (HTTP {e.code}), nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
+            return None, (e.code, corps)
+        except Exception as e:
+            if essais < 4: essais += 1; print(p["station"], ": erreur", str(e)[:120], f", nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
+            return None, (None, str(e)[:200])
+
+def ecrire(f, p, an, j, variables):
+    d1, d2 = saison(an); h = j.get("hourly", {}); t = h.get("time", [])
+    attendu = ((d2 - d1).days + 1) * 24
+    if len(t) != attendu or not t or t[0] != f"{d1.isoformat()}T00:00": return f"réponse inattendue : {len(t)} heures au lieu de {attendu}, début {t[0] if t else '—'}"
+    t0 = dt.datetime.fromisoformat(t[0]).replace(tzinfo=dt.timezone.utc)
+    cols = {"t": pa.array([t0 + dt.timedelta(hours=k) for k in range(len(t))], pa.timestamp("s", tz="UTC"))}
+    for v in variables:
+        x = h.get(v) or [None] * len(t); nd = DECIMALES.get(v, 0)
+        cols[v] = pa.array([None if y is None else round(float(y), nd) for y in x], pa.float32())
+    meta = {"station": p["station"], "lon": str(p["lon"]), "lat": str(p["lat"]), "modele": MODELE, "source": "Open-Meteo, API d'archive (CC BY 4.0)",
+            "grille": json.dumps([j.get("longitude"), j.get("latitude"), j.get("elevation")]), "unites": json.dumps(j.get("hourly_units", {}), ensure_ascii=False),
+            "heure": "temps universel (heure de l'AEE = TU + 1 h)"}
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    pq.write_table(pa.table(cols).replace_schema_metadata(meta), f + ".tmp", compression="zstd"); os.replace(f + ".tmp", f)
+    return None
+
+# ---------- Programme
+def main():
+    pts = lire_points()
+    print(f"Points retenus ({PAYS}) : {len(pts)}")
+    if not pts: raise SystemExit("Aucun point avec coordonnées : rien à télécharger")
+    limite = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=DELAI_ERA5)
+    annees = [an for an in range(AN2, AN1 - 1, -1) if saison(an)[1] <= limite]          # années récentes d'abord ; saisons complètes seulement
+    if not annees: raise SystemExit("Aucune saison complète dans la période demandée")
+    variables = list(VARS)
+    infos = {r["station"]: r for r in (csv.DictReader(open(f"points/{PAYS}.csv", encoding="utf-8")) if os.path.exists(f"points/{PAYS}.csv") else [])}
+    taches = [(an, p) for an in ([annees[0]] if ESSAI else annees) for p in (pts[:3] if ESSAI else pts)]
+    faire = [(an, p) for an, p in taches if REFAIRE or not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet")]
+    w1 = poids(*saison(annees[0]), len(variables))
+    print(f"Fichiers : {len(taches)} au total, {len(faire)} à télécharger ({len(faire) * w1} appels décomptés) ; budget du jour : {BUDGET}, déjà utilisés : {utilises()}")
+    if not faire:                                                              # tout est là : rien à écrire, pas de publication
+        if set(p["station"] for p in pts) - set(infos): fin_passage(pts, infos, taches, 0, [], None, variables, publier_msg=f"{MODELE} {PAYS} : liste des points mise à jour")
+        print("::notice::Rien à télécharger : toutes les saisons demandées sont présentes."); return
+    if utilises() + w1 + 1 > BUDGET: print(f"::notice::Budget du jour déjà atteint ({utilises()} appels décomptés) : le prochain passage reprendra."); return
+    # Essai court : quelles variables le modèle fournit-il ?
+    d0 = saison(annees[0])[0]; j0, err = obtenir(pts[0], d0, d0 + dt.timedelta(days=1), variables)
+    if err and err[0] == 429: print("::notice::Quota d'Open-Meteo épuisé dès l'essai : le prochain passage reprendra."); fin_passage(pts, infos, taches, 0, [], "quota d'Open-Meteo épuisé", variables, publier_msg=f"{MODELE} {PAYS} : quota épuisé"); return
+    if err: raise SystemExit(f"Essai refusé par Open-Meteo (HTTP {err[0]}) : {err[1]}")
+    h0 = j0.get("hourly", {}); vides = [v for v in variables if not any(x is not None for x in h0.get(v, []))]
+    print("Essai :", len(h0.get("time", [])), "heures ; variables sans valeur :", vides or "aucune", "; unités :", j0.get("hourly_units"), "; maille :", j0.get("longitude"), j0.get("latitude"), j0.get("elevation"))
+    variables = [v for v in variables if v not in vides]
+    if not variables: raise SystemExit(f"{MODELE} : aucune des variables demandées")
+    if vides: print("::warning::Variables sans valeur, non téléchargées : " + ", ".join(vides))
+    faits, echecs, arret, ecrits = 0, [], None, []
+    for an, p in faire:
+        if time.time() - T0 > DUREE - 300: arret = "durée maximale du passage atteinte"; break
+        d1, d2 = saison(an); w = poids(d1, d2, len(variables))
+        if utilises() + w > BUDGET: arret = f"budget du jour atteint ({utilises()} appels décomptés)"; break
+        f = f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"
+        j, err = obtenir(p, d1, d2, variables)
+        if err:
+            if err[0] == 429: arret = "quota d'Open-Meteo épuisé"; break
+            echecs.append(f"{p['station']} {an}"); print(p["station"], an, ": abandonné pour ce passage (HTTP", err[0], ")", err[1][:150]); continue
+        pb = ecrire(f, p, an, j, variables)
+        if pb: echecs.append(f"{p['station']} {an}"); print(p["station"], an, ":", pb); continue
+        faits += 1; ecrits.append(f)
+        i = infos.setdefault(p["station"], {})
+        i.update({k: ("" if v is None else v) for k, v in p.items()}); i.update({"grille_lon": j.get("longitude"), "grille_lat": j.get("latitude"), "alt_open_meteo": j.get("elevation")})
+        if faits % 25 == 0 or faits == 1: print(f"{faits}/{len(faire)} : {p['station']} {an} ; appels décomptés aujourd'hui : {utilises()}")
+        if faits % 100 == 0: fin_passage(pts, infos, taches, faits, echecs, None, variables, publier_msg=f"ERA5 {PAYS} : {faits} fichiers de plus")
+    fin_passage(pts, infos, taches, faits, echecs, arret, variables, publier_msg=f"{MODELE} {PAYS} : {faits} fichiers" + (f" (arrêt : {arret})" if arret else ""), final=True)
+    restants = sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))
+    print(f"Fichiers téléchargés : {faits} ; échecs : {len(echecs)} ; restants : {restants}" + (f" (≈ {restants * w1} appels, ≈ {math.ceil(restants * w1 / BUDGET)} jour(s) de budget)" if restants else ""))
+    if arret: print(f"::notice::{arret} : le prochain passage reprendra là où celui-ci s'est arrêté ({restants} fichiers restants).")
+    if echecs: print("::warning::Fichiers à reprendre : " + ", ".join(echecs[:30]) + (" …" if len(echecs) > 30 else ""))
+    if echecs and not faits: raise SystemExit("Aucun fichier téléchargé : voir les messages ci-dessus")
+
+def fin_passage(pts, infos, taches, faits, echecs, arret, variables, publier_msg, final=False):
+    os.makedirs("points", exist_ok=True)
+    champs = ["station", "lon", "lat", "alt", "implantation", "source", "coord", "grille_lon", "grille_lat", "alt_open_meteo"]
+    for p in pts: infos.setdefault(p["station"], {}).update({k: ("" if v is None else v) for k, v in p.items()})
+    with open(f"points/{PAYS}.csv", "w", encoding="utf-8", newline="") as fo:
+        w = csv.DictWriter(fo, fieldnames=champs, extrasaction="ignore"); w.writeheader()
+        for s in sorted(infos): w.writerow(infos[s])
+    if final and (faits or echecs or arret):
+        JOURNAL["passages"] = (JOURNAL.get("passages", []) + [{"fin": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "mode": MODE, "modele": MODELE,
+            "pays": PAYS, "points": len(pts), "fichiers": faits, "echecs": echecs[:50], "arret": arret, "variables": variables,
+            "appels_du_jour": utilises(), "restants": sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))}])[-60:]
+    JOURNAL["jours"] = dict(sorted(JOURNAL["jours"].items())[-30:])
+    json.dump(JOURNAL, open("journal.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open("LISEZMOI.md", "w", encoding="utf-8").write(LISEZMOI)
+    publier(publier_msg)
+
+LISEZMOI = """# Météo horaire ERA5 aux stations de fond (projet ozone-température)
+
+Source : Open-Meteo, API d'archive (licence CC BY 4.0), réanalyse ERA5 du CEPMMT / Copernicus (0,25°, modèle « era5 » seul, sans
+mélange avec IFS) ou ERA5-Land (0,1°, dossier era5_land/). Température ramenée par Open-Meteo à l'altitude du point (modèle numérique
+de terrain de 90 m) ; vent en m/s ; heures en temps universel (l'heure des mesures de l'AEE est TU + 1 h).
+Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branche principale).
+
+- era5/PAYS/ANNEE/STATION.parquet : une saison (avril à septembre par défaut), colonne t (heure TU) puis une colonne par variable :
+  temperature_2m (°C), relative_humidity_2m (%), precipitation (mm), wind_speed_10m et wind_speed_100m (m/s), wind_direction_10m et
+  wind_direction_100m (°), shortwave_radiation (W/m², moyenne de l'heure écoulée), cloud_cover (%), boundary_layer_height (m).
+  Métadonnées du fichier : station, coordonnées, maille et altitude retenues par Open-Meteo, unités.
+- points/PAYS.csv : stations retenues (France : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA,
+  plus les stations de fond de l'AEE fermées depuis, quand leurs coordonnées sont connues), coordonnées et leur source,
+  altitude de l'AEE, maille ERA5 et altitude retenues par Open-Meteo.
+- journal.json : appels décomptés par jour (budget gratuit d'Open-Meteo : 10 000 par jour ; une saison de 183 jours compte 14 appels)
+  et bilan de chaque passage.
+"""
+
+if __name__ == "__main__": main()

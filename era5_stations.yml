@@ -1,0 +1,111 @@
+# Projet ozone-température : météo horaire de la réanalyse ERA5 aux stations de fond (France d'abord), d'avril à septembre 2013-2026.
+# Source : API d'archive d'Open-Meteo (licence CC BY 4.0), modèle « era5 » seul (0,25°, homogène sur toute la période, sans mélange
+# avec les prévisions IFS) ; au choix « era5_land » (0,1°, variables de surface seulement). Température ramenée par Open-Meteo à
+# l'altitude de chaque station. Pas de vent à 850 hPa dans cette API : le vent à 100 m en tient lieu.
+# Stations (France) : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA (archive/lcsqa/stations.csv de la branche
+# donnees, coordonnées de stations_ref.json), plus les stations de fond de l'AEE fermées depuis, dès que la branche aee aura leurs
+# coordonnées. Autre pays (entrée « pays ») : stations de fond de la branche aee dont les coordonnées sont connues.
+# Quotas gratuits d'Open-Meteo : 10 000 appels décomptés par jour ; une saison de 183 jours compte 14 appels, soit environ 61 000 pour
+# 311 stations et 14 saisons. La tâche s'arrête d'elle-même à 8 000 appels par jour (toutes relances du jour comprises, journal.json),
+# reprend là où elle s'est arrêtée et commence par les années récentes : 2023-2026 en deux à trois jours, le reste en une semaine environ.
+# Lancement automatique chaque matin (7 h 41 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
+# on peut alors désactiver la tâche (Actions, « Météo ERA5 aux stations », menu « … », Disable workflow).
+# À la main : onglet Actions, « Météo ERA5 aux stations », « Run workflow » ; mode « essai » d'abord (3 stations, saison 2026).
+# Résultat : branche « era5 » du dépôt (era5/FR/ANNEE/STATION.parquet, points/FR.csv, journal.json, LISEZMOI.md).
+# Script : era5_stations.py à la racine de la branche principale (lu à chaque lancement).
+# À enregistrer dans le dépôt sous le nom .github/workflows/era5_stations.yml
+name: Météo ERA5 aux stations
+
+on:
+  schedule:
+    - cron: "41 7 * * *"            # chaque matin, 8 h 41 à Paris en hiver ; GitHub peut le retarder
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "essai (3 stations, saison la plus récente) ou complet"
+        type: choice
+        options: [essai, complet]
+        default: essai
+      modele:
+        description: "Réanalyse : era5 (0,25°, 10 variables) ou era5_land (0,1°, surface seulement)"
+        type: choice
+        options: [era5, era5_land]
+        default: era5
+      pays:
+        description: "Pays (FR ; autre code : stations de fond de la branche aee dont les coordonnées sont connues)"
+        default: "FR"
+      annees:
+        description: "Années (AAAA-AAAA)"
+        default: "2013-2026"
+      mois:
+        description: "Mois (M-M)"
+        default: "4-9"
+      budget:
+        description: "Appels décomptés par jour, au plus (limite gratuite : 10 000)"
+        default: "8000"
+      refaire:
+        description: "Retélécharger les fichiers déjà présents"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: era5-stations
+  cancel-in-progress: false
+
+jobs:
+  era5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+      MODE: ${{ inputs.mode }}
+      MODELE: ${{ inputs.modele }}
+      PAYS: ${{ inputs.pays }}
+      ANNEES: ${{ inputs.annees }}
+      MOIS: ${{ inputs.mois }}
+      BUDGET: ${{ inputs.budget }}
+      REFAIRE: ${{ inputs.refaire }}
+      BUDGET_MIN: "180"
+    steps:
+      - name: Reprendre la branche era5
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q h && cd h
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          # La branche n'est créée que si GitHub confirme qu'elle n'existe pas ; illisible ou GitHub injoignable : arrêt
+          set +e; git ls-remote --exit-code --heads origin era5 >/dev/null 2>&1; rc=$?; set -e
+          if [ "$rc" -eq 0 ]; then
+            ok=0; for k in 1 2 3; do if git fetch -q --depth 1 origin era5; then ok=1; break; fi; echo "lecture impossible, nouvel essai dans 20 s"; sleep 20; done
+            if [ "$ok" -ne 1 ]; then echo "::error::Branche era5 existante mais illisible : arrêt"; exit 1; fi
+            git checkout -q -B era5 FETCH_HEAD; echo "Branche era5 reprise"
+          elif [ "$rc" -eq 2 ]; then git checkout -q --orphan era5; echo "Branche era5 créée"
+          else echo "::error::GitHub injoignable (code $rc) : arrêt"; exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Script, listes de stations et bibliothèques
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/entrees/aee
+          R="https://raw.githubusercontent.com/${REPO}"
+          lire() { curl -fsSL --retry 3 --max-time 120 -o "$2" "$R/$1"; }
+          lire main/era5_stations.py /tmp/era5_stations.py || { echo "::error::era5_stations.py absent de la racine de la branche principale"; exit 1; }
+          lire main/stations_ref.json /tmp/entrees/stations_ref.json || { echo "::error::stations_ref.json illisible"; exit 1; }
+          lire donnees/archive/lcsqa/stations.csv /tmp/entrees/stations.csv || { echo "::error::archive/lcsqa/stations.csv (branche donnees) illisible"; exit 1; }
+          P="${PAYS:-FR}"; P="${P^^}"; mkdir -p "/tmp/entrees/aee/$P"
+          if lire "aee/horaire/$P/points.csv" "/tmp/entrees/aee/$P/points.csv"; then echo "Stations de l'AEE ($P) lues"; else echo "Pas de liste de stations de l'AEE pour $P (facultatif en France)"; rm -f "/tmp/entrees/aee/$P/points.csv"; fi
+          python3 -c "import pyarrow" 2>/dev/null || python3 -m pip install -q --user --break-system-packages pyarrow >/dev/null 2>&1 || python3 -m pip install -q --user pyarrow >/dev/null
+          python3 -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
+
+      - name: Télécharger et publier, saison par saison
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd h
+          python3 /tmp/era5_stations.py
