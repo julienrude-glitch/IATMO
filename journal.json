@@ -1,7 +1,7 @@
 {
  "jours": {
   "2026-12-18": 7997,
-  "2026-12-19": 7001
+  "2026-12-19": 7995
  },
  "passages": [
   {
@@ -81,6 +81,36 @@
    "parallele": 6,
    "duree_passage_min": 116.4,
    "restants": 3811
+  },
+  {
+   "fin": "2026-12-19T11:50:52+00:00",
+   "mode": "complet",
+   "modele": "era5",
+   "pays": "FR",
+   "points": 313,
+   "fichiers": 571,
+   "echecs": [],
+   "arret": "budget du jour atteint (7995 appels décomptés)",
+   "variables": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "wind_speed_100m",
+    "wind_direction_100m",
+    "shortwave_radiation",
+    "cloud_cover",
+    "boundary_layer_height"
+   ],
+   "appels_du_jour": 7995,
+   "requetes": 572,
+   "duree_moyenne_s": 4.9,
+   "duree_max_s": 86.6,
+   "reprises": 118,
+   "parallele": 6,
+   "duree_passage_min": 169.3,
+   "restants": 3240
   }
  ]
 }
