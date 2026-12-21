@@ -6,18 +6,22 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow">
 <script>
-/* Mesure d'audience (GoatCounter, sans cookie) : page en ligne seulement (quelair.fr, www.quelair.fr ou github.io ; pas les copies locales) ; #ne-pas-compter active ou annule l'exclusion du navigateur */
+/* Mesure d'audience (GoatCounter, sans cookie) : page en ligne seulement (quelair.fr, www.quelair.fr ou github.io ; pas les copies locales).
+   #ne-pas-compter exclut ce navigateur, #compter annule l'exclusion (depuis le 21/12/2026 : avant, #ne-pas-compter basculait à chaque ouverture) */
 (function(){
   var K = "iatmoSansStat";
   function exclu(){ try{ return !!localStorage.getItem(K); }catch(e){ return false; } }
   function bascule(){
-    var h = location.hash;
-    if(!/(^#|[#&])ne-pas-compter$/.test(h)) return;
+    var h = location.hash, m = /(^#|[#&])(ne-pas-compter|compter)$/.exec(h);
+    if(!m) return;
     try{
-      h = h.replace(/[#&]?ne-pas-compter$/,"");
+      var deja = exclu(), non = m[2]==="ne-pas-compter";
+      h = h.slice(0,h.length-m[0].length);
       history.replaceState(null,"",location.pathname+location.search+(h.length>1 ? h : ""));
-      if(localStorage.getItem(K)) localStorage.removeItem(K); else localStorage.setItem(K,"1");
-      alert(exclu() ? "Quel Air : vos visites ne seront plus comptées dans ce navigateur." : "Quel Air : vos visites sont de nouveau comptées dans ce navigateur.");
+      if(non) localStorage.setItem(K,"1"); else localStorage.removeItem(K);
+      alert(non ? (deja ? "Quel Air : vos visites n'étaient déjà plus comptées dans ce navigateur. Pour les compter de nouveau, ouvrez la page avec #compter à la fin de l'adresse."
+                        : "Quel Air : vos visites ne seront plus comptées dans ce navigateur. Pour les compter de nouveau, ouvrez la page avec #compter à la fin de l'adresse.")
+                : (deja ? "Quel Air : vos visites sont de nouveau comptées dans ce navigateur." : "Quel Air : vos visites sont déjà comptées dans ce navigateur."));
     }catch(e){}
   }
   bascule();
@@ -1089,7 +1093,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h2>Mesure d'audience</h2>
 <p>Les visites de la page en ligne sont comptées par <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, outil libre, sans cookie ni identifiant conservé dans le navigateur. Sont transmis l'adresse de la page, le site d'origine, le navigateur, le système, la taille d'écran et le pays ; selon son éditeur, l'adresse IP sert à distinguer les visites uniques sans être conservée. Ces statistiques servent uniquement à suivre la fréquentation de Quel Air. Rien n'est compté quand la page est ouverte depuis un fichier.</p>
-<p>Pour ne pas être compté, ouvrez une fois la page en ajoutant <code>#ne-pas-compter</code> à la fin de son adresse : le choix est gardé dans ce navigateur, et la même opération l'annule.</p>
+<p>Pour ne pas être compté, ouvrez une fois la page en ajoutant <code>#ne-pas-compter</code> à la fin de son adresse : le choix est gardé dans ce navigateur, et l'ouvrir de nouveau ainsi ne l'annule pas. Pour être compté de nouveau, ouvrez la page avec <code>#compter</code> à la fin de l'adresse.</p>
 <p class="muted" id="srcEditeur">Éditeur : Julien Rude (<a href="https://www.linkedin.com/in/julien-rude-17196563/" target="_blank" rel="noopener">LinkedIn</a>). Hébergement : GitHub Pages.</p>
 </article></div>
 
@@ -7176,7 +7180,7 @@ var BOT_FAQ = [
   r:"La page est servie par GitHub Pages, sans indexation par les moteurs de recherche, et calculée dans votre navigateur. Les données copiées sont sur la branche « donnees » du même dépôt GitHub, public (julienrude-glitch/IATMO). Il n'y a pas de serveur propre au projet."},
  {q:"Mes données personnelles sont-elles collectées ?",k:"donnees personnelles cookies traceur vie privee rgpd collecte audience confidentialite statistiques",s:"",
   re:/\b(cookies?|rgpd|vie privee|traceurs?|donnees personnelles|confidentialite|audience|goatcounter)\b|\b(donnees|questions?|historique)\b.{0,20}\b(stockee?s?|conservee?s?|enregistree?s?|gardee?s?)\b|\b(enregistr\w*|stock\w*|conserv\w*|gard\w*)\b.{0,20}\b(mes |les )?(questions?|recherches?)\b/,
-  r:"Quel Air ne demande aucun compte et ne dépose aucun cookie. Les visites de la page en ligne sont comptées par GoatCounter, sans cookie ni identifiant : adresse de la page, site d'origine, navigateur, système, taille d'écran et pays (onglet Sources, « Mesure d'audience »). Pour ne pas être compté, ajoutez une fois #ne-pas-compter à la fin de l'adresse. Le navigateur garde localement l'indice du jour, les prévisions Prev'air et les fonds de carte déjà vus ; vos questions à l'assistant ne le quittent pas."},
+  r:"Quel Air ne demande aucun compte et ne dépose aucun cookie. Les visites de la page en ligne sont comptées par GoatCounter, sans cookie ni identifiant : adresse de la page, site d'origine, navigateur, système, taille d'écran et pays (onglet Sources, « Mesure d'audience »). Pour ne pas être compté, ajoutez une fois #ne-pas-compter à la fin de l'adresse ; #compter annule ce choix. Le navigateur garde localement l'indice du jour, les prévisions Prev'air et les fonds de carte déjà vus ; vos questions à l'assistant ne le quittent pas."},
  {q:"Comment signaler une erreur ?",k:"contact contacter signaler erreur bug probleme remarque suggestion ecrire joindre",s:"",
   re:/\b(contacter|contact|signaler|joindre)\b|\b(proposer|suggerer|suggestion)\b.{0,25}\b(amelioration|idee|fonction\w*)\b|\bcontacter l auteur\b/,
   r:"L'onglet Sources nomme l'éditeur, Julien Rude, avec un lien vers son profil LinkedIn."},
@@ -7393,7 +7397,7 @@ var BOT_FAQ = [
   r:"Oui : la page et la tâche de copie sont dans un dépôt GitHub public (julienrude-glitch/IATMO), avec les données copiées sur la branche « donnees ». Chacun peut les reprendre et les améliorer, par exemple en y branchant un modèle de rue comme ADMS-Urban ou SIRANE."},
  {q:"Combien de visites compte Quel Air ?",k:"visites visiteurs audience frequentation combien utilisateurs vues",s:"",
   re:/\b(combien|nombre)\b.{0,20}\b(visites?|visiteurs?|utilisateurs?|vues|connexions?)\b|\bfrequentation\b/,
-  r:"Les visites de la page en ligne sont comptées par GoatCounter, sans cookie ni identifiant ; le décompte n'est pas affiché sur la page. Pour ne pas être compté, ajoutez une fois #ne-pas-compter à la fin de l'adresse."},
+  r:"Les visites de la page en ligne sont comptées par GoatCounter, sans cookie ni identifiant ; le décompte n'est pas affiché sur la page. Pour ne pas être compté, ajoutez une fois #ne-pas-compter à la fin de l'adresse ; #compter annule ce choix."},
  {q:"Y a-t-il une API ?",k:"api interface programmation acces donnees json flux webservice",s:"Données",
   re:/\bapi\b|\bweb ?service\b/, nre:/\bgeod ?air\b|\bcle\b/,
   r:"Quel Air n'a pas d'API propre : la page calcule tout dans le navigateur. Les copies qu'elle lit (mesures, météo, trafic, prévisions) sont des fichiers (JSON, CSV ou binaires) sur la branche « donnees » du dépôt GitHub public. Les sources d'origine ont leurs propres accès : Geod'air (API sur inscription), data.gouv.fr."},
