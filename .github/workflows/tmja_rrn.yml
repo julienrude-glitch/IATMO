@@ -1,0 +1,64 @@
+# Quel Air : trafic moyen journalier annuel (TMJA) du réseau routier national, pour pondérer l'incrément routier de la carte.
+# Tâche ponctuelle, lancée à la main : onglet Actions, « TMJA du réseau routier national », bouton « Run workflow ».
+# Elle télécharge sur data.gouv.fr (ministère de la Transition écologique, Licence Ouverte) les shapefiles du TMJA 2024 du réseau
+# concédé et du TMJA 2019 du réseau national (dont on garde le non concédé), les échantillonne tous les 500 m avec tmja_rrn.py
+# (racine de la branche principale) et publie trafic/tmja.json, trafic/tmja_etat.json et trafic/LISEZMOI.txt sur la branche
+# « analyses », que la tâche de copie ne touche pas. La carte lit trafic/tmja.json ; sans ce fichier, rien ne change.
+# À relancer quand le ministère publie un nouveau millésime (après mise à jour des adresses dans tmja_rrn.py). Durée : 1 à 3 minutes.
+# À enregistrer dans le dépôt sous le nom .github/workflows/tmja_rrn.yml
+name: TMJA du réseau routier national
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: analyses-branche
+  cancel-in-progress: false
+
+jobs:
+  tmja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Scripts de la branche principale
+        uses: actions/checkout@v4
+
+      - name: Python, pyshp et pyproj
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: python -m pip install -q pyshp pyproj
+
+      - name: Reprise de la branche analyses
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" analyses >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch analyses "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/analyses
+          else
+            mkdir -p /tmp/analyses && cd /tmp/analyses && git init -q && git checkout -q --orphan analyses
+          fi
+
+      - name: TMJA 2024 (concédé) et 2019 (non concédé), échantillonnés tous les 500 m
+        run: python tmja_rrn.py /tmp/analyses
+
+      - name: Publier sur la branche analyses
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/analyses
+          [ -f trafic/tmja.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add trafic
+          git commit -qm "TMJA du réseau routier national (2024 concédé, 2019 non concédé)" || { echo "Rien de nouveau"; exit 0; }
+          git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/analyses
+          echo "Publié : https://raw.githubusercontent.com/${REPO}/analyses/trafic/tmja_etat.json"
