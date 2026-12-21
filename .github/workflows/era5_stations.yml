@@ -10,7 +10,9 @@
 # reprend là où elle s'est arrêtée et commence par les années récentes : 2023-2026 en deux à trois jours, le reste en une semaine environ.
 # Open-Meteo met 1 à 2 minutes à rendre une saison d'ERA5 : six requêtes simultanées (18/12/2026 ; une seule au premier passage complet,
 # 124 saisons en 3 heures), avec un écart minimal commun de 0,8 s par appel décompté (moins de 4 500 par heure).
-# Depuis le 21/12/2026 : seulement les années où chaque station a mesuré l'O3, le NO2 ou le NO (fichiers de la branche aee).
+# Depuis le 21/12/2026 : seulement les années où chaque station a mesuré l'O3, le NO2 ou le NO (fichiers de la branche aee) ; en France,
+# d'après les exports Geod'air pour les années qu'ils couvrent (geodair_presence.json à la racine de la branche principale, facultatif),
+# avec les stations de fond de Geod'air absentes des listes du LCSQA et de l'AEE.
 # Lancement automatique chaque nuit (1 h 13 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
 # on peut alors désactiver la tâche (Actions, « Météo ERA5 aux stations », menu « … », Disable workflow).
 # À la main : onglet Actions, « Météo ERA5 aux stations », « Run workflow » ; mode « essai » d'abord (3 stations, saison 2026).
@@ -102,6 +104,7 @@ jobs:
           lire main/era5_stations.py /tmp/era5_stations.py || { echo "::error::era5_stations.py absent de la racine de la branche principale"; exit 1; }
           lire main/stations_ref.json /tmp/entrees/stations_ref.json || { echo "::error::stations_ref.json illisible"; exit 1; }
           lire donnees/archive/lcsqa/stations.csv /tmp/entrees/stations.csv || { echo "::error::archive/lcsqa/stations.csv (branche donnees) illisible"; exit 1; }
+          if lire main/geodair_presence.json /tmp/entrees/geodair_presence.json; then echo "Années de mesure Geod'air lues"; else echo "geodair_presence.json absent de la branche principale : règles précédentes"; rm -f /tmp/entrees/geodair_presence.json; fi
           P="${PAYS:-FR}"; P="${P^^}"; mkdir -p "/tmp/entrees/aee/$P"
           if lire "aee/horaire/$P/points.csv" "/tmp/entrees/aee/$P/points.csv"; then echo "Stations de l'AEE ($P) lues"; else echo "Pas de liste de stations de l'AEE pour $P (facultatif en France)"; rm -f "/tmp/entrees/aee/$P/points.csv"; fi
           # Mesures de l'AEE du pays (branche aee, lecture partielle du dépôt) : pour ne demander que les années mesurées par chaque station
