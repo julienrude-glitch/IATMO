@@ -10,8 +10,11 @@
 #             simultanées (6) ; BUDGET_MIN durée maximale d'un passage (320 min)
 #   REFAIRE   true : retélécharger les fichiers existants ; PUBLIER 0 : pas de git (essais locaux)
 #   REF_JSON, LCSQA_CSV, AEE_DIR : stations_ref.json (main), archive/lcsqa/stations.csv (donnees), dossier horaire/ (aee)
+# Saisons demandées (depuis le 21/12/2026) : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de
+# l'AEE (AEE_DIR/PAYS/ANNEE_POLLUANT.parquet) ; stations actuelles du LCSQA : aussi les années sans données de l'AEE (2026), et toutes
+# les années si l'AEE n'a aucune mesure d'elles (par prudence) ; fichiers de l'AEE absents : toutes les années, comme avant.
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
-import os, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
+import os, re, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
 import pyarrow as pa, pyarrow.parquet as pq
 
@@ -75,7 +78,7 @@ def lire_points():
             if lo is not None and la is not None and e["lon"] is None: e["lon"], e["lat"] = lo, la
             if e["alt"] is None: e["alt"] = flt(r.get("alt"))
     print(f"Stations de l'AEE ({PAYS}) : {len(aee)}" + ("" if aee else " (fichier points.csv absent)"))
-    def fond_aee(e): return "background" in e["types"] and not (e["types"] & {"traffic", "industrial"})
+    def fond_aee(e): return not (e["types"] & {"traffic", "industrial"})     # même définition que le téléchargement de l'AEE : type vide gardé (Belgique)
     pts = []
     if PAYS == "FR":
         ref = lire_json(REF_JSON, {}); lcsqa = {}
@@ -102,6 +105,35 @@ def lire_points():
             if fond_aee(e) and e["lon"] is not None:
                 pts.append({"station": code, "lon": round(e["lon"], 5), "lat": round(e["lat"], 5), "alt": e["alt"], "implantation": "/".join(sorted(z for z in e["zones"] if z)), "source": "aee", "coord": "aee"})
     return pts
+
+# ---------- Années mesurées (fichiers de l'AEE)
+def annees_mesurees():
+    """Années où chaque station a au moins une valeur horaire valide d'O3, de NO2 ou de NO dans les fichiers de l'AEE, et années couvertes
+    par ces fichiers ; (None, set()) si les fichiers sont absents."""
+    rep_ = os.path.join(AEE_DIR, PAYS)
+    fics = sorted(f for f in os.listdir(rep_) if f.endswith(".parquet") and f[:4].isdigit()) if os.path.isdir(rep_) else []
+    if not fics: return None, set()
+    sp2st, f = {}, os.path.join(rep_, "points.csv")
+    if os.path.exists(f):
+        for r in csv.DictReader(open(f, encoding="utf-8")):
+            s_ = (r.get("station") or "").strip()
+            if not s_:                                                     # point non rapproché des métadonnées : code lisible dans l'identifiant (FR/SPO-FR02041_7)
+                m_ = re.match(r"[A-Z]{2}/SPO-([A-Z]{2}\d{5})_", r.get("sp") or ""); s_ = m_.group(1) if m_ else ""
+            if s_: sp2st[r.get("sp")] = s_
+    mes, couvertes = {}, set()
+    for fic in fics:
+        an = int(fic[:4]); couvertes.add(an)
+        for sp in pq.read_table(os.path.join(rep_, fic), columns=["sp"]).column("sp").unique().to_pylist():
+            s_ = sp2st.get(sp)
+            if s_: mes.setdefault(s_, set()).add(an)
+    return mes, couvertes
+
+def a_faire(p, an, mes, couvertes):
+    if mes is None: return True                                       # mesures de l'AEE illisibles : toutes les années
+    if an not in couvertes: return p["source"] == "lcsqa"             # année sans données de l'AEE (2026) : stations actuelles du LCSQA
+    m_ = mes.get(p["station"])
+    if not m_: return p["source"] == "lcsqa"                          # station du LCSQA inconnue des mesures de l'AEE : toutes les années, par prudence
+    return an in m_
 
 # ---------- Saisons, poids et budget
 def saison(an):
@@ -179,8 +211,20 @@ def main():
     if not annees: raise SystemExit("Aucune saison complète dans la période demandée")
     variables = list(VARS)
     infos = {r["station"]: r for r in (csv.DictReader(open(f"points/{PAYS}.csv", encoding="utf-8")) if os.path.exists(f"points/{PAYS}.csv") else [])}
-    taches = [(an, p) for an in ([annees[0]] if ESSAI else annees) for p in (pts[:3] if ESSAI else pts)]
+    mes, couvertes = annees_mesurees()
+    if mes is None: print(f"Mesures de l'AEE ({PAYS}) absentes : toutes les années demandées pour toutes les stations")
+    else: print(f"Mesures de l'AEE ({PAYS}) : {len(mes)} stations avec O3, NO2 ou NO, années {min(couvertes)}-{max(couvertes)}")
+    toutes = [(an, p) for an in annees for p in pts]
+    taches = [(an, p) for an, p in toutes if a_faire(p, an, mes, couvertes)]
+    if ESSAI and taches: taches = [t for t in taches if t[0] == taches[0][0]][:3]
+    gardees = set(p["station"] for an, p in taches)
+    if not ESSAI: pts = [p for p in pts if p["station"] in gardees]           # stations sans aucune saison mesurée : écartées
+    print(f"Saisons retenues : {len(taches)} sur {len(toutes)} (années sans mesure de la station écartées) ; stations : {len(gardees)}")
+    if mes is not None and not ESSAI:
+        inconnues = sorted(p["station"] for p in pts if p["source"] == "lcsqa" and not mes.get(p["station"]))
+        if inconnues: print(f"Stations du LCSQA sans mesure d'O3, de NO2 ni de NO à l'AEE (toutes les années gardées) : {len(inconnues)} : " + ", ".join(inconnues))
     faire = [(an, p) for an, p in taches if REFAIRE or not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet")]
+    if not taches: raise SystemExit("Aucune saison mesurée dans la période demandée")
     w1 = poids(*saison(annees[0]), len(variables))
     print(f"Fichiers : {len(taches)} au total, {len(faire)} à télécharger ({len(faire) * w1} appels décomptés) ; budget du jour : {BUDGET}, déjà utilisés : {utilises()}")
     if not faire:                                                              # tout est là : rien à écrire, pas de publication
@@ -269,6 +313,9 @@ Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branch
 - points/PAYS.csv : stations retenues (France : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA,
   plus les stations de fond de l'AEE fermées depuis, quand leurs coordonnées sont connues), coordonnées et leur source,
   altitude de l'AEE, maille ERA5 et altitude retenues par Open-Meteo.
+- Saisons (depuis le 21/12/2026) : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE ;
+  stations actuelles du LCSQA : aussi 2026 (pas encore de données de l'AEE), et toutes les années si l'AEE n'a aucune mesure d'elles.
+  Stations de fond de l'AEE : type « background » ou non renseigné (Belgique), comme pour le téléchargement des mesures.
 - journal.json : appels décomptés par jour (budget gratuit d'Open-Meteo : 10 000 par jour ; une saison de 183 jours compte 14 appels)
   et bilan de chaque passage.
 """
