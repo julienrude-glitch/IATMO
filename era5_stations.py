@@ -10,9 +10,10 @@
 #             simultanées (6) ; BUDGET_MIN durée maximale d'un passage (320 min)
 #   REFAIRE   true : retélécharger les fichiers existants ; PUBLIER 0 : pas de git (essais locaux)
 #   REF_JSON, LCSQA_CSV, AEE_DIR : stations_ref.json (main), archive/lcsqa/stations.csv (donnees), dossier horaire/ (aee)
-# Saisons demandées (depuis le 21/12/2026) : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de
-# l'AEE (AEE_DIR/PAYS/ANNEE_POLLUANT.parquet) ; stations actuelles du LCSQA : aussi les années sans données de l'AEE (2026), et toutes
-# les années si l'AEE n'a aucune mesure d'elles (par prudence) ; fichiers de l'AEE absents : toutes les années, comme avant.
+# Saisons demandées (depuis le 21/12/2026) : stations actuelles du LCSQA (France) : toutes les années, Geod'air restant la référence pour
+# la France (l'AEE n'a pas les mesures d'O3, de NO2 ni de NO de 81 des 351 stations de fond de Geod'air en 2023-2025) ; autres stations
+# (fermées en France, autres pays) : seulement les années où elles ont mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE
+# (AEE_DIR/PAYS/ANNEE_POLLUANT.parquet) ; fichiers de l'AEE absents : toutes les années, comme avant.
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
 import os, re, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
@@ -129,11 +130,9 @@ def annees_mesurees():
     return mes, couvertes
 
 def a_faire(p, an, mes, couvertes):
+    if p["source"] == "lcsqa": return True                             # stations actuelles du LCSQA : toutes les années (Geod'air, référence pour la France)
     if mes is None: return True                                       # mesures de l'AEE illisibles : toutes les années
-    if an not in couvertes: return p["source"] == "lcsqa"             # année sans données de l'AEE (2026) : stations actuelles du LCSQA
-    m_ = mes.get(p["station"])
-    if not m_: return p["source"] == "lcsqa"                          # station du LCSQA inconnue des mesures de l'AEE : toutes les années, par prudence
-    return an in m_
+    return an in (mes.get(p["station"]) or ())                         # stations fermées et autres pays : années mesurées selon l'AEE
 
 # ---------- Saisons, poids et budget
 def saison(an):
@@ -220,9 +219,6 @@ def main():
     gardees = set(p["station"] for an, p in taches)
     if not ESSAI: pts = [p for p in pts if p["station"] in gardees]           # stations sans aucune saison mesurée : écartées
     print(f"Saisons retenues : {len(taches)} sur {len(toutes)} (années sans mesure de la station écartées) ; stations : {len(gardees)}")
-    if mes is not None and not ESSAI:
-        inconnues = sorted(p["station"] for p in pts if p["source"] == "lcsqa" and not mes.get(p["station"]))
-        if inconnues: print(f"Stations du LCSQA sans mesure d'O3, de NO2 ni de NO à l'AEE (toutes les années gardées) : {len(inconnues)} : " + ", ".join(inconnues))
     faire = [(an, p) for an, p in taches if REFAIRE or not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet")]
     if not taches: raise SystemExit("Aucune saison mesurée dans la période demandée")
     w1 = poids(*saison(annees[0]), len(variables))
@@ -313,8 +309,8 @@ Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branch
 - points/PAYS.csv : stations retenues (France : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA,
   plus les stations de fond de l'AEE fermées depuis, quand leurs coordonnées sont connues), coordonnées et leur source,
   altitude de l'AEE, maille ERA5 et altitude retenues par Open-Meteo.
-- Saisons (depuis le 21/12/2026) : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE ;
-  stations actuelles du LCSQA : aussi 2026 (pas encore de données de l'AEE), et toutes les années si l'AEE n'a aucune mesure d'elles.
+- Saisons (depuis le 21/12/2026) : stations actuelles du LCSQA : toutes les années (Geod'air reste la référence pour la France) ;
+  stations fermées et autres pays : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE.
   Stations de fond de l'AEE : type « background » ou non renseigné (Belgique), comme pour le téléchargement des mesures.
 - journal.json : appels décomptés par jour (budget gratuit d'Open-Meteo : 10 000 par jour ; une saison de 183 jours compte 14 appels)
   et bilan de chaque passage.
