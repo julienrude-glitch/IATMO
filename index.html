@@ -750,6 +750,16 @@ R_p     = Σ C_trafic / Σ C_fond             calculé pour comparaison avec le 
 <li>Les stations trafic sont implantées là où l'exposition est forte : l'incrément observé majore l'effet d'un axe quelconque.</li>
 <li>Un incrément constant ignore qu'il croît avec les émissions du jour (froid, chauffage des moteurs, trafic) ; sur un historique, il faudrait le faire dépendre du type de jour, de la saison et, le cas échéant, du fond (forme affine).</li>
 </ul>
+<p><b>Assimilation des stations trafic (depuis le 21 décembre 2026).</b> Aux heures mesurées, l'écart de chaque station trafic appariée à l'incrément du modèle est étalé aux abords des routes voisines, à la manière d'une analyse BLUE (piste de Fabrice Dugay, Airparif). Les stations trafic ne servent donc plus seulement à caler l'incrément national : elles corrigent aussi la carte autour d'elles. NO₂ seulement.</p>
+<pre>e_s    = (C_trafic − fond apparié) − Δ_modèle(s)        Δ_modèle : incrément au droit d'un grand axe à cette heure (P5 ou NO₂ direct, TMJA du dossier), borné à ± 50 µg/m³
+α      = K⁻¹ e        K_ij = 0,5 · exp(−d_ij / 5 km) entre deux stations, 1 sur la diagonale        stations à 20 km au plus de la vue (40 au plus)
+a(x)   = 0,5 · Σ_s exp(−d(x,s) / 5 km) · α_s
+NO₂(x) = fond(x) + max(0 ; ΔNO₂(x) + T̂(x) · a(x))        abords des routes seulement : le fond krigé n'est pas touché</pre>
+<ul>
+<li><b>Test.</b> Archive horaire du 21 octobre au 21 décembre 2026, 71 stations trafic urbaines ou périurbaines de métropole, jours de test du 20 novembre au 21 décembre (modèle national recalé chaque jour sur les 30 jours précédents), chaque station retirée tour à tour et corrigée par ses voisines : erreur quadratique − 19 % pour les 9 stations à moins de 2 km d'une autre station trafic (Paris centre, Strasbourg, Rennes), − 4 % de 2 à 5 km, − 1 % de 5 à 10 km, rien au-delà ; − 2 % sur l'ensemble. Les écarts horaires de deux stations trafic sont corrélés à 0,5 à moins de 2 km, à 0,2 environ de 2 à 10 km, plus du tout au-delà de 20 km : c'est l'état du quartier à cette heure (stabilité de l'air, trafic de la ville) qui se transmet, d'une rue à l'autre.</li>
+<li><b>Ce qui reste à la station.</b> Le biais propre d'une station (sa moyenne sur le mois précédent) réduirait son erreur de 12 %, mais il ne se transmet pas au-delà de 2 km : il n'est pas propagé.</li>
+<li><b>Limites.</b> Heures mesurées seulement (pas les prévisions). Portée le long d'un même axe non vérifiée : aucun couple de stations n'est sur le même axe ; les cartes à haute résolution des AASQA permettraient de la vérifier. Aux stations trafic elles-mêmes, la carte intègre en partie leur propre mesure : la comparaison carte / mesure n'y est plus indépendante (le test à l'aveugle du § 4.9 ne l'utilise pas). La titration de l'ozone suit l'incrément corrigé.</li>
+</ul>
 <h3>4.6 Modèle de rue simplifié dans les agglomérations de la liste</h3>
 <p>Dans les treize agglomérations de la liste « Aller à », le facteur <i>f</i><sub>bâti</sub> du § 4.3 est remplacé par un facteur de rue. Périmètres : pour Paris, une ellipse qui approche le boulevard périphérique, bois exclus (centre 2,3415° E, 48,8589° N ; demi-axes 5,9 km et 4,75 km) ; pour les autres, un disque centré sur la ville, dont le rayon approximatif couvre le tissu urbain dense : Marseille 8 km ; Lyon, Toulouse et Lille 7 km ; Bordeaux et Nantes 6 km ; Strasbourg 5 km ; Rennes et Rouen 4,5 km ; Orléans et Dijon 4 km ; Ajaccio 2,5 km. Ces rayons sont des choix de Quel Air, pas des limites administratives ; en service, on prendrait les unités urbaines de l'Insee. Hors de ces périmètres, l'indice de bâti du § 4.3 reste appliqué.</p>
 <pre>A      = H̄ / W           H̄ = hauteur moyenne du bâti = 10 · K / λ      λ = part bâtie dans un carré d'environ 150 m
@@ -2820,7 +2830,7 @@ function aspect(K,lam){
 }
 // Facteur local : modèle de rue dans Paris, indice de bâti ailleurs. G : géométrie de l'axe le plus proche (direction, normale), o : indice du nœud
 function locale(x,y,G,o){
-  var K = batiK(x,y), r = {K:K,fb:fBati(K),rue:false,tr:(G && G.tr && o!=null && G.tr[o]>0) ? G.tr[o] : 1}, ag = dansAgglo(x,y);
+  var K = batiK(x,y), r = {K:K,fb:fBati(K),rue:false,tr:(G && G.tr && o!=null && G.tr[o]>0) ? G.tr[o] : 1,ac:assimAt(x,y)}, ag = dansAgglo(x,y);
   if(!ag) return r;
   if(K==null){ r.agAttente = true; r.ag0 = ag; return r; }                                   // agglomération, mais bâtiments non lus à ce zoom
   var A = aspect(K,batiL(x,y)), f = fConf(A), d = DYN;
@@ -3254,15 +3264,65 @@ function routierEcrit(fv,th,loc,out,inc){
     inc[q] = D!=null ? D*th*F : f*(rapportBase(q)-1)*th*F;
     out[q] = f+inc[q];
   }
+  // Assimilation des stations trafic voisines (NO₂, heures mesurées) : correction × T̂, incrément corrigé positif ou nul
+  if(loc && loc.ac && fv[0]!=null){ inc.ac = Math.max(-inc[0],th*loc.ac); inc[0] += inc.ac; out[0] = fv[0]+inc[0]; }
   // Titration : l'oxydant total O₃ + NO₂ (en ppb) est conservé, hormis le NO₂ émis directement (P5 : f₀ · ΔNOₓ ; sinon φ · ΔNO₂)
   var oxyde = inc.nox!=null ? Math.max(0,inc[0]-P5_DEF.f0*inc.nox) : (1-PHI_NO2)*inc[0];
   if(fv[1]!=null && inc[0]>0){ inc[1] = -Math.min(fv[1],oxyde/PPB_NO2*PPB_O3); out[1] = fv[1]+inc[1]; }
 }
 function routier(fv,th,loc){ var out = [], inc = []; routierEcrit(fv,th,loc,out,inc); return {val:out,inc:inc}; }
+/* ================= Assimilation des stations trafic (NO₂, heures mesurées), depuis le 21/12/2026 =================
+   Analyse de type BLUE (piste de Fabrice Dugay, Airparif). Écart de chaque station trafic appariée (§ 4.5) à l'incrément du modèle :
+     e_s = (C_trafic − fond apparié) − Δ_modèle(s),  Δ_modèle = incrément au droit d'un grand axe à cette heure (P5 ou NO₂ direct,
+     facteurs dynamiques de l'heure, TMJA du dossier de la station s'il est connu), borné à ± 50 µg/m³.
+   Krigeage simple des écarts : corrélation c · exp(−d / L) entre deux points distincts (c = 0,5, L = 5 km ; 1 sur la diagonale),
+   stations à 20 km au plus de la vue (40 au plus) ; α = K⁻¹ e ; correction au point x : a(x) = c · Σ exp(−d(x,s) / L) · α_s.
+   La carte ajoute T̂(x) · a(x) à l'incrément de NO₂ : seulement aux abords des routes, jamais au fond ; incrément corrigé ≥ 0.
+   Test du 21/12/2026 (NO₂, 71 stations trafic, 20/11 au 21/12, chaque station retirée tour à tour) : erreur − 19 % pour une station
+   à moins de 2 km d'une autre station trafic, − 4 % de 2 à 5 km, rien au-delà de 10 km ; − 2 % en tout. */
+var ASSIM_C = 0.5, ASSIM_L = 5000, ASSIM_R = 20000, ASSIM_MAX = 40;
+var ASSIM = {dyn:null, A:null};
+function assimHeure(){
+  if(ASSIM.dyn===DYN) return ASSIM.A;
+  ASSIM.dyn = DYN; ASSIM.A = null;
+  try{
+    if(!DYN || DYN.mode!=="heure" || GEO.sim || !CAL.pairs || !CAL.pairs.length || typeof map==="undefined" || !map.getBounds) return null;
+    var hk = DYN.iso.replace(/-/g,"/")+" "+(DYN.h<10?"0":"")+DYN.h;
+    if(estPrev(hk)) return null;
+    var b = map.getBounds(), cx = mx(map.getCenter().lng), cy = my(map.getCenter().lat), cl = Math.cos(map.getCenter().lat*Math.PI/180), m = ASSIM_R/cl;
+    var x0 = mx(b.getWest())-m, x1 = mx(b.getEast())+m, y0 = my(b.getSouth())-m, y1 = my(b.getNorth())+m, p5 = p5Actif(), st = [];
+    CAL.pairs.forEach(function(pr){
+      var t = pr.t, v = t.h && t.h[hk] ? t.h[hk][0] : null; if(v==null || ecarteKrig({code:pr.code},0)) return;
+      var sx = mx(t.lon), sy = my(t.lat); if(sx<x0 || sx>x1 || sy<y0 || sy>y1) return;
+      var fb = [], fo = [];
+      pr.near.forEach(function(f){ var w = f.h && f.h[hk]; if(!w) return; if(w[0]!=null && !ecarteKrig(f,0)) fb.push(w[0]); if(w[1]!=null && !ecarteKrig(f,1)) fo.push(w[1]); });
+      if(!fb.length) return;
+      var B = fb.reduce(function(a,c){ return a+c; },0)/fb.length, o3 = fo.length ? fo.reduce(function(a,c){ return a+c; },0)/fo.length : O3_DEFAUT;
+      var fi = FICHES[pr.code], trS = fi && fi.tmja ? trEff(fi.tmja/TMJA_REF) : 1, D;
+      if(p5) D = CALH.D.NOX*facteurNOx(null)*trS*p5Conv(o3);
+      else { var D0 = incrementBase(0); if(D0==null) return; D = D0*facteurRoute(0,null)*trS; }
+      st.push({code:pr.code, x:sx, y:sy, e:Math.max(-50,Math.min(50,(v-B)-D)), obs:v-B, mod:D, d:Math.hypot((sx-cx)*cl,(sy-cy)*cl)});
+    });
+    if(!st.length) return null;
+    st.sort(function(a,c){ return a.d-c.d; }); st = st.slice(0,ASSIM_MAX);
+    var n = st.length, K = new Float64Array(n*n), e = new Float64Array(n);
+    for(var i=0;i<n;i++){ e[i] = st[i].e; for(var j=0;j<n;j++) K[i*n+j] = i===j ? 1 : ASSIM_C*Math.exp(-Math.hypot((st[i].x-st[j].x)*cl,(st[i].y-st[j].y)*cl)/ASSIM_L); }
+    var al = solve(K,e); if(!al) return null;
+    for(i=0;i<n;i++) st[i].al = al[i];
+    ASSIM.A = {hk:hk, cl:cl, st:st};
+  }catch(err){ ASSIM.A = null; }
+  return ASSIM.A;
+}
+function assimAt(x,y){
+  var A = assimHeure(); if(!A) return 0;
+  var s = 0, st = A.st, cl = A.cl, rmax = ASSIM_R/cl;
+  for(var i=0;i<st.length;i++){ var dx = x-st[i].x, dy = y-st[i].y; if(Math.abs(dx)>rmax || Math.abs(dy)>rmax) continue; s += Math.exp(-Math.hypot(dx,dy)*cl/ASSIM_L)*st[i].al; }
+  return ASSIM_C*s;
+}
 function f2(v){ return v.toFixed(2).replace(".",","); }
 function incTxt(inc){
   var sg = function(v){ return (Math.round(v)>=0 ? "+ " : "− ")+fr0(Math.abs(v))+" µg/m³"; }, t = [];
-  if(inc[0]) t.push("NO₂ "+sg(inc[0])+(inc.nox!=null ? " (NOₓ + "+fr0(inc.nox)+", converti à "+Math.round(100*inc.conv)+" % par l'ozone de fond)" : "")); if(Math.round(inc[2]||0)) t.push("PM₁₀ "+sg(inc[2])); if(Math.round(inc[3]||0)) t.push("PM₂,₅ "+sg(inc[3])); if(Math.round(inc[1]||0)) t.push("O₃ "+sg(inc[1])+" (titration)");   // incréments arrondis à 0 : omis
+  if(inc[0]) t.push("NO₂ "+sg(inc[0])+(inc.nox!=null ? " (NOₓ + "+fr0(inc.nox)+", converti à "+Math.round(100*inc.conv)+" % par l'ozone de fond"+(inc.ac && Math.round(inc.ac) ? " ; dont "+sg(inc.ac)+" par les stations trafic voisines" : "")+")" : (inc.ac && Math.round(inc.ac) ? " (dont "+sg(inc.ac)+" par les stations trafic voisines)" : ""))); if(Math.round(inc[2]||0)) t.push("PM₁₀ "+sg(inc[2])); if(Math.round(inc[3]||0)) t.push("PM₂,₅ "+sg(inc[3])); if(Math.round(inc[1]||0)) t.push("O₃ "+sg(inc[1])+" (titration)");   // incréments arrondis à 0 : omis
   return t.length ? t.join(", ") : "effet négligeable";
 }
 function effetTxt(K){
@@ -3276,6 +3336,7 @@ function effetTxt(K){
   if(d.mode==="heure") t += ", profil horaire × "+f2(d.ft)+" ("+d.ftSrc+")"+(d.u!=null ? ", vent "+f2(d.u)+" m/s × "+f2(d.fv)+", pluie "+f2(d.p)+" mm/h × "+f2(d.fp)+" (PM₁₀)" : ", vent et pluie non lus")+
     (p5Actif() ? " ; NOₓ (P5) : profil × "+f2(d.ftx)+", vent × "+f2(d.fvx)+(d.t!=null ? ", température "+fr1(d.t)+" °C × "+f2(d.ftp) : ", température non lue")+", pluie × "+f2(d.fpx) : "");
   else t += ", trafic et météo en moyenne sur la journée";
+  var A = assimHeure(); if(A && A.st.length) t += " ; NO₂ corrigé par "+A.st.length+" station"+(A.st.length>1 ? "s" : "")+" trafic à moins de 20 km de la vue (assimilation, § 4.5)";
   return t+".";
 }
 // Ligne d'information P5 : état, incrément de NOₓ, facteurs (calés ou par défaut), conversion, règle d'emploi
@@ -7380,7 +7441,7 @@ var BOT_FAQ = [
   r:"Chaque concentration horaire, particules comprises, est classée avec la grille de l'indice européen de l'AEE de 2020 (grille révisée en 2025 en option), sans moyenne glissante sur 24 heures."},
  {q:"Quel Air fait-il de l'assimilation de données ?",k:"assimilation donnees fusion modele mesures correction adaptation statistique",s:"5.5",
   re:/\bassimil\w*|\bfusion\b|\badaptation statistique\b/,
-  r:"Pas au sens d'un modèle de chimie-transport. Quel Air combine mesures et modèle par un krigeage avec dérive externe : à chaque heure, les mesures des stations de fond fixent la carte et la prévision Prev'air la guide entre elles. Une assimilation dans un modèle de chimie-transport serait l'étape suivante d'une version opérationnelle."},
+  r:"Pas au sens d'un modèle de chimie-transport. Quel Air combine mesures et modèle par un krigeage avec dérive externe : à chaque heure, les mesures des stations de fond fixent la carte et la prévision Prev'air la guide entre elles. Depuis le 21 décembre 2026, aux heures mesurées, l'écart des stations trafic au modèle est aussi étalé sur quelques kilomètres aux abords des routes (NO₂), à la manière d'une analyse BLUE. Une assimilation dans un modèle de chimie-transport serait l'étape suivante d'une version opérationnelle."},
  {q:"Prev'air a-t-il un biais ?",k:"prevair biais erreur surestime sous-estime apport dérive",s:"6.",
   re:/\bprev ?air\b.{0,30}\b(biais|erreur|surestim\w*|sous-?estim\w*|apport|ameliore)\b/,
   r:"L'onglet Évaluation mesure l'apport de Prev'air : il compare, heure par heure, la validation croisée du krigeage avec et sans la dérive Prev'air. Quel Air ne prend pas Prev'air tel quel : le krigeage avec dérive externe ajuste chaque heure son niveau et sa pente sur les mesures, ce qui corrige un biais d'ensemble."},
