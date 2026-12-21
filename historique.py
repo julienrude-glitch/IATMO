@@ -132,7 +132,7 @@ def variogramme(x, y, z):
     b = np.floor(hh / 15).astype(int); m = b < 20
     g = np.bincount(b[m], weights=gg[m], minlength=20); c = np.bincount(b[m], minlength=20).astype(float)
     ok = c >= 5; centres = (np.arange(20) + 0.5) * 15; cands = []
-    for a in (30, 50, 80, 120, 180, 250, 350):
+    for a in (30, 50, 80, 120):                                              # portée plafonnée à 120 km depuis le 21/12/2026, comme dans la page
         for nr in (0.02, 0.1, 0.25, 0.4):
             f = nr + (1 - nr) * (1 - np.exp(-3 * centres / a))
             num = np.sum(c[ok] * f[ok] * (g[ok] / c[ok])); den = np.sum(c[ok] * f[ok] ** 2)
