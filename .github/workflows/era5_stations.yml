@@ -10,7 +10,7 @@
 # reprend là où elle s'est arrêtée et commence par les années récentes : 2023-2026 en deux à trois jours, le reste en une semaine environ.
 # Open-Meteo met 1 à 2 minutes à rendre une saison d'ERA5 : six requêtes simultanées (18/12/2026 ; une seule au premier passage complet,
 # 124 saisons en 3 heures), avec un écart minimal commun de 0,8 s par appel décompté (moins de 4 500 par heure).
-# Lancement automatique chaque matin (7 h 41 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
+# Lancement automatique chaque nuit (1 h 13 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
 # on peut alors désactiver la tâche (Actions, « Météo ERA5 aux stations », menu « … », Disable workflow).
 # À la main : onglet Actions, « Météo ERA5 aux stations », « Run workflow » ; mode « essai » d'abord (3 stations, saison 2026).
 # Résultat : branche « era5 » du dépôt (era5/FR/ANNEE/STATION.parquet, points/FR.csv, journal.json, LISEZMOI.md).
@@ -20,7 +20,7 @@ name: Météo ERA5 aux stations
 
 on:
   schedule:
-    - cron: "41 7 * * *"            # chaque matin, 8 h 41 à Paris en hiver ; GitHub peut le retarder
+    - cron: "13 1 * * *"            # chaque nuit, 2 h 13 à Paris en hiver : GitHub retarde souvent les tâches programmées de plusieurs heures
   workflow_dispatch:
     inputs:
       mode:
