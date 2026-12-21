@@ -115,7 +115,9 @@ def utilises(): return JOURNAL["jours"].get(aujourdhui(), 0)
 def compter(n):
     with VERROU: JOURNAL["jours"][aujourdhui()] = utilises() + n
 etat = {"prochain": 0.0, "stop": False}
-STATS = {"requetes": 0, "secondes": 0.0, "reprises": 0, "max": 0.0}
+STATS = {"requetes": 0, "secondes": 0.0, "reprises": 0, "max": 0.0, "erreurs": {}}
+def noter(cle):                                                       # nature des réponses en erreur (journal.json, « erreurs »)
+    with VERROU: STATS["erreurs"][cle] = STATS["erreurs"].get(cle, 0) + 1
 def creneau(w):                                                       # cadence commune à toutes les requêtes : SEC secondes par appel décompté
     with VERROU:
         t = max(time.time(), etat["prochain"]); etat["prochain"] = t + SEC * w
@@ -137,14 +139,18 @@ def obtenir(p, d1, d2, variables):                                    # rend (js
                 return json.loads(brut), None
         except urllib.error.HTTPError as e:
             corps = e.read().decode("utf-8", "replace")[:300]
+            try: raison = json.loads(corps).get("reason", "")
+            except Exception: raison = corps
+            noter(f"HTTP {e.code} : {str(raison)[:80]}")
             if e.code == 429:                                                 # quota du jour : arrêt ; quota de la minute ou de l'heure : pause
                 if "daily" not in corps.lower() and essais < 2: essais += 1; print(p["station"], ": quota atteint, pause de 10 minutes (", corps, ")"); time.sleep(float(os.environ.get("PAUSE429", 600))); continue
                 print(p["station"], ": quota atteint (", corps, ")"); etat["stop"] = True; return None, (429, corps)
-            compter(w)
-            if e.code >= 500 and essais < 4: essais += 1; print(p["station"], f": erreur du serveur (HTTP {e.code}), nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
+            if e.code < 500: compter(w)                                    # erreurs du serveur : non décomptées par Open-Meteo
+            if e.code >= 500 and essais < 4: essais += 1; print(p["station"], f": erreur du serveur (HTTP {e.code}), nouvel essai dans {60 * essais} s"); time.sleep(float(os.environ.get("PAUSE_ERR", 60)) * essais); continue
             return None, (e.code, corps)
         except Exception as e:
-            if essais < 4: essais += 1; print(p["station"], ": erreur", str(e)[:120], f", nouvel essai dans {60 * essais} s"); time.sleep(60 * essais); continue
+            noter(f"{type(e).__name__} : {str(e)[:80]}")
+            if essais < 4: essais += 1; print(p["station"], ": erreur", str(e)[:120], f", nouvel essai dans {60 * essais} s"); time.sleep(float(os.environ.get("PAUSE_ERR", 60)) * essais); continue
             return None, (None, str(e)[:200])
 
 def ecrire(f, p, an, j, variables):
@@ -240,7 +246,8 @@ def fin_passage(pts, infos, taches, faits, echecs, arret, variables, publier_msg
         JOURNAL["passages"] = (JOURNAL.get("passages", []) + [{"fin": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "mode": MODE, "modele": MODELE,
             "pays": PAYS, "points": len(pts), "fichiers": faits, "echecs": echecs[:50], "arret": arret, "variables": variables,
             "appels_du_jour": utilises(), "requetes": STATS["requetes"], "duree_moyenne_s": round(STATS["secondes"] / max(1, STATS["requetes"]), 1),
-            "duree_max_s": round(STATS["max"], 1), "reprises": STATS["reprises"], "parallele": PARALLELE, "duree_passage_min": round((time.time() - T0) / 60, 1), "restants": sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))}])[-60:]
+            "duree_max_s": round(STATS["max"], 1), "reprises": STATS["reprises"],
+            "erreurs": dict(sorted(STATS["erreurs"].items(), key=lambda kv: -kv[1])[:10]), "parallele": PARALLELE, "duree_passage_min": round((time.time() - T0) / 60, 1), "restants": sum(1 for an, p in taches if not os.path.exists(f"{MODELE}/{PAYS}/{an}/{p['station']}.parquet"))}])[-60:]
     with VERROU:
         JOURNAL["jours"] = dict(sorted(JOURNAL["jours"].items())[-30:])
         json.dump(JOURNAL, open("journal.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
