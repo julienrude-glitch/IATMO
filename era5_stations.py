@@ -18,8 +18,8 @@
 # France, depuis le 21/12/2026 au soir (exports Geod'air de Julien Rude, GEODAIR_JSON) : pour les années couvertes par les exports
 # (2013-2017 et 2023-2026), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station, quelle que soit sa source ;
 # pour les autres années, une station du LCSQA ou ajoutée d'après Geod'air est demandée si aucune année couverte n'est vide entre sa
-# mesure Geod'air la plus proche et l'année (sinon elle avait fermé ou n'était pas encore ouverte), une station fermée de l'AEE selon
-# les années de l'AEE ; stations de fond selon Geod'air absentes des listes du LCSQA et de l'AEE, avec les coordonnées des métadonnées
+# mesure Geod'air la plus proche et l'année et si le site était en service pendant la saison (dates de l'export des stations de
+# Geod'air, quand elles sont connues), une station fermée de l'AEE selon les années de l'AEE ; stations de fond selon Geod'air absentes des listes du LCSQA et de l'AEE, avec les coordonnées des métadonnées
 # de l'AEE : ajoutées (source « geodair »). Fichier absent : règles précédentes.
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
 import os, re, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
@@ -75,11 +75,16 @@ def metro(lon, lat): return -5.5 < lon < 10.0 and 41.0 < lat < 51.5          # F
 def est_fond_lcsqa(r): i, f = norm(r.get("implantation")), norm(r.get("influence")); return ("rural" in i or "urbain" in i) and "fond" in f
 
 def lire_geodair():
-    """France : (années de mesure par station, années couvertes, stations à ajouter) d'après les exports Geod'air ; (None, set(), {}) sinon."""
+    """France : (années de mesure par station, années couvertes, stations à ajouter, dates de service des sites) d'après les exports
+    Geod'air ; (None, set(), {}, {}) sinon."""
     j = lire_json(GEODAIR_JSON, None) if PAYS == "FR" else None
-    if not j or not j.get("presence"): return None, set(), {}
+    if not j or not j.get("presence"): return None, set(), {}, {}
     pres = {c: set(int(y) for y in v) for c, v in j["presence"].items()}
-    return pres, set(int(y) for y in j.get("annees", [])), j.get("ajouts", {})
+    sv = {}
+    for c, (d, f) in (j.get("service") or {}).items():
+        try: sv[c] = (dt.date.fromisoformat(d) if d else None, dt.date.fromisoformat(f) if f else None)
+        except ValueError: pass
+    return pres, set(int(y) for y in j.get("annees", [])), j.get("ajouts", {}), sv
 
 def lire_points(ajouts=None):
     ajouts = ajouts or {}
@@ -113,7 +118,7 @@ def lire_points(ajouts=None):
             else: continue
             if e and e["lon"] is not None: lon, lat, cs = e["lon"], e["lat"], "aee"
             elif code in ref: lon, lat, cs = ref[code][0], ref[code][1], "quel_air"
-            elif g is not None and g.get("lon") is not None: lon, lat, cs = g["lon"], g["lat"], "aee_metadonnees"
+            elif g is not None and g.get("lon") is not None: lon, lat, cs = g["lon"], g["lat"], g.get("coord") or "aee_metadonnees"
             else: continue                                                     # station fermée sans coordonnées : à reprendre avec les métadonnées de l'AEE
             if not metro(lon, lat): continue
             pts.append({"station": code, "lon": round(lon, 5), "lat": round(lat, 5), "alt": e["alt"] if e else (g.get("alt") if g else None), "implantation": impl, "source": src, "coord": cs})
@@ -155,12 +160,18 @@ def plausible(ys, couv, an):
     if apres and all(y in ys for y in couv if an < y < min(apres)): return True
     return False
 
-def a_faire(p, an, mes, couvertes, geo=(None, set())):
-    gp, gc = geo
+def en_service(sv, an):
+    """Le site était-il en service pendant la saison de l'année ? Oui si ses dates sont inconnues (fin « à 00 h » : jour exclu)."""
+    if not sv: return True
+    d1, d2 = saison(an); debut, fin = sv
+    return (debut is None or debut <= d2) and (fin is None or fin > d1)
+
+def a_faire(p, an, mes, couvertes, geo=(None, set(), {})):
+    gp, gc, sv = (tuple(geo) + ({},))[:3]
     if gp is not None:                                                # France : exports Geod'air, référence pour la France
         ys = gp.get(p["station"], set())
         if an in gc: return an in ys                                  # année couverte : mesures d'O3, de NO2 ou de NO dans Geod'air
-        if p["source"] in ("lcsqa", "geodair"): return plausible(ys, gc, an)
+        if p["source"] in ("lcsqa", "geodair"): return plausible(ys, gc, an) and en_service(sv.get(p["station"]), an)
     if p["source"] in ("lcsqa", "geodair"): return True               # sans exports Geod'air : toutes les années
     if mes is None: return True                                       # mesures de l'AEE illisibles : toutes les années
     return an in (mes.get(p["station"]) or ())                         # stations fermées et autres pays : années mesurées selon l'AEE
@@ -233,8 +244,8 @@ def ecrire(f, p, an, j, variables):
 
 # ---------- Programme
 def main():
-    gp, gc, ajouts = lire_geodair()
-    if PAYS == "FR": print(f"Exports Geod'air : " + (f"{len(gp)} stations, années {', '.join(str(y) for y in sorted(gc))} ; {len(ajouts)} stations de fond à ajouter" if gp is not None else "absents (règles précédentes)"))
+    gp, gc, ajouts, sv = lire_geodair()
+    if PAYS == "FR": print(f"Exports Geod'air : " + (f"{len(gp)} stations, années {', '.join(str(y) for y in sorted(gc))} ; {len(ajouts)} stations de fond à ajouter ; dates de service de {len(sv)} sites" if gp is not None else "absents (règles précédentes)"))
     pts = lire_points(ajouts)
     print(f"Points retenus ({PAYS}) : {len(pts)}" + (f", dont {sum(1 for p in pts if p['source'] == 'geodair')} ajoutés d'après Geod'air" if ajouts else ""))
     if not pts: raise SystemExit("Aucun point avec coordonnées : rien à télécharger")
@@ -247,7 +258,7 @@ def main():
     if mes is None: print(f"Mesures de l'AEE ({PAYS}) absentes : toutes les années demandées pour toutes les stations")
     else: print(f"Mesures de l'AEE ({PAYS}) : {len(mes)} stations avec O3, NO2 ou NO, années {min(couvertes)}-{max(couvertes)}")
     toutes = [(an, p) for an in annees for p in pts]
-    taches = [(an, p) for an, p in toutes if a_faire(p, an, mes, couvertes, (gp, gc))]
+    taches = [(an, p) for an, p in toutes if a_faire(p, an, mes, couvertes, (gp, gc, sv))]
     if ESSAI and taches: taches = [t for t in taches if t[0] == taches[0][0]][:3]
     gardees = set(p["station"] for an, p in taches)
     if not ESSAI: pts = [p for p in pts if p["station"] in gardees]           # stations sans aucune saison mesurée : écartées
@@ -345,9 +356,10 @@ Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branch
 - Saisons (depuis le 21/12/2026) : France : pour les années couvertes par les exports Geod'air (2013-2017, 2023-2026 ; fichier
   geodair_presence.json de la branche principale), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station ;
   autres années : stations du LCSQA ou ajoutées d'après Geod'air demandées si aucune année couverte n'est vide entre leur mesure la plus
-  proche et l'année, stations fermées selon les années de l'AEE. Autres pays : années mesurées selon les fichiers de l'AEE.
-  Stations ajoutées d'après Geod'air (source « geodair ») : stations de fond absentes des listes du LCSQA et de l'AEE, coordonnées des
-  métadonnées de l'AEE.
+  proche et l'année et si le site était en service pendant la saison (export des stations de Geod'air), stations fermées selon les
+  années de l'AEE. Autres pays : années mesurées selon les fichiers de l'AEE.
+  Stations ajoutées d'après Geod'air (source « geodair ») : stations de fond absentes des listes du LCSQA et de l'AEE, coordonnées de
+  l'export des stations de Geod'air ou des métadonnées de l'AEE.
   Stations de fond de l'AEE : type « background » ou non renseigné (Belgique), comme pour le téléchargement des mesures.
 - journal.json : appels décomptés par jour (budget gratuit d'Open-Meteo : 10 000 par jour ; une saison de 183 jours compte 14 appels)
   et bilan de chaque passage.
