@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow">
 <script>
-/* Mesure d'audience (GoatCounter, sans cookie) : page en ligne seulement ; #ne-pas-compter active ou annule l'exclusion du navigateur */
+/* Mesure d'audience (GoatCounter, sans cookie) : page en ligne seulement (quelair.fr, www.quelair.fr ou github.io ; pas les copies locales) ; #ne-pas-compter active ou annule l'exclusion du navigateur */
 (function(){
   var K = "iatmoSansStat";
   function exclu(){ try{ return !!localStorage.getItem(K); }catch(e){ return false; } }
@@ -22,7 +22,7 @@
   }
   bascule();
   window.addEventListener("hashchange",bascule);
-  if(exclu() || !/\.github\.io$/.test(location.hostname)) return;
+  if(exclu() || !/(^|\.)quelair\.fr$|\.github\.io$/.test(location.hostname)) return;     // quelair.fr depuis le 21/12/2026 (ancienne adresse github.io redirigée)
   var s = document.createElement("script");
   s.async = true; s.src = "https://gc.zgo.at/count.js";
   s.setAttribute("data-goatcounter","https://iatmo.goatcounter.com/count");
