@@ -16,11 +16,12 @@
 # (fermées en France, autres pays) : seulement les années où elles ont mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE
 # (AEE_DIR/PAYS/ANNEE_POLLUANT.parquet) ; fichiers de l'AEE absents : toutes les années, comme avant.
 # France, depuis le 21/12/2026 au soir (exports Geod'air de Julien Rude, GEODAIR_JSON) : pour les années couvertes par les exports
-# (2013-2017 et 2023-2026), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station, quelle que soit sa source ;
-# pour les autres années, une station du LCSQA ou ajoutée d'après Geod'air est demandée si aucune année couverte n'est vide entre sa
-# mesure Geod'air la plus proche et l'année et si le site était en service pendant la saison (dates de l'export des stations de
-# Geod'air, quand elles sont connues), une station fermée de l'AEE selon les années de l'AEE ; stations de fond selon Geod'air absentes des listes du LCSQA et de l'AEE, avec les coordonnées des métadonnées
-# de l'AEE : ajoutées (source « geodair »). Fichier absent : règles précédentes.
+# (2013-2026 depuis les exports 2018-2022, reçus le 21/12/2026 à 21 h), seulement les années où Geod'air a des mesures d'O3, de NO2 ou
+# de NO de la station, quelle que soit sa source ; pour une année hors des exports (période ANNEES élargie), une station du LCSQA ou
+# ajoutée d'après Geod'air est demandée si aucune année couverte n'est vide entre sa mesure Geod'air la plus proche et l'année et si le
+# site était en service pendant la saison (dates de l'export des stations de Geod'air, quand elles sont connues), une station fermée de
+# l'AEE selon les années de l'AEE ; stations de fond selon Geod'air absentes des listes du LCSQA et de l'AEE : ajoutées (source
+# « geodair »), avec les coordonnées de l'export des stations de Geod'air ou des métadonnées de l'AEE. Fichier absent : règles précédentes.
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
 import os, re, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
@@ -353,11 +354,11 @@ Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branch
 - points/PAYS.csv : stations retenues (France : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA,
   plus les stations de fond de l'AEE fermées depuis, quand leurs coordonnées sont connues), coordonnées et leur source,
   altitude de l'AEE, maille ERA5 et altitude retenues par Open-Meteo.
-- Saisons (depuis le 21/12/2026) : France : pour les années couvertes par les exports Geod'air (2013-2017, 2023-2026 ; fichier
+- Saisons (depuis le 21/12/2026) : France : pour les années couvertes par les exports Geod'air (2013-2026 ; fichier
   geodair_presence.json de la branche principale), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station ;
-  autres années : stations du LCSQA ou ajoutées d'après Geod'air demandées si aucune année couverte n'est vide entre leur mesure la plus
-  proche et l'année et si le site était en service pendant la saison (export des stations de Geod'air), stations fermées selon les
-  années de l'AEE. Autres pays : années mesurées selon les fichiers de l'AEE.
+  année hors des exports (période élargie) : stations du LCSQA ou ajoutées d'après Geod'air demandées si aucune année couverte n'est
+  vide entre leur mesure la plus proche et l'année et si le site était en service pendant la saison (export des stations de Geod'air),
+  stations fermées selon les années de l'AEE. Autres pays : années mesurées selon les fichiers de l'AEE.
   Stations ajoutées d'après Geod'air (source « geodair ») : stations de fond absentes des listes du LCSQA et de l'AEE, coordonnées de
   l'export des stations de Geod'air ou des métadonnées de l'AEE.
   Stations de fond de l'AEE : type « background » ou non renseigné (Belgique), comme pour le téléchargement des mesures.
