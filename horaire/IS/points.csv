@@ -1,2 +1,2 @@
 sp,station,type,zone,lon,lat,alt,fuseau,decalage_h
-IS/SPO-IS0007A_00007_100,IS0007A,background,rural,nan,nan,16,UTC+01,1
+IS/SPO-IS0007A_00007_100,IS0007A,background,rural,-21.7642,64.562,16,UTC+01,1

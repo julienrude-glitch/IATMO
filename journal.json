@@ -3087,5 +3087,626 @@
   "pays_api": 38,
   "fin": "2026-12-17T19:46:33",
   "minutes": 7.9
+ },
+ {
+  "mode": "stations",
+  "lance": "2026-12-21T12:56:36",
+  "polluants": [
+   "O3",
+   "NO2",
+   "NO"
+  ],
+  "annees": [
+   2013,
+   2026
+  ],
+  "mois": [
+   4,
+   9
+  ],
+  "stations": "fond",
+  "pays": {
+   "AD": {
+    "pays": "AD",
+    "points": 5,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 5
+    },
+    "types": {
+     "inconnu": 5
+    }
+   },
+   "AT": {
+    "pays": "AT",
+    "points": 270,
+    "points_joints": 256,
+    "taux_jointure": 0.948,
+    "avec_coordonnees": 256,
+    "decalages": {
+     "1": 256,
+     "None": 14
+    },
+    "types": {
+     "background": 256,
+     "inconnu": 14
+    }
+   },
+   "BE": {
+    "pays": "BE",
+    "points": 186,
+    "points_joints": 179,
+    "taux_jointure": 0.962,
+    "avec_coordonnees": 179,
+    "decalages": {
+     "1": 179,
+     "None": 7
+    },
+    "types": {
+     "vide": 173,
+     "inconnu": 7,
+     "background": 6
+    }
+   },
+   "BG": {
+    "pays": "BG",
+    "points": 41,
+    "points_joints": 41,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 41,
+    "decalages": {
+     "1": 41
+    },
+    "types": {
+     "background": 41
+    }
+   },
+   "CH": {
+    "pays": "CH",
+    "points": 64,
+    "points_joints": 64,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 64,
+    "decalages": {
+     "1": 64
+    },
+    "types": {
+     "background": 64
+    }
+   },
+   "CY": {
+    "pays": "CY",
+    "points": 2,
+    "points_joints": 2,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 2,
+    "decalages": {
+     "1": 2
+    },
+    "types": {
+     "background": 2
+    }
+   },
+   "CZ": {
+    "pays": "CZ",
+    "points": 183,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 183
+    },
+    "types": {
+     "inconnu": 183
+    }
+   },
+   "DE": {
+    "pays": "DE",
+    "points": 817,
+    "points_joints": 507,
+    "taux_jointure": 0.621,
+    "avec_coordonnees": 507,
+    "decalages": {
+     "None": 310,
+     "1": 507
+    },
+    "types": {
+     "background": 507,
+     "inconnu": 310
+    }
+   },
+   "DK": {
+    "pays": "DK",
+    "points": 18,
+    "points_joints": 18,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 18,
+    "decalages": {
+     "1": 18
+    },
+    "types": {
+     "background": 18
+    }
+   },
+   "EE": {
+    "pays": "EE",
+    "points": 7,
+    "points_joints": 7,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 7,
+    "decalages": {
+     "1": 7
+    },
+    "types": {
+     "background": 7
+    }
+   },
+   "ES": {
+    "pays": "ES",
+    "points": 669,
+    "points_joints": 411,
+    "taux_jointure": 0.614,
+    "avec_coordonnees": 411,
+    "decalages": {
+     "None": 258,
+     "1": 411
+    },
+    "types": {
+     "background": 401,
+     "inconnu": 258,
+     "vide": 10
+    }
+   },
+   "FI": {
+    "pays": "FI",
+    "points": 39,
+    "points_joints": 39,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 39,
+    "decalages": {
+     "1": 39
+    },
+    "types": {
+     "background": 39
+    }
+   },
+   "FR": {
+    "pays": "FR",
+    "points": 945,
+    "points_joints": 907,
+    "taux_jointure": 0.96,
+    "avec_coordonnees": 907,
+    "decalages": {
+     "1": 907,
+     "None": 38
+    },
+    "types": {
+     "background": 900,
+     "inconnu": 38,
+     "vide": 7
+    }
+   },
+   "GB": {
+    "pays": "GB",
+    "points": 195,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 195
+    },
+    "types": {
+     "inconnu": 195
+    }
+   },
+   "GI": {
+    "pays": "GI",
+    "points": 4,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 4
+    },
+    "types": {
+     "inconnu": 4
+    }
+   },
+   "GR": {
+    "pays": "GR",
+    "points": 28,
+    "points_joints": 28,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 28,
+    "decalages": {
+     "1": 28
+    },
+    "types": {
+     "background": 28
+    }
+   },
+   "HR": {
+    "pays": "HR",
+    "points": 8,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 8
+    },
+    "types": {
+     "inconnu": 8
+    }
+   },
+   "HU": {
+    "pays": "HU",
+    "points": 25,
+    "points_joints": 25,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 25,
+    "decalages": {
+     "1": 25
+    },
+    "types": {
+     "background": 25
+    }
+   },
+   "IE": {
+    "pays": "IE",
+    "points": 23,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "None": 23
+    },
+    "types": {
+     "inconnu": 23
+    }
+   },
+   "IS": {
+    "pays": "IS",
+    "points": 1,
+    "points_joints": 1,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 1,
+    "decalages": {
+     "1": 1
+    },
+    "types": {
+     "background": 1
+    }
+   },
+   "IT": {
+    "pays": "IT",
+    "points": 498,
+    "points_joints": 445,
+    "taux_jointure": 0.894,
+    "avec_coordonnees": 445,
+    "decalages": {
+     "1": 445,
+     "None": 53
+    },
+    "types": {
+     "background": 354,
+     "vide": 91,
+     "inconnu": 53
+    }
+   },
+   "LT": {
+    "pays": "LT",
+    "points": 12,
+    "points_joints": 12,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 12,
+    "decalages": {
+     "1": 12
+    },
+    "types": {
+     "background": 12
+    }
+   },
+   "LU": {
+    "pays": "LU",
+    "points": 11,
+    "points_joints": 11,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 11,
+    "decalages": {
+     "1": 11
+    },
+    "types": {
+     "background": 11
+    }
+   },
+   "LV": {
+    "pays": "LV",
+    "points": 8,
+    "points_joints": 8,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 0,
+    "decalages": {
+     "1": 8
+    },
+    "types": {
+     "background": 8
+    }
+   },
+   "MK": {
+    "pays": "MK",
+    "points": 26,
+    "points_joints": 9,
+    "taux_jointure": 0.346,
+    "avec_coordonnees": 9,
+    "decalages": {
+     "1": 9,
+     "None": 17
+    },
+    "types": {
+     "inconnu": 17,
+     "background": 9
+    }
+   },
+   "MT": {
+    "pays": "MT",
+    "points": 7,
+    "points_joints": 7,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 7,
+    "decalages": {
+     "1": 7
+    },
+    "types": {
+     "background": 7
+    }
+   },
+   "NL": {
+    "pays": "NL",
+    "points": 127,
+    "points_joints": 127,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 127,
+    "decalages": {
+     "1": 127
+    },
+    "types": {
+     "background": 119,
+     "vide": 8
+    }
+   },
+   "NO": {
+    "pays": "NO",
+    "points": 27,
+    "points_joints": 25,
+    "taux_jointure": 0.926,
+    "avec_coordonnees": 25,
+    "decalages": {
+     "1": 25,
+     "None": 2
+    },
+    "types": {
+     "background": 25,
+     "inconnu": 2
+    }
+   },
+   "PL": {
+    "pays": "PL",
+    "points": 186,
+    "points_joints": 178,
+    "taux_jointure": 0.957,
+    "avec_coordonnees": 178,
+    "decalages": {
+     "1": 178,
+     "None": 8
+    },
+    "types": {
+     "background": 178,
+     "inconnu": 8
+    }
+   },
+   "PT": {
+    "pays": "PT",
+    "points": 95,
+    "points_joints": 95,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 95,
+    "decalages": {
+     "1": 95
+    },
+    "types": {
+     "background": 95
+    }
+   },
+   "RO": {
+    "pays": "RO",
+    "points": 51,
+    "points_joints": 50,
+    "taux_jointure": 0.98,
+    "avec_coordonnees": 50,
+    "decalages": {
+     "1": 50,
+     "None": 1
+    },
+    "types": {
+     "background": 50,
+     "inconnu": 1
+    }
+   },
+   "RS": {
+    "pays": "RS",
+    "points": 38,
+    "points_joints": 38,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 32,
+    "decalages": {
+     "1": 38
+    },
+    "types": {
+     "vide": 37,
+     "background": 1
+    }
+   },
+   "SE": {
+    "pays": "SE",
+    "points": 40,
+    "points_joints": 20,
+    "taux_jointure": 0.5,
+    "avec_coordonnees": 19,
+    "decalages": {
+     "1": 20,
+     "None": 20
+    },
+    "types": {
+     "inconnu": 20,
+     "background": 11,
+     "vide": 9
+    }
+   },
+   "SI": {
+    "pays": "SI",
+    "points": 17,
+    "points_joints": 17,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 17,
+    "decalages": {
+     "1": 17
+    },
+    "types": {
+     "background": 17
+    }
+   },
+   "SK": {
+    "pays": "SK",
+    "points": 18,
+    "points_joints": 18,
+    "taux_jointure": 1.0,
+    "avec_coordonnees": 18,
+    "decalages": {
+     "1": 18
+    },
+    "types": {
+     "background": 18
+    }
+   }
+  },
+  "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
+  "meta_erreurs_avant": [
+   "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv : HTTP 403"
+  ],
+  "meta_colonnes": [
+   "Countrycode",
+   "Timezone",
+   "Namespace",
+   "AirQualityNetwork",
+   "AirQualityStation",
+   "AirQualityStationEoICode",
+   "AirQualityStationNatCode",
+   "SamplingPoint",
+   "SamplingProcess",
+   "Sample",
+   "AirPollutantCode",
+   "AirPollutant",
+   "Projection",
+   "Longitude",
+   "Latitude",
+   "Altitude",
+   "MeasurementType",
+   "MeasurementMethod",
+   "AirQualityStationType",
+   "AirQualityStationArea",
+   "EquivalenceDemonstrated",
+   "MeasurementEquipment",
+   "InletHeight",
+   "BuildingDistance",
+   "KerbDistance"
+  ],
+  "meta_correspondance": {
+   "sp": "SamplingPoint",
+   "station": "AirQualityStationEoICode",
+   "pays": "Countrycode",
+   "polluant": "AirPollutantCode",
+   "lon": "Longitude",
+   "lat": "Latitude",
+   "alt": "Altitude",
+   "type": "AirQualityStationType",
+   "zone": "AirQualityStationArea",
+   "nom": null,
+   "debut": null,
+   "fin": null,
+   "fuseau": "Timezone",
+   "nat": "AirQualityStationNatCode"
+  },
+  "meta_points": 43925,
+  "meta_stations": 7111,
+  "meta_types": {
+   "background": 21307,
+   "traffic": 10340,
+   "": 6274,
+   "industrial": 6004
+  },
+  "meta_zones": {
+   "urban": 23976,
+   "suburban": 9880,
+   "rural": 4280,
+   "": 2424,
+   "rural-regional": 1586,
+   "rural-nearcity": 993,
+   "rural-remote": 786
+  },
+  "meta_fuseaux": {
+   "UTC+01": 7111
+  },
+  "coord_champs": [
+   "OBJECTID",
+   "AirQualityStation",
+   "Country",
+   "CountryCode",
+   "AirQualityStationEoICode",
+   "AQStationName",
+   "stationClass",
+   "PopupInfo"
+  ],
+  "coord_exemple": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "AirQualityStation": "STA_NO0154A",
+     "Country": "Norway",
+     "CountryCode": "NO",
+     "AirQualityStationEoICode": "NO0154A",
+     "AQStationName": "Fylkets hus",
+     "stationClass": 2,
+     "PopupInfo": "<p> Air Quality Station:<strong>Fylkets hus (NO0154A)</strong></p>         <p>Pollutants available for download:<strong>4</strong><span style=\"color:#e02909;font-size:10px;\"><strong>&nbsp;</strong></span></p><p> - Nitrogen dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_8_4805.parquet\" style=\"color: Blue;\">NO2</a>, ug/m<sup>3</sup>, (2024) </p><p> - Particulate matter < 2.5 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_6001_4807.parquet\" style=\"color: Blue;\">PM2.5</a>, ug/m<sup>3</sup>, (2024) </p><p> - Benzo(a)pyrene in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_5029_4855.parquet\" style=\"color: Blue;\">BaP in PM10</a>, ng/m<sup>3</sup>, (2024) </p><p> - Particulate matter < 10 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_5_4806.parquet\" style=\"color: Blue;\">PM10</a>, ug/m<sup>3</sup>, (2024) </p><p>For batch download of data, use the dedicated Air Quality <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1-downloads-webapp.azurewebsites.net\" style=\"color: Blue;\"> Download Service</a></p>"
+    },
+    "geometry": {
+     "x": 10.394500000443019,
+     "y": 63.42920000000279
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 2,
+     "AirQualityStation": "STA-TR570141",
+     "Country": "Türkiye",
+     "CountryCode": "TR",
+     "AirQualityStationEoICode": "TR0103A",
+     "AQStationName": "SINOP",
+     "stationClass": 1,
+     "PopupInfo": "<p> Air Quality Station:<strong>SINOP (TR0103A)</strong></p>         <p>Pollutants available for download:<strong>12</strong><span style=\"color:#e02909;font-size:10px;\"><strong>&nbsp;</strong></span></p><p> - Arsenic in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5018.parquet\" style=\"color: Blue;\">As in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Ozone (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0007.parquet\" style=\"color: Blue;\">O3</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Benzene (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0020.parquet\" style=\"color: Blue;\">C6H6</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Lead in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5012.parquet\" style=\"color: Blue;\">Pb in PM10</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Particulate matter < 2.5 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_6001.parquet\" style=\"color: Blue;\">PM2.5</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Particulate matter < 10 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0005.parquet\" style=\"color: Blue;\">PM10</a>, ug/m<sup>3</sup>, (2015 - 2024) </p><p> - Nitrogen dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0008.parquet\" style=\"color: Blue;\">NO2</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Carbon monoxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0010.parquet\" style=\"color: Blue;\">CO</a>, mg/m<sup>3</sup>, (2015 - 2016) </p><p> - Cadmium in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5014.parquet\" style=\"color: Blue;\">Cd in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Sulphur dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0001.parquet\" style=\"color: Blue;\">SO2</a>, ug/m<sup>3</sup>, (2015 - 2024) </p><p> - Benzo(a)pyrene in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5029.parquet\" style=\"color: Blue;\">BaP in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Nickel in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5015.parquet\" style=\"color: Blue;\">Ni in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p>For batch download of data, use the dedicated Air Quality <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1-downloads-webapp.azurewebsites.net\" style=\"color: Blue;\"> Download Service</a></p>"
+    },
+    "geometry": {
+     "x": 35.15490000010373,
+     "y": 42.02960000020431
+    }
+   }
+  ],
+  "coord_cle": "AirQualityStationEoICode",
+  "coord_stations": 6990,
+  "coord_completees": 28279,
+  "coord_manquantes": 3153,
+  "fin": "2026-12-21T12:56:54",
+  "minutes": 0.3
  }
 ]
