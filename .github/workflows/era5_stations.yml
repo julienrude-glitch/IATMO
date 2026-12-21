@@ -10,6 +10,7 @@
 # reprend là où elle s'est arrêtée et commence par les années récentes : 2023-2026 en deux à trois jours, le reste en une semaine environ.
 # Open-Meteo met 1 à 2 minutes à rendre une saison d'ERA5 : six requêtes simultanées (18/12/2026 ; une seule au premier passage complet,
 # 124 saisons en 3 heures), avec un écart minimal commun de 0,8 s par appel décompté (moins de 4 500 par heure).
+# Depuis le 21/12/2026 : seulement les années où chaque station a mesuré l'O3, le NO2 ou le NO (fichiers de la branche aee).
 # Lancement automatique chaque nuit (1 h 13 TU) jusqu'à ce que tout soit téléchargé ; ensuite le passage ne fait rien (une minute) :
 # on peut alors désactiver la tâche (Actions, « Météo ERA5 aux stations », menu « … », Disable workflow).
 # À la main : onglet Actions, « Météo ERA5 aux stations », « Run workflow » ; mode « essai » d'abord (3 stations, saison 2026).
@@ -103,6 +104,13 @@ jobs:
           lire donnees/archive/lcsqa/stations.csv /tmp/entrees/stations.csv || { echo "::error::archive/lcsqa/stations.csv (branche donnees) illisible"; exit 1; }
           P="${PAYS:-FR}"; P="${P^^}"; mkdir -p "/tmp/entrees/aee/$P"
           if lire "aee/horaire/$P/points.csv" "/tmp/entrees/aee/$P/points.csv"; then echo "Stations de l'AEE ($P) lues"; else echo "Pas de liste de stations de l'AEE pour $P (facultatif en France)"; rm -f "/tmp/entrees/aee/$P/points.csv"; fi
+          # Mesures de l'AEE du pays (branche aee, lecture partielle du dépôt) : pour ne demander que les années mesurées par chaque station
+          if git clone -q --depth 1 --filter=blob:none --sparse --branch aee "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/aee_src \
+             && git -C /tmp/aee_src sparse-checkout set --no-cone "/horaire/$P/*.parquet" \
+             && ls /tmp/aee_src/horaire/$P/*.parquet >/dev/null 2>&1; then
+            cp /tmp/aee_src/horaire/$P/*.parquet "/tmp/entrees/aee/$P/"
+            echo "Mesures de l'AEE ($P) : $(ls /tmp/entrees/aee/$P/*.parquet | wc -l) fichiers, $(du -sh /tmp/entrees/aee/$P | cut -f1)"
+          else echo "::warning::Mesures de l'AEE ($P) illisibles : toutes les années seront demandées"; fi
           python3 -c "import pyarrow" 2>/dev/null || python3 -m pip install -q --user --break-system-packages pyarrow >/dev/null 2>&1 || python3 -m pip install -q --user pyarrow >/dev/null
           python3 -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
 
