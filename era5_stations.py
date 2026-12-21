@@ -10,10 +10,17 @@
 #             simultanées (6) ; BUDGET_MIN durée maximale d'un passage (320 min)
 #   REFAIRE   true : retélécharger les fichiers existants ; PUBLIER 0 : pas de git (essais locaux)
 #   REF_JSON, LCSQA_CSV, AEE_DIR : stations_ref.json (main), archive/lcsqa/stations.csv (donnees), dossier horaire/ (aee)
+#   GEODAIR_JSON : geodair_presence.json (main) : années de mesure d'O3, de NO2 ou de NO dans Geod'air et stations à ajouter (France)
 # Saisons demandées (depuis le 21/12/2026) : stations actuelles du LCSQA (France) : toutes les années, Geod'air restant la référence pour
 # la France (l'AEE n'a pas les mesures d'O3, de NO2 ni de NO de 81 des 351 stations de fond de Geod'air en 2023-2025) ; autres stations
 # (fermées en France, autres pays) : seulement les années où elles ont mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE
 # (AEE_DIR/PAYS/ANNEE_POLLUANT.parquet) ; fichiers de l'AEE absents : toutes les années, comme avant.
+# France, depuis le 21/12/2026 au soir (exports Geod'air de Julien Rude, GEODAIR_JSON) : pour les années couvertes par les exports
+# (2013-2017 et 2023-2026), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station, quelle que soit sa source ;
+# pour les autres années, une station du LCSQA ou ajoutée d'après Geod'air est demandée si aucune année couverte n'est vide entre sa
+# mesure Geod'air la plus proche et l'année (sinon elle avait fermé ou n'était pas encore ouverte), une station fermée de l'AEE selon
+# les années de l'AEE ; stations de fond selon Geod'air absentes des listes du LCSQA et de l'AEE, avec les coordonnées des métadonnées
+# de l'AEE : ajoutées (source « geodair »). Fichier absent : règles précédentes.
 # Sortie : MODELE/PAYS/ANNEE/STATION.parquet (heure en temps universel, une colonne par variable), points/PAYS.csv, journal.json.
 import os, re, csv, json, math, time, threading, subprocess, unicodedata, urllib.request, urllib.parse, urllib.error, datetime as dt
 from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
@@ -36,6 +43,7 @@ BRANCHE = os.environ.get("BRANCHE") or "era5"
 REF_JSON = os.environ.get("REF_JSON") or "/tmp/entrees/stations_ref.json"
 LCSQA_CSV = os.environ.get("LCSQA_CSV") or "/tmp/entrees/stations.csv"
 AEE_DIR = os.environ.get("AEE_DIR") or "/tmp/entrees/aee"
+GEODAIR_JSON = os.environ.get("GEODAIR_JSON") or "/tmp/entrees/geodair_presence.json"
 DELAI_ERA5 = 6                                                       # jours : ERA5 paraît avec environ 5 jours de retard
 if MODELE not in ("era5", "era5_land"): raise SystemExit(f"Modèle inconnu : {MODELE} (era5 ou era5_land)")
 VARS = {"era5": ["temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "wind_speed_100m",
@@ -66,7 +74,15 @@ def publier(msg):
 def metro(lon, lat): return -5.5 < lon < 10.0 and 41.0 < lat < 51.5          # France métropolitaine et Corse
 def est_fond_lcsqa(r): i, f = norm(r.get("implantation")), norm(r.get("influence")); return ("rural" in i or "urbain" in i) and "fond" in f
 
-def lire_points():
+def lire_geodair():
+    """France : (années de mesure par station, années couvertes, stations à ajouter) d'après les exports Geod'air ; (None, set(), {}) sinon."""
+    j = lire_json(GEODAIR_JSON, None) if PAYS == "FR" else None
+    if not j or not j.get("presence"): return None, set(), {}
+    pres = {c: set(int(y) for y in v) for c, v in j["presence"].items()}
+    return pres, set(int(y) for y in j.get("annees", [])), j.get("ajouts", {})
+
+def lire_points(ajouts=None):
+    ajouts = ajouts or {}
     aee = {}
     f = os.path.join(AEE_DIR, PAYS, "points.csv")
     if os.path.exists(f):
@@ -87,18 +103,20 @@ def lire_points():
             for r in csv.DictReader(open(LCSQA_CSV, encoding="utf-8"), delimiter=";"): lcsqa[r["code"]] = r
         print(f"Stations du LCSQA : {len(lcsqa)} ; coordonnées de Quel Air : {len(ref)}")
         if not lcsqa or not ref: raise SystemExit("Liste des stations du LCSQA ou coordonnées de Quel Air illisibles : arrêt")
-        for code in sorted(set(lcsqa) | set(aee)):
-            r, e = lcsqa.get(code), aee.get(code)
+        for code in sorted(set(lcsqa) | set(aee) | set(ajouts)):
+            r, e, g = lcsqa.get(code), aee.get(code), ajouts.get(code)
             if r is not None:                                                  # classement actuel du LCSQA prioritaire
                 if not est_fond_lcsqa(r): continue
                 impl, src = r.get("implantation", ""), "lcsqa"
             elif e is not None and fond_aee(e): impl, src = "/".join(sorted(z for z in e["zones"] if z)), "aee"
+            elif g is not None: impl, src = g.get("implantation") or "", "geodair"   # station de fond selon Geod'air, absente des deux listes
             else: continue
             if e and e["lon"] is not None: lon, lat, cs = e["lon"], e["lat"], "aee"
             elif code in ref: lon, lat, cs = ref[code][0], ref[code][1], "quel_air"
+            elif g is not None and g.get("lon") is not None: lon, lat, cs = g["lon"], g["lat"], "aee_metadonnees"
             else: continue                                                     # station fermée sans coordonnées : à reprendre avec les métadonnées de l'AEE
             if not metro(lon, lat): continue
-            pts.append({"station": code, "lon": round(lon, 5), "lat": round(lat, 5), "alt": e["alt"] if e else None, "implantation": impl, "source": src, "coord": cs})
+            pts.append({"station": code, "lon": round(lon, 5), "lat": round(lat, 5), "alt": e["alt"] if e else (g.get("alt") if g else None), "implantation": impl, "source": src, "coord": cs})
         nsans = sum(1 for c, e in aee.items() if fond_aee(e) and c not in lcsqa and e["lon"] is None and c not in ref)
         if nsans: print(f"Stations de fond de l'AEE sans coordonnées (fermées depuis) : {nsans}, à ajouter quand les métadonnées de l'AEE seront lisibles")
     else:
@@ -129,8 +147,21 @@ def annees_mesurees():
             if s_: mes.setdefault(s_, set()).add(an)
     return mes, couvertes
 
-def a_faire(p, an, mes, couvertes):
-    if p["source"] == "lcsqa": return True                             # stations actuelles du LCSQA : toutes les années (Geod'air, référence pour la France)
+def plausible(ys, couv, an):
+    """Année non couverte par les exports Geod'air : la station mesurait-elle peut-être ? Oui si aucune année couverte n'est vide
+    entre sa mesure la plus proche (avant ou après) et l'année ; non si elle n'a jamais mesuré."""
+    avant = [y for y in ys if y < an]; apres = [y for y in ys if y > an]
+    if avant and all(y in ys for y in couv if max(avant) < y < an): return True
+    if apres and all(y in ys for y in couv if an < y < min(apres)): return True
+    return False
+
+def a_faire(p, an, mes, couvertes, geo=(None, set())):
+    gp, gc = geo
+    if gp is not None:                                                # France : exports Geod'air, référence pour la France
+        ys = gp.get(p["station"], set())
+        if an in gc: return an in ys                                  # année couverte : mesures d'O3, de NO2 ou de NO dans Geod'air
+        if p["source"] in ("lcsqa", "geodair"): return plausible(ys, gc, an)
+    if p["source"] in ("lcsqa", "geodair"): return True               # sans exports Geod'air : toutes les années
     if mes is None: return True                                       # mesures de l'AEE illisibles : toutes les années
     return an in (mes.get(p["station"]) or ())                         # stations fermées et autres pays : années mesurées selon l'AEE
 
@@ -202,8 +233,10 @@ def ecrire(f, p, an, j, variables):
 
 # ---------- Programme
 def main():
-    pts = lire_points()
-    print(f"Points retenus ({PAYS}) : {len(pts)}")
+    gp, gc, ajouts = lire_geodair()
+    if PAYS == "FR": print(f"Exports Geod'air : " + (f"{len(gp)} stations, années {', '.join(str(y) for y in sorted(gc))} ; {len(ajouts)} stations de fond à ajouter" if gp is not None else "absents (règles précédentes)"))
+    pts = lire_points(ajouts)
+    print(f"Points retenus ({PAYS}) : {len(pts)}" + (f", dont {sum(1 for p in pts if p['source'] == 'geodair')} ajoutés d'après Geod'air" if ajouts else ""))
     if not pts: raise SystemExit("Aucun point avec coordonnées : rien à télécharger")
     limite = dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=DELAI_ERA5)
     annees = [an for an in range(AN2, AN1 - 1, -1) if saison(an)[1] <= limite]          # années récentes d'abord ; saisons complètes seulement
@@ -214,7 +247,7 @@ def main():
     if mes is None: print(f"Mesures de l'AEE ({PAYS}) absentes : toutes les années demandées pour toutes les stations")
     else: print(f"Mesures de l'AEE ({PAYS}) : {len(mes)} stations avec O3, NO2 ou NO, années {min(couvertes)}-{max(couvertes)}")
     toutes = [(an, p) for an in annees for p in pts]
-    taches = [(an, p) for an, p in toutes if a_faire(p, an, mes, couvertes)]
+    taches = [(an, p) for an, p in toutes if a_faire(p, an, mes, couvertes, (gp, gc))]
     if ESSAI and taches: taches = [t for t in taches if t[0] == taches[0][0]][:3]
     gardees = set(p["station"] for an, p in taches)
     if not ESSAI: pts = [p for p in pts if p["station"] in gardees]           # stations sans aucune saison mesurée : écartées
@@ -309,8 +342,12 @@ Tâche : .github/workflows/era5_stations.yml ; script : era5_stations.py (branch
 - points/PAYS.csv : stations retenues (France : stations de fond urbaines, périurbaines et rurales de métropole du LCSQA,
   plus les stations de fond de l'AEE fermées depuis, quand leurs coordonnées sont connues), coordonnées et leur source,
   altitude de l'AEE, maille ERA5 et altitude retenues par Open-Meteo.
-- Saisons (depuis le 21/12/2026) : stations actuelles du LCSQA : toutes les années (Geod'air reste la référence pour la France) ;
-  stations fermées et autres pays : seulement les années où la station a mesuré l'O3, le NO2 ou le NO selon les fichiers de l'AEE.
+- Saisons (depuis le 21/12/2026) : France : pour les années couvertes par les exports Geod'air (2013-2017, 2023-2026 ; fichier
+  geodair_presence.json de la branche principale), seulement les années où Geod'air a des mesures d'O3, de NO2 ou de NO de la station ;
+  autres années : stations du LCSQA ou ajoutées d'après Geod'air demandées si aucune année couverte n'est vide entre leur mesure la plus
+  proche et l'année, stations fermées selon les années de l'AEE. Autres pays : années mesurées selon les fichiers de l'AEE.
+  Stations ajoutées d'après Geod'air (source « geodair ») : stations de fond absentes des listes du LCSQA et de l'AEE, coordonnées des
+  métadonnées de l'AEE.
   Stations de fond de l'AEE : type « background » ou non renseigné (Belgique), comme pour le téléchargement des mesures.
 - journal.json : appels décomptés par jour (budget gratuit d'Open-Meteo : 10 000 par jour ; une saison de 183 jours compte 14 appels)
   et bilan de chaque passage.
