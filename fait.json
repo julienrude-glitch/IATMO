@@ -644,10 +644,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:37:42",
-  "lignes": 1454195
+  "date": "2026-12-22T20:12:43",
+  "lignes": 1627500
  },
  "SE": {
   "params": {
