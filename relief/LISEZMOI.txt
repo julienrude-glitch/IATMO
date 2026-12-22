@@ -1,0 +1,10 @@
+Quel Air – relief de la métropole (tâche « Relief de la métropole », relief.py), 2026-12-22T11:26:02Z
+Source : Copernicus DEM GLO-90 (copernicus-dem-90m, AWS Open Data).
+Copernicus DEM : produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
+under COPERNICUS by the European Union and ESA.
+
+Grilles relief_*.bin.gz : entiers de 16 bits signés petit-boutistes, gzip ; bord ouest −5,5°, bord nord 51,5° ; ligne par ligne du nord
+au sud, d'ouest en est ; −32768 = sans donnée. Pas et dimensions dans relief_etat.json (« grilles »). Valeur = altitude moyenne (m) des
+pixels de 90 m de la maille (Copernicus) ou altitude au centre de la maille (secours Open-Meteo).
+relief_stations.json : altitude du pixel de 90 m le plus proche de chaque station de stations_ref.json et moyennes des mailles.
+Usage prévu : dérive d'altitude (avec le vent AROME de l'heure) pour le krigeage de l'ozone, d'abord testée hors ligne.

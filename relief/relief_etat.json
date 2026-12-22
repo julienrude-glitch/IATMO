@@ -1,0 +1,148 @@
+{
+ "date": "2026-12-22T11:26:02Z",
+ "source": {
+  "source": "Copernicus DEM GLO-90 (copernicus-dem-90m, AWS Open Data)",
+  "dalles_candidates": 197,
+  "dalles_lues": 197,
+  "dalles_absentes": 0,
+  "dalles_erreur": 0,
+  "erreurs": [],
+  "pixels": 259680000,
+  "bornes_exemple": [
+   [
+    "Copernicus_DSM_COG_30_N40_00_E000_00_DEM",
+    -0.0004,
+    40.0004,
+    0.9996,
+    41.0004,
+    1200,
+    1200
+   ],
+   [
+    "Copernicus_DSM_COG_30_N40_00_E003_00_DEM",
+    2.9996,
+    40.0004,
+    3.9996,
+    41.0004,
+    1200,
+    1200
+   ],
+   [
+    "Copernicus_DSM_COG_30_N40_00_E004_00_DEM",
+    3.9996,
+    40.0004,
+    4.9996,
+    41.0004,
+    1200,
+    1200
+   ]
+  ],
+  "liste_dalles": true
+ },
+ "grilles": {
+  "001": {
+   "fichier": "relief_001.bin.gz",
+   "pas": 0.01,
+   "lon_ouest": -5.5,
+   "lat_nord": 51.5,
+   "ni": 1550,
+   "nj": 1050,
+   "octets": 1564439,
+   "mailles_renseignees": 1437500,
+   "min": -241.3,
+   "max": 4545.8
+  },
+  "0025": {
+   "fichier": "relief_0025.bin.gz",
+   "pas": 0.025,
+   "lon_ouest": -5.5,
+   "lat_nord": 51.5,
+   "ni": 620,
+   "nj": 420,
+   "octets": 262374,
+   "mailles_renseignees": 230000,
+   "min": -183.9,
+   "max": 4251.7
+  },
+  "005": {
+   "fichier": "relief_005.bin.gz",
+   "pas": 0.05,
+   "lon_ouest": -5.5,
+   "lat_nord": 51.5,
+   "ni": 310,
+   "nj": 210,
+   "octets": 68305,
+   "mailles_renseignees": 57500,
+   "min": -43.4,
+   "max": 3672.0
+  },
+  "0025_ecart": {
+   "fichier": "relief_0025_ecart.bin.gz",
+   "pas": 0.025,
+   "contenu": "écart-type des pixels de 90 m (m)"
+  }
+ },
+ "stations": {
+  "total": 512,
+  "metropole": 470,
+  "avec_altitude": 470,
+  "metropole_sans_altitude": []
+ },
+ "controles": [
+  {
+   "lieu": "Paris, parvis de Notre-Dame",
+   "attendu": 35,
+   "pixel": 37.6,
+   "maille_0025": 46.0,
+   "ok": true
+  },
+  {
+   "lieu": "Lyon, place Bellecour",
+   "attendu": 170,
+   "pixel": 165.9,
+   "maille_0025": 180.6,
+   "ok": true
+  },
+  {
+   "lieu": "Clermont-Ferrand, place de Jaude",
+   "attendu": 400,
+   "pixel": 388.4,
+   "maille_0025": 393.6,
+   "ok": true
+  },
+  {
+   "lieu": "Chamonix, centre",
+   "attendu": 1035,
+   "pixel": 1041.3,
+   "maille_0025": 1180.3,
+   "ok": true
+  },
+  {
+   "lieu": "Puy de Dôme, sommet",
+   "attendu": 1465,
+   "pixel": 1456.5,
+   "maille_0025": 1078.4,
+   "ok": true
+  },
+  {
+   "lieu": "Mont Ventoux, sommet",
+   "attendu": 1909,
+   "pixel": 1899.4,
+   "maille_0025": 1550.4,
+   "ok": true
+  },
+  {
+   "lieu": "Pic du Midi de Bigorre, observatoire",
+   "attendu": 2877,
+   "pixel": 2836.9,
+   "maille_0025": 2357.0,
+   "ok": true
+  }
+ ],
+ "controles_ok": 7,
+ "duree_s": 57.8,
+ "journal": [
+  "512 stations lues dans stations_ref.json",
+  "Copernicus : 197 dalles candidates, 197 lues, 0 absentes, 0 en erreur, 259680000 pixels"
+ ]
+}
