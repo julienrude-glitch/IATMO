@@ -1,6 +1,9 @@
 # Mesures horaires des stations européennes (AEE, service de téléchargement Parquet) : téléchargement, réduction, publication.
 # Lancé par .github/workflows/aee_mesures.yml dans le dossier de la branche « aee » ; variables d'environnement : MODE, PAYS, POLLUANTS,
 # ANNEES, MOIS, STATIONS, REFAIRE, BUDGET_MIN, PUBLIER (0 pour les essais locaux).
+# Depuis le 22/12/2026 : la liste de fichiers rendue par l'API (POST /ParquetFile/urls) est complétée par les adresses directes des
+# points déclarés dans les métadonnées (conteneurs airquality-p-e1a pour E1a, airquality-p pour E2a) : la liste de l'API omettait des
+# points (Marseille 5 Avenues, FR03043, O3 : fichier présent à l'AEE, signalé par Laurent Letinois) et ne rendait aucun fichier E2a.
 import os, io, re, csv, gzip, json, time, subprocess, urllib.request, urllib.error, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
@@ -20,6 +23,9 @@ REFAIRE = os.environ.get("REFAIRE", "false") == "true"
 BUDGET = float(os.environ.get("BUDGET_MIN", "300")) * 60
 PUBLIER = os.environ.get("PUBLIER", "1") == "1"
 JEUX = [(2, "E1a"), (1, "E2a")]
+BLOB = os.environ.get("AEE_BLOB", "https://eeadmz1batchservice02.blob.core.windows.net").rstrip("/")
+CONTENEURS = {2: "airquality-p-e1a", 1: "airquality-p"}             # E1a validées, E2a provisoires (adresses vérifiées le 22/12/2026)
+DIRECTS = os.environ.get("DIRECTS", "1") != "0"                    # adresses directes des points des métadonnées absents de la liste de l'API
 EXCLUS = {"traffic", "industrial"}                                 # « fond » : tout point qui n'est pas explicitement trafic ou industriel                                    # validées 2013-…, puis provisoires (depuis 2023) ; E1a prioritaire
 CODES = {"SO2": 1, "PM10": 5, "O3": 7, "NO2": 8, "NOX as NO2": 9, "CO": 10, "NO": 38, "PM2.5": 6001}
 UNITES = {"ug.m-3": 1.0, "µg/m3": 1.0, "ug/m3": 1.0, "mg.m-3": 1000.0, "mg/m3": 1000.0}
@@ -156,6 +162,16 @@ def trouver(meta, ident, cc=""):
             if j is not None and (meilleur is None or len(c) > meilleur[0] or (len(c) == meilleur[0] and d == "st")): meilleur = (len(c), j)
     return meilleur[1] if meilleur else None
 
+def trouver_cle(meta, nom, pays):
+    """Station et polluant d'un nom de fichier (pour rapprocher les noms E1a d'un point des candidats E2a) : forme courte
+    SPO-<station>_<code> ou identifiant des métadonnées ; à défaut, le nom en minuscules."""
+    n = str(nom).split("/")[-1]
+    m_ = RE_ID.match(n) or RE_COURT.match(n)
+    if m_: return (m_.group(1).upper(), int(m_.group(2)))
+    i = meta["sp"].get(n.lower())
+    if i is not None: return (i.get("station", "").strip().upper(), code_polluant(i.get("polluant")))
+    return n.lower()
+
 def decalage(fuseau):                                              # « …/timezone/UTC+01 » → 1 ; inconnu → None
     m_ = re.search(r"UTC([+-]\d{1,2})?(?::?(\d{2}))?\s*$", str(fuseau))
     if not m_: return None
@@ -232,17 +248,76 @@ def telecharger(url):
     if st != 200: raise RuntimeError(f"HTTP {st}")
     return brut
 
+def code_polluant(uri):                                            # « …/pollutant/7 » → 7 ; notation → code ; inconnu → None
+    f = re.findall(r"(\d+)\s*$", str(uri or ""))
+    return int(f[-1]) if f else CODES.get(str(uri or "").strip())
+
+RE_ID = re.compile(r"^SPO-(.+)_(\d{5})_\d+$")                      # identifiant des métadonnées : SPO-FR03043_00007_100
+RE_COURT = re.compile(r"^SPO-([^_]+)_(\d+)$")                       # forme courte des fichiers français : SPO-FR03043_7
+
+def style_noms(urls):
+    """Forme des noms de fichier d'un pays dans la liste de l'API : « court » (France), « id » (identifiant des métadonnées : Pays-Bas,
+    Suède, Belgique), « propre » (forme propre au pays : Allemagne, Espagne, Italie, Pologne, Autriche…), « inconnu » (liste vide)."""
+    noms = [u.rsplit("/", 1)[-1].rsplit(".", 1)[0] for u in urls]
+    if not noms: return "inconnu"
+    ide = sum(1 for n in noms if RE_ID.match(n)); court = sum(1 for n in noms if RE_COURT.match(n))
+    return "court" if court >= 0.5 * len(noms) else "id" if ide >= 0.5 * len(noms) else "propre"
+
+def noms_candidats(info, style):
+    """Noms de fichier possibles d'un point des métadonnées, dans l'ordre d'essai selon la forme du pays : forme courte
+    « SPO-<station>_<code> » (France : SPO-FR03043_7) et identifiant des métadonnées (SPO-NL00003_00007_100) ; aucun si le pays
+    nomme ses fichiers autrement (pas de nom devinable, et risque de compter deux fois un même point sous deux noms)."""
+    if style == "propre": return []
+    sp = str(info.get("sp", "")).strip().split("/")[-1]
+    m_ = RE_ID.match(sp); court = f"SPO-{m_.group(1)}_{int(m_.group(2))}" if m_ else None
+    out = [court, sp] if style in ("court", "inconnu") else [sp, court]
+    return [n for k, n in enumerate(out) if n and n not in out[:k]]
+
+def points_directs(meta, pays, deja, style):
+    """Points des métadonnées du pays (polluants voulus, stations de fond si STATIONS = fond) dont aucun nom candidat n'est déjà
+    connu (deja : noms de fichier normalisés) : liste de listes de noms à essayer."""
+    if style == "propre": return []
+    voulus = {CODES[p] for p in POLLUANTS if p in CODES}
+    out, vus = [], set()
+    for info in meta["sp"].values():
+        if info.get("pays", "").strip().upper() != pays: continue
+        if voulus and code_polluant(info.get("polluant")) not in voulus: continue
+        if STATIONS == "fond" and info.get("type", "").strip().lower() in EXCLUS: continue
+        noms = noms_candidats(info, style)
+        if not noms or any(n.lower() in deja for n in noms): continue
+        cle = noms[0].lower()
+        if cle in vus: continue
+        vus.add(cle); out.append(noms)
+    return out
+
+def _premier(jeu, pays, noms):
+    """Premier nom qui existe dans le conteneur du jeu : (url, contenu) ; None si tous répondent 404 ; exception sinon."""
+    err = None
+    for n in noms:
+        u = f"{BLOB}/{CONTENEURS[jeu]}/{pays}/{n}.parquet"
+        try:
+            st, brut = requete(u, delai=600)
+            if st == 200: return u, brut
+            if st not in (404, 400): err = RuntimeError(f"{n} : HTTP {st}")
+        except Exception as e: err = e
+    return err
+
 # ---------- Un pays
 def traiter_pays(pays, meta, journal):
     J = {"pays": pays, "debut": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), "jeux": {}}
     par_an, prio = {}, {}
+    noms_e1a = []                                                  # noms des fichiers E1a obtenus (API et adresses directes), essayés ensuite en E2a
+    style = "inconnu"                                              # forme des noms de fichier du pays, lue dans la liste E1a de l'API
     for jeu, nomjeu in JEUX:
         S = {}; J["jeux"][nomjeu] = S
         try:
             urls, brut = liste(pays, jeu)
             if not urls:                                           # liste vide : nouvel essai sans filtre de polluant, tri par le nom de fichier
                 urls, brut = liste(pays, jeu, []); S["repli_sans_polluant"] = len(urls)
-        except Exception as e: S["erreur"] = str(e)[:300]; print(pays, nomjeu, "liste impossible :", e); continue
+        except Exception as e:
+            S["erreur"] = str(e)[:300]; print(pays, nomjeu, "liste impossible :", e)
+            if not (DIRECTS and meta["sp"]): continue
+            urls, brut = [], ""                                    # liste de l'API indisponible : adresses directes seules
         S["fichiers_liste"] = len(urls)
         # Tri avant téléchargement : le nom de fichier est le point de prélèvement (SPO-FR01001_7), terminé par le code du polluant
         def utile(u):                                              # (le polluant n'est pas lu dans le nom : format propre à chaque pays)
@@ -250,17 +325,45 @@ def traiter_pays(pays, meta, journal):
             info = trouver(meta, b, pays)
             if STATIONS == "fond" and info is not None and info["type"].strip().lower() in EXCLUS: return "type"
             return "" if info is not None or not meta["sp"] else "inconnu"
+        liste_api_tous = list(urls)
         tri = [utile(u) for u in urls]
         S["ecartes_polluant"] = tri.count("polluant"); S["ecartes_type"] = tri.count("type"); S["inconnus_meta"] = tri.count("inconnu")
         urls = [u for u, k in zip(urls, tri) if k in ("", "inconnu")]
         S["fichiers"] = len(urls); S["exemples"] = urls[:5]; S["hote"] = sorted({u.split("/")[2] for u in urls})
+        # Adresses directes (22/12/2026) : points des métadonnées absents de la liste de l'API (ni par son nom, ni par la liste E1a pour E2a)
+        groupes = []
+        if DIRECTS and meta["sp"]:
+            deja = {u.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower() for u in liste_api_tous}   # noms déjà listés par l'API pour ce jeu
+            if jeu == 2: style = style_noms(liste_api_tous)
+            S["style_noms"] = style
+            groupes = points_directs(meta, pays, deja, style)
+            if jeu == 1:                                           # E2a : nom du fichier E1a quand il est connu, puis les formes candidates
+                connus = {}
+                for n in noms_e1a: connus.setdefault(trouver_cle(meta, n, pays), []).append(n)
+                groupes = [connus.get(trouver_cle(meta, g[0], pays), []) + [x for x in g if x not in connus.get(trouver_cle(meta, g[0], pays), [])] for g in groupes]
+                deja_g = {x.lower() for g in groupes for x in g} | deja
+                groupes += [[n] for n in noms_e1a if n.lower() not in deja_g]
+            if ESSAI: groupes = sorted(groupes, key=lambda g: 0 if any("FR03043" in x for x in g) else 1)[:15]   # essai : Marseille 5 Avenues d'abord (cas signalé)
+        S["directs_essayes"] = len(groupes)
         if ESSAI:
             with open(f"essai/urls_{pays}_{nomjeu}.txt", "w") as f: f.write(brut + ("\n…" if len(brut) >= 2000 else ""))
             urls = urls[:15]
-        ok = err = 0; t1 = time.time()
-        with ThreadPoolExecutor(8) as ex:
-            for u, res in zip(urls, ex.map(lambda u: _essayer(u), urls)):
-                if isinstance(res, Exception): err += 1; S.setdefault("echecs", []).append(f"{u.split('/')[-1]} : {str(res)[:120]}"); continue
+        ok = err = 0; t1 = time.time(); trouves = absents = derr = 0
+        def taches():                                              # (url, contenu ou exception) : fichiers de l'API, puis adresses directes
+            with ThreadPoolExecutor(8) as ex:
+                for u, res in zip(urls, ex.map(lambda u: _essayer(u), urls)): yield u, res, False
+                for g, res in zip(groupes, ex.map(lambda g: _premier(jeu, pays, g), groupes)):
+                    if res is None: yield None, None, True
+                    elif isinstance(res, Exception): yield f"{CONTENEURS[jeu]}/{pays}/{g[0]}", res, True
+                    else: yield res[0], res[1], True
+        for u, res, direct in taches():
+                if direct and u is None: absents += 1; continue
+                if isinstance(res, Exception):
+                    err += 1; derr += direct; S.setdefault("echecs", []).append(f"{u.split('/')[-1]} : {str(res)[:120]}"); continue
+                if direct:
+                    trouves += 1
+                    if len(S.setdefault("directs_exemples", [])) < 10: S["directs_exemples"].append(u)
+                if jeu == 2: noms_e1a.append(u.rsplit("/", 1)[-1].rsplit(".", 1)[0])
                 ok += 1; S["octets"] = S.get("octets", 0) + len(res)
                 try: r = reduire(res, S)
                 except Exception as e: err += 1; S.setdefault("echecs", []).append(f"{u.split('/')[-1]} : lecture {str(e)[:120]}"); continue
@@ -272,9 +375,9 @@ def traiter_pays(pays, meta, journal):
                 r = r.append_column("src", pa.array([jeu] * r.num_rows, pa.int8()))
                 ans = pc.year(r["t"])
                 for an in pc.unique(ans).to_pylist(): par_an.setdefault(an, []).append(r.filter(pc.equal(ans, an)))
-        S.update(telecharges=ok, erreurs=err, minutes=round((time.time() - t1) / 60, 1))
+        S.update(telecharges=ok, erreurs=err, minutes=round((time.time() - t1) / 60, 1), directs_trouves=trouves, directs_absents=absents, directs_erreurs=derr)
         if "echecs" in S: S["echecs"] = S["echecs"][:20]
-        print(pays, nomjeu, f"{ok} fichiers, {err} erreurs, {S.get('lignes_gardees', 0)} lignes gardées")
+        print(pays, nomjeu, f"{ok} fichiers (dont {trouves} par adresse directe, {absents} adresses sans fichier), {err} erreurs, {S.get('lignes_gardees', 0)} lignes gardées")
     # Jointure aux métadonnées, choix des stations, doublons E1a/E2a, écriture par année et par polluant
     vus, joints, garde_sp, infos = set(), set(), {}, {}
     total = 0; fichiers = []
@@ -385,8 +488,13 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
   dans le nom du fichier (SPO-FR01001_7 → FR01001).
 - Coordonnées : celles des métadonnées si présentes, sinon celles de la couche « AQ Stations » du service cartographique de l'AEE
   (air.discomap.eea.europa.eu), par code de station. Le fuseau des métadonnées valait UTC+01 pour toutes les stations le 17/12/2026.
-- Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
-  jusqu'à fin septembre 2025.
+- Fichiers : liste rendue par l'API du service (POST /ParquetFile/urls), complétée depuis le 22/12/2026 par les adresses directes
+  des points déclarés dans les métadonnées : https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/PAYS/NOM.parquet
+  (E1a) et …/airquality-p/PAYS/NOM.parquet (E2a), NOM étant la forme courte SPO-<station>_<code polluant> (France) ou l'identifiant
+  des métadonnées (Pays-Bas, Suède, Belgique…). La liste de l'API omettait des points (ex. FR03043 Marseille 5 Avenues, O3) et ne
+  rendait aucun fichier E2a le 17/12/2026. Pays aux noms de fichier propres (Allemagne, Espagne, Italie, Pologne, Autriche…) : seuls
+  les fichiers de la liste de l'API, et en E2a les mêmes noms que leurs fichiers E1a. journal.json : directs_essayes, directs_trouves,
+  directs_absents (adresses sans fichier), directs_exemples.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
 - Mode « stations » de la tâche : relit les métadonnées et les coordonnées de l'AEE et refait stations.csv.gz et les points.csv de
   tous les pays publiés, sans retélécharger les mesures (à lancer quand les services de l'AEE répondent).
@@ -434,7 +542,7 @@ def main():
         try: pays, brut = pays_disponibles(); journal["pays_api"] = brut if ESSAI else len(pays)
         except Exception as e: raise SystemExit(f"liste des pays impossible : {e}")
     fait = json.load(open("fait.json")) if os.path.exists("fait.json") else {}
-    params = {"polluants": POLLUANTS, "annees": [AN1, AN2], "mois": [MO1, MO2], "stations": STATIONS}
+    params = {"polluants": POLLUANTS, "annees": [AN1, AN2], "mois": [MO1, MO2], "stations": STATIONS, "liste": "api+directe" if DIRECTS else "api"}
     for p in pays:
         if not ESSAI and not REFAIRE and fait.get(p, {}).get("params") == params: print(p, ": déjà fait"); continue
         if time.time() - T0 > BUDGET: journal["arret"] = f"budget de temps atteint avant {p} : relancer pour continuer"; print(journal["arret"]); break
