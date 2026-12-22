@@ -3708,5 +3708,252 @@
   "coord_manquantes": 3153,
   "fin": "2026-12-21T12:56:54",
   "minutes": 0.3
+ },
+ {
+  "mode": "complet",
+  "lance": "2026-12-22T19:21:04",
+  "polluants": [
+   "O3",
+   "NO2",
+   "NO"
+  ],
+  "annees": [
+   2013,
+   2026
+  ],
+  "mois": [
+   4,
+   9
+  ],
+  "stations": "fond",
+  "pays": {
+   "AD": {
+    "pays": "AD",
+    "debut": "2026-12-22T19:21:19",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 5,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 5,
+      "fichiers": 5,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0008.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0945A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0942A-0038.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/AD/SPO-AD0944A-0007.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "style_noms": "propre",
+      "directs_essayes": 0,
+      "octets": 11846271,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 857092,
+      "agg": {
+       "hour": 857092
+      },
+      "validite": {
+       "1": 741541,
+       "-1": 115551
+      },
+      "verification": {
+       "1": 818060,
+       "3": 39032
+      },
+      "unite": {
+       "ug.m-3": 857092
+      },
+      "lignes_gardees": 274137,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2025-09-30 23:00:00",
+      "telecharges": 5,
+      "erreurs": 0,
+      "minutes": 0.1,
+      "directs_trouves": 0,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "style_noms": "propre",
+      "directs_essayes": 5,
+      "directs_exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/AD/SPO-AD0942A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/AD/SPO-AD0942A-0008.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/AD/SPO-AD0945A-0007.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/AD/SPO-AD0942A-0038.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/AD/SPO-AD0944A-0007.parquet"
+      ],
+      "octets": 1731103,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 34156,
+      "agg": {
+       "hour": 34156
+      },
+      "validite": {
+       "1": 32486,
+       "-1": 1670
+      },
+      "verification": {
+       "3": 34156
+      },
+      "unite": {
+       "ug.m-3": 34156
+      },
+      "lignes_gardees": 17568,
+      "t_min": "2026-04-01 00:00:00",
+      "t_max": "2026-09-30 23:00:00",
+      "telecharges": 5,
+      "erreurs": 0,
+      "minutes": 0.0,
+      "directs_trouves": 5,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     }
+    },
+    "points": 5,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "alerte": "moins de la moitié des points retrouvés dans les métadonnées (points inconnus gardés)",
+    "types_gardes": {
+     "inconnu": 5
+    },
+    "points_gardes": 5,
+    "decalages": {
+     "None": 5
+    },
+    "lignes_non_valides": 19911,
+    "lignes_ecrites": 271794,
+    "fichiers_ecrits": 42,
+    "octets_ecrits": 1445097,
+    "fin": "2026-12-22T19:21:28"
+   }
+  },
+  "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
+  "meta_erreurs_avant": [
+   "https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv : HTTP 403"
+  ],
+  "meta_colonnes": [
+   "Countrycode",
+   "Timezone",
+   "Namespace",
+   "AirQualityNetwork",
+   "AirQualityStation",
+   "AirQualityStationEoICode",
+   "AirQualityStationNatCode",
+   "SamplingPoint",
+   "SamplingProcess",
+   "Sample",
+   "AirPollutantCode",
+   "AirPollutant",
+   "Projection",
+   "Longitude",
+   "Latitude",
+   "Altitude",
+   "MeasurementType",
+   "MeasurementMethod",
+   "AirQualityStationType",
+   "AirQualityStationArea",
+   "EquivalenceDemonstrated",
+   "MeasurementEquipment",
+   "InletHeight",
+   "BuildingDistance",
+   "KerbDistance"
+  ],
+  "meta_correspondance": {
+   "sp": "SamplingPoint",
+   "station": "AirQualityStationEoICode",
+   "pays": "Countrycode",
+   "polluant": "AirPollutantCode",
+   "lon": "Longitude",
+   "lat": "Latitude",
+   "alt": "Altitude",
+   "type": "AirQualityStationType",
+   "zone": "AirQualityStationArea",
+   "nom": null,
+   "debut": null,
+   "fin": null,
+   "fuseau": "Timezone",
+   "nat": "AirQualityStationNatCode"
+  },
+  "meta_points": 43925,
+  "meta_stations": 7111,
+  "meta_types": {
+   "background": 21307,
+   "traffic": 10340,
+   "": 6274,
+   "industrial": 6004
+  },
+  "meta_zones": {
+   "urban": 23976,
+   "suburban": 9880,
+   "rural": 4280,
+   "": 2424,
+   "rural-regional": 1586,
+   "rural-nearcity": 993,
+   "rural-remote": 786
+  },
+  "meta_fuseaux": {
+   "UTC+01": 7111
+  },
+  "coord_champs": [
+   "OBJECTID",
+   "AirQualityStation",
+   "Country",
+   "CountryCode",
+   "AirQualityStationEoICode",
+   "AQStationName",
+   "stationClass",
+   "PopupInfo"
+  ],
+  "coord_exemple": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "AirQualityStation": "STA_NO0154A",
+     "Country": "Norway",
+     "CountryCode": "NO",
+     "AirQualityStationEoICode": "NO0154A",
+     "AQStationName": "Fylkets hus",
+     "stationClass": 2,
+     "PopupInfo": "<p> Air Quality Station:<strong>Fylkets hus (NO0154A)</strong></p>         <p>Pollutants available for download:<strong>4</strong><span style=\"color:#e02909;font-size:10px;\"><strong>&nbsp;</strong></span></p><p> - Nitrogen dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_8_4805.parquet\" style=\"color: Blue;\">NO2</a>, ug/m<sup>3</sup>, (2024) </p><p> - Particulate matter < 2.5 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_6001_4807.parquet\" style=\"color: Blue;\">PM2.5</a>, ug/m<sup>3</sup>, (2024) </p><p> - Benzo(a)pyrene in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_5029_4855.parquet\" style=\"color: Blue;\">BaP in PM10</a>, ng/m<sup>3</sup>, (2024) </p><p> - Particulate matter < 10 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/NO/SPO_NO0154A_5_4806.parquet\" style=\"color: Blue;\">PM10</a>, ug/m<sup>3</sup>, (2024) </p><p>For batch download of data, use the dedicated Air Quality <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1-downloads-webapp.azurewebsites.net\" style=\"color: Blue;\"> Download Service</a></p>"
+    },
+    "geometry": {
+     "x": 10.394500000443019,
+     "y": 63.42920000000279
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 2,
+     "AirQualityStation": "STA-TR570141",
+     "Country": "Türkiye",
+     "CountryCode": "TR",
+     "AirQualityStationEoICode": "TR0103A",
+     "AQStationName": "SINOP",
+     "stationClass": 1,
+     "PopupInfo": "<p> Air Quality Station:<strong>SINOP (TR0103A)</strong></p>         <p>Pollutants available for download:<strong>12</strong><span style=\"color:#e02909;font-size:10px;\"><strong>&nbsp;</strong></span></p><p> - Arsenic in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5018.parquet\" style=\"color: Blue;\">As in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Ozone (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0007.parquet\" style=\"color: Blue;\">O3</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Benzene (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0020.parquet\" style=\"color: Blue;\">C6H6</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Lead in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5012.parquet\" style=\"color: Blue;\">Pb in PM10</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Particulate matter < 2.5 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_6001.parquet\" style=\"color: Blue;\">PM2.5</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Particulate matter < 10 µm (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0005.parquet\" style=\"color: Blue;\">PM10</a>, ug/m<sup>3</sup>, (2015 - 2024) </p><p> - Nitrogen dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0008.parquet\" style=\"color: Blue;\">NO2</a>, ug/m<sup>3</sup>, (2015 - 2016) </p><p> - Carbon monoxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0010.parquet\" style=\"color: Blue;\">CO</a>, mg/m<sup>3</sup>, (2015 - 2016) </p><p> - Cadmium in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5014.parquet\" style=\"color: Blue;\">Cd in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Sulphur dioxide (air): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_0001.parquet\" style=\"color: Blue;\">SO2</a>, ug/m<sup>3</sup>, (2015 - 2024) </p><p> - Benzo(a)pyrene in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5029.parquet\" style=\"color: Blue;\">BaP in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p> - Nickel in PM10 (aerosol): <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/TR/SPO-TR570141_5015.parquet\" style=\"color: Blue;\">Ni in PM10</a>, ng/m<sup>3</sup>, (2015 - 2016) </p><p>For batch download of data, use the dedicated Air Quality <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://eeadmz1-downloads-webapp.azurewebsites.net\" style=\"color: Blue;\"> Download Service</a></p>"
+    },
+    "geometry": {
+     "x": 35.15490000010373,
+     "y": 42.02960000020431
+    }
+   }
+  ],
+  "coord_cle": "AirQualityStationEoICode",
+  "coord_stations": 6990,
+  "coord_completees": 28279,
+  "coord_manquantes": 3153,
+  "pays_api": 38
  }
 ]
