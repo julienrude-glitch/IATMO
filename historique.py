@@ -8,6 +8,8 @@
 #                             température des NOx ; conversion en NO2 selon l'ozone de fond (valeurs pluriannuelles, estimation sur 30 jours en suivi) ;
 #   suivi/performances.json : pour chaque jour complet, validation croisée du krigeage ordinaire (station retirée tour à tour) par
 #                             polluant, taux de bonne classe (grilles AEE 2025 et indice ATMO 2020), MQI de FAIRMODE sur 7 et 30 jours glissants, et bilan des copies (90 jours) ;
+#                             depuis le 22/12/2026, même validation croisée par type de station (clé « types » : urbaine, périurbaine, rurale),
+#                             et valeurs atypiques et stations écartées du krigeage retirées comme dans la page (clé « atyp ») ;
 #   suivi/mqi_jours.json    : sommes quotidiennes par station et par polluant pour le MQI (30 jours) ;
 #   suivi/mqi_fenetres.json : MQI par station et MQI du 90e centile sur les 7 et 30 derniers jours (diagramme cible de la page).
 #   suivi/calage_jours.json : progression du calage, jour après jour (400 jours) : paramètres calés sur les 30 jours précédant
@@ -120,6 +122,9 @@ def est_fond(s): i, f = norm(s["implantation"]), norm(s["influence"]); return ("
 def metro(c): return c and -8 < c[0] < 12 and 40 < c[1] < 53
 FONDS = [c for c, s in ST.items() if est_fond(s) and coord(c)]
 FONDS_URB = [c for c in FONDS if "urbain" in norm(ST[c]["implantation"])]
+def type_st(c):                                                                   # implantation du fichier du LCSQA, comme dans la page (typeStation)
+    i = norm(ST[c]["implantation"]) if c in ST else ""
+    return "rurale" if "rural" in i else "périurbaine" if "periurbain" in i else "urbaine" if "urbain" in i else None
 TRAFIC = [c for c, s in ST.items() if "trafic" in norm(s["influence"]) and "urbain" in norm(s["implantation"]) and coord(c)]
 
 # ---------- Krigeage ordinaire et validation croisée (formule de Dubrule), comme dans la page ----------
@@ -162,19 +167,34 @@ def krige_loo(x, y, z):
 fperf = os.path.join(OUT, "suivi/performances.json"); PERF = lire_json(fperf, [])
 fmj = os.path.join(OUT, "suivi/mqi_jours.json"); MQJ = lire_json(fmj, {})
 faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ                 # jours à refaire : antérieurs au format FAIRMODE 4 (v = 4)
-         and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())}         # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
+         and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())          # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
+         and all("types" in (q or {}) for q in (d.get("pol") or {}).values() if q and q.get("n"))   # ou sans la répartition par type de station (22/12/2026)
+         and d.get("atyp") == 1}                                                                      # ou sans le retrait des valeurs atypiques (22/12/2026)
 journal = lire_json(os.path.join(OUT, "suivi/journal.json"), [])
 DOM0 = (2.5, 46.5); KX = 111.32 * math.cos(math.radians(DOM0[1]))
 FM = [c for c in FONDS if metro(coord(c))]
-for jour in [j for j in complets if j not in faits][-5:]:
+# Valeurs atypiques (depuis le 22/12/2026), même test que la page (atypTest) : au moins 3 voisines de fond ayant une valeur à cette heure,
+# parmi les 20 plus proches à moins de 150 km, écart à leur médiane supérieur à D et rapport (valeur + 5) / (médiane + 5) supérieur à F ;
+# sinon plafond de vraisemblance. Stations écartées du krigeage d'un polluant (ECART_KRIG de la page) retirées aussi.
+ATYP_D = {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100}; ATYP_F = {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5}; ATYP_PLAF = {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600}
+ECART_KRIG = {"FR26014": ("NO2",), "FR09003": ("NO2",), "FR42010": ("NO2",)}
+VOIS = {c: [k for d, k in sorted((km(coord(c), coord(k)), k) for k in FM if k != c) if d <= 150][:20] for c in FM}
+def atypique(p, c, hk, v):
+    vals = [V[(k, hk)][p] for k in VOIS[c] if p in V.get((k, hk), {})]
+    if len(vals) >= 3:
+        med = float(np.median(vals)); return v - med > ATYP_D[p] and (v + 5) / (med + 5) > ATYP_F[p]
+    return v > ATYP_PLAF[p]
+for jour in [j for j in complets[-30:] if j not in faits]:                               # 30 derniers jours (ceux du MQI et des mesures lues), environ 1 s par jour
     t1 = time.time(); heures = ["%s %02d" % (jour, h) for h in range(24)]
     cnt = {hk: sum(1 for c in FM if V.get((c, hk))) for hk in heures}; mx = max(cnt.values()) if cnt else 0
     hs = [hk for hk in heures if cnt[hk] >= max(20, 0.4 * mx)]
-    res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4}; MQJ[jour] = {}
+    res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4, "atyp": 1}; MQJ[jour] = {}; nat = {}
     for p in POLS:
-        series = {}; se = sb = n = ok = ok20 = 0
+        series = {}; se = sb = n = ok = ok20 = 0; ty = {}
         for hk in hs:
-            cs = [c for c in FM if p in V.get((c, hk), {})]
+            cs = [c for c in FM if p in V.get((c, hk), {}) and p not in ECART_KRIG.get(c, ())]
+            at = [c for c in cs if atypique(p, c, hk, V[(c, hk)][p])]                 # décisions prises sur les valeurs d'origine, puis appliquées
+            if at: cs = [c for c in cs if c not in at]; nat[p] = nat.get(p, 0) + len(at)
             if len(cs) < 12: continue
             x = np.array([(coord(c)[0] - DOM0[0]) * KX for c in cs]); y = np.array([(coord(c)[1] - DOM0[1]) * 110.57 for c in cs])
             z = np.array([V[(c, hk)][p] for c in cs]); e = krige_loo(x, y, z)
@@ -184,12 +204,18 @@ for jour in [j for j in complets if j not in faits][-5:]:
                 if classe(p, o) == classe(p, est): ok += 1
                 if classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020): ok20 += 1
                 series.setdefault(c, []).append((int(hk[-2:]), float(o), float(est)))
+                t = type_st(c)
+                if t:                                                              # par type de station : erreur², biais, effectif, bonnes classes, stations
+                    T = ty.setdefault(t, [0.0, 0.0, 0, 0, 0, set()]); T[0] += (est - o) ** 2; T[1] += est - o; T[2] += 1
+                    T[3] += classe(p, o) == classe(p, est); T[4] += classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020); T[5].add(c)
         MQJ[jour][p] = {}
         for c, serie in series.items():
             S = sommes(p, serie)
             if S: MQJ[jour][p][c] = [round(x, 3) for x in S]
         res["pol"][p] = {"rmse": round(math.sqrt(se / n), 2) if n else None, "biais": round(sb / n, 2) if n else None, "n": n,
-                         "nst": len(series), "classe": round(ok / n, 3) if n else None, "classe20": round(ok20 / n, 3) if n else None}
+                         "nst": len(series), "classe": round(ok / n, 3) if n else None, "classe20": round(ok20 / n, 3) if n else None, "atypiques": nat.get(p, 0),
+                         "types": {t: {"rmse": round(math.sqrt(T[0] / T[2]), 2), "biais": round(T[1] / T[2], 2), "n": T[2], "nst": len(T[5]),
+                                       "classe": round(T[3] / T[2], 3), "classe20": round(T[4] / T[2], 3)} for t, T in ty.items() if T[2]}}
     jj = [x for x in journal if str(x.get("t", "")).startswith(jour)]
     res["copies"] = {"n": len(jj), "complets": sum(1 for x in jj if x.get("lcsqa") == x.get("trafic") == x.get("arome") == "success"),
                      "lcsqa": sum(1 for x in jj if x.get("lcsqa") == "success")} if jj else None
