@@ -700,5 +700,26 @@
   },
   "date": "2026-12-17T19:38:07",
   "lignes": 117852
+ },
+ "BA": {
+  "params": {
+   "polluants": [
+    "O3",
+    "NO2",
+    "NO"
+   ],
+   "annees": [
+    2013,
+    2026
+   ],
+   "mois": [
+    4,
+    9
+   ],
+   "stations": "fond",
+   "liste": "api+directe"
+  },
+  "date": "2026-12-22T19:24:39",
+  "lignes": 249893
  }
 }
