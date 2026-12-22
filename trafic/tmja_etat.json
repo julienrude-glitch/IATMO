@@ -1,0 +1,203 @@
+{
+ "maj": "2026-12-22T09:44:32+00:00",
+ "jeu": "https://www.data.gouv.fr/datasets/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national/",
+ "sources": [
+  {
+   "annee": 2024,
+   "reseau": "concédé",
+   "garder": "C",
+   "url": "https://static.data.gouv.fr/resources/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national/20250818-100425/tmja-rrnc-2024-shp.zip"
+  },
+  {
+   "annee": 2019,
+   "reseau": "national (non concédé gardé)",
+   "garder": "N",
+   "url": "https://static.data.gouv.fr/resources/trafic-moyen-journalier-annuel-sur-le-reseau-routier-national/20211222-170254/tmja2019-shp.zip"
+  }
+ ],
+ "2024": {
+  "fichiers": [
+   "TMJA_RRNc_2024.dbf",
+   "TMJA_RRNc_2024.prj",
+   "TMJA_RRNc_2024.shp",
+   "TMJA_RRNc_2024.shx"
+  ],
+  "shp": "TMJA_RRNc_2024.shp",
+  "projection_prj": "PROJCS[\"RGF93_Lambert_93\",GEOGCS[\"GCS_RGF93_geographiques_dms\",DATUM[\"D_RGF_1993\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Lambert_Conformal_Conic\"],PARAMETER[\"False_Easting\",700000.0],PARAMETER[\"False_Northing\",6600000.0],P",
+  "encodage": "utf-8",
+  "champs": [
+   "route",
+   "longueur",
+   "prD",
+   "depPrD",
+   "concession",
+   "absD",
+   "cumulD",
+   "xD",
+   "yD",
+   "zD",
+   "prF",
+   "depPrF",
+   "concessi_1",
+   "cumulF",
+   "xF",
+   "yF",
+   "zF",
+   "cote",
+   "anneeMesur",
+   "typeCompta",
+   "typeComp_1",
+   "tmja",
+   "pctPL"
+  ],
+  "champs_retenus": {
+   "tmja": "tmja",
+   "pl": "pctPL",
+   "route": "route",
+   "annee": "anneeMesur",
+   "concession": "concession",
+   "comptage": "typeCompta"
+  },
+  "type_geometrie": "POLYLINE",
+  "enregistrements": 1100,
+  "conversion": "pyproj : RGF93_Lambert_93",
+  "ecartes": {},
+  "concession_valeurs": {
+   "C": 1091,
+   "N": 9
+  },
+  "annees_mesure": {
+   "2021": 18,
+   "2022": 288,
+   "2024": 794
+  }
+ },
+ "2019": {
+  "fichiers": [
+   "TMJA2019.cpg",
+   "TMJA2019.csv",
+   "TMJA2019.dbf",
+   "TMJA2019.shp",
+   "TMJA2019.shx"
+  ],
+  "shp": "TMJA2019.shp",
+  "projection_prj": "",
+  "encodage": "utf-8",
+  "champs": [
+   "dateRefere",
+   "route",
+   "longueur",
+   "prD",
+   "depPrD",
+   "concession",
+   "absD",
+   "cumulD",
+   "xD",
+   "yD",
+   "zD",
+   "prF",
+   "depPrF",
+   "concessi_1",
+   "absF",
+   "cumulF",
+   "xF",
+   "yF",
+   "zF",
+   "anneeMesur",
+   "typeCompta",
+   "typeComp_1",
+   "TMJA",
+   "ratio_PL"
+  ],
+  "champs_retenus": {
+   "tmja": "TMJA",
+   "pl": "ratio_PL",
+   "route": "route",
+   "annee": "anneeMesur",
+   "concession": "concession",
+   "comptage": "typeCompta"
+  },
+  "type_geometrie": "POLYLINE",
+  "enregistrements": 4695,
+  "conversion": "pyproj : RGF93 v1 / Lambert-93",
+  "ecartes": {
+   "TMJA absent ou nul": 954,
+   "concédé (pris dans le fichier 2024)": 1094
+  },
+  "concession_valeurs": {
+   "N": 2647,
+   "C": 1094
+  },
+  "annees_mesure": {
+   "2019": 2647
+  }
+ },
+ "doublons_2019_ecartes": 72,
+ "bilan": {
+  "sections": 3729,
+  "points": 35942,
+  "km": {
+   "2024 concédé": 8656,
+   "2019 non concédé": 6456
+  },
+  "sections_par_source": {
+   "2024 concédé": 1104,
+   "2019 non concédé": 2625
+  },
+  "tmja_quantiles": {
+   "5": 5043,
+   "25": 11398,
+   "50": 20107,
+   "75": 42349,
+   "95": 100273
+  },
+  "avec_pl": 2681,
+  "ile_de_france_30km": {
+   "sections": 279,
+   "routes": [
+    "A0001",
+    "A0003",
+    "A0004",
+    "A0005A",
+    "A0006",
+    "A0010",
+    "A0012",
+    "A0013",
+    "A0014",
+    "A0015",
+    "A0016",
+    "A0086",
+    "A0103",
+    "A0104",
+    "A0105",
+    "A0115",
+    "A0126",
+    "N0001",
+    "N0002",
+    "N0003",
+    "N0006",
+    "N0007",
+    "N0010",
+    "N0012",
+    "N0013",
+    "N0014",
+    "N0019",
+    "N0020",
+    "N0104",
+    "N0118",
+    "N0184",
+    "N0186",
+    "N0188",
+    "N0192",
+    "N0306",
+    "N0315",
+    "N0385",
+    "N0440",
+    "N0441",
+    "N0446",
+    "N0449"
+   ]
+  },
+  "octets": 383918
+ }
+}
