@@ -436,5 +436,7 @@
    ],
    "debut_reponse": "﻿ParquetFileUrl\nhttps://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/FR/SPO-FR01001_5.parquet\nhttps://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/FR/SPO-FR01001_7.parquet\nhttps://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/FR/SPO-FR01001_8.parquet\nht"
   }
- }
+ },
+ "fin": "2026-12-22T19:15:29",
+ "minutes": 1.0
 }
