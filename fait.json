@@ -308,10 +308,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:33:43",
-  "lignes": 445318
+  "date": "2026-12-22T19:58:48",
+  "lignes": 524330
  },
  "HR": {
   "params": {

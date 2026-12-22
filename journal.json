@@ -5554,6 +5554,127 @@
     "fichiers_ecrits": 16,
     "octets_ecrits": 14355273,
     "fin": "2026-12-22T19:58:23"
+   },
+   "GR": {
+    "pays": "GR",
+    "debut": "2026-12-22T19:58:27",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 67,
+      "ecartes_polluant": 0,
+      "ecartes_type": 39,
+      "inconnus_meta": 0,
+      "fichiers": 28,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0027A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0028A_00038_101.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0031A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0035A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0035A_00038_100.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "style_noms": "id",
+      "directs_essayes": 21,
+      "octets": 16491761,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 1389658,
+      "agg": {
+       "hour": 1389658
+      },
+      "validite": {
+       "1": 1018123,
+       "-1": 371535
+      },
+      "verification": {
+       "1": 1389658
+      },
+      "unite": {
+       "ug.m-3": 1389658
+      },
+      "lignes_gardees": 700115,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2025-09-30 23:00:00",
+      "directs_exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0027A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0028A_00007_101.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0230A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0230A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GR/SPO-GR0230A_00038_100.parquet"
+      ],
+      "telecharges": 33,
+      "erreurs": 0,
+      "minutes": 0.2,
+      "directs_trouves": 5,
+      "directs_absents": 16,
+      "directs_erreurs": 0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "style_noms": "id",
+      "directs_essayes": 49,
+      "directs_exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0027A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0027A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0027A_00038_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0045A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0045A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0045A_00038_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0047A_00007_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0047A_00008_100.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GR/SPO-GR0047A_00038_100.parquet"
+      ],
+      "octets": 407597,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 21582,
+      "agg": {
+       "hour": 21582
+      },
+      "validite": {
+       "1": 21552,
+       "-1": 30
+      },
+      "verification": {
+       "1": 21582
+      },
+      "unite": {
+       "ug.m-3": 21582
+      },
+      "lignes_gardees": 13161,
+      "t_min": "2026-04-01 00:00:00",
+      "t_max": "2026-09-30 23:00:00",
+      "telecharges": 9,
+      "erreurs": 0,
+      "minutes": 0.1,
+      "directs_trouves": 9,
+      "directs_absents": 40,
+      "directs_erreurs": 0
+     }
+    },
+    "points": 33,
+    "points_joints": 33,
+    "taux_jointure": 1.0,
+    "types_gardes": {
+     "background": 30,
+     "vide": 3
+    },
+    "points_gardes": 33,
+    "decalages": {
+     "1": 33
+    },
+    "lignes_non_valides": 188946,
+    "lignes_ecrites": 524330,
+    "fichiers_ecrits": 40,
+    "octets_ecrits": 1660437,
+    "fin": "2026-12-22T19:58:48"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
