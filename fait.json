@@ -686,10 +686,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:37:57",
-  "lignes": 815679
+  "date": "2026-12-22T20:13:39",
+  "lignes": 873454
  },
  "SK": {
   "params": {
