@@ -371,10 +371,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:34:11",
-  "lignes": 1174315
+  "date": "2026-12-22T19:59:45",
+  "lignes": 1261649
  },
  "IS": {
   "params": {
