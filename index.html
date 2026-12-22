@@ -700,7 +700,7 @@ O₃ :  ΔO₃ = − min( B_O₃ ; (ΔNO₂ − f₀ · ΔNOₓ) · 2,00 / 1,91 
 <li><b>Rapports du bilan 2024.</b> Le bilan de la qualité de l'air extérieur en France 2024 indique que les concentrations moyennes annuelles sont, sur l'ensemble des stations du territoire, 1,9 fois plus élevées à proximité du trafic routier qu'en fond urbain pour le NO₂, 1,3 fois pour les PM₁₀ et 1,3 fois pour les PM₂,₅. Ces rapports servent aux particules tant qu'elles ne sont pas calées.</li>
 <li><b>Ce que cela suppose.</b> L'incrément d'un axe quelconque est assimilé à celui des stations trafic (§ 4.5), et il ne dépend pas du niveau de fond.</li>
 <li><b>Ozone : titration.</b> Près des axes, le NO émis consomme l'ozone (NO + O₃ → NO₂ + O₂). L'oxydant total Oₓ = O₃ + NO₂ (Clapp et Jenkin, 2001), exprimé en ppb, n'est donc accru que par le NO₂ émis directement à l'échappement : ΔO₃ = − (1 − φ) · ΔNO₂ en ppb, où φ est la part du supplément de NO₂ émise directement. Quel Air prend φ = 0,25, ordre de grandeur pour le parc actuel près de la voie (cette part croît quand on s'éloigne de l'axe, puisque le NO restant continue de réagir) ; conversions à 20 °C : 1,91 µg/m³ par ppb pour le NO₂, 2,00 pour l'O₃. Un incrément de 9 µg/m³ de NO₂ retire ainsi 7 µg/m³ d'ozone ; la baisse est plafonnée au fond d'ozone. Avec P5 (§ 4.4), la part émise directement est rapportée aux NOₓ et non plus au NO₂ : ΔO₃ = − (ΔNO₂ − f₀ · ΔNOₓ) en ppb, f₀ = 0,10 étant calé sur l'historique ; la titration varie alors avec l'ozone disponible, comme le NO₂. φ n'est pas calé : les rares stations trafic qui mesurent l'ozone le permettraient. La titration ne fait que baisser le sous-indice O₃ près des axes, où le NO₂ détermine le plus souvent l'indice.</li>
-<li><b>Incertitude.</b> L'incrément est ajouté sans modifier l'écart-type de krigeage du fond : la probabilité de classe de la fiche ne tient pas compte de l'erreur sur l'incrément lui-même.</li>
+<li><b>Incertitude.</b> Depuis le 22 décembre 2026, la fiche ajoute à l'écart-type de krigeage du fond l'erreur typique de l'incrément routier, pondérée par la proximité T̂ : σ² = σ_krigeage² + (T̂ · σ_inc)², avec σ_inc = 7 µg/m³ pour le NO₂ (et l'ozone, dont la titration suit le NO₂), 5 pour les PM₁₀ et 2 pour les PM₂,₅ au droit d'un grand axe. Ces valeurs sont l'erreur horaire de l'incrément aux stations trafic (archive du 23 novembre au 22 décembre 2026, incrément recalé chaque jour sur les 30 jours précédents : NO₂ 10, PM₁₀ 9, PM₂,₅ 5 µg/m³), dont on a retiré l'écart dû à l'appariement du fond, mesuré entre stations de fond voisines (7, 7 et 5 µg/m³). La probabilité de classe en tient compte ; la carte, non.</li>
 </ul>
 <h3>4.3 Effet routier modulé : bâti, trafic, vent, pluie</h3>
 <pre>C_p(x,h) = B_p(x) + Δ_p · T̂(x) · F_p(x,h)                         (ΔO₃ déduit de ΔNO₂, § 4.2)
@@ -764,7 +764,7 @@ R_p     = Σ C_trafic / Σ C_fond             calculé pour comparaison avec le 
 <li>Les stations trafic sont implantées là où l'exposition est forte : l'incrément observé majore l'effet d'un axe quelconque.</li>
 <li>Un incrément constant ignore qu'il croît avec les émissions du jour (froid, chauffage des moteurs, trafic) ; sur un historique, il faudrait le faire dépendre du type de jour, de la saison et, le cas échéant, du fond (forme affine).</li>
 </ul>
-<p><b>Assimilation des stations trafic (depuis le 21 décembre 2026).</b> Aux heures mesurées, l'écart de chaque station trafic appariée à l'incrément du modèle est étalé aux abords des routes voisines, à la manière d'une analyse BLUE (piste de Fabrice Dugay, Airparif). Les stations trafic ne servent donc plus seulement à caler l'incrément national : elles corrigent aussi la carte autour d'elles. NO₂ seulement.</p>
+<p><b>Assimilation des stations trafic (depuis le 21 décembre 2026).</b> Aux heures mesurées (et, en décroissant, aux heures prévues qui suivent), l'écart de chaque station trafic appariée à l'incrément du modèle est étalé aux abords des routes voisines, à la manière d'une analyse BLUE (piste de Fabrice Dugay, Airparif). Les stations trafic ne servent donc plus seulement à caler l'incrément national : elles corrigent aussi la carte autour d'elles. NO₂ seulement.</p>
 <pre>e_s    = (C_trafic − fond apparié) − Δ_modèle(s)        Δ_modèle : incrément au droit d'un grand axe à cette heure (P5 ou NO₂ direct, TMJA du dossier), borné à ± 50 µg/m³
 α      = K⁻¹ e        K_ij = 0,5 · exp(−d_ij / 5 km) entre deux stations, 1 sur la diagonale        stations à 20 km au plus de la vue (40 au plus)
 a(x)   = 0,5 · Σ_s exp(−d(x,s) / 5 km) · α_s
@@ -773,7 +773,8 @@ NO₂(x) = fond(x) + max(0 ; ΔNO₂(x) + T̂(x) · a(x))        abords des rout
 <li><b>Test.</b> Archive horaire du 21 octobre au 21 décembre 2026, 71 stations trafic urbaines ou périurbaines de métropole, jours de test du 20 novembre au 21 décembre (modèle national recalé chaque jour sur les 30 jours précédents), chaque station retirée tour à tour et corrigée par ses voisines : erreur quadratique − 19 % pour les 9 stations à moins de 2 km d'une autre station trafic (Paris centre, Strasbourg, Rennes), − 4 % de 2 à 5 km, − 1 % de 5 à 10 km, rien au-delà ; − 2 % sur l'ensemble. Les écarts horaires de deux stations trafic sont corrélés à 0,5 à moins de 2 km, à 0,2 environ de 2 à 10 km, plus du tout au-delà de 20 km : c'est l'état du quartier à cette heure (stabilité de l'air, trafic de la ville) qui se transmet, d'une rue à l'autre.</li>
 <li><b>Ce qui reste à la station.</b> Le biais propre d'une station (sa moyenne sur le mois précédent) réduirait son erreur de 12 %, mais il ne se transmet pas au-delà de 2 km : il n'est pas propagé.</li>
 <li><b>Correction par ressemblance (test du 21 décembre 2026).</b> Une analyse BLUE peut aussi appliquer la même correction aux mailles qui se comportent comme celle de la station (remarque de Fabrice Dugay). Testé sur les mêmes jours et les mêmes 71 stations, la ressemblance de deux rues étant jugée d'après les dossiers des stations (TMJA, distance au bord de la voie, rapport hauteur/largeur, site dégagé ou non) : transmettre le biais des rues semblables ne fait rien gagner (−0,1 %) ; leurs écarts de l'heure donnent −1,3 %, autant qu'une simple moyenne de toutes les stations trafic à cette heure (−1,2 %). L'écart d'une station au modèle est surtout propre à son site : il n'est lié ni au trafic ni à la géométrie de la rue. Non retenu. Ajouter cette moyenne horaire à la correction par la distance donnerait −2,6 % au lieu de −1,8 % : à vérifier avec le modèle complet de la page (vent, température, P5) avant de l'adopter.</li>
-<li><b>Limites.</b> Heures mesurées seulement (pas les prévisions). Portée le long d'un même axe non vérifiée : aucun couple de stations n'est sur le même axe ; les cartes à haute résolution des AASQA permettraient de la vérifier. Aux stations trafic elles-mêmes, la carte intègre en partie leur propre mesure : la comparaison carte / mesure n'y est plus indépendante (le test à l'aveugle du § 4.9 ne l'utilise pas). La titration de l'ozone suit l'incrément corrigé.</li>
+<li><b>Heures prévues (depuis le 22 décembre 2026).</b> Après la dernière heure mesurée, la correction de cette heure est prolongée en décroissant de 10 % par heure (× 0,9<sup>k</sup> après k heures ; un quart environ après 13 h, presque rien le lendemain), calculée avec les facteurs de l'heure des mesures. Test du 22 décembre 2026 (mêmes jours, 25 stations trafic ayant une voisine à 20 km au plus) : une heure après la dernière mesure, erreur − 4 % pour une station retirée et − 31 % à la station elle-même ; − 2 % et − 15 % après 3 heures ; jamais moins bon que sans correction. La persistance sans décroissance dégrade la carte au-delà de 6 heures. Sans cette prolongation, la correction disparaissait d'un coup à la première heure prévue, d'où une marche sur la courbe de la journée.</li>
+<li><b>Limites.</b> Prévisions corrigées par la seule persistance des écarts mesurés. Portée le long d'un même axe non vérifiée : aucun couple de stations n'est sur le même axe ; les cartes à haute résolution des AASQA permettraient de la vérifier. Aux stations trafic elles-mêmes, la carte intègre en partie leur propre mesure : la comparaison carte / mesure n'y est plus indépendante (le test à l'aveugle du § 4.9 ne l'utilise pas). La titration de l'ozone suit l'incrément corrigé.</li>
 </ul>
 <h3>4.6 Modèle de rue simplifié dans les agglomérations de la liste</h3>
 <p>Dans les treize agglomérations de la liste « Aller à », le facteur <i>f</i><sub>bâti</sub> du § 4.3 est remplacé par un facteur de rue. Périmètres : pour Paris, une ellipse qui approche le boulevard périphérique, bois exclus (centre 2,3415° E, 48,8589° N ; demi-axes 5,9 km et 4,75 km) ; pour les autres, un disque centré sur la ville, dont le rayon approximatif couvre le tissu urbain dense : Marseille 8 km ; Lyon, Toulouse et Lille 7 km ; Bordeaux et Nantes 6 km ; Strasbourg 5 km ; Rennes et Rouen 4,5 km ; Orléans et Dijon 4 km ; Ajaccio 2,5 km. Ces rayons sont des choix de Quel Air, pas des limites administratives ; en service, on prendrait les unités urbaines de l'Insee. Hors de ces périmètres, l'indice de bâti du § 4.3 reste appliqué.</p>
@@ -861,7 +862,7 @@ a ∈ [0 ; 1], c ∈ [0 ; 1,5] : grille ; D : moindres carrés ; modèle proport
 </ul>
 <h3>4.11 Ce que ce calcul n'est pas</h3>
 <ul>
-<li>Le fond de départ est le krigeage des stations de fond (§ 5) : loin des stations, il est très incertain, et l'incrément routier s'y ajoute sans modifier cette incertitude.</li>
+<li>Le fond de départ est le krigeage des stations de fond (§ 5) : loin des stations, il est très incertain ; l'erreur de l'incrément routier s'y ajoute (§ 4.2).</li>
 <li>La météorologie et le bâti n'interviennent que par des facteurs multiplicatifs (§ 4.3 à 4.6) : aucune dispersion n'est calculée ; hors des treize agglomérations, ni direction du vent ni orientation des rues ; la décroissance avec la distance reste isotrope autour des axes.</li>
 <li>Le trafic est déduit de la classe administrative de la voie, sauf sur les axes équipés de comptages (Bison Futé, Ville de Paris) et sur le réseau routier national, pondéré par son trafic moyen journalier annuel (§ 4.7) ; aucun inventaire d'émissions n'est utilisé ; le profil horaire est celui de l'incrément mesuré aux stations, pas celui de la voie.</li>
 <li>La carte fine n'est vérifiée qu'aux stations trafic (test à l'aveugle du § 4.9, onglet Évaluation) : rien ne garantit sa justesse entre les stations, faute de mesures ou de carte fine de référence.</li>
@@ -912,7 +913,7 @@ a ∈ [0 ; 1], c ∈ [0 ; 1,5] : grille ; D : moindres carrés ; modèle proport
 <li><b>Pourquoi une régression.</b> Le champ Prev'air est une moyenne ou un maximum journalier, la mesure est horaire : <i>a</i> et <i>b</i> remettent le champ à l'échelle de l'heure. Les coefficients et le R² sont donnés dans la fiche au clic.</li>
 <li><b>Effet.</b> Entre les stations, la carte suit la structure du modèle (agglomérations, vallées, littoral) au lieu de tendre vers la moyenne. Le détail à 2 km n'apparaît qu'en zoomant, la carte étant calculée sur une trame liée à l'écran.</li>
 <li><b>Limite.</b> Les champs publiés sont eux-mêmes déjà combinés aux observations (variable nommée <code>…_kriging</code> dans le fichier) : pour la prévision du jour, c'est une dérive légitime ; avec une analyse de la veille, on utiliserait deux fois les mêmes mesures.</li>
-<li><b>Dérive d'urbanisation (depuis le 17 décembre 2026).</b> Pour l'O₃ et les PM₁₀, une seconde variable s'ajoute à Prev'air : U = log₁₀(1 + population pondérée par un noyau gaussien de 5 km), tirée de la grille de population intégrée à la page (§ 2.3). La régression devient z = a + b · P + c · U (gardée si la pente <i>b</i> reste positive) ; quand Prev'air manque ou ne remplit pas les conditions, z = a + c · U. Sur la carte, U est borné à la plage des stations de la régression, pour ne pas extrapoler dans les zones vides (haute montagne, grands massifs). Motif : un krigeage unique tire la campagne vers les niveaux urbains ; l'ozone, consommé en ville par le NO, y était sous-estimé. Validation croisée station retirée sur les stations de fond de métropole : avec Prev'air (24 novembre – 10 décembre 2026), erreur réduite de 4 % pour l'O₃ et de 1 % pour les PM₁₀ sur l'ensemble des stations, de 8 % aux stations rurales, où le biais de l'ozone passe de −7 à −3 µg/m³ ; sans Prev'air (21 octobre – 15 décembre 2026), réduite de 7 % (O₃) et 3 % (PM₁₀), de 15 et 19 % aux stations rurales. Pour le NO₂ et les PM₂,₅, l'ajout à Prev'air n'apportait rien sur l'ensemble des stations (+1 % et 0 %) : ils gardent la dérive Prev'air seule quand elle est disponible, et prennent la population seule (z = a + c · U) quand Prev'air manque ou ne remplit pas les conditions ; dans ce cas, le même test donnait une erreur réduite de 9 % (NO₂) et 2 % (PM₂,₅) sur l'ensemble des stations, de 46 et 20 % aux stations rurales, où le biais du NO₂ passait de +6 à 0 µg/m³ (PM₂,₅ : +5 % aux stations périurbaines). La fiche au clic indique la dérive utilisée et son R².</li>
+<li><b>Dérive d'urbanisation (depuis le 17 décembre 2026).</b> Pour l'O₃ et les PM₁₀, une seconde variable s'ajoute à Prev'air : U = log₁₀(1 + population pondérée par un noyau gaussien de 5 km), tirée de la grille de population intégrée à la page (§ 2.3). La régression devient z = a + b · P + c · U (gardée si la pente <i>b</i> reste positive) ; quand Prev'air manque ou ne remplit pas les conditions, z = a + c · U. Sur la carte, U est borné à la plage des stations de la régression, pour ne pas extrapoler dans les zones vides (haute montagne, grands massifs). Motif : un krigeage unique tire la campagne vers les niveaux urbains ; l'ozone, consommé en ville par le NO, y était sous-estimé. Validation croisée station retirée sur les stations de fond de métropole : avec Prev'air (24 novembre – 10 décembre 2026), erreur réduite de 4 % pour l'O₃ et de 1 % pour les PM₁₀ sur l'ensemble des stations, de 8 % aux stations rurales, où le biais de l'ozone passe de −7 à −3 µg/m³ ; sans Prev'air (21 octobre – 15 décembre 2026), réduite de 7 % (O₃) et 3 % (PM₁₀), de 15 et 19 % aux stations rurales. Pour le NO₂ et les PM₂,₅, l'ajout à Prev'air n'apportait rien sur l'ensemble des stations (+1 % et 0 %) : ils gardent la dérive Prev'air seule quand elle est disponible, et prennent la population seule (z = a + c · U) quand Prev'air manque ou ne remplit pas les conditions ; dans ce cas, le même test donnait une erreur réduite de 9 % (NO₂) et 2 % (PM₂,₅) sur l'ensemble des stations, de 46 et 20 % aux stations rurales, où le biais du NO₂ passait de +6 à 0 µg/m³ (PM₂,₅ : +5 % aux stations périurbaines). Rejoué sur l'été 2025 (avril à septembre, un jour sur deux, population seule, faute d'archive de Prev'air) : erreur réduite de 2 % pour l'O₃ (5 % aux stations rurales, 1 % de jour, 2 % la nuit et le soir ; aux heures au-dessus de 120 µg/m³, 17 → 16 µg/m³) et de 4 % pour le NO₂ (43 % aux stations rurales, biais +4 → 0 µg/m³) : la population ne dégrade pas l'ozone en été. La fiche au clic indique la dérive utilisée et son R².</li>
 </ul>
 <h3>5.6 Validation croisée et incertitude</h3>
 <pre>Q = A⁻¹,   w = Q · [z ; 0]
@@ -922,7 +923,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li><b>Validation croisée.</b> Calculée en une seule factorisation, sans refaire n krigeages : la matrice de covariance C est factorisée par Cholesky (C = L·Lᵀ ; Golub et Van Loan, 2013), d'où la diagonale de C⁻¹ et, avec u = C⁻¹·1 et s = 1ᵀ·u, celle de Q = [[C⁻¹ − u·uᵀ/s, u/s], [uᵀ/s, −1/s]] ; environ quatre fois plus rapide qu'une inversion de Gauss-Jordan, aux mêmes résultats à 10⁻¹³ près (l'inversion sert de secours si la factorisation échoue) ; vérifiée sur quatre stations contre un vrai retrait suivi d'un nouveau krigeage (écarts nuls à 10⁻⁴ µg/m³ près). L'onglet Évaluation donne, pour la métropole, l'écart quadratique moyen, le biais (estimation − mesure) et le nombre de stations. Les stations fictives sont exclues du score. Avec la dérive Prev'air, le score est celui du krigeage des résidus, coefficients de la régression fixés.</li>
 <li><b>Résultat sur le NO₂ du 16 novembre à 10 h.</b> 191 stations, moyenne 11 µg/m³, écart quadratique moyen 6 µg/m³, biais quasi nul (moins de 1 µg/m³), portée 80 km. L'écart-type de krigeage vaut environ 3 µg/m³ à Paris ou à Lyon et 7 µg/m³ en Lozère, dans la Beauce ou dans les Landes : avec une portée de 80 km et une station de fond pour 2 900 km² en moyenne, l'essentiel du territoire est loin d'une station au regard de la corrélation spatiale du NO₂.</li>
 <li><b>Fichier temps réel du LCSQA, 17 novembre à 11 h, krigeage ordinaire.</b> NO₂ : 194 stations, moyenne 8 µg/m³, écart quadratique moyen 4 µg/m³ ; O₃ : 233 stations, 9 µg/m³ ; PM₁₀ : 129 stations, 5 µg/m³ ; SO₂ : moins de 1 µg/m³. Portée retenue : 350 km pour chacun (portées alors sans plafond ; 120 km au plus depuis le 21 décembre 2026, § 5.3).</li>
-<li><b>Probabilité de classe.</b> En supposant l'erreur gaussienne, d'écart-type σ (au niveau quartier, l'incrément routier s'ajoute sans modifier σ), la probabilité que la vraie concentration soit dans la classe affichée vaut Φ((b_haut − v)/σ) − Φ((b_bas − v)/σ). Elle est donnée dans la fiche au clic pour le polluant déterminant, avec ± σ pour chaque polluant.</li>
+<li><b>Probabilité de classe.</b> En supposant l'erreur gaussienne, d'écart-type σ (au niveau quartier, augmenté de l'erreur de l'incrément routier, § 4.2), la probabilité que la vraie concentration soit dans la classe affichée vaut Φ((b_haut − v)/σ) − Φ((b_bas − v)/σ). Elle est donnée dans la fiche au clic pour le polluant déterminant, avec ± σ pour chaque polluant.</li>
 <li><b>Carte.</b> La carte ne représente pas cette incertitude. σ est calculé sur le krigeage des seules stations qui mesurent : les stations fictives et la dérive Prev'air, qui réduiraient artificiellement ou réellement l'incertitude, ne sont pas prises en compte, ce qui la majore. L'incertitude de la régression et celle du variogramme ne sont pas propagées.</li>
 <li><b>Lecture.</b> Le 16 novembre à 10 h, le NO₂ de fond tourne autour de 10 µg/m³, la première borne de la grille européenne : la limite entre « Bon » et « Moyen » est incertaine presque partout, ce que la probabilité de la classe, dans la fiche au clic, fait voir. C'est un point à considérer pour tout indice horaire.</li>
 </ul>
@@ -940,7 +941,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li>Avec Prev'air : la dérive est un champ journalier appliqué à des mesures horaires. Elle apporte la forme spatiale du jour, pas son évolution dans la journée ; la régression horaire n'en corrige que le niveau moyen.</li>
 <li>Le réseau de fond est dense en ville et lâche en zone rurale ; la carte y est très incertaine. Cette incertitude est quantifiée (§ 5.6) et donnée dans la fiche au clic (± σ), mais n'est pas représentée sur la carte.</li>
 <li>Stationnarité supposée sur toute la métropole, y compris en montagne et sur le littoral.</li>
-<li><b>Auréoles de l'indice la nuit.</b> La nuit, l'indice est surtout celui de l'ozone, dont la médiane aux stations de fond tourne autour de 50 µg/m³, limite entre « Bon » et « Moyen » (51 à 53 µg/m³ entre 1 h et 4 h le 21 décembre 2026, un quart à un tiers des stations à moins de 5 µg/m³ du seuil). Quelques µg/m³ de plus à une station suffisent alors à dessiner autour d'elle un disque d'une autre couleur, alors que la carte des concentrations n'a qu'une pente douce. La dérive n'aide guère : la copie de Prev'air ne contient que le maximum journalier d'ozone, qui explique environ 40 % des écarts entre stations la nuit. Le plafond de portée (§ 5.3) réduit ces auréoles sans les supprimer. Une dérive horaire a été testée le 22 décembre 2026 (validation croisée du 22 novembre au 21 décembre, 552 heures, environ 255 stations d'ozone) : le vent AROME de l'heure (logarithme du vent) réduit l'erreur de 2 % (1,9 % la nuit) sans changer la bonne classe au seuil de 50 µg/m³, donc sans effacer les auréoles ; le NO₂ krigé ou l'oxydant Oₓ (O₃ + NO₂) en dérive dégradent l'estimation (+4 % et +2 %). Prev'air ne publie pas de champ horaire.</li>
+<li><b>Auréoles de l'indice la nuit.</b> La nuit, l'indice est surtout celui de l'ozone, dont la médiane aux stations de fond tourne autour de 50 µg/m³, limite entre « Bon » et « Moyen » (51 à 53 µg/m³ entre 1 h et 4 h le 21 décembre 2026, un quart à un tiers des stations à moins de 5 µg/m³ du seuil). Quelques µg/m³ de plus à une station suffisent alors à dessiner autour d'elle un disque d'une autre couleur, alors que la carte des concentrations n'a qu'une pente douce. La dérive n'aide guère : la copie de Prev'air ne contient que le maximum journalier d'ozone, qui explique environ 40 % des écarts entre stations la nuit. Le plafond de portée (§ 5.3) réduit ces auréoles sans les supprimer. Une dérive horaire a été testée le 22 décembre 2026 (validation croisée du 22 novembre au 21 décembre, 552 heures, environ 255 stations d'ozone) : le vent AROME de l'heure (logarithme du vent) réduit l'erreur de 2 % (1,9 % la nuit) sans changer la bonne classe au seuil de 50 µg/m³, donc sans effacer les auréoles ; le NO₂ krigé ou l'oxydant Oₓ (O₃ + NO₂) en dérive dégradent l'estimation (+4 % et +2 %). Prev'air ne publie pas de champ horaire. L'altitude des stations seule fait aussi −2 % (−2,8 % la nuit) ; avec le vent, −8 % (−10 % la nuit, de −5 % sous 100 m d'altitude à −25 % au-dessus de 1 000 m, chaque semaine entre −5 et −10 %), et la bonne classe la nuit passe de 91,3 à 92,3 % : les auréoles diminuent sans disparaître. Plus d'ozone en altitude la nuit (+24 µg/m³ par 1 000 m), moins par vent faible. Non appliqué : il faudrait une grille de relief dans la page et refaire le test avec l'altitude qu'elle donne aux stations.</li>
 <li>Mesures temps réel non validées. Une valeur nettement au-dessus de ses voisines est écartée (§ 5.1), mais une erreur plus modérée, ou celle d'une station isolée sous le plafond de vraisemblance, se propage dans son voisinage.</li>
 <li>La version réelle devrait recourir à un krigeage avec dérive externe ou à une assimilation dans un modèle de chimie-transport, et publier la variance d'estimation.</li>
 </ul>
@@ -987,8 +988,8 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 <li><b>Archives pour la prévision.</b> Les archives Prev'air et AROME de la tâche GitHub (§ 3.1) et celle des prévisions de Quel Air servent à évaluer la prévision sur des données réellement disponibles à l'heure de la prévision et à la comparer à Prev'air, comme Dutot et al. (2007) l'avaient fait avec CHIMERE (rubrique « Prévision »).</li>
 </ul>
 <h2>7. Note méthodologique de synthèse</h2>
-<p>Les choix de méthode et les options de Quel Air sont résumés dans une note de seize pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, dérive externe (Prev'air, population), effet routier au niveau quartier (incrément routier, titration, trafic réel, calage, assimilation des stations trafic, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
-<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 16 pages, 572 Ko)</a></p>
+<p>Les choix de méthode et les options de Quel Air sont résumés dans une note de dix-sept pages, avec quatre schémas, dont la date de mise à jour figure en haut de chaque page : organisation générale et sources, commandes, krigeage, validation croisée et prévision, dérive externe (Prev'air, population), effet routier au niveau quartier (incrément routier, titration, trafic réel, calage, assimilation des stations trafic, modèle de rue), limites, pistes, questions ouvertes et références. Elle est servie à côté de la page (note_methodologique.pdf, à la racine du dépôt).</p>
+<p><a href="note_methodologique.pdf" id="noteLien" class="lnk notePdf" download="Quel_Air_Note_methodologique.pdf" target="_blank" rel="noopener">Télécharger la note méthodologique (PDF, 17 pages, 628 Ko)</a></p>
 <h2>8. Références</h2>
 <p>Ouvrages, articles, guides et textes utilisés pour les choix de méthode. Les sources de données (producteur, licence, adresse) sont listées dans l'onglet Sources.</p>
 <h3>8.1 Textes réglementaires et guides</h3>
@@ -1896,7 +1897,7 @@ function geoPrevAjout(src,list){
 }
 var PREVH_ERR1 = {NO2:6, O3:15, PM10:10, PM25:5.5};          // lendemain : écart quadratique sur les 24 heures aux stations (test 2026, ZAS écartées, météo de l'archive)
 var PREVH_ERR2 = {NO2:11, O3:14, PM10:6, PM25:3};           // après-demain : écart quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue 2 à 3 jours avant)
-function prevhErrTxt(){ var e = GEO.prevApres ? PREVH_ERR2 : GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
+function prevhErrTxt(){ var e = GEO.prevApres ? PREVH_ERR2 : GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
 function prevhEmisTxt(){ var d = PREVH && new Date(PREVH.emis); return d && !isNaN(d) ? d.toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).replace(":"," h ") : "—"; }
 // Ozone : stations où le classifieur donne une probabilité d'au moins 0,9 que le maximum horaire du jour dépasse 130 µg/m³
 function prevhOzone(){
@@ -1958,7 +1959,7 @@ function atypListe(hk){                            // valeurs écartées du jour
   (GEO.stations||[]).forEach(function(s){ if(!s.at) return; Object.keys(s.at).forEach(function(h){ if(hk && h!==hk) return; s.at[h].forEach(function(a,p){ if(a) out.push({s:s,hk:h,p:p,a:a}); }); }); });
   return out.sort(function(x,y){ return x.hk<y.hk ? -1 : x.hk>y.hk ? 1 : x.s.nom<y.s.nom ? -1 : 1; });
 }
-function atypTxt(a,p){ return POL[p][1]+" : "+fr0(a.v)+" µg/m³"+(a.med!=null ? ", contre "+fr0(a.med)+" en médiane pour les "+a.n+" stations voisines" : ", au-delà du plafond de vraisemblance ("+fr0(ATYP.PLAF[p])+"), sans assez de stations voisines pour comparer"); }
+function atypTxt(a,p){ return POL[p][1]+" : "+fr0(a.v)+" µg/m³"+(a.med!=null ? ", contre "+fr0(a.med)+" en médiane pour les "+a.n+" stations voisines" : ", au-delà du plafond de vraisemblance ("+fr0(ATYP.PLAF[p])+"), sans assez de stations voisines pour comparer"); }
 // Jours archivés (veille, avant-veille) : même test, les voisines étant lues dans les mêmes fichiers d'archive
 function atypArchive(s,out,ms,garde){
   if(GEO.sim || !GEO.stations) return;
@@ -3264,6 +3265,12 @@ function incrementBase(p){
 }
 function facteurRoute(p,loc){ return Math.max(0.3,Math.min(2,(loc ? loc.fb : 1)*DYN.m[p])); }
 function facteurNOx(loc){ return Math.max(0.3,Math.min(2,(loc ? loc.fb : 1)*(DYN.mx!=null ? DYN.mx : 1))); }
+/* Erreur horaire typique de l'incrément routier au droit d'un grand axe (µg/m³), pondérée par T̂ et ajoutée en variance à l'écart-type
+   de krigeage dans la fiche (depuis le 22/12/2026). Estimée sur l'archive (23/11 au 22/12/2026, stations trafic urbaines et périurbaines
+   de métropole, fond = moyenne des fonds à 10 km au plus, incrément recalé chaque jour sur les 30 jours précédents) : erreur horaire
+   NO₂ 10,1, PM₁₀ 8,8, PM₂,₅ 5,1 µg/m³, dont l'écart dû à l'appariement du fond (fond contre fonds voisins : 7,5 ; 7,1 ; 5,4) est retiré :
+   NO₂ 7, PM₁₀ 5, PM₂,₅ 2 (écart robuste : 2,5). L'erreur de la titration de l'ozone suit celle du NO₂. */
+var SIG_INC = [7,7,5,2,0];
 var O3_DEFAUT = 50;                                                         // ozone de fond supposé si aucune valeur n'est connue au point (µg/m³)
 // fv : valeurs de fond (null si absente) ; écrit les valeurs au point dans out et les suppléments dans inc
 function routierEcrit(fv,th,loc,out,inc){
@@ -3296,16 +3303,28 @@ function routier(fv,th,loc){ var out = [], inc = []; routierEcrit(fv,th,loc,out,
    stations à 20 km au plus de la vue (40 au plus) ; α = K⁻¹ e ; correction au point x : a(x) = c · Σ exp(−d(x,s) / L) · α_s.
    La carte ajoute T̂(x) · a(x) à l'incrément de NO₂ : seulement aux abords des routes, jamais au fond ; incrément corrigé ≥ 0.
    Test du 21/12/2026 (NO₂, 71 stations trafic, 20/11 au 21/12, chaque station retirée tour à tour) : erreur − 19 % pour une station
-   à moins de 2 km d'une autre station trafic, − 4 % de 2 à 5 km, rien au-delà de 10 km ; − 2 % en tout. */
-var ASSIM_C = 0.5, ASSIM_L = 5000, ASSIM_R = 20000, ASSIM_MAX = 40;
+   à moins de 2 km d'une autre station trafic, − 4 % de 2 à 5 km, rien au-delà de 10 km ; − 2 % en tout.
+   Heures prévues (depuis le 22/12/2026) : écarts de la dernière heure mesurée, avec ses facteurs dynamiques, × 0,9 par heure d'échéance
+   (test du 22/12 sur les 25 stations trafic ayant une voisine à 20 km : 1 h après, − 4 % station retirée et − 31 % à la station ;
+   jamais moins bon que sans correction ; 0,9 meilleur que la persistance pure, qui dégrade au-delà de 6 h). */
+var ASSIM_C = 0.5, ASSIM_L = 5000, ASSIM_R = 20000, ASSIM_MAX = 40, ASSIM_LAMBDA = 0.9;   // heures prévues : correction de la dernière heure mesurée × 0,9 par heure (test du 22/12/2026)
 var ASSIM = {dyn:null, A:null};
 function assimHeure(){
   if(ASSIM.dyn===DYN) return ASSIM.A;
   ASSIM.dyn = DYN; ASSIM.A = null;
   try{
     if(!DYN || DYN.mode!=="heure" || GEO.sim || !CAL.pairs || !CAL.pairs.length || typeof map==="undefined" || !map.getBounds) return null;
-    var hk = DYN.iso.replace(/-/g,"/")+" "+(DYN.h<10?"0":"")+DYN.h;
-    if(estPrev(hk)) return null;
+    var hk = DYN.iso.replace(/-/g,"/")+" "+(DYN.h<10?"0":"")+DYN.h, lam = 1, kh = 0, dh = DYN;
+    if(estPrev(hk)){                                                              // heure prévue : écarts de la dernière heure mesurée, décroissants
+      var hm = GEO.prevFin || mesuresFin(); if(!hm || estPrev(hm)) return null;
+      var tms = function(k){ return Date.parse(k.slice(0,10).replace(/\//g,"-")+"T"+k.slice(11,13)+":00:00Z"); };
+      kh = Math.round((tms(hk)-tms(hm))/36e5); if(!(kh>0)) return null;
+      lam = Math.pow(ASSIM_LAMBDA,kh); if(lam<0.02) return null;
+      dh = dynHeure(hm.slice(0,10).replace(/\//g,"-"),+hm.slice(11,13)); dh.mode = "heure"; dh.h = +hm.slice(11,13); dh.iso = hm.slice(0,10).replace(/\//g,"-");
+      hk = hm;
+    }
+    var DYNv = DYN; DYN = dh;                                                     // facteurs de l'heure des mesures (rétablis plus bas)
+    try{
     var b = map.getBounds(), cx = mx(map.getCenter().lng), cy = my(map.getCenter().lat), cl = Math.cos(map.getCenter().lat*Math.PI/180), m = ASSIM_R/cl;
     var x0 = mx(b.getWest())-m, x1 = mx(b.getEast())+m, y0 = my(b.getSouth())-m, y1 = my(b.getNorth())+m, p5 = p5Actif(), st = [];
     CAL.pairs.forEach(function(pr){
@@ -3320,13 +3339,14 @@ function assimHeure(){
       else { var D0 = incrementBase(0); if(D0==null) return; D = D0*facteurRoute(0,null)*trS; }
       st.push({code:pr.code, x:sx, y:sy, e:Math.max(-50,Math.min(50,(v-B)-D)), obs:v-B, mod:D, d:Math.hypot((sx-cx)*cl,(sy-cy)*cl)});
     });
+    } finally { DYN = DYNv; }
     if(!st.length) return null;
     st.sort(function(a,c){ return a.d-c.d; }); st = st.slice(0,ASSIM_MAX);
     var n = st.length, K = new Float64Array(n*n), e = new Float64Array(n);
     for(var i=0;i<n;i++){ e[i] = st[i].e; for(var j=0;j<n;j++) K[i*n+j] = i===j ? 1 : ASSIM_C*Math.exp(-Math.hypot((st[i].x-st[j].x)*cl,(st[i].y-st[j].y)*cl)/ASSIM_L); }
     var al = solve(K,e); if(!al) return null;
-    for(i=0;i<n;i++) st[i].al = al[i];
-    ASSIM.A = {hk:hk, cl:cl, st:st};
+    for(i=0;i<n;i++) st[i].al = al[i]*lam;
+    ASSIM.A = {hk:hk, cl:cl, st:st, lam:lam, kh:kh};
   }catch(err){ ASSIM.A = null; }
   return ASSIM.A;
 }
@@ -3338,12 +3358,12 @@ function assimAt(x,y){
 }
 function f2(v){ return v.toFixed(2).replace(".",","); }
 function incTxt(inc){
-  var sg = function(v){ return (Math.round(v)>=0 ? "+ " : "− ")+fr0(Math.abs(v))+" µg/m³"; }, t = [];
-  if(inc[0]) t.push("NO₂ "+sg(inc[0])+(inc.nox!=null ? " (NOₓ + "+fr0(inc.nox)+", converti à "+Math.round(100*inc.conv)+" % par l'ozone de fond"+(inc.ac && Math.round(inc.ac) ? " ; dont "+sg(inc.ac)+" par les stations trafic voisines" : "")+")" : (inc.ac && Math.round(inc.ac) ? " (dont "+sg(inc.ac)+" par les stations trafic voisines)" : ""))); if(Math.round(inc[2]||0)) t.push("PM₁₀ "+sg(inc[2])); if(Math.round(inc[3]||0)) t.push("PM₂,₅ "+sg(inc[3])); if(Math.round(inc[1]||0)) t.push("O₃ "+sg(inc[1])+" (titration)");   // incréments arrondis à 0 : omis
+  var sg = function(v){ return (Math.round(v)>=0 ? "+ " : "− ")+fr0(Math.abs(v))+" µg/m³"; }, t = [];
+  if(inc[0]) t.push("NO₂ "+sg(inc[0])+(inc.nox!=null ? " (NOₓ + "+fr0(inc.nox)+", converti à "+Math.round(100*inc.conv)+" % par l'ozone de fond"+(inc.ac && Math.round(inc.ac) ? " ; dont "+sg(inc.ac)+" par les stations trafic voisines" : "")+")" : (inc.ac && Math.round(inc.ac) ? " (dont "+sg(inc.ac)+" par les stations trafic voisines)" : ""))); if(Math.round(inc[2]||0)) t.push("PM₁₀ "+sg(inc[2])); if(Math.round(inc[3]||0)) t.push("PM₂,₅ "+sg(inc[3])); if(Math.round(inc[1]||0)) t.push("O₃ "+sg(inc[1])+" (titration)");   // incréments arrondis à 0 : omis
   return t.length ? t.join(", ") : "effet négligeable";
 }
 function effetTxt(K){
-  var dd = function(p){ if(p===0 && p5Actif()) return "par les NOₓ (+ "+fr0(CALH.D.NOX)+" µg/m³, converti selon l'ozone de fond)"; var D = incrementBase(p); return D!=null ? "+ "+fr0(D)+" µg/m³" : "× "+f2(rapportBase(p)); };
+  var dd = function(p){ if(p===0 && p5Actif()) return "par les NOₓ (+ "+fr0(CALH.D.NOX)+" µg/m³, converti selon l'ozone de fond)"; var D = incrementBase(p); return D!=null ? "+ "+fr0(D)+" µg/m³" : "× "+f2(rapportBase(p)); };
   var d = DYN, t = (CAL.ok ? "Incréments calés sur "+CAL.n[0]+" couples de stations trafic / fond du jour"+(p5Actif() ? " (NOₓ : historique de "+CALH.nj+" j)" : "") :
       calhOk(1) ? "Incréments de l'historique, sur "+CALH.nj+" jours de couples trafic / fond" : "Incrément de référence du 16/11 pour le NO₂, rapport du bilan 2024 pour les particules")+
     " (au droit d'un grand axe : NO₂ "+dd(0)+", PM₁₀ "+dd(2)+", PM₂,₅ "+dd(3)+"), modulés : "+(K && K.rue ? "modèle de rue ("+K.ag+") × "+f2(K.fb)+", rapport d'aspect "+f2(K.A)+(K.sin!=null ? ", vent "+(K.sin>0.7 ? "en travers" : K.sin<0.35 ? "dans l'axe" : "oblique")+(K.cote>0 ? ", côté sous le vent" : K.cote<0 ? ", côté au vent" : "") : ", orientation non prise en compte") :
@@ -3353,17 +3373,17 @@ function effetTxt(K){
   if(d.mode==="heure") t += ", profil horaire × "+f2(d.ft)+" ("+d.ftSrc+")"+(d.u!=null ? ", vent "+f2(d.u)+" m/s × "+f2(d.fv)+", pluie "+f2(d.p)+" mm/h × "+f2(d.fp)+" (PM₁₀)" : ", vent et pluie non lus")+
     (p5Actif() ? " ; NOₓ (P5) : profil × "+f2(d.ftx)+", vent × "+f2(d.fvx)+(d.t!=null ? ", température "+fr1(d.t)+" °C × "+f2(d.ftp) : ", température non lue")+", pluie × "+f2(d.fpx) : "");
   else t += ", trafic et météo en moyenne sur la journée";
-  var A = assimHeure(); if(A && A.st.length) t += " ; NO₂ corrigé par "+A.st.length+" station"+(A.st.length>1 ? "s" : "")+" trafic à moins de 20 km de la vue (assimilation, § 4.5)";
+  var A = assimHeure(); if(A && A.st.length) t += " ; NO₂ corrigé par "+A.st.length+" station"+(A.st.length>1 ? "s" : "")+" trafic à moins de 20 km de la vue (assimilation, § 4.5"+(A.lam<1 ? " ; heure prévue : écarts mesurés à "+(+A.hk.slice(11,13))+" h, × "+f2(A.lam)+" après "+A.kh+" h" : "")+")";
   return t+".";
 }
 // Ligne d'information P5 : état, incrément de NOₓ, facteurs (calés ou par défaut), conversion, règle d'emploi
 function p5Txt(){
   var R = CALH && CALH.p5 ? CALH.p5.regle : null, P = p5Par();
   if(!(calhOk(1) && CALH.D && CALH.D.NOX>0)) return "NO₂ calculé directement (P5 en attente de l'incrément de NOₓ de l'historique)";
-  if(R && R.actif===false) return "P5 suspendu : sur les "+R.jours+" derniers jours testés avec la météo AROME, son erreur ("+fr0(R.p5)+" µg/m³) dépasse de plus de 5 % celle du modèle calé sur le NO₂ ("+fr0(R.cale)+"), utilisé à la place";
-  return "NO₂ par P5 : incrément de NOₓ + "+fr0(CALH.D.NOX)+" µg/m³ ("+CALH.nj+" j), vent (exposant "+f2(P.a)+(P.ventCale ? ", calé" : ", pluriannuel")+", rapporté à "+f2(P.u0)+" m/s), "+
-    (P.g>0 ? Math.round(100*P.g)+" % par °C sous "+fr1(P.t0)+" °C" : "sans effet de la température")+(P.tempCale ? " (calé)" : " (pluriannuel)")+", conversion en NO₂ f₀ = "+f2(P.f0)+", O₃* = "+P.o3s+" µg/m³"+
-    (DYN.t!=null ? ", température "+fr1(DYN.t)+" °C" : "")+(R && R.jours ? " ; test à l'aveugle sur "+R.jours+" j avec la météo AROME : "+fr0(R.p5)+" µg/m³ contre "+fr0(R.cale)+" pour le modèle calé" : R && R.sans_meteo ? " ; test à l'aveugle en attente de jours avec la météo AROME" : "");
+  if(R && R.actif===false) return "P5 suspendu : sur les "+R.jours+" derniers jours testés avec la météo AROME, son erreur ("+fr0(R.p5)+" µg/m³) dépasse de plus de 5 % celle du modèle calé sur le NO₂ ("+fr0(R.cale)+"), utilisé à la place";
+  return "NO₂ par P5 : incrément de NOₓ + "+fr0(CALH.D.NOX)+" µg/m³ ("+CALH.nj+" j), vent (exposant "+f2(P.a)+(P.ventCale ? ", calé" : ", pluriannuel")+", rapporté à "+f2(P.u0)+" m/s), "+
+    (P.g>0 ? Math.round(100*P.g)+" % par °C sous "+fr1(P.t0)+" °C" : "sans effet de la température")+(P.tempCale ? " (calé)" : " (pluriannuel)")+", conversion en NO₂ f₀ = "+f2(P.f0)+", O₃* = "+P.o3s+" µg/m³"+
+    (DYN.t!=null ? ", température "+fr1(DYN.t)+" °C" : "")+(R && R.jours ? " ; test à l'aveugle sur "+R.jours+" j avec la météo AROME : "+fr0(R.p5)+" µg/m³ contre "+fr0(R.cale)+" pour le modèle calé" : R && R.sans_meteo ? " ; test à l'aveugle en attente de jours avec la météo AROME" : "");
 }
 
 // Concentrations et indice en un point : fond krigé, puis rapport trafic si la proximité routière T est fournie
@@ -3736,7 +3756,7 @@ function jourFinir(job){
 function jourPct(job){ return Math.min(99,Math.round(100*job.fait/Math.max(1,job.n))); }
 function jourProgres(job){                                                       // étiquette du curseur des heures et ligne d'état
   var el = document.getElementById("hourLbl"); if(!el || !jourActif()) return;
-  el.textContent = job ? "Journée · "+jourPct(job)+" %" : "Journée";
+  el.textContent = job ? "Journée · "+jourPct(job)+" %" : "Journée";
   var sp = job && document.querySelector("#geoStatus .jpct"); if(sp) sp.textContent = jourPct(job);
   else if(job && job.fait===0) geoStatus0();
 }
@@ -3880,20 +3900,22 @@ function geoPopup(e){
   var qi = Math.max.apply(null,r.subs);
   h += badge(qi,qi ? (GEO.prevApres && prv ? "Indice journalier prévu : " : "Indice horaire : ")+lib(qi) : "Aucune mesure exploitable");
   var sig = POL.map(function(a,p){ var gm = prv ? null : geoModelSig(p,hk,r.dom), mm = gm && gm.m1; return mm && (mm.L || mm.Q) ? krigeSigma(mm,r.x,r.y) : null; });   // heure prévue : l'écart-type de krigeage ne dit rien de l'erreur de prévision
+  var sigInc = false;                                                             // près d'un axe : erreur de l'incrément routier ajoutée (en variance), § 4.2
+  if(r.th>0.02) sig = sig.map(function(s,p){ if(s==null || !SIG_INC[p] || Math.abs(r.inc[p]||0)<0.05) return s; sigInc = true; var e = Math.min(1,r.th)*SIG_INC[p]; return Math.sqrt(s*s+e*e); });
   var pc = r.domp>=0 && sig[r.domp]!=null ? Math.round(100*probClasse(r.domp,r.q,r.val[r.domp],sig[r.domp])) : null;
-  if(qi && r.domp>=0) h += '<div class="resp">Polluant déterminant : <b>'+POL[r.domp][1]+"</b>"+(pc!=null ? " · probabilité de la classe : "+pc+" %" : "")+"</div>";
-  h += "<table>"+POL.map(function(a,p){ return "<tr><td>"+a[1]+"</td><td>"+(r.val[p]==null ? "non disponible" : sw(r.subs[p])+fr0(r.val[p])+" µg/m³"+(sig[p]!=null ? " <small>± "+frSig(sig[p])+"</small>" : "")+swNom(r.subs[p]))+"</td></tr>"; }).join("")+"</table>";
+  if(qi && r.domp>=0) h += '<div class="resp">Polluant déterminant : <b>'+POL[r.domp][1]+"</b>"+(pc!=null ? " · probabilité de la classe : "+pc+" %" : "")+"</div>";
+  h += "<table>"+POL.map(function(a,p){ return "<tr><td>"+a[1]+"</td><td>"+(r.val[p]==null ? "non disponible" : sw(r.subs[p])+fr0(r.val[p])+" µg/m³"+(sig[p]!=null ? " <small>± "+frSig(sig[p])+"</small>" : "")+swNom(r.subs[p]))+"</td></tr>"; }).join("")+"</table>";
   var pc24 = state.pol==="idx" ? r.domp : +state.pol, id24 = "c24_"+(++C24.n);
   if(!(GEO.hoursUse && GEO.hoursUse.length>1)) pc24 = -1;                     // après-demain : un seul indice journalier, pas de courbe
   if(pc24>=0)
     h += '<div class="c24" id="'+id24+'"><div class="lbl">La journée en ce point · '+POL[pc24][1]+' (µg/m³)</div><div class="c24c">Calcul des heures de la journée…</div><div class="c24t"></div></div>';
   if(r.th>0.02) h += '<div class="ia"><div class="lbl">Près d\'un axe routier</div>'+incTxt(r.inc)+"</div>";
   if(r.th>0.02){
-    var fv = []; POL.forEach(function(a,p){ if(r.fond[p]!=null && Math.abs(r.inc[p])>0.05) fv.push(a[1]+" "+fr0(r.fond[p])+" µg/m³"); });
+    var fv = []; POL.forEach(function(a,p){ if(r.fond[p]!=null && Math.abs(r.inc[p])>0.05) fv.push(a[1]+" "+fr0(r.fond[p])+" µg/m³"); });
     det.push("Fond krigé avant effet routier : "+fv.join(", ")+". "+effetTxt(r.K)+" SO₂ inchangé.");
     var tp = trafPres(e.lngLat.lng,e.lngLat.lat); if(tp) det.push(trafTxt(tp));
   }
-  if(pc!=null) det.push("Probabilité de la classe : calculée pour le polluant déterminant, en supposant l'erreur de krigeage gaussienne. ± : écart-type de krigeage, pour les polluants mesurés par des stations.");
+  if(pc!=null) det.push("Probabilité de la classe : calculée pour le polluant déterminant, en supposant l'erreur gaussienne. ± : écart-type de krigeage, pour les polluants mesurés par des stations"+(sigInc ? ", augmenté près de l'axe de l'erreur typique de l'incrément routier (au droit d'un grand axe : NO₂ et O₃ "+SIG_INC[0]+", PM₁₀ "+SIG_INC[2]+", PM₂,₅ "+SIG_INC[3]+" µg/m³, mesurée aux stations trafic)" : "")+".");
   if(pc24>=0) det.push("Courbe de la journée : même calcul que la carte, refait pour chaque heure au point cliqué (effet routier compris) ; trait plein pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; bandes de couleur : classes du polluant tracé. Heures les plus favorables : plus longue suite d'heures dans la meilleure classe, d'ici minuit (toute la journée pour demain).");
   if(prv && GEO.prevApres) det.push("Indice journalier prévu : valeurs aux stations calculées par Quel Air (climatologie de l'indice journalier de la station, correction apprise avec les écarts des derniers jours et la météo ARPEGE de Météo-France prévue pour après-demain ; prévision expérimentale), puis krigées comme une heure ; maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules. Erreur quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue) : "+prevhErrTxt()+".");
   else if(prv) det.push("Heure prévue : valeurs aux stations calculées par Quel Air (climatologie de la station, persistance de l'écart, correction apprise avec la météo AROME"+(GEO.prevDemain ? " du lendemain, jusqu'à 48 h d'échéance ; prévision expérimentale" : "")+"), puis krigées. Erreur quadratique aux stations ("+(GEO.prevDemain ? "24 heures du lendemain, 2026, borne haute" : "jusqu'à minuit, 2026")+") : "+prevhErrTxt()+".");
@@ -3902,7 +3924,7 @@ function geoPopup(e){
   if(gm0 && gm0.act.length){
     var best = null, bd = 1e9; gm0.act.forEach(function(s){ var dd = Math.sqrt((s.x-r.x)*(s.x-r.x)+(s.y-r.y)*(s.y-r.y)); if(dd<bd){ bd = dd; best = s; } });
     var fic = [], abs = [];
-    for(pp=0;pp<5;pp++){ var gmp = geoModel(pp,hk,r.dom); if(!gmp){ abs.push(POL[pp][1]); continue; } var f = gmp.fict[best.code]; if(f) fic.push(POL[pp][1]+" : "+fr0(f.z)+" µg/m³, "+f.how); }
+    for(pp=0;pp<5;pp++){ var gmp = geoModel(pp,hk,r.dom); if(!gmp){ abs.push(POL[pp][1]); continue; } var f = gmp.fict[best.code]; if(f) fic.push(POL[pp][1]+" : "+fr0(f.z)+" µg/m³, "+f.how); }
     det.push("Station de fond la plus proche : <b>"+esc(best.nom)+"</b> ("+esc(best.type.toLowerCase())+"), à "+Math.round(bd)+" km. "+
       (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : "Tous les polluants disponibles y sont mesurés."));
     if(abs.length) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
@@ -3933,7 +3955,7 @@ function courbeLancer(id,lon,lat,T,geom,p){
       res.push({hk:hk, h:+hk.slice(11,13), prev:estPrev(hk), v:ok ? r.val[p] : null, q:ok ? r.q : 0, i:i});
       i++;
     }
-    if(i<hs.length){ el.querySelector(".c24c").textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
+    if(i<hs.length){ el.querySelector(".c24c").textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
     el.querySelector(".c24c").innerHTML = courbeSvg(res,p,tok);
     el.querySelector(".c24t").innerHTML = courbeConseil(res,p);
     ficheVisible();
@@ -3969,7 +3991,7 @@ function jourFicheLancer(id,lon,lat,T,geom,dm){
       res.push({hk:hk, h:+hk.slice(11,13), prev:estPrev(hk), r:r && domHour(r.dom,hk)===hk ? r : null, i:i});
       i++;
     }
-    if(i<hs.length){ var c = el.querySelector(".jfc"); if(c) c.textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
+    if(i<hs.length){ var c = el.querySelector(".jfc"); if(c) c.textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
     el.innerHTML = jourFicheHtml(res,tok);
     ficheVisible();
   });
@@ -3989,7 +4011,7 @@ function jourFicheHtml(res,tok){
   var h = badge(qi,qi ? (P<0 ? "Pire heure de la journée : " : POL[P][1]+", pire heure : ")+lib(qi) : "Aucune mesure exploitable");
   if(qi) h += '<div class="resp">'+(pires.length===ok.length ? "Toutes les heures de la journée" : "Atteinte "+plagesTxt(pires))+(P<0 && domp>=0 ? " · polluant déterminant : <b>"+POL[domp][1]+"</b>" : "")+"</div>";
   h += '<table><tr><th></th><th>Maximum horaire</th></tr>'+POL.map(function(a,p){ var e = mx[p]; if(!e) return "<tr><td>"+a[1]+"</td><td>non disponible</td></tr>";
-    var v = e.r.val[p], q = classeG(p,v); return "<tr><td>"+a[1]+"</td><td>"+sw(q)+fr0(v)+" µg/m³ <small>à "+e.h+" h"+(e.prev ? ", prév." : "")+"</small>"+swNom(q)+"</td></tr>"; }).join("")+"</table>";
+    var v = e.r.val[p], q = classeG(p,v); return "<tr><td>"+a[1]+"</td><td>"+sw(q)+fr0(v)+" µg/m³ <small>à "+e.h+" h"+(e.prev ? ", prév." : "")+"</small>"+swNom(q)+"</td></tr>"; }).join("")+"</table>";
   var pc = P>=0 ? P : domp;
   if(pc>=0 && res.length>1){
     var rc = res.map(function(e){ var v = e.r ? e.r.val[pc] : null; return {hk:e.hk, h:e.h, prev:e.prev, v:v, q:v!=null ? e.r.q : 0, i:e.i}; });
@@ -4017,7 +4039,7 @@ function courbeSvg(res,p,tok,im){                                               
   [0,top/2,top].forEach(function(v){ o.push('<text x="'+(x0-4)+'" y="'+(Y(v)+3).toFixed(1)+'" font-size="9" fill="#9db2bc" text-anchor="end">'+fr0(v)+'</text>'); });
   res.forEach(function(r){                                                       // bandeau des classes, heure par heure
     var x = x0+r.h*cw+0.5, col = r.q ? CLASSES[r.q].col : "rgba(255,255,255,.08)";
-    o.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw-1).toFixed(1)+'" height="'+hS+'" rx="1.5" fill="'+col+'"><title>'+r.h+' h : '+(r.q ? lib(r.q)+(r.v!=null ? " ("+fr0(r.v)+" µg/m³)" : "")+(r.prev ? ", prévision" : "") : "pas de valeur")+'</title></rect>');
+    o.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw-1).toFixed(1)+'" height="'+hS+'" rx="1.5" fill="'+col+'"><title>'+r.h+' h : '+(r.q ? lib(r.q)+(r.v!=null ? " ("+fr0(r.v)+" µg/m³)" : "")+(r.prev ? ", prévision" : "") : "pas de valeur")+'</title></rect>');
     if(r.prev && r.q) o.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw-1).toFixed(1)+'" height="'+hS+'" rx="1.5" fill="url(#c24h'+tok+')"/>');
   });
   var mes = "", prv = "", der = null;                                            // courbe : trait plein mesuré, tirets prévus (raccordés)
@@ -4330,7 +4352,7 @@ function routeNom(r){ return String(r||"").replace(/^([A-Z]+)0*(\d)/,"$1$2"); }
 function trafTxt(t){
   if(!t) return "";
   if(t.tmja) return "Trafic de l'axe le plus proche (TMJA "+t.an+" du réseau routier national "+(t.conc ? "concédé" : "non concédé")+", ministère de la Transition écologique"+(t.route ? ", "+routeNom(t.route) : "")+") : "+
-    (Math.round(t.q/100)*100).toLocaleString("fr-FR")+" véh/j"+(t.pl!=null && t.conc ? ", dont "+fr1(t.pl)+" % de poids lourds" : "")+", "+t.src+" ; trafic × "+f2(t.tr)+" par rapport à la référence de 30 000 véh/j, incrément × "+f2(trEff(t.tr))+" (exposant "+f2(CALF.a)+", § 4.8).";
+    (Math.round(t.q/100)*100).toLocaleString("fr-FR")+" véh/j"+(t.pl!=null && t.conc ? ", dont "+fr1(t.pl)+" % de poids lourds" : "")+", "+t.src+" ; trafic × "+f2(t.tr)+" par rapport à la référence de 30 000 véh/j, incrément × "+f2(trEff(t.tr))+" (exposant "+f2(CALF.a)+", § 4.8).";
   if(t.paris) return "Trafic de l'axe le plus proche (capteurs permanents de la Ville de Paris"+(t.lib ? ", "+t.lib.replace(/_/g," ") : "")+", "+parisPeriode()+", "+(TRAF.info && TRAF.info.h>=0 ? TRAF.info.h+" h" : "moyenne du jour")+") : "+
     Math.round(t.q).toLocaleString("fr-FR")+" véh/h, "+t.src+" ; émissions × "+f2(t.tr)+" par rapport à l'arc parisien médian de la même catégorie de route, incrément × "+f2(trEff(t.tr))+" (exposant "+f2(CALF.a)+", § 4.8).";
   return "Trafic de l'axe national le plus proche (Bison Futé, "+(TRAF.info && TRAF.info.h>=0 ? TRAF.info.h+" h" : "moyenne du jour")+") : "+
@@ -4844,8 +4866,8 @@ function perfAfficher(){
   var dern = R && R.heures.length ? hk2h(R.heures[R.heures.length-1]) : null, hm = function(d){ return d.toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}); };
   var copie = GEO.copieMaj ? new Date(GEO.copieMaj) : null;
   var tuiles = [
-    ["Erreur de krigeage", P && P.rmse!=null ? pfr(P.rmse,0)+" µg/m³" : "—", P ? "validation croisée · "+P.nst+" stations · "+R.n+" h · biais "+pfr(P.biais,0) : "", ""],
-    ["Bonne classe", P && P[state.g25 ? "classe25" : "classe20"]!=null ? Math.round(100*P[state.g25 ? "classe25" : "classe20"])+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille européenne 2020")+", valeurs horaires", ""],
+    ["Erreur de krigeage", P && P.rmse!=null ? pfr(P.rmse,0)+" µg/m³" : "—", P ? "validation croisée · "+P.nst+" stations · "+R.n+" h · biais "+pfr(P.biais,0) : "", ""],
+    ["Bonne classe", P && P[state.g25 ? "classe25" : "classe20"]!=null ? Math.round(100*P[state.g25 ? "classe25" : "classe20"])+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille européenne 2020")+", valeurs horaires", ""],
     ["Indicateur MQI (90 %)", P && P.mqi90!=null ? pfr(P.mqi90,2) : "—", PERF.pol!==0 ? FAIRMODE.per[PERF.pol]+" : voir 7 et 30 jours" : P && P.mqi90!=null ? "objectif ≤ 1 (FAIRMODE 4.1) · "+P.pts.length+" stations" : "au moins 6 heures par station", P && P.mqi90!=null ? (P.mqi90<=1 ? "bon" : "mauvais") : ""],
     ["Fraîcheur des mesures", dern!=null ? dern+" h" : "—", (copie ? "copie de "+hm(copie) : "copie non lue")+(ok24!=null ? " · "+ok24+" copies sur 24 h"+(debutJ && Date.now()-debutJ<864e5 ? " (suivi depuis "+hm(debutJ)+")" : "") : ""), ""]];
   var tp = perfTuilePrev(); tuiles.splice(3,0,tp.tuile);
@@ -4868,7 +4890,7 @@ function perfTuilePrev(){
   if(!pv[0]) return {tuile:["Prévision du lendemain","—",PERF.pj ? "pas encore de jour évalué" : "suivi des prévisions non lu",""]};
   var quand = per ? "sur "+pv.nj+" jour"+(pv.nj>1?"s":"") : "pour le "+JJ[0].jour.slice(8,10)+"/"+JJ[0].jour.slice(5,7);
   return {qa:pc(pv[1]), pa:pc(pv[2]), quand:quand,
-    tuile:["Prévision du lendemain",pc(pv[1])+" %","bonne classe de l'indice "+quand+" · Prev'air J+1 : "+pc(pv[2])+" %, persistance : "+pc(pv[3])+" % · "+pv[0]+(per ? " jours-stations" : " stations"),pv[1]>=pv[2] ? "bon" : ""]};
+    tuile:["Prévision du lendemain",pc(pv[1])+" %","bonne classe de l'indice "+quand+" · Prev'air J+1 : "+pc(pv[2])+" %, persistance : "+pc(pv[3])+" % · "+pv[0]+(per ? " jours-stations" : " stations"),pv[1]>=pv[2] ? "bon" : ""]};
 }
 function perfSynthese(o,tp,msg){
   var el = document.getElementById("perfSynth"); if(!el) return;
@@ -4906,11 +4928,11 @@ function perfCible(P,nom,idEl){
   P.pts.forEach(function(q){
     var x = C+Math.max(-2.3,Math.min(2.3,q.x))*S, y = C-Math.max(-2.3,Math.min(2.3,q.y))*S, horsC = Math.abs(q.x)>2.3 || Math.abs(q.y)>2.3, cible = P.p90 && q.code===P.p90.code;
     h += '<circle class="pt" data-st="'+q.code+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(cible ? 6 : 3.6)+'" fill="'+(q.mqi<=1 ? COUL_POL[PERF.pol] : "#FF5050")+'" fill-opacity="'+(cible ? 1 : 0.75)+'"'+(cible ? ' stroke="#fff" stroke-width="2"' : '')+(horsC ? ' stroke="#FF5050"' : '')+
-      tipAttr(q.nom+" ("+q.code+")\nMQI "+pfr(q.mqi,2)+" · erreur "+pfr(q.rmse,0)+" µg/m³ · biais "+pfr(q.biais,0)+" · corrélation "+pfr(q.r,2)+" · "+q.n+" "+(P.unite==="j" ? (q.n>1 ? "jours" : "jour") : "h")+(cible ? "\nstation du 90e centile" : "")+"\nClic : centrer la carte")+'/>';
+      tipAttr(q.nom+" ("+q.code+")\nMQI "+pfr(q.mqi,2)+" · erreur "+pfr(q.rmse,0)+" µg/m³ · biais "+pfr(q.biais,0)+" · corrélation "+pfr(q.r,2)+" · "+q.n+" "+(P.unite==="j" ? (q.n>1 ? "jours" : "jour") : "h")+(cible ? "\nstation du 90e centile" : "")+"\nClic : centrer la carte")+'/>';
   });
   h += '</svg>';
   var nOk = P.pts.filter(function(q){ return q.mqi<=1; }).length;
-  el.innerHTML = h+'<p class="muted">'+nOk+' stations sur '+P.pts.length+' dans le cercle ('+Math.round(100*nOk/P.pts.length)+' %). Objectif de FAIRMODE : 90 % au moins, soit un MQI du 90e centile ≤ 1 (station entourée). À gauche, l\'erreur vient surtout d\'une corrélation imparfaite ; à droite, d\'un écart d\'amplitude.</p>';
+  el.innerHTML = h+'<p class="muted">'+nOk+' stations sur '+P.pts.length+' dans le cercle ('+Math.round(100*nOk/P.pts.length)+' %). Objectif de FAIRMODE : 90 % au moins, soit un MQI du 90e centile ≤ 1 (station entourée). À gauche, l\'erreur vient surtout d\'une corrélation imparfaite ; à droite, d\'un écart d\'amplitude.</p>';
 }
 function perfHeuresG(P,nom){
   var el = document.getElementById("perfHeuresG"), W = 640, Ht = 230, x0 = 44, y0 = 196, ym = 18, ph = P.parH.filter(function(q){ return q.carte!=null || q.seul!=null; });
@@ -4924,14 +4946,14 @@ function perfHeuresG(P,nom){
   function ligne(k,c,da){ var pts = ph.filter(function(q){ return q[k]!=null; }).map(function(q){ return X(hk2h(q.hk)).toFixed(1)+","+Y(q[k]).toFixed(1); }); return pts.length>1 ? '<polyline fill="none" stroke="'+c+'" stroke-width="2.4"'+(da?' stroke-dasharray="5 4"':'')+' points="'+pts.join(" ")+'"/>' : ""; }
   h += ligne("seul","rgba(255,255,255,.45)",true)+ligne("carte",COUL_POL[PERF.pol],false);
   ph.forEach(function(q){
-    var t = hk2h(q.hk), tx = t+" h : erreur "+pfr(q.carte,0)+" µg/m³ avec la méthode de la carte"+(q.derive ? " (dérive "+(q.dnom||"Prev'air")+", R² "+pfr(q.r2,2)+")" : " (krigeage seul, pas de dérive)")+" · krigeage seul "+pfr(q.seul,0)+" µg/m³ · "+q.n+" stations\nClic : afficher cette heure sur la carte";
+    var t = hk2h(q.hk), tx = t+" h : erreur "+pfr(q.carte,0)+" µg/m³ avec la méthode de la carte"+(q.derive ? " (dérive "+(q.dnom||"Prev'air")+", R² "+pfr(q.r2,2)+")" : " (krigeage seul, pas de dérive)")+" · krigeage seul "+pfr(q.seul,0)+" µg/m³ · "+q.n+" stations\nClic : afficher cette heure sur la carte";
     if(q.carte!=null) h += '<circle class="pt" data-hk="'+q.hk+'" cx="'+X(t)+'" cy="'+Y(q.carte)+'" r="4.5" fill="'+COUL_POL[PERF.pol]+'"'+tipAttr(tx)+'/>';
     if(q.seul!=null) h += '<circle class="pt" data-hk="'+q.hk+'" cx="'+X(t)+'" cy="'+Y(q.seul)+'" r="3.5" fill="rgba(255,255,255,.55)"'+tipAttr(tx)+'/>';
   });
   h += '<text transform="translate(14,'+((ym+y0)/2)+') rotate(-90)" class="ax" text-anchor="middle">µg/m³</text></svg>';     // unité le long de l'axe des ordonnées
   var gain = P.rmse!=null && P.rmseSeul ? 100*(1-P.rmse/P.rmseSeul) : null, avec = P.parH.some(function(q){ return q.derive; });
   el.innerHTML = '<div class="leg"><span><i style="background:'+COUL_POL[PERF.pol]+'"></i>méthode de la carte'+(avec ? " (krigeage avec dérive externe)" : "")+'</span><span><i class="tir"></i>krigeage seul</span></div>'+h+
-    '<p class="muted">'+(avec ? "Apport de la dérive externe ("+derivesTxt(P.parH)+") sur la journée : erreur "+(gain>=0 ? "réduite" : "augmentée")+" de "+pfr(Math.abs(gain),0)+" % ("+pfr(P.rmse,0)+" contre "+pfr(P.rmseSeul,0)+" µg/m³)." : "Pas de dérive externe pour le "+nom+" aujourd'hui (Prev'air non lu, ou régression trop faible) : les deux courbes se confondent.")+'</p>';
+    '<p class="muted">'+(avec ? "Apport de la dérive externe ("+derivesTxt(P.parH)+") sur la journée : erreur "+(gain>=0 ? "réduite" : "augmentée")+" de "+pfr(Math.abs(gain),0)+" % ("+pfr(P.rmse,0)+" contre "+pfr(P.rmseSeul,0)+" µg/m³)." : "Pas de dérive externe pour le "+nom+" aujourd'hui (Prev'air non lu, ou régression trop faible) : les deux courbes se confondent.")+'</p>';
 }
 function derivesTxt(parH){ var u = {}; parH.forEach(function(q){ if(q.derive && q.dnom) u[q.dnom] = 1; }); return Object.keys(u).join(" ; ") || "Prev'air"; }
 // Effet routier aux stations trafic documentées (NO₂) : incrément observé contre modèle calé, et ancien modèle
@@ -4942,7 +4964,7 @@ function perfRouteG(){
   var L = C.loo, tu = [
     ["Exposant du trafic", pfr(C.a,2), "incrément ∝ TMJA^a (ancien modèle : 1)"],
     ["Confinement", "c = "+pfr(C.c,2), "(1 + c·H/L) / (1 + c/3) (ancien modèle : 1)"],
-    ["Erreur, station retirée", pfr(L.cale,0)+" µg/m³", "modèle calé · ancien "+pfr(L.ancien,0)+" · constant "+pfr(L.constant,0), L.cale<=Math.min(L.ancien,L.constant) ? "bon" : ""]];
+    ["Erreur, station retirée", pfr(L.cale,0)+" µg/m³", "modèle calé · ancien "+pfr(L.ancien,0)+" · constant "+pfr(L.constant,0), L.cale<=Math.min(L.ancien,L.constant) ? "bon" : ""]];
   var h = '<div class="kpis">'+tu.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+(t[3]||"")+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("")+'</div>';
   var W = 420, x0 = 46, y0 = 380, mx = 0; C.pts.forEach(function(p){ mx = Math.max(mx,p.d,p.m||0,p.ma||0); }); mx = Math.ceil(mx/5)*5 || 5;
   var mn = Math.min(0,Math.floor(Math.min.apply(null,C.pts.map(function(p){ return p.d; }))/5)*5), X = function(v){ return x0+(W-x0-14)*(v-mn)/(mx-mn); }, Y = function(v){ return y0-(y0-14)*(v-mn)/(mx-mn); };
@@ -4951,7 +4973,7 @@ function perfRouteG(){
   sv += '<line x1="'+X(mn)+'" y1="'+Y(mn)+'" x2="'+X(mx)+'" y2="'+Y(mx)+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/>';
   sv += '<text x="'+(W-14)+'" y="'+(y0+30)+'" class="ax" text-anchor="end">Incrément modélisé (µg/m³)</text><text transform="translate(14,'+((y0+14)/2)+') rotate(-90)" class="ax" text-anchor="middle">Incrément observé (µg/m³)</text>';
   C.pts.forEach(function(p){
-    var tx = p.nom+" ("+p.code+")\nTMJA "+Math.round(p.q).toLocaleString("fr-FR")+" véh/j · H/L "+(p.Aconnu ? pfr(p.A,2) : "inconnu")+(p.f.dbord!=null ? " · à "+pfr(p.f.dbord)+" m de la bordure" : "")+"\nincrément observé "+pfr(p.d,0)+" µg/m³ ("+p.nh+" h) · modèle calé "+pfr(p.m,0)+" · modèle proportionnel "+pfr(p.ma,0)+"\nClic : centrer la carte";
+    var tx = p.nom+" ("+p.code+")\nTMJA "+Math.round(p.q).toLocaleString("fr-FR")+" véh/j · H/L "+(p.Aconnu ? pfr(p.A,2) : "inconnu")+(p.f.dbord!=null ? " · à "+pfr(p.f.dbord)+" m de la bordure" : "")+"\nincrément observé "+pfr(p.d,0)+" µg/m³ ("+p.nh+" h) · modèle calé "+pfr(p.m,0)+" · modèle proportionnel "+pfr(p.ma,0)+"\nClic : centrer la carte";
     sv += '<circle class="pt" data-st="'+p.code+'" cx="'+X(p.ma).toFixed(1)+'" cy="'+Y(p.d).toFixed(1)+'" r="3" fill="rgba(255,255,255,.35)"'+tipAttr(tx)+'/>';
     sv += '<circle class="pt" data-st="'+p.code+'" cx="'+X(p.m).toFixed(1)+'" cy="'+Y(p.d).toFixed(1)+'" r="5" fill="#72acdb"'+tipAttr(tx)+'/>';
   });
@@ -4960,7 +4982,7 @@ function perfRouteG(){
   el.innerHTML = h+'<div class="leg"><span><i style="background:#72acdb"></i>modèle calé</span><span><i style="background:rgba(255,255,255,.4)"></i>modèle proportionnel (trafic, confinement 0,75 à 1,5)</span></div>'+sv+
     '<p class="muted">NO₂, mesures du jour : incrément = station trafic − moyenne des stations de fond appariées (10 km au plus). Le modèle calé '+(C.cale ? "remplace" : "ne remplace pas")+' la référence : '+C.src+'. Sur '+Object.keys(FICHES).length+' dossiers reçus, les caractéristiques retenues sont le TMJA et le rapport hauteur / largeur de la rue (0 sans bâti riverain).</p>'+
     '<table><thead><tr><th>Station</th><th>TMJA</th><th>H/L</th><th>Bordure (m)</th><th>Observé</th><th>Calé</th><th>Ancien</th></tr></thead><tbody>'+tab+'</tbody></table>'+
-    (CALF.hist && CALH.fiches ? '<p class="muted">Valeurs appliquées à la carte : calage sur '+CALH.nj+' jours d\'archive ('+CALH.fiches.n+' stations) : exposant '+pfr(CALH.fiches.a,2)+', confinement '+pfr(CALH.fiches.c,2)+' ; erreur, station retirée : '+pfr(CALH.fiches.loo.cale,0)+' µg/m³ (modèle proportionnel '+pfr(CALH.fiches.loo.ancien,0)+', constant '+pfr(CALH.fiches.loo.constant,0)+'). Le nuage ci-dessus porte sur la seule journée.</p>' : "");
+    (CALF.hist && CALH.fiches ? '<p class="muted">Valeurs appliquées à la carte : calage sur '+CALH.nj+' jours d\'archive ('+CALH.fiches.n+' stations) : exposant '+pfr(CALH.fiches.a,2)+', confinement '+pfr(CALH.fiches.c,2)+' ; erreur, station retirée : '+pfr(CALH.fiches.loo.cale,0)+' µg/m³ (modèle proportionnel '+pfr(CALH.fiches.loo.ancien,0)+', constant '+pfr(CALH.fiches.loo.constant,0)+'). Le nuage ci-dessus porte sur la seule journée.</p>' : "");
 }
 /* ---------- Progression du calage de la descente d'échelle (suivi/calage_jours.json, tâche GitHub) ----------
    Chaque jour J : paramètres calés sur les 30 jours précédant J, testés à l'aveugle sur les couples trafic / fond de J,
@@ -4992,13 +5014,13 @@ function perfCalageG(){
     ["Fenêtre de calage", der.fen+" / 30", "jours d'archive avant le "+dfr(der.jour)+(der.fen<30 ? " · s'allonge d'un jour chaque jour" : " · fenêtre glissante"), der.fen>=30 ? "bon" : ""],
     ["Stations documentées", der.nst+(der.nst>1 ? " utilisées" : " utilisée"), "sur "+der.fiches+" dossiers"+(nst30!=null && der.nst!==nst30 ? " · "+(der.nst>nst30?"+":"")+(der.nst-nst30)+" en 30 jours" : ""), ""],
     ["Heures trafic / fond", der.nh && der.nh[K]!=null ? der.nh[K].toLocaleString("fr-FR") : "—", "couples-heures "+nomK+" de la fenêtre, "+der.paires+" stations trafic appariées", ""],
-    ["Gain sur 7 jours", gd ? Math.round(gd.g7)+" %" : "—", gd ? "erreur "+pfr(gd.c7,0)+" µg/m³ contre "+pfr(gd.f7,0)+" pour le fond seul"+(g7av!=null ? (Math.round(gd.g7-g7av)===0 ? " · stable sur 7 jours" : " · "+(gd.g7>g7av?"+":"−")+Math.abs(Math.round(gd.g7-g7av))+" pts en 7 jours") : "") : "pas encore de jour testé", gd ? (gd.g7>0 ? "bon" : "mauvais") : ""]];
+    ["Gain sur 7 jours", gd ? Math.round(gd.g7)+" %" : "—", gd ? "erreur "+pfr(gd.c7,0)+" µg/m³ contre "+pfr(gd.f7,0)+" pour le fond seul"+(g7av!=null ? (Math.round(gd.g7-g7av)===0 ? " · stable sur 7 jours" : " · "+(gd.g7>g7av?"+":"−")+Math.abs(Math.round(gd.g7-g7av))+" pts en 7 jours") : "") : "pas encore de jour testé", gd ? (gd.g7>0 ? "bon" : "mauvais") : ""]];
   // P5 : NO₂ calculé à partir des NOₓ (test à l'aveugle des 7 derniers jours, mêmes couples-heures que le modèle calé sur le NO₂)
   if(K==="NO2"){ var q5 = J.filter(function(e){ return tj(der.jour)-tj(e.jour)<7*864e5 && e.test && e.test.NO2 && e.test.NO2.p5!=null; }).map(function(e){ return e.test.NO2.p5; });
     var nt5 = q5.length, qm = q5.filter(function(q){ return q.meteo==null || q.meteo>=0.5; }); if(qm.length) q5 = qm;     // jours testés avec la météo AROME, comme la règle d'emploi
     if(q5.length){ var n5 = 0, e5 = 0, ec = 0, b5 = 0; q5.forEach(function(q){ n5 += q.n; e5 += q.n*q.p5*q.p5; ec += q.n*q.cale*q.cale; b5 += q.n*(q.biais||0); });
       e5 = Math.sqrt(e5/n5); ec = Math.sqrt(ec/n5); b5 /= n5; var rg = CALH && CALH.p5 ? CALH.p5.regle : null, act = !(rg && rg.actif===false);
-      tu.push(["NO₂ par les NOₓ (P5)", pfr(e5,0)+" µg/m³", "erreur sur "+q5.length+" j"+(qm.length ? (nt5>q5.length ? " avec météo AROME ("+(nt5-q5.length)+" sans, écartés)" : "") : " (sans météo AROME)")+" contre "+pfr(ec,0)+" pour le modèle calé sur le NO₂ · biais "+(Math.round(Math.abs(b5))===0 ? "nul" : (b5>0 ? "+ " : "− ")+pfr(Math.abs(b5),0))+" · "+(act ? "actif sur la carte" : "suspendu (erreur > 5 % au-dessus)"), e5<=1.05*ec ? "bon" : "mauvais"]); } }
+      tu.push(["NO₂ par les NOₓ (P5)", pfr(e5,0)+" µg/m³", "erreur sur "+q5.length+" j"+(qm.length ? (nt5>q5.length ? " avec météo AROME ("+(nt5-q5.length)+" sans, écartés)" : "") : " (sans météo AROME)")+" contre "+pfr(ec,0)+" pour le modèle calé sur le NO₂ · biais "+(Math.round(Math.abs(b5))===0 ? "nul" : (b5>0 ? "+ " : "− ")+pfr(Math.abs(b5),0))+" · "+(act ? "actif sur la carte" : "suspendu (erreur > 5 % au-dessus)"), e5<=1.05*ec ? "bon" : "mauvais"]); } }
   var h = '<div class="kpis">'+tu.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("")+'</div>';
   if(autre) h += '<p class="muted">L\'ozone et le SO₂ n\'ont pas d\'incrément routier calé : la progression est montrée pour le NO₂.</p>';
   if(!G.some(function(r){ return r.g!=null; })){ el.innerHTML = h+'<p class="muted">Pas encore de jour testé : le test à l\'aveugle d\'un jour demande au moins un jour d\'archive complet avant lui. Les courbes apparaissent au prochain passage quotidien de la tâche GitHub, après 4 h.</p>'; return; }
@@ -5007,13 +5029,13 @@ function perfCalageG(){
   var lo = 0, hi = 40; G.forEach(function(r){ [r.g,r.gr,r.g7,r.gr7].forEach(function(v){ if(v!=null){ lo = Math.min(lo,v); hi = Math.max(hi,v); } }); });
   lo = Math.floor(lo/10)*10; hi = Math.ceil(hi/10)*10; var Y = function(v){ return y0-(y0-16)*(v-lo)/(hi-lo); };
   var sv = '<svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="Gain de la descente d\'échelle sur le fond seul, jour par jour">';
-  for(var g=lo;g<=hi;g+=10) sv += '<line x1="'+x0+'" x2="'+(W-16)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,'+(g===0?0.35:0.08)+')"/><text x="'+(x0-6)+'" y="'+(Y(g)+4)+'" class="ax" text-anchor="end">'+g+' %</text>';
+  for(var g=lo;g<=hi;g+=10) sv += '<line x1="'+x0+'" x2="'+(W-16)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,'+(g===0?0.35:0.08)+')"/><text x="'+(x0-6)+'" y="'+(Y(g)+4)+'" class="ax" text-anchor="end">'+g+' %</text>';
   if(pleine!=null && pleine>0) sv += '<line x1="'+X(pleine)+'" x2="'+X(pleine)+'" y1="16" y2="'+y0+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/><text x="'+(X(pleine)+4)+'" y="26" class="ax">fenêtre pleine</text>';
   var lc = [], lr = [];
   G.forEach(function(r,i){
     if(r.g7!=null) lc.push(X(i).toFixed(1)+","+Y(r.g7).toFixed(1));
     if(r.gr7!=null) lr.push(X(i).toFixed(1)+","+Y(r.gr7).toFixed(1));
-    if(r.g!=null){ var q = r.q, tx = r.e.jour.split("-").reverse().join("/")+" · "+nomK+", fenêtre de "+r.e.fen+" jour"+(r.e.fen>1?"s":"")+"\nerreur du fond seul "+pfr(q.fond,0)+" µg/m³\nparamètres d'origine "+pfr(q.ref,0)+" (gain "+Math.round(r.gr)+" %)\nparamètres calés la veille "+pfr(q.cale,0)+" (gain "+Math.round(r.g)+" %), biais "+pfr(q.biais,0)+"\n"+(r.qh ? "corrigé par gradient boosting "+pfr(r.qh.hyb,0)+" (gain "+Math.round(r.gh)+" %)\n" : "")+(r.e.ml && r.e.ml.mlp && r.e.ml.mlp.test && r.e.ml.mlp.test[K] ? "corrigé par perceptron "+pfr(r.e.ml.mlp.test[K].hyb,0)+" (gain "+Math.round(100*(1-r.e.ml.mlp.test[K].hyb/q.fond))+" %)\n" : "")+q.n.toLocaleString("fr-FR")+" couples-heures"+(r.e.arome ? "" : " · vent AROME absent");
+    if(r.g!=null){ var q = r.q, tx = r.e.jour.split("-").reverse().join("/")+" · "+nomK+", fenêtre de "+r.e.fen+" jour"+(r.e.fen>1?"s":"")+"\nerreur du fond seul "+pfr(q.fond,0)+" µg/m³\nparamètres d'origine "+pfr(q.ref,0)+" (gain "+Math.round(r.gr)+" %)\nparamètres calés la veille "+pfr(q.cale,0)+" (gain "+Math.round(r.g)+" %), biais "+pfr(q.biais,0)+"\n"+(r.qh ? "corrigé par gradient boosting "+pfr(r.qh.hyb,0)+" (gain "+Math.round(r.gh)+" %)\n" : "")+(r.e.ml && r.e.ml.mlp && r.e.ml.mlp.test && r.e.ml.mlp.test[K] ? "corrigé par perceptron "+pfr(r.e.ml.mlp.test[K].hyb,0)+" (gain "+Math.round(100*(1-r.e.ml.mlp.test[K].hyb/q.fond))+" %)\n" : "")+q.n.toLocaleString("fr-FR")+" couples-heures"+(r.e.arome ? "" : " · vent AROME absent");
       sv += '<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(r.g).toFixed(1)+'" r="3.5" fill="rgba(114,172,219,.55)"'+tipAttr(tx)+'/>'; }
     if(n<=10 || i%Math.ceil(n/8)===0 || i===n-1) sv += '<text x="'+X(i)+'" y="'+(y0+18)+'" class="ax" text-anchor="middle">'+dfr(r.e.jour)+'</text>';
   });
@@ -5071,9 +5093,9 @@ function perfCorrectionG(J,G,K,nomK,n,X,dfr,pleine){
   };
   var P = CAND.map(function(cd){ return J.map(function(e,i){ return pool(i,cd); }); });
   var dern = function(ci,cle){ for(var i=J.length-1;i>=0;i--) if(P[ci][i][cle]!=null) return P[ci][i]; return null; };
-  var sg = function(v){ return (v>=0?"+":"−")+Math.abs(Math.round(v))+" %"; }, cls = function(v){ return v==null ? "" : v>0 ? "bon" : "mauvais"; };
+  var sg = function(v){ return (v>=0?"+":"−")+Math.abs(Math.round(v))+" %"; }, cls = function(v){ return v==null ? "" : v>0 ? "bon" : "mauvais"; };
   var tu = CAND.map(function(cd,ci){ var dv = dern(ci,"v"), da = dern(ci,"a");
-    return [cd.nom, dv ? sg(dv.v) : "—", (dv ? "par agglomération écartée, NO₂, 7 jours : erreur "+pfr(dv.vh,0)+" µg/m³ contre "+pfr(dv.vc,0)+" pour le modèle calé" : "validation par agglomération pas encore calculée")+
+    return [cd.nom, dv ? sg(dv.v) : "—", (dv ? "par agglomération écartée, NO₂, 7 jours : erreur "+pfr(dv.vh,0)+" µg/m³ contre "+pfr(dv.vc,0)+" pour le modèle calé" : "validation par agglomération pas encore calculée")+
       (da ? " · à l'aveugle, "+nomK+" : "+sg(da.a) : ""), cls(dv && dv.v), cd.c]; });
   var v0 = dern(0,"v"), v1 = dern(1,"v"), verdict = "À départager", vs = "il faut les deux validations par agglomération", vc = "";
   if(v0 && v1){ var b = v0.v>=v1.v ? 0 : 1, vb = b ? v1.v : v0.v;
@@ -5087,13 +5109,13 @@ function perfCorrectionG(J,G,K,nomK,n,X,dfr,pleine){
   P.forEach(function(L){ L.forEach(function(r){ [r.a,r.v].forEach(function(v){ if(v!=null){ lo = Math.min(lo,v); hi = Math.max(hi,v); } }); }); });
   lo = Math.floor(lo/10)*10; hi = Math.ceil(hi/10)*10; var Y = function(v){ return y0-(y0-16)*(v-lo)/(hi-lo); };
   var sv = '<svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="Apport des deux corrections apprises sur le modèle calé">';
-  for(var g=lo;g<=hi;g+=10) sv += '<line x1="'+x0+'" x2="'+(W-16)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,'+(g===0?0.35:0.08)+')"/><text x="'+(x0-6)+'" y="'+(Y(g)+4)+'" class="ax" text-anchor="end">'+(g>0?"+":"")+g+' %</text>';
+  for(var g=lo;g<=hi;g+=10) sv += '<line x1="'+x0+'" x2="'+(W-16)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="rgba(255,255,255,'+(g===0?0.35:0.08)+')"/><text x="'+(x0-6)+'" y="'+(Y(g)+4)+'" class="ax" text-anchor="end">'+(g>0?"+":"")+g+' %</text>';
   if(pleine!=null && pleine>0) sv += '<line x1="'+X(pleine)+'" x2="'+X(pleine)+'" y1="16" y2="'+y0+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>';
   CAND.forEach(function(cd,ci){
     var la = [], lv = [];
     P[ci].forEach(function(r,i){
       if(r.a!=null) la.push(X(i).toFixed(1)+","+Y(r.a).toFixed(1));
-      if(r.v!=null){ lv.push(X(i).toFixed(1)+","+Y(r.v).toFixed(1)); sv += '<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(r.v).toFixed(1)+'" r="3" fill="'+cd.c+'"'+tipAttr(J[i].jour.split("-").reverse().join("/")+" · "+cd.nom+", 7 jours glissants\npar agglomération écartée (NO₂) "+sg(r.v)+" : erreur "+pfr(r.vh,0)+" contre "+pfr(r.vc,0)+" µg/m³"+(r.a!=null ? "\nà l'aveugle ("+nomK+") "+sg(r.a)+" : erreur "+pfr(r.h,0)+" contre "+pfr(r.hc,0) : ""))+'/>'; }
+      if(r.v!=null){ lv.push(X(i).toFixed(1)+","+Y(r.v).toFixed(1)); sv += '<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(r.v).toFixed(1)+'" r="3" fill="'+cd.c+'"'+tipAttr(J[i].jour.split("-").reverse().join("/")+" · "+cd.nom+", 7 jours glissants\npar agglomération écartée (NO₂) "+sg(r.v)+" : erreur "+pfr(r.vh,0)+" contre "+pfr(r.vc,0)+" µg/m³"+(r.a!=null ? "\nà l'aveugle ("+nomK+") "+sg(r.a)+" : erreur "+pfr(r.h,0)+" contre "+pfr(r.hc,0) : ""))+'/>'; }
     });
     if(la.length>1) sv += '<polyline fill="none" stroke="'+cd.c+'" stroke-width="1.6" stroke-opacity=".75" points="'+la.join(" ")+'"/>';
     if(lv.length>1) sv += '<polyline fill="none" stroke="'+cd.c+'" stroke-width="2.4" stroke-dasharray="7 4" points="'+lv.join(" ")+'"/>';
@@ -5110,7 +5132,7 @@ function perfCorrectionG(J,G,K,nomK,n,X,dfr,pleine){
     var Wb = 560, x1 = 170, Hb = noms.length*30+8, sb = '<svg viewBox="0 0 '+Wb+' '+Hb+'" width="100%" style="max-width:600px" role="img" aria-label="Importance des variables pour les deux corrections">';
     noms.forEach(function(c,i){ var y = 6+i*30; sb += '<text x="'+(x1-8)+'" y="'+(y+15)+'" class="ax" text-anchor="end">'+esc(c)+'</text>';
       CAND.forEach(function(cd,ci){ var v = val(ci,c); if(v==null) return; var w = (Wb-x1-60)*Math.max(0,v)/mx;
-        sb += '<rect x="'+x1+'" y="'+(y+ci*11)+'" width="'+w.toFixed(1)+'" height="10" rx="2" fill="'+cd.c+'"'+tipAttr(cd.nom+" · "+c+" : l'erreur augmente de "+pctTxt(v)+" % quand cette variable est mélangée")+'/><text x="'+(x1+w+6).toFixed(1)+'" y="'+(y+ci*11+9)+'" class="ax">'+pctTxt(v)+' %</text>'; }); });
+        sb += '<rect x="'+x1+'" y="'+(y+ci*11)+'" width="'+w.toFixed(1)+'" height="10" rx="2" fill="'+cd.c+'"'+tipAttr(cd.nom+" · "+c+" : l'erreur augmente de "+pctTxt(v)+" % quand cette variable est mélangée")+'/><text x="'+(x1+w+6).toFixed(1)+'" y="'+(y+ci*11+9)+'" class="ax">'+pctTxt(v)+' %</text>'; }); });
     h += '<h3>Variables utiles à la correction (NO₂, '+dfr((im[0]||im[1]).j)+')</h3><div class="leg">'+CAND.map(function(cd){ return '<span><i style="background:'+cd.c+'"></i>'+cd.nom+'</span>'; }).join("")+'</div>'+sb+'</svg><p class="axleg">Hausse de l\'erreur quand la variable est mélangée (en % de l\'erreur du candidat ce jour-là)</p>';
   }
   h += '<p class="muted">Le modèle calé reste la base. Deux candidats, un gradient boosting et un perceptron, apprennent sur les 30 jours de la fenêtre l\'écart résiduel à la station trafic ; ils sont évalués à l\'aveugle sur le jour suivant et, pour le NO₂, sur des zones de surveillance écartées tour à tour, seule évaluation qui dise ce que la correction apporterait sur la carte. '+
@@ -5457,10 +5479,10 @@ function perfHisto(nom){
   var Pw = Fw && Fw.pts ? {pts:Fw.pts.map(function(a){ var s = stOf[a[0]] || {}; return {code:a[0], nom:s.nom||a[0], lon:s.lon, lat:s.lat, x:a[1], y:a[2], mqi:a[3], n:a[4], rmse:a[5], biais:a[6], r:a[7]}; }), unite:FAIRMODE.per[PERF.pol]==="valeurs horaires" ? "h" : "j"} : {pts:[], unite:"j"};
   Pw.p90 = null; Pw.pts.forEach(function(q){ if(m90!=null && (!Pw.p90 || Math.abs(q.mqi-m90)<Math.abs(Pw.p90.mqi-m90))) Pw.p90 = q; });
   var tuiles = [
-    ["Erreur de krigeage", sn ? pfr(Math.sqrt(se/sn),0)+" µg/m³" : "—", "krigeage ordinaire, station retirée · "+j.length+" jour"+(j.length>1?"s":""), ""],
-    ["Bonne classe", scn ? Math.round(100*sc/scn)+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille européenne 2020")+", valeurs horaires"+(scj<j.length ? " · "+scj+" jour"+(scj>1?"s":"")+" sur "+j.length+" (calcul en cours de rattrapage)" : ""), ""],
+    ["Erreur de krigeage", sn ? pfr(Math.sqrt(se/sn),0)+" µg/m³" : "—", "krigeage ordinaire, station retirée · "+j.length+" jour"+(j.length>1?"s":""), ""],
+    ["Bonne classe", scn ? Math.round(100*sc/scn)+" %" : "—", (state.g25 ? "grille européenne 2025" : "grille européenne 2020")+", valeurs horaires"+(scj<j.length ? " · "+scj+" jour"+(scj>1?"s":"")+" sur "+j.length+" (calcul en cours de rattrapage)" : ""), ""],
     ["MQI du 90e centile", m90!=null ? pfr(m90,2) : "—", Fw ? FAIRMODE.per[PERF.pol]+" · "+Fw.ns+" stations · "+Fw.nd+" jour"+(Fw.nd>1?"s":"")+" · objectif ≤ 1" : "FAIRMODE 4.1 · pas encore calculé", m90!=null ? (m90<=1 ? "bon" : "mauvais") : ""],
-    ["Copies complètes", cn ? Math.round(100*cp/cn)+" %" : "—", cn ? cp+" sur "+cn+" attendues (144 par jour)" : "journal antérieur au suivi", ""]];
+    ["Copies complètes", cn ? Math.round(100*cp/cn)+" %" : "—", cn ? cp+" sur "+cn+" attendues (144 par jour)" : "journal antérieur au suivi", ""]];
   var tp = perfTuilePrev(); tuiles.splice(3,0,tp.tuile);
   perfSynthese(sn ? {quand:"sur les "+j.length+" dernier"+(j.length>1?"s":"")+" jour"+(j.length>1?"s":"")+" archivé"+(j.length>1?"s":""), rmse:Math.sqrt(se/sn), classe:scn ? sc/scn : null, mqi:m90} : null,tp,"");
   hm.innerHTML = tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("");
@@ -5474,7 +5496,7 @@ function perfHisto(nom){
   for(var g=0;g<=4;g++){ h += '<line x1="'+x0+'" x2="'+xR+'" y1="'+Y(mx*g/4)+'" y2="'+Y(mx*g/4)+'" stroke="rgba(255,255,255,'+(g?0.08:0.3)+')"/><text x="'+(x0-6)+'" y="'+(Y(mx*g/4)+4)+'" class="ax" text-anchor="end">'+pfr(mx*g/4,0)+'</text><text x="'+(xR+4)+'" y="'+(Y2(2*g/4)+4)+'" class="ax">'+pfr(2*g/4,1)+'</text>'; }
   h += '<line x1="'+x0+'" x2="'+xR+'" y1="'+Y2(1)+'" y2="'+Y2(1)+'" stroke="#50CCAA" stroke-dasharray="5 4"/>';
   var pr = [], pm = [];
-  j.forEach(function(d,i){ var q = d.pol[K]; if(!q) return; var tx = d.jour.split("-").reverse().join("/")+" : erreur "+pfr(q.rmse,0)+" µg/m³, biais "+pfr(q.biais,0)+", bonne classe "+(q[state.g25 ? "classe" : "classe20"]!=null ? Math.round(100*q[state.g25 ? "classe" : "classe20"])+" %" : "—")+", MQI90 sur 7 jours glissants "+pfr(q.mqi90,2)+" · "+q.nst+" stations, "+d.heures+" h"+(d.copies ? "\\ncopies : "+d.copies.complets+" complètes sur "+d.copies.n : "");
+  j.forEach(function(d,i){ var q = d.pol[K]; if(!q) return; var tx = d.jour.split("-").reverse().join("/")+" : erreur "+pfr(q.rmse,0)+" µg/m³, biais "+pfr(q.biais,0)+", bonne classe "+(q[state.g25 ? "classe" : "classe20"]!=null ? Math.round(100*q[state.g25 ? "classe" : "classe20"])+" %" : "—")+", MQI90 sur 7 jours glissants "+pfr(q.mqi90,2)+" · "+q.nst+" stations, "+d.heures+" h"+(d.copies ? "\\ncopies : "+d.copies.complets+" complètes sur "+d.copies.n : "");
     if(q.rmse!=null){ pr.push(X(i).toFixed(1)+","+Y(q.rmse).toFixed(1)); h += '<circle class="pt" cx="'+X(i)+'" cy="'+Y(q.rmse)+'" r="4.5" fill="'+COUL_POL[PERF.pol]+'"'+tipAttr(tx)+'/>'; }
     if(q.mqi90!=null){ pm.push(X(i).toFixed(1)+","+Y2(q.mqi90).toFixed(1)); h += '<rect x="'+(X(i)-3.5)+'" y="'+(Y2(q.mqi90)-3.5)+'" width="7" height="7" fill="#F0E641"'+tipAttr(tx)+'/>'; }
     if(n<=10 || i%Math.ceil(n/8)===0) h += '<text x="'+X(i)+'" y="'+(y0+18)+'" class="ax" text-anchor="middle">'+d.jour.slice(8,10)+'/'+d.jour.slice(5,7)+'</text>'; });
@@ -5504,16 +5526,16 @@ function perfPrevG(){
   var pv = prevSomme(J,function(d){ var v = d.pv && d.pv[K]; return v ? [v[0], v[0]*v[1], v[0]*v[2], v[0]*v[3], v[0]*v[4], v[5], v[6], v[7], v[8]] : null; },9);
   var e = function(x){ return pv[0] ? Math.sqrt(x/pv[0]) : null; };
   var tuiles = [
-    ["Jour même, émise à 8 h", jm ? pfr(jm.rmse[0],0)+" µg/m³" : "—", jm ? "référence "+pfr(jm.rmse[1],0)+" · "+g(jm.rmse[0],jm.rmse[1])+" % d'erreur en moins · biais "+pfr(jm.biais,0)+" · "+jm.nj+" j" : "", ""],
-    ["Lendemain, émise la veille à 12 h", ln ? pfr(ln.rmse[0],0)+" µg/m³" : "—", ln ? "référence "+pfr(ln.rmse[1],0)+" · climatologie "+pfr(ln.rmse[2],0)+" · "+g(ln.rmse[0],ln.rmse[1])+" % d'erreur en moins · biais "+pfr(ln.biais,0) : "", ""],
-    ["Indice du jour complété, 8 h", ij[0] ? pc(ij[2],ij[0])+" %" : "—", ij[0] ? "bonne classe ; mesures seules : "+pc(ij[1],ij[0])+" % · "+ij[0]+" jours-stations" : "", ""],
-    ["Indice du lendemain", pv[0] ? pc(pv[5],pv[0])+" %" : "—", pv[0] ? "bonne classe ; Prev'air J+1 : "+pc(pv[6],pv[0])+" % · persistance : "+pc(pv[8],pv[0])+" % · "+pv[0]+" jours-stations" : "", pv[0] ? (pv[5]>=pv[6] ? "bon" : "") : ""]];
+    ["Jour même, émise à 8 h", jm ? pfr(jm.rmse[0],0)+" µg/m³" : "—", jm ? "référence "+pfr(jm.rmse[1],0)+" · "+g(jm.rmse[0],jm.rmse[1])+" % d'erreur en moins · biais "+pfr(jm.biais,0)+" · "+jm.nj+" j" : "", ""],
+    ["Lendemain, émise la veille à 12 h", ln ? pfr(ln.rmse[0],0)+" µg/m³" : "—", ln ? "référence "+pfr(ln.rmse[1],0)+" · climatologie "+pfr(ln.rmse[2],0)+" · "+g(ln.rmse[0],ln.rmse[1])+" % d'erreur en moins · biais "+pfr(ln.biais,0) : "", ""],
+    ["Indice du jour complété, 8 h", ij[0] ? pc(ij[2],ij[0])+" %" : "—", ij[0] ? "bonne classe ; mesures seules : "+pc(ij[1],ij[0])+" % · "+ij[0]+" jours-stations" : "", ""],
+    ["Indice du lendemain", pv[0] ? pc(pv[5],pv[0])+" %" : "—", pv[0] ? "bonne classe ; Prev'air J+1 : "+pc(pv[6],pv[0])+" % · persistance : "+pc(pv[8],pv[0])+" % · "+pv[0]+" jours-stations" : "", pv[0] ? (pv[5]>=pv[6] ? "bon" : "") : ""]];
   // Après-demain (depuis le 08/12/2026) : indice journalier émis l'avant-veille à 12 h, face à la climatologie et, quand il est archivé, à Prev'air J+2
   var a2 = prevSomme(J,function(d){ var v = d.a2 && d.a2[K]; return v ? [v[0], v[0]*v[1], v[0]*v[2], v[3], v[4], v[0]*v[5]] : null; },6);
   var p2 = prevSomme(J,function(d){ var v = d.p2 && d.p2[K]; return v ? [v[0], v[0]*v[1], v[0]*v[2], v[3], v[4]] : null; },5);
   if(a2[0]){ var ea = Math.sqrt(a2[1]/a2[0]), ec = Math.sqrt(a2[2]/a2[0]);
-    tuiles.push(["Indice d'après-demain (expérimental)", pc(a2[3],a2[0])+" %", "bonne classe ; climatologie : "+pc(a2[4],a2[0])+" % · erreur "+pfr(ea,0)+" µg/m³, "+g(ea,ec)+" % de moins que la climatologie · biais "+pfr(a2[5]/a2[0],0)+
-      (p2[0] ? " · Prev'air J+2 : "+pc(p2[4],p2[0])+" % (Quel Air "+pc(p2[3],p2[0])+" % sur le même échantillon)" : "")+" · "+a2[0]+" jours-stations", a2[3]>=a2[4] ? "bon" : ""]); }
+    tuiles.push(["Indice d'après-demain (expérimental)", pc(a2[3],a2[0])+" %", "bonne classe ; climatologie : "+pc(a2[4],a2[0])+" % · erreur "+pfr(ea,0)+" µg/m³, "+g(ea,ec)+" % de moins que la climatologie · biais "+pfr(a2[5]/a2[0],0)+
+      (p2[0] ? " · Prev'air J+2 : "+pc(p2[4],p2[0])+" % (Quel Air "+pc(p2[3],p2[0])+" % sur le même échantillon)" : "")+" · "+a2[0]+" jours-stations", a2[3]>=a2[4] ? "bon" : ""]); }
   if(K==="O3"){ var o = prevSomme(J,function(d){ return d.o3 && d.o3["12"]; },3);
     tuiles.push(["Alerte ozone > 130 µg/m³, 12 h", o.nj ? String(o[0]) : "—", o.nj ? (o[0] ? o[1]+" justes" : "aucune alerte")+" · "+o[2]+" dépassement"+(o[2]>1?"s":"")+" observé"+(o[2]>1?"s":"")+(o[2] ? ", "+o[1]+" annoncé"+(o[1]>1?"s":"") : "") : "", ""]); }
   var h = '<div class="kpis">'+tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("")+'</div>';
@@ -5527,15 +5549,15 @@ function perfPrevG(){
   for(var q=0;q<=4;q++) sv += '<line x1="'+x0+'" x2="'+xR+'" y1="'+Y(mx*q/4)+'" y2="'+Y(mx*q/4)+'" stroke="rgba(255,255,255,'+(q?0.08:0.3)+')"/><text x="'+(x0-6)+'" y="'+(Y(mx*q/4)+4)+'" class="ax" text-anchor="end">'+pfr(mx*q/4,0)+'</text>';
   S.forEach(function(sr){ var pts = [];
     J.forEach(function(d,i){ var v = val(d,sr[0],sr[1]); if(v==null) return; pts.push(X(i).toFixed(1)+","+Y(v).toFixed(1));
-      if(sr[1]===0) sv += '<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3.5" fill="'+sr[2]+'"'+tipAttr(dfr(d.jour)+" · "+nomK+(sr[0]==="jm" ? ", jour même (émise à 8 h)" : ", lendemain (émise la veille à 12 h)")+" : erreur "+pfr(v,0)+" µg/m³, référence "+pfr(val(d,sr[0],1),0))+'/>'; });
+      if(sr[1]===0) sv += '<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3.5" fill="'+sr[2]+'"'+tipAttr(dfr(d.jour)+" · "+nomK+(sr[0]==="jm" ? ", jour même (émise à 8 h)" : ", lendemain (émise la veille à 12 h)")+" : erreur "+pfr(v,0)+" µg/m³, référence "+pfr(val(d,sr[0],1),0))+'/>'; });
     if(pts.length>1) sv += '<polyline fill="none" stroke="'+sr[2]+'" stroke-width="'+sr[4]+'"'+(sr[3] ? ' stroke-dasharray="'+sr[3]+'"' : '')+' points="'+pts.join(" ")+'"/>'; });
   J.forEach(function(d,i){ if(n<=10 || i%Math.ceil(n/8)===0 || i===n-1) sv += '<text x="'+X(i)+'" y="'+(y0+18)+'" class="ax" text-anchor="middle">'+dfr(d.jour)+'</text>'; });
   sv += '<text transform="translate(14,'+((y0+14)/2)+') rotate(-90)" class="ax" text-anchor="middle">Erreur (µg/m³)</text></svg>';
   h += '<div class="leg"><span><i style="background:'+COUL_POL[PERF.pol]+'"></i>jour même, émise à 8 h</span><span><i class="tir"></i>référence (climatologie + persistance de l\'écart)</span><span><i style="background:#ffb469"></i>lendemain, émise la veille à 12 h</span></div>'+sv;
   h += '<p class="muted">Prévisions telles qu\'émises par la tâche GitHub (météo AROME réellement prévue), comparées le lendemain matin aux mesures du LCSQA (non validées ; valeurs atypiques au test des voisins retirées, journée écartée si une valeur dépasse 1 000 µg/m³). Depuis décembre 2026, les particules prévues sont corrigées de leur biais des 7 derniers jours (en entier pour les PM₂,₅, à moitié pour les PM₁₀). '+
-    'Jour même à 12 h : '+(jm12 ? pfr(jm12.rmse[0],0)+" µg/m³ (référence "+pfr(jm12.rmse[1],0)+")" : "—")+' ; à 16 h : '+(jm16 ? pfr(jm16.rmse[0],0)+" µg/m³ (référence "+pfr(jm16.rmse[1],0)+")" : "—")+'. '+
-    'Indice du lendemain (maximum horaire pour le NO₂ et l\'ozone, moyenne pour les particules, grille 2020), même échantillon pour Quel Air, Prev\'air J+1 et la persistance : erreur '+(pv[0] ? pfr(e(pv[1]),0)+", "+pfr(e(pv[2]),0)+" et "+pfr(e(pv[4]),0)+" µg/m³" : "—")+
-    (il[0] ? " ; climatologie seule : "+pc(il[1],il[0])+" % de bonne classe" : "")+'.</p>';
+    'Jour même à 12 h : '+(jm12 ? pfr(jm12.rmse[0],0)+" µg/m³ (référence "+pfr(jm12.rmse[1],0)+")" : "—")+' ; à 16 h : '+(jm16 ? pfr(jm16.rmse[0],0)+" µg/m³ (référence "+pfr(jm16.rmse[1],0)+")" : "—")+'. '+
+    'Indice du lendemain (maximum horaire pour le NO₂ et l\'ozone, moyenne pour les particules, grille 2020), même échantillon pour Quel Air, Prev\'air J+1 et la persistance : erreur '+(pv[0] ? pfr(e(pv[1]),0)+", "+pfr(e(pv[2]),0)+" et "+pfr(e(pv[4]),0)+" µg/m³" : "—")+
+    (il[0] ? " ; climatologie seule : "+pc(il[1],il[0])+" % de bonne classe" : "")+'.</p>';
   el.innerHTML = h;
 }
 // ---------- Délai de publication par AASQA (suivi/lcsqa_arrivees.json) ----------
@@ -5614,7 +5636,7 @@ function perfBatiG(){
   if(!BATIZ.res){ el.innerHTML = bouton+'<p class="muted">Parcourt les zooms 12 à 16 au centre de la carte et compte les bâtiments que le Plan IGN livre dans la vue. Aux petites échelles, les tuiles n\'en contiennent qu\'une partie : la carte n\'utilise le bâti qu\'à partir du zoom 15, ou plus tôt si la vue en contient au moins 20 par km². À lancer en ville dense (Paris) et en zone rurale pour vérifier ce seuil.</p>'; return; }
   var R = BATIZ.res.z, ref = Math.max.apply(null,R.map(function(r){ return r.nc; })) || 1, prem = null;
   R.forEach(function(r){ r.part = r.nc/ref; r.lu = r.z>=15 || r.dens>=20; if(prem==null && r.part>=0.9) prem = r.z; });
-  var lignes = R.map(function(r){ return '<tr><td>'+r.z+'</td><td>'+r.nc.toLocaleString("fr-FR")+'</td><td>'+Math.round(100*r.part)+' %</td><td>'+r.n.toLocaleString("fr-FR")+' sur '+pfr(r.km2,1)+' km²</td><td>'+pfr(r.dens,1)+'</td><td>'+(r.lu ? "utilisé" : "neutre")+'</td></tr>'; }).join("");
+  var lignes = R.map(function(r){ return '<tr><td>'+r.z+'</td><td>'+r.nc.toLocaleString("fr-FR")+'</td><td>'+Math.round(100*r.part)+' %</td><td>'+r.n.toLocaleString("fr-FR")+' sur '+pfr(r.km2,1)+' km²</td><td>'+pfr(r.dens,1)+'</td><td>'+(r.lu ? "utilisé" : "neutre")+'</td></tr>'; }).join("");
   var mal = R.filter(function(r){ return (r.lu && r.part<0.9) || (!r.lu && r.part>=0.9); });
   el.innerHTML = bouton+'<p class="muted">Lieu : '+BATIZ.res.lieu[1].toFixed(4).replace(".",",")+' N, '+BATIZ.res.lieu[0].toFixed(4).replace(".",",")+' E.</p><table><thead><tr><th>Zoom</th><th>Bâtiments, carré central de '+pfr(BATIZ.res.cote,1)+' km</th><th>Part du maximum</th><th>Bâtiments dans la vue</th><th>Densité de la vue (par km²)</th><th>Bâti dans le calcul</th></tr></thead><tbody>'+lignes+'</tbody></table>'+
     '<p class="muted">'+(prem!=null ? "Dans le carré central, le Plan IGN livre au moins 90 % des bâtiments à partir du zoom "+prem+". " : "")+(mal.length ? "Le seuil actuel est mis en défaut au(x) zoom(s) "+mal.map(function(r){ return r.z; }).join(", ")+" : bâti utilisé alors que la livraison est incomplète, ou l'inverse." : "Le seuil actuel (zoom 15, ou 20 bâtiments par km²) est cohérent ici.")+'</p>';
@@ -5989,7 +6011,7 @@ function animPreparerFils(debut,fin,pret){
   function point(){
     if(lance) return;
     if(prets()>=besoin()){ lance = true; pret(); return; }
-    var b = besoin(); animBouton(Math.min(99,Math.round(100*Math.min(prets(),b)/b))+" %","Préparation de l'animation ; cliquer pour annuler",true);
+    var b = besoin(); animBouton(Math.min(99,Math.round(100*Math.min(prets(),b)/b))+" %","Préparation de l'animation ; cliquer pour annuler",true);
   }
   if(prets()>=besoin()){ lance = true; pret(); }
   if(!todo.length) return;
@@ -6050,7 +6072,7 @@ function animPreparerPage(debut,fin,pret){
       if(assez()){ lance = true; pret(); }
       else{
         var b = besoin(), fait = (nm0-mods.length)+Math.min(prets(),b)+(w && !mods.length ? w.j/c.cad.ny : 0);
-        animBouton(Math.min(99,Math.round(100*fait/(nm0+b)))+" %","Préparation de l'animation ; cliquer pour annuler",true);
+        animBouton(Math.min(99,Math.round(100*fait/(nm0+b)))+" %","Préparation de l'animation ; cliquer pour annuler",true);
       }
     }
     if(!todo.length){ ANIM.prep = null; return; }
@@ -6439,7 +6461,7 @@ function staCourbeLancer(id,s,p){
       res.push({hk:hk, h:+hk.slice(11,13), prev:prv, m:m, k:k, i:i});
       i++;
     }
-    if(i<hs.length){ el.querySelector(".c24c").textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
+    if(i<hs.length){ el.querySelector(".c24c").textContent = "Calcul des heures de la journée… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
     el.__sta = {s:s, p:p, res:res, tok:tok, ver:ver};
     staDessiner(el);
   });
@@ -6490,7 +6512,7 @@ function staCourbeSvg(res,p,tok,o){
   var lb = Math.max(0.6,Math.min(1,cw-0.6));
   pts.forEach(function(r){                                                        // bandeau : classe mesurée, ou krigée (hachurée) aux heures prévues
     var v = r.m!=null ? r.m : r.k, q = v!=null ? classeG(p,v) : 0, x = x0+r.s*cw+(cw>2.5 ? 0.5 : 0);
-    out.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw>2.5 ? cw-1 : cw).toFixed(2)+'" height="'+hS+'" rx="'+(cw>4 ? 1.5 : 0)+'" fill="'+(q ? CLASSES[q].col : "rgba(255,255,255,.08)")+'"><title>'+r.h+' h : '+(q ? lib(q)+" ("+fr0(v)+" µg/m³"+(r.m==null ? ", prévision" : "")+")" : "pas de valeur")+'</title></rect>');
+    out.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw>2.5 ? cw-1 : cw).toFixed(2)+'" height="'+hS+'" rx="'+(cw>4 ? 1.5 : 0)+'" fill="'+(q ? CLASSES[q].col : "rgba(255,255,255,.08)")+'"><title>'+r.h+' h : '+(q ? lib(q)+" ("+fr0(v)+" µg/m³"+(r.m==null ? ", prévision" : "")+")" : "pas de valeur")+'</title></rect>');
     if(r.m==null && q) out.push('<rect x="'+x.toFixed(1)+'" y="'+yS+'" width="'+(cw>2.5 ? cw-1 : cw).toFixed(2)+'" height="'+hS+'" fill="url(#s24h'+tok+')"/>');
   });
   for(var d=1;d<nj;d++) out.push('<path d="M'+(x0+d*24*cw).toFixed(1)+' '+yS+'V'+yB+'" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="3 3"/>');
@@ -6587,7 +6609,7 @@ function staExporter(el,s,p,btn){
           if(estPrev(hk) && domHour(s.dom,hk)===hk){ var o = pv[hk] = []; pols.forEach(function(q){ var gm = geoModel(q,hk,s.dom); if(gm) o[q] = geoVal(gm,q,s.x,s.y,s.lon,s.lat); }); }
           i++;
         }
-        if(i<hs.length){ btn.textContent = "Export… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
+        if(i<hs.length){ btn.textContent = "Export… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }
         res({arch:arch, pv:pv});
       })();
     });
@@ -6752,7 +6774,7 @@ function popTxt(n){                                                             
   if(n>=1000){ var e = Math.pow(10,Math.max(0,Math.floor(Math.log10(n))-2)); return (Math.round(n/e)*e).toLocaleString("fr-FR"); }
   return Math.round(n/10)*10>0 ? (Math.round(n/10)*10).toLocaleString("fr-FR") : "0";
 }
-function pctTxt0(n,t){ if(!t) return "0 %"; var p = 100*n/t; return (p>0 && p<1 ? "moins de 1" : Math.round(p).toLocaleString("fr-FR"))+" %"; }
+function pctTxt0(n,t){ if(!t) return "0 %"; var p = 100*n/t; return (p>0 && p<1 ? "moins de 1" : Math.round(p).toLocaleString("fr-FR"))+" %"; }
 var POL_ART = ["le NO₂","l'O₃","les PM₁₀","les PM₂,₅","le SO₂"];
 function expoCible(){ return state.pol==="idx" ? "l'indice" : POL_ART[+state.pol]; }
 function expoBarre(cl,tot){
@@ -6896,7 +6918,7 @@ function expoCourbes(){
   o.push('<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="max-width:100%;height:auto;touch-action:pan-y" role="img" aria-label="Part des habitants par classe, heure par heure, '+esc(expoZoneNom())+'">'+
     '<defs><clipPath id="expoClip"><rect id="expoClipR" x="'+(x0-1)+'" y="0" width="'+(x1-x0+2)+'" height="'+H+'"/></clipPath>'+
     '<pattern id="expoH" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="2.5" height="6" fill="rgba(13,27,36,.45)"/></pattern></defs>');
-  [0,0.25,0.5,0.75,1].forEach(function(f){ o.push('<path d="M'+x0+' '+Y(f).toFixed(1)+'H'+x1+'" stroke="rgba(255,255,255,'+(f ? .08 : .25)+')"/><text x="'+(x0-6)+'" y="'+(Y(f)+4).toFixed(1)+'" class="ax" text-anchor="end">'+Math.round(f*100)+' %</text>'); });
+  [0,0.25,0.5,0.75,1].forEach(function(f){ o.push('<path d="M'+x0+' '+Y(f).toFixed(1)+'H'+x1+'" stroke="rgba(255,255,255,'+(f ? .08 : .25)+')"/><text x="'+(x0-6)+'" y="'+(Y(f)+4).toFixed(1)+'" class="ax" text-anchor="end">'+Math.round(f*100)+' %</text>'); });
   o.push('<g clip-path="url(#expoClip)">');
   if(n>1){
     var bas = res.map(function(){ return 0; });
@@ -7160,7 +7182,7 @@ var BOT_FAQ = [
  {q:"Que donne un clic sur la carte ?",k:"clic cliquer fiche valeur point detail info information toucher lieu popup",s:"Principe d'affichage",re:/\b(cliqu\w*|clic|touche\w*)\b.{0,25}\b(sur )?(la )?carte\b/,
   r:"Une fiche s'ouvre : l'indice Quel Air à l'heure affichée et le polluant déterminant, les concentrations au point avec leur incertitude (± σ) et, aux heures mesurées, la probabilité que la classe affichée soit la bonne, puis la courbe de la journée en ce point et les heures les plus favorables d'ici minuit. Le volet replié « Détails du calcul » donne la méthode, la station de fond la plus proche et l'incertitude."},
  {q:"Que signifie l'incertitude ?",k:"incertitude ecart-type sigma probabilite classe estomper marge point certaine",re:/\bestomp\w*|\bprobabilite\b.{0,25}\bclasse\b|\bclasse\b.{0,20}\bincertaine\b|\bincertitude\b.{0,40}\b(forte|grande|elevee|campagne|rural\w*|loin|calcul\w*)\b/,s:"5.6",
-  r:"Le krigeage donne en chaque point un écart-type d'estimation (σ) : faible près des stations (environ 3 µg/m³ de NO₂ à Paris ou à Lyon), plus fort loin d'elles (environ 7 µg/m³ en Lozère ou dans les Landes). La fiche au clic en tire la probabilité que la vraie valeur soit dans la classe affichée ; la carte ne représente pas cette incertitude. Aux heures prévues, il n'est pas affiché : il ne dit rien de l'erreur de prévision."},
+  r:"Le krigeage donne en chaque point un écart-type d'estimation (σ) : faible près des stations (environ 3 µg/m³ de NO₂ à Paris ou à Lyon), plus fort loin d'elles (environ 7 µg/m³ en Lozère ou dans les Landes). Près d'un axe, la fiche y ajoute l'erreur typique de l'incrément routier (au droit d'un grand axe : 7 µg/m³ pour le NO₂, 5 pour les PM₁₀, 2 pour les PM₂,₅). La fiche au clic en tire la probabilité que la vraie valeur soit dans la classe affichée ; la carte ne représente pas cette incertitude. Aux heures prévues, il n'est pas affiché : il ne dit rien de l'erreur de prévision."},
  {q:"Quelles sont les options ?",k:"options reglages parametres menu cocher case desactiver activer personnaliser",s:"Principe d'affichage",
   r:"La rubrique « Options » du panneau, sous la ligne d'état, propose : « Stations de fond » (mesure et valeur krigée), « Filets de vent AROME » (vent à 10 m, heure affichée), « Bornes 2025 de l'AEE » et « Vue journée » (pire heure en chaque point) ; dans « Après-demain », seules les bornes 2025 restent utiles. Sur ordinateur, les filets de vent sont cochés par défaut ; sur smartphone, la page s'ouvre sur la métropole entière sans aucune option cochée (sauf lien partagé vers une fiche). Un clic sur le titre d'une rubrique (« Options », « Aller à », « Outre-mer ») la replie. L'effet routier au niveau quartier, les axes routiers, la modulation de l'incrément et le trafic réel sont toujours appliqués."},
  {q:"Qu'est-ce que la vue journée ?",k:"vue journee pire heure journaliere maximum toute la journee option",re:/\bvue\b.{0,15}\bjourn\w*|\bpire\b.{0,12}\bheure\b|\bmaximum\b.{0,20}\bjourn\w*/,s:"Principe d'affichage",
@@ -7468,7 +7490,7 @@ var BOT_FAQ = [
   r:"Chaque concentration horaire, particules comprises, est classée avec la grille de l'indice européen de l'AEE de 2020 (grille révisée en 2025 en option), sans moyenne glissante sur 24 heures."},
  {q:"Quel Air fait-il de l'assimilation de données ?",k:"assimilation donnees fusion modele mesures correction adaptation statistique",s:"5.5",
   re:/\bassimil\w*|\bfusion\b|\badaptation statistique\b/,
-  r:"Pas au sens d'un modèle de chimie-transport. Quel Air combine mesures et modèle par un krigeage avec dérive externe : à chaque heure, les mesures des stations de fond fixent la carte et la prévision Prev'air la guide entre elles. Depuis le 21 décembre 2026, aux heures mesurées, l'écart des stations trafic au modèle est aussi étalé sur quelques kilomètres aux abords des routes (NO₂), à la manière d'une analyse BLUE. Une correction par ressemblance des rues (même trafic, même géométrie), testée le 21 décembre 2026, n'a rien apporté : l'écart d'une station au modèle est surtout propre à son site. Une assimilation dans un modèle de chimie-transport serait l'étape suivante d'une version opérationnelle."},
+  r:"Pas au sens d'un modèle de chimie-transport. Quel Air combine mesures et modèle par un krigeage avec dérive externe : à chaque heure, les mesures des stations de fond fixent la carte et la prévision Prev'air la guide entre elles. Depuis le 21 décembre 2026, aux heures mesurées, l'écart des stations trafic au modèle est aussi étalé sur quelques kilomètres aux abords des routes (NO₂), à la manière d'une analyse BLUE ; aux heures prévues, cette correction est prolongée en décroissant de 10 % par heure. Une correction par ressemblance des rues (même trafic, même géométrie), testée le 21 décembre 2026, n'a rien apporté : l'écart d'une station au modèle est surtout propre à son site. Une assimilation dans un modèle de chimie-transport serait l'étape suivante d'une version opérationnelle."},
  {q:"Prev'air a-t-il un biais ?",k:"prevair biais erreur surestime sous-estime apport dérive",s:"6.",
   re:/\bprev ?air\b.{0,30}\b(biais|erreur|surestim\w*|sous-?estim\w*|apport|ameliore)\b/,
   r:"L'onglet Évaluation mesure l'apport de Prev'air : il compare, heure par heure, la validation croisée du krigeage avec et sans la dérive Prev'air. Quel Air ne prend pas Prev'air tel quel : le krigeage avec dérive externe ajuste chaque heure son niveau et sa pente sur les mesures, ce qui corrige un biais d'ensemble."},
@@ -7821,7 +7843,7 @@ function botLiveRepondre(jour,lieu){
     if(q>=3) botDeterminant(subs,q).forEach(function(lb){ for(var p=0;p<5;p++) if(POL[p][1]===lb) pol[p]++; });
   });
   if(!tot){ fin("<p>Aucune station de fond ne mesure à l'heure affichée.</p>"); return; }
-  var parts = Object.keys(n).sort().map(function(q){ var pc = 100*n[q]/tot; return botPastille(+q)+" "+(pc<1 ? "moins de 1" : Math.round(pc).toLocaleString("fr-FR"))+" %"; });
+  var parts = Object.keys(n).sort().map(function(q){ var pc = 100*n[q]/tot; return botPastille(+q)+" "+(pc<1 ? "moins de 1" : Math.round(pc).toLocaleString("fr-FR"))+" %"; });
   var html = "<p>En France, "+quand+", aux "+tot.toLocaleString("fr-FR")+" stations de fond "+(prv ? "(valeurs prévues)" : "qui mesurent")+" : "+parts.join(", ")+".</p>";
   var ip = pol.indexOf(Math.max.apply(null,pol)); if(pol[ip]) html += "<p>Polluant le plus souvent déterminant là où l'indice est « Dégradé » ou pire : "+POL[ip][1]+".</p>";
   if((n[4]||0)+(n[5]||0)+(n[6]||0)) html += "<p>En cas d'épisode, ce sont la préfecture et l'AASQA qui informent et recommandent.</p>";
