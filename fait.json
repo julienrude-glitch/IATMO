@@ -560,10 +560,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:36:37",
-  "lignes": 1049145
+  "date": "2026-12-22T20:07:39",
+  "lignes": 1106403
  },
  "PL": {
   "params": {
