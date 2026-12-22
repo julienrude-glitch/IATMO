@@ -539,10 +539,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:36:29",
-  "lignes": 6633565
+  "date": "2026-12-22T20:07:20",
+  "lignes": 7114324
  },
  "NO": {
   "params": {
