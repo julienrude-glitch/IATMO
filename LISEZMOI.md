@@ -18,8 +18,13 @@ Branche alimentée par la tâche .github/workflows/aee_mesures.yml et le script 
   dans le nom du fichier (SPO-FR01001_7 → FR01001).
 - Coordonnées : celles des métadonnées si présentes, sinon celles de la couche « AQ Stations » du service cartographique de l'AEE
   (air.discomap.eea.europa.eu), par code de station. Le fuseau des métadonnées valait UTC+01 pour toutes les stations le 17/12/2026.
-- Données provisoires E2a : le service n'en rendait aucune le 17/12/2026 (France et Allemagne) ; les données validées E1a vont
-  jusqu'à fin septembre 2025.
+- Fichiers : liste rendue par l'API du service (POST /ParquetFile/urls), complétée depuis le 22/12/2026 par les adresses directes
+  des points déclarés dans les métadonnées : https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/PAYS/NOM.parquet
+  (E1a) et …/airquality-p/PAYS/NOM.parquet (E2a), NOM étant la forme courte SPO-<station>_<code polluant> (France) ou l'identifiant
+  des métadonnées (Pays-Bas, Suède, Belgique…). La liste de l'API omettait des points (ex. FR03043 Marseille 5 Avenues, O3) et ne
+  rendait aucun fichier E2a le 17/12/2026. Pays aux noms de fichier propres (Allemagne, Espagne, Italie, Pologne, Autriche…) : seuls
+  les fichiers de la liste de l'API, et en E2a les mêmes noms que leurs fichiers E1a. journal.json : directs_essayes, directs_trouves,
+  directs_absents (adresses sans fichier), directs_exemples.
 - journal.json : déroulement des 30 derniers passages ; fait.json : pays terminés et paramètres.
 - Mode « stations » de la tâche : relit les métadonnées et les coordonnées de l'AEE et refait stations.csv.gz et les points.csv de
   tous les pays publiés, sans retélécharger les mesures (à lancer quand les services de l'AEE répondent).
