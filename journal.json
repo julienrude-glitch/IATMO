@@ -8253,6 +8253,8 @@
   "coord_stations": 6990,
   "coord_completees": 28279,
   "coord_manquantes": 3153,
-  "pays_api": 38
+  "pays_api": 38,
+  "fin": "2026-12-22T20:14:52",
+  "minutes": 53.8
  }
 ]
