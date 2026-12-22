@@ -329,10 +329,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:33:47",
-  "lignes": 407464
+  "date": "2026-12-22T19:59:00",
+  "lignes": 441398
  },
  "HU": {
   "params": {
