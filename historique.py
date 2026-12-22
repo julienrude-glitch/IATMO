@@ -10,6 +10,9 @@
 #                             polluant, taux de bonne classe (grilles AEE 2025 et indice ATMO 2020), MQI de FAIRMODE sur 7 et 30 jours glissants, et bilan des copies (90 jours) ;
 #                             depuis le 22/12/2026, même validation croisée par type de station (clé « types » : urbaine, périurbaine, rurale),
 #                             et valeurs atypiques et stations écartées du krigeage retirées comme dans la page (clé « atyp ») ;
+#                             depuis le 22/12/2026, même validation croisée avec la méthode de la carte (clé « carte » de chaque polluant :
+#                             stations fictives, dérive externe Prev'air archivé, population, relief et vent AROME, krigeage des résidus) ;
+#                             le krigeage ordinaire seul reste la référence (clés habituelles) ; le MQI suit la méthode de la carte ;
 #   suivi/mqi_jours.json    : sommes quotidiennes par station et par polluant pour le MQI (30 jours) ;
 #   suivi/mqi_fenetres.json : MQI par station et MQI du 90e centile sur les 7 et 30 derniers jours (diagramme cible de la page).
 #   suivi/calage_jours.json : progression du calage, jour après jour (400 jours) : paramètres calés sur les 30 jours précédant
@@ -19,7 +22,7 @@
 # MQI : guide FAIRMODE version 4.1 (septembre 2026 ; tableau 1 inchangé depuis la 4.0 de mai 2026 ; directive 2024/2881) ; NO₂ horaire, O₃ maximum journalier sur 8 h,
 #       PM₁₀ et PM₂,₅ moyenne journalière. Paramètres à revoir avec la mise à jour annoncée pour fin 2026.
 # Heures : celles des fichiers du LCSQA (temps universel en métropole, heure locale dans les DROM) sont converties en heure de Paris.
-import csv, gzip, glob, hashlib, json, math, os, sys, time, unicodedata, warnings, datetime as dt
+import csv, gzip, glob, hashlib, json, math, os, sys, time, unicodedata, urllib.request, warnings, datetime as dt
 from zoneinfo import ZoneInfo
 import numpy as np
 
@@ -103,7 +106,7 @@ for f in sorted(glob.glob(os.path.join(OUT, "archive/lcsqa/*.csv.gz")))[-(32 + R
             if not s: continue
             t = dt.datetime.strptime(x[1], "%Y-%m-%d %H").replace(tzinfo=UTC) - dt.timedelta(hours=decalage(s["organisme"]))
             hk = t.astimezone(PARIS).strftime("%Y-%m-%d %H"); d = V.setdefault((code, hk), {})
-            for p in ("NO2", "O3", "PM10", "PM25", "NO", "NOX"):
+            for p in ("NO2", "O3", "PM10", "PM25", "SO2", "NO", "NOX"):
                 v = x[ix[p]] if p in ix else ""
                 if v != "":
                     try: d[p] = max(0.0, float(v))
@@ -169,7 +172,8 @@ fmj = os.path.join(OUT, "suivi/mqi_jours.json"); MQJ = lire_json(fmj, {})
 faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ                 # jours à refaire : antérieurs au format FAIRMODE 4 (v = 4)
          and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())          # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
          and all("types" in (q or {}) for q in (d.get("pol") or {}).values() if q and q.get("n"))   # ou sans la répartition par type de station (22/12/2026)
-         and d.get("atyp") == 1}                                                                      # ou sans le retrait des valeurs atypiques (22/12/2026)
+         and d.get("atyp") == 1                                                                       # ou sans le retrait des valeurs atypiques (22/12/2026)
+         and d.get("carte") == 1}                                                                     # ou sans la méthode de la carte (22/12/2026)
 journal = lire_json(os.path.join(OUT, "suivi/journal.json"), [])
 DOM0 = (2.5, 46.5); KX = 111.32 * math.cos(math.radians(DOM0[1]))
 FM = [c for c in FONDS if metro(coord(c))]
@@ -184,13 +188,226 @@ def atypique(p, c, hk, v):
     if len(vals) >= 3:
         med = float(np.median(vals)); return v - med > ATYP_D[p] and (v + 5) / (med + 5) > ATYP_F[p]
     return v > ATYP_PLAF[p]
+# ---------- Méthode de la carte (depuis le 22/12/2026) ----------
+# Validation croisée station retirée avec le calcul de la carte (geoModel et deriveAjuster de la page) : les stations de fond actives qui ne
+# mesurent pas le polluant reçoivent une valeur fictive (rapport PM2,5/PM10 médian, sinon krigeage des stations qui le mesurent) ; dérive
+# externe ajustée sur toutes les valeurs (Prev'air du jour s'il est archivé, population, et pour O3, PM10 et PM2,5 relief et vent AROME de
+# l'heure), puis krigeage ordinaire des résidus, dont la validation croisée de Dubrule (dérive fixée) donne l'erreur aux seules stations qui
+# mesurent, comme l'onglet Évaluation de la page pour la journée en cours. Sans dérive possible : krigeage ordinaire, comme la carte.
+DEPOT = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/"
+P5N = ["NO2", "O3", "PM10", "PM25", "SO2"]; PIX = {p: i for i, p in enumerate(P5N)}
+ATYP_D["SO2"] = 100; ATYP_F["SO2"] = 5; ATYP_PLAF["SO2"] = 1000                    # comme la page (ATYP), pour les stations actives
+URB_POL = {"O3", "PM10"}; URB_SEC = {"NO2", "O3", "PM10", "PM25"}; REL_POL = {"O3", "PM10", "PM25"}
+CARTE_BUDGET = float(os.environ.get("IATMO_CARTE_BUDGET", 240))                    # secondes par passage ; les jours restants au passage suivant
+def lire_octets(chemins, url):
+    for c in chemins:
+        if c and os.path.isfile(c): return open(c, "rb").read()
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r: return r.read()
+    except Exception as e:
+        print("lecture impossible :", url, ":", e); return None
+def lire_popu():                                                               # grille de population intégrée à la page (POPU) : lon, lat, population
+    b = lire_octets([os.environ.get("IATMO_PAGE"), os.path.join(REF, "index.html")], DEPOT + "main/index.html")
+    if not b: return None
+    t = b.decode("utf-8", "replace"); i = t.find("var POPU = ")
+    if i < 0: return None
+    try: o, _ = json.JSONDecoder().raw_decode(t, i + len("var POPU = "))
+    except ValueError: return None
+    m = np.array([r[:3] for r in o["m"]], float); return m[:, 0] / 100, m[:, 1] / 100, m[:, 2]
+def lire_relief():                                                             # Copernicus DEM, grilles de 0,01° et 0,05° (branche analyses, relief.yml)
+    out = []
+    for nom, ni, nj in (("relief_001.bin.gz", 1550, 1050), ("relief_005.bin.gz", 310, 210)):
+        d = os.environ.get("IATMO_RELIEF"); b = lire_octets([os.path.join(d, nom) if d else None], DEPOT + "analyses/relief/" + nom)
+        if not b: return None
+        try: b = gzip.decompress(b)
+        except OSError: pass
+        if len(b) != ni * nj * 2: print("relief : taille inattendue", nom); return None
+        out.append(np.frombuffer(b, dtype="<i2").reshape(nj, ni))
+    return out
+POPU = lire_popu(); RELIEF = lire_relief()
+print("méthode de la carte : population", "lue" if POPU else "absente", "; relief", "lu" if RELIEF else "absent")
+def urb_val(lon, lat):                                                         # urbVal de la page : log10(1 + population, noyau gaussien de 5 km)
+    if POPU is None: return 0.0
+    X, Y, P = POPU; gx, gy = math.floor(lon * 10), math.floor(lat * 10)
+    m = (np.floor(X * 10) >= gx - 3) & (np.floor(X * 10) <= gx + 3) & (np.floor(Y * 10) >= gy - 2) & (np.floor(Y * 10) <= gy + 2)
+    dx = (X[m] - lon) * 111.32 * math.cos(math.radians(lat)); dy = (Y[m] - lat) * 110.57; d2 = dx * dx + dy * dy; k = d2 < 900
+    return math.log10(1 + float(np.sum(P[m][k] * np.exp(-d2[k] / (2 * 25.0)))))
+def relief_val(lon, lat):                                                      # reliefVal de la page : (A, R) ou None
+    if RELIEF is None: return None
+    def f(g, pas, ni, nj):
+        fx = (lon + 5.5) / pas - 0.5; fy = (51.5 - lat) / pas - 0.5; i = min(max(math.floor(fx), 0), ni - 2); j = min(max(math.floor(fy), 0), nj - 2)
+        ax, ay = fx - i, fy - j; a, b, c, d = (int(g[j, i]), int(g[j, i + 1]), int(g[j + 1, i]), int(g[j + 1, i + 1]))
+        if -32768 in (a, b, c, d): return None
+        return (a * (1 - ax) + b * ax) * (1 - ay) + (c * (1 - ax) + d * ax) * ay
+    A = f(RELIEF[0], 0.01, 1550, 1050); B = f(RELIEF[1], 0.05, 310, 210)
+    return None if A is None or B is None else (A, A - B)
+VENT = {}                                                                      # vent AROME archivé (u, v en int8), par jour : 24 × 3 × N
+METEO_G = (lire_json(os.path.join(OUT, "arome/meteo.json"), None) or {}).get("grille")
+if METEO_G:
+    NG = METEO_G["ni"] * METEO_G["nj"]
+    for j in complets[-30:]:
+        fv = os.path.join(OUT, "arome", j + ".bin")
+        if os.path.exists(fv) and os.path.getsize(fv) == 24 * 3 * NG: VENT[j] = np.frombuffer(open(fv, "rb").read(), dtype=np.int8).reshape(24, 3, NG)
+def vent_log(hk, lon, lat):                                                    # ventLog de la page : ln(vitesse + 0,5) ; None hors grille ou absent
+    a = VENT.get(hk[:10])
+    if a is None: return None
+    g = METEO_G; fx = (lon - g["lon0"]) / g["pas"] - 0.5; fy = (g["lat0"] - lat) / g["pas"] - 0.5
+    if not (0 <= fx <= g["ni"] - 1 and 0 <= fy <= g["nj"] - 1): return None
+    i, j = math.floor(fx), math.floor(fy); ax, ay = fx - i, fy - j; i1, j1 = min(g["ni"] - 1, i + 1), min(g["nj"] - 1, j + 1); h = int(hk[11:13])
+    ks = [j * g["ni"] + i, j * g["ni"] + i1, j1 * g["ni"] + i, j1 * g["ni"] + i1]; U = [int(a[h, 0, k]) for k in ks]; W = [int(a[h, 1, k]) for k in ks]
+    if -128 in U: return None
+    ev = g.get("echelle_vent", 0.25); bil = lambda T: ((T[0] * (1 - ax) + T[1] * ax) * (1 - ay) + (T[2] * (1 - ax) + T[3] * ax) * ay) * ev
+    return math.log(math.hypot(bil(U), bil(W)) + 0.5)
+PREVA = {}                                                                     # grilles Prev'air archivées (prevair/grilles/archive, depuis le 22/12/2026)
+def prev_jour(j):
+    if j in PREVA: return PREVA[j]
+    fp = os.path.join(OUT, "prevair/grilles/archive", j + ".bin.gz"); res = {}
+    if os.path.exists(fp):
+        try:
+            b = open(fp, "rb").read()
+            if b[:2] == b"\x1f\x8b": b = gzip.decompress(b)
+            if b[:4] == b"QAPV":
+                n = int.from_bytes(b[4:8], "little"); t = json.loads(b[8:8 + n].decode("utf-8")); o = 8 + n
+                for c in t.get("champs") or []:
+                    N = c["nx"] * c["ny"]; hi = np.frombuffer(b, np.uint8, N, o).astype(np.int64); lo = np.frombuffer(b, np.uint8, N, o + N).astype(np.int64); o += 2 * N
+                    zz = ((hi << 8) | lo).reshape(c["ny"], c["nx"]); dd = (zz >> 1) ^ -(zz & 1)               # zigzag, cumul le long de chaque ligne
+                    q = np.cumsum(dd, axis=1) & 0xFFFF; data = np.where(q == 65535, np.nan, q / 10.0)
+                    if c.get("pol") in ("NO2", "O3", "PM10", "PM25"): res[c["pol"]] = dict(c, data=data)
+        except Exception as e: print("Prev'air archivé illisible :", j, e); res = {}
+    PREVA[j] = res; return res
+def prev_val(g, lon, lat):
+    fx = (lon - g["lon0"]) / g["dlon"]; fy = (lat - g["lat0"]) / g["dlat"]
+    if fx < 0 or fy < 0 or fx > g["nx"] - 1 or fy > g["ny"] - 1: return None
+    i = min(g["nx"] - 2, math.floor(fx)); j = min(g["ny"] - 2, math.floor(fy)); u, v = fx - i, fy - j; d = g["data"]
+    a, b, c, e = d[j, i], d[j, i + 1], d[j + 1, i], d[j + 1, i + 1]
+    if any(x != x for x in (a, b, c, e)): return None
+    return float((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v)
+UST, RST = {}, {}                                                              # population et relief aux stations (constants)
+def st_u(c):
+    if c not in UST: UST[c] = urb_val(*coord(c))
+    return UST[c]
+def st_r(c):
+    if c not in RST: RST[c] = relief_val(*coord(c))
+    return RST[c]
+def krige_valide(x, y, z, reel=None, vg=None):
+    """krigeModel0 de la page avec validation : variogrammes candidats départagés par la validation croisée de Dubrule sur les points
+    réels (vg impose un variogramme). Renvoie un modèle {e, w, mu, vg, x, y} ; {simple} sous 4 points ; {constant} si la variance est nulle."""
+    n = len(z)
+    if n == 0: return None
+    if n < 4: return {"simple": True, "x": x, "y": y, "z": z}
+    if vg is None and (n < 2 or float(np.var(z, ddof=1)) <= 0): return {"constant": True, "moy": float(np.mean(z))}
+    dx = x[:, None] - x[None, :]; dy = y[:, None] - y[None, :]; h = np.sqrt(dx * dx + dy * dy); best = None
+    rr = np.ones(n, bool) if reel is None else np.asarray(reel, bool)
+    for v in ([vg] if vg else variogramme(x, y, z)):
+        A = np.ones((n + 1, n + 1)); A[n, n] = 0; A[:n, :n] = v["sill"] * np.exp(-3 * h / v["range"]) + np.eye(n) * v["nug"]
+        try: Q = np.linalg.inv(A)
+        except np.linalg.LinAlgError: continue
+        w = Q[:, :n] @ z; e = w[:n] / np.diag(Q)[:n]
+        if not rr.any(): continue
+        r = float(np.sqrt(np.mean(e[rr] ** 2)))
+        if best is None or r < best[0]: best = (r, {"e": e, "w": w[:n], "mu": float(w[n]), "vg": v, "x": x, "y": y})
+    return best[1] if best else {"constant": True, "moy": float(np.mean(z))}
+def krige_pred(m, x0, y0):                                                     # krigePredict de la page
+    if m.get("constant"): return m["moy"]
+    dx = m["x"] - x0; dy = m["y"] - y0
+    if m.get("simple"): w = 1 / (dx * dx + dy * dy + 1); return float(np.sum(w * m["z"]) / np.sum(w))
+    v = m["vg"]; s = m["mu"] + float(np.sum(m["w"] * v["sill"] * np.exp(-3 * np.sqrt(dx * dx + dy * dy) / v["range"])))
+    return max(0.0, s)
+def derive_mco(q, avec_p, nx=0, sans_u=False):                                 # deriveMco de la page : z = a (+ b·P) (+ c·U) (+ relief, vent)
+    ks = (["P"] if avec_p else []) + ([] if sans_u else ["U"]) + ["A", "R", "W"][:nx]
+    M = np.array([[1.0] + [a[k] for k in ks] for a in q]); z = np.array([a["z"] for a in q]); n = len(q)
+    try: co = np.linalg.solve(M.T @ M, M.T @ z)
+    except np.linalg.LinAlgError: return None
+    if not np.all(np.isfinite(co)): return None
+    sse = float(np.sum((z - M @ co) ** 2)); st = float(np.sum(z * z) - np.sum(z) ** 2 / n)
+    if not st > 1e-6: return None
+    o = 1 if avec_p else 0; u = 0 if sans_u else 1
+    r = {"a": float(co[0]), "b": float(co[1]) if avec_p else 0.0, "c": 0.0 if sans_u else float(co[1 + o]), "r2": 1 - sse / st}
+    if nx == 3: r["e"] = [float(co[1 + o + u]), float(co[2 + o + u]), float(co[3 + o + u])]
+    return r
+def derive_relief(p, q, hk):                                                   # deriveRelief de la page : points avec relief et vent de l'heure
+    if p not in REL_POL or RELIEF is None or hk[:10] not in VENT: return None
+    ok = []
+    for a in q:
+        r = st_r(a["code"])
+        if not r: continue
+        w = vent_log(hk, *coord(a["code"]))
+        if w is None: continue
+        a["A"], a["R"], a["W"] = r[0], r[1], w; ok.append(a)
+    return ok if len(ok) >= 10 else None
+def derive_ajuster(p, pts, hk):                                                # deriveAjuster de la page
+    urb = p in URB_POL; dP = None; PG = prev_jour(hk[:10]).get(p)
+    if PG:
+        q = []
+        for a in pts:
+            P = prev_val(PG, *coord(a["code"]))
+            if P is not None: q.append(dict(a, P=P, U=st_u(a["code"]) if urb else 0.0))
+        n = len(q)
+        if n >= 10:
+            P = np.array([a["P"] for a in q]); z = np.array([a["z"] for a in q])
+            vP = float(np.mean(P * P) - np.mean(P) ** 2); cv = float(np.mean(P * z) - np.mean(P) * np.mean(z)); vz = float(np.mean(z * z) - np.mean(z) ** 2)
+            if vP > 1e-6 and vz > 1e-6:
+                bb = cv / vP; aa = float(np.mean(z)) - bb * float(np.mean(P)); r2 = cv * cv / (vP * vz)
+                if bb > 0 and r2 >= 0.05: dP = {"a": aa, "b": bb, "c": 0.0, "r2": r2, "q": q}
+    if dP:
+        xr = derive_relief(p, dP["q"], hk)
+        if xr:
+            m3 = derive_mco(xr, True, 3, not urb)
+            if m3 and m3["b"] > 0: return dict(m3, q=xr)
+        if not urb: return dP
+        m = derive_mco(dP["q"], True); return dict(m, q=dP["q"]) if m and m["b"] > 0 else dP
+    if p not in URB_SEC: return None
+    q = [dict(a, P=0.0, U=st_u(a["code"])) for a in pts]
+    if len(q) < 10: return None
+    xs = derive_relief(p, q, hk)
+    if xs:
+        m4 = derive_mco(xs, False, 3)
+        if m4: return dict(m4, q=xs)
+    m2 = derive_mco(q, False); return dict(m2, q=q) if m2 else None
+def derive_nom(d): return ("Prev'air et population" if d["b"] and d["c"] else "Prev'air" if d["b"] else "population") + (", relief et vent" if d.get("e") else "")
+def xy(c): return ((coord(c)[0] - DOM0[0]) * KX, (coord(c)[1] - DOM0[1]) * 110.57)
+def carte_paires(p, hk, propres):
+    """Paires (station, mesure, estimation station retirée) de la méthode de la carte pour un polluant et une heure ; propres : valeurs de
+    l'heure par station, valeurs atypiques retirées (stations actives : au moins une valeur). Renvoie (paires, nom de la dérive ou None)."""
+    act = [c for c in FM if propres.get(c)]
+    mes = [c for c in act if p in propres[c] and p not in ECART_KRIG.get(c, ())]
+    if not mes: return [], None
+    X1 = np.array([xy(c)[0] for c in mes]); Y1 = np.array([xy(c)[1] for c in mes]); Z1 = np.array([propres[c][p] for c in mes])
+    m1 = krige_valide(X1, Y1, Z1); ratio = None
+    if p in ("PM10", "PM25"):
+        rs = sorted(propres[c]["PM25"] / propres[c]["PM10"] for c in act if propres[c].get("PM10", 0) > 0 and "PM25" in propres[c])
+        if len(rs) >= 5: ratio = rs[len(rs) // 2]
+    pts = [{"code": c, "z": float(propres[c][p]), "reel": True} for c in mes]
+    for c in act:
+        if p in propres[c] or p in ECART_KRIG.get(c, ()): continue
+        o = propres[c]
+        if ratio is not None and p == "PM25" and "PM10" in o: z = o["PM10"] * ratio
+        elif ratio is not None and p == "PM10" and "PM25" in o: z = o["PM25"] / ratio
+        else: z = krige_pred(m1, *xy(c))
+        pts.append({"code": c, "z": float(z), "reel": False})
+    dv = derive_ajuster(p, pts, hk)
+    if dv:
+        q = dv["q"]; ex = lambda a: (dv["e"][0] * a["A"] + dv["e"][1] * a["R"] + dv["e"][2] * a["W"]) if dv.get("e") else 0.0
+        D = np.array([dv["a"] + dv["b"] * a["P"] + dv["c"] * a["U"] + ex(a) for a in q]); Zq = np.array([a["z"] for a in q])
+        mr = krige_valide(np.array([xy(a["code"])[0] for a in q]), np.array([xy(a["code"])[1] for a in q]), Zq - D, reel=[a["reel"] for a in q])
+        if mr and "e" in mr: return [(a["code"], a["z"], a["z"] - mr["e"][k]) for k, a in enumerate(q) if a["reel"]], derive_nom(dv)
+    if m1 and "e" in m1: return [(c, float(z), float(z - e)) for c, z, e in zip(mes, Z1, m1["e"])], None
+    return [], None
+
 for jour in [j for j in complets[-30:] if j not in faits]:                               # 30 derniers jours (ceux du MQI et des mesures lues), environ 1 s par jour
     t1 = time.time(); heures = ["%s %02d" % (jour, h) for h in range(24)]
     cnt = {hk: sum(1 for c in FM if V.get((c, hk))) for hk in heures}; mx = max(cnt.values()) if cnt else 0
     hs = [hk for hk in heures if cnt[hk] >= max(20, 0.4 * mx)]
     res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4, "atyp": 1}; MQJ[jour] = {}; nat = {}
+    carte_ok = time.time() - T0 < CARTE_BUDGET                                          # au-delà du budget : jour repris au passage suivant
+    PROP = {}                                                                           # heure -> station -> valeurs sans les valeurs atypiques (5 polluants)
+    if carte_ok:
+        for hk in hs:
+            P0 = {c: {p: V[(c, hk)][p] for p in P5N if p in V.get((c, hk), {})} for c in FM}
+            PROP[hk] = {c: {p: v for p, v in o.items() if not atypique(p, c, hk, v)} for c, o in P0.items()}
     for p in POLS:
         series = {}; se = sb = n = ok = ok20 = 0; ty = {}
+        cs_ = {"se": 0.0, "sb": 0.0, "n": 0, "ok": 0, "ok20": 0, "st": set(), "ty": {}, "der": {}}; series_c = {}
         for hk in hs:
             cs = [c for c in FM if p in V.get((c, hk), {}) and p not in ECART_KRIG.get(c, ())]
             at = [c for c in cs if atypique(p, c, hk, V[(c, hk)][p])]                 # décisions prises sur les valeurs d'origine, puis appliquées
@@ -199,6 +416,16 @@ for jour in [j for j in complets[-30:] if j not in faits]:                      
             x = np.array([(coord(c)[0] - DOM0[0]) * KX for c in cs]); y = np.array([(coord(c)[1] - DOM0[1]) * 110.57 for c in cs])
             z = np.array([V[(c, hk)][p] for c in cs]); e = krige_loo(x, y, z)
             if e is None: continue
+            if carte_ok:                                                                # méthode de la carte, mêmes heures et polluants
+                pc, dn = carte_paires(p, hk, PROP[hk]); cs_["der"][dn or "aucune"] = cs_["der"].get(dn or "aucune", 0) + 1
+                for c, o, est in pc:
+                    est = max(0.0, est); cs_["se"] += (est - o) ** 2; cs_["sb"] += est - o; cs_["n"] += 1; cs_["st"].add(c)
+                    cs_["ok"] += classe(p, o) == classe(p, est); cs_["ok20"] += classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020)
+                    series_c.setdefault(c, []).append((int(hk[-2:]), float(o), float(est)))
+                    t = type_st(c)
+                    if t:
+                        T = cs_["ty"].setdefault(t, [0.0, 0.0, 0, 0, 0, set()]); T[0] += (est - o) ** 2; T[1] += est - o; T[2] += 1
+                        T[3] += classe(p, o) == classe(p, est); T[4] += classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020); T[5].add(c)
             for c, o, ei in zip(cs, z, e):
                 est = max(0.0, o - ei); se += (est - o) ** 2; sb += est - o; n += 1
                 if classe(p, o) == classe(p, est): ok += 1
@@ -209,17 +436,25 @@ for jour in [j for j in complets[-30:] if j not in faits]:                      
                     T = ty.setdefault(t, [0.0, 0.0, 0, 0, 0, set()]); T[0] += (est - o) ** 2; T[1] += est - o; T[2] += 1
                     T[3] += classe(p, o) == classe(p, est); T[4] += classe(p, o, GRILLE_2020) == classe(p, est, GRILLE_2020); T[5].add(c)
         MQJ[jour][p] = {}
-        for c, serie in series.items():
+        for c, serie in (series_c if carte_ok else series).items():                    # MQI : méthode de la carte (krigeage ordinaire si le budget est dépassé)
             S = sommes(p, serie)
             if S: MQJ[jour][p][c] = [round(x, 3) for x in S]
         res["pol"][p] = {"rmse": round(math.sqrt(se / n), 2) if n else None, "biais": round(sb / n, 2) if n else None, "n": n,
                          "nst": len(series), "classe": round(ok / n, 3) if n else None, "classe20": round(ok20 / n, 3) if n else None, "atypiques": nat.get(p, 0),
                          "types": {t: {"rmse": round(math.sqrt(T[0] / T[2]), 2), "biais": round(T[1] / T[2], 2), "n": T[2], "nst": len(T[5]),
                                        "classe": round(T[3] / T[2], 3), "classe20": round(T[4] / T[2], 3)} for t, T in ty.items() if T[2]}}
+        if carte_ok:
+            k = cs_["n"]
+            res["pol"][p]["carte"] = {"rmse": round(math.sqrt(cs_["se"] / k), 2) if k else None, "biais": round(cs_["sb"] / k, 2) if k else None, "n": k, "nst": len(cs_["st"]),
+                "classe": round(cs_["ok"] / k, 3) if k else None, "classe20": round(cs_["ok20"] / k, 3) if k else None, "derive": cs_["der"],
+                "types": {t: {"rmse": round(math.sqrt(T[0] / T[2]), 2), "biais": round(T[1] / T[2], 2), "n": T[2], "nst": len(T[5]),
+                              "classe": round(T[3] / T[2], 3), "classe20": round(T[4] / T[2], 3)} for t, T in cs_["ty"].items() if T[2]}}
+    if carte_ok: res["carte"] = 1; res["mqi_carte"] = 1
     jj = [x for x in journal if str(x.get("t", "")).startswith(jour)]
     res["copies"] = {"n": len(jj), "complets": sum(1 for x in jj if x.get("lcsqa") == x.get("trafic") == x.get("arome") == "success"),
                      "lcsqa": sum(1 for x in jj if x.get("lcsqa") == "success")} if jj else None
-    PERF = [d for d in PERF if d["jour"] != jour] + [res]; print("performances", jour, ":", len(hs), "heures,", round(time.time() - t1, 1), "s")
+    PERF = [d for d in PERF if d["jour"] != jour] + [res]; print("performances", jour, ":", len(hs), "heures,", round(time.time() - t1, 1), "s",
+                                                               "(méthode de la carte comprise)" if carte_ok else "(méthode de la carte au passage suivant)")
 # MQI sur fenêtres glissantes de 7 et 30 jours, recalculé pour chaque jour à partir des sommes quotidiennes par station
 MQJ = {j: MQJ[j] for j in sorted(MQJ)[-30:]}
 def fenetre(fin, w, p, details=False):
