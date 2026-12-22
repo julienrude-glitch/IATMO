@@ -3837,6 +3837,57 @@
     "fichiers_ecrits": 42,
     "octets_ecrits": 1445097,
     "fin": "2026-12-22T19:21:28"
+   },
+   "AL": {
+    "pays": "AL",
+    "debut": "2026-12-22T19:21:30",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 4,
+      "ecartes_polluant": 0,
+      "ecartes_type": 4,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "style_noms": "id",
+      "directs_essayes": 0,
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0,
+      "directs_trouves": 0,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "style_noms": "id",
+      "directs_essayes": 0,
+      "telecharges": 0,
+      "erreurs": 0,
+      "minutes": 0.0,
+      "directs_trouves": 0,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     }
+    },
+    "points": 0,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "types_gardes": {},
+    "points_gardes": 0,
+    "decalages": {},
+    "lignes_ecrites": 0,
+    "fichiers_ecrits": 0,
+    "octets_ecrits": 0,
+    "fin": "2026-12-22T19:21:32"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
