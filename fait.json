@@ -707,10 +707,11 @@
     4,
     9
    ],
-   "stations": "fond"
+   "stations": "fond",
+   "liste": "api+directe"
   },
-  "date": "2026-12-17T19:38:03",
-  "lignes": 924887
+  "date": "2026-12-22T20:14:42",
+  "lignes": 1414741
  },
  "GI": {
   "params": {
