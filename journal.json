@@ -8027,6 +8027,115 @@
     "fichiers_ecrits": 28,
     "octets_ecrits": 4261740,
     "fin": "2026-12-22T20:14:42"
+   },
+   "GI": {
+    "pays": "GI",
+    "debut": "2026-12-22T20:14:44",
+    "jeux": {
+     "E1a": {
+      "fichiers_liste": 4,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 4,
+      "fichiers": 4,
+      "exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GI/GIB_SamplingPoint_304.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GI/GIB_SamplingPoint_6.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GI/GIB_SamplingPoint_2.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p-e1a/GI/GIB_SamplingPoint_4.parquet"
+      ],
+      "hote": [
+       "eeadmz1batchservice02.blob.core.windows.net"
+      ],
+      "style_noms": "propre",
+      "directs_essayes": 0,
+      "octets": 3437359,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 241926,
+      "agg": {
+       "hour": 241926
+      },
+      "validite": {
+       "1": 228700,
+       "2": 737,
+       "-1": 12489
+      },
+      "verification": {
+       "1": 241926
+      },
+      "unite": {
+       "ug.m-3": 241926
+      },
+      "lignes_gardees": 122024,
+      "t_min": "2013-04-01 00:00:00",
+      "t_max": "2019-09-30 23:00:00",
+      "telecharges": 4,
+      "erreurs": 0,
+      "minutes": 0.0,
+      "directs_trouves": 0,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     },
+     "E2a": {
+      "repli_sans_polluant": 0,
+      "fichiers_liste": 0,
+      "ecartes_polluant": 0,
+      "ecartes_type": 0,
+      "inconnus_meta": 0,
+      "fichiers": 0,
+      "exemples": [],
+      "hote": [],
+      "style_noms": "propre",
+      "directs_essayes": 4,
+      "directs_exemples": [
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GI/GIB_SamplingPoint_304.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GI/GIB_SamplingPoint_6.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GI/GIB_SamplingPoint_2.parquet",
+       "https://eeadmz1batchservice02.blob.core.windows.net/airquality-p/GI/GIB_SamplingPoint_4.parquet"
+      ],
+      "octets": 484735,
+      "schema": "Samplingpoint: string\nPollutant: int32\nStart: timestamp[ns] not null\nEnd: timestamp[ns] not null\nValue: decimal128(38, 18)\nUnit: string\nAggType: string\nValidity: int32 not null\nVerification: int32 not null\nResultTime: timestamp[ns] not null\nDataCapture: decimal128(38, 18)\nFkObservationLog: string",
+      "lignes_lues": 21356,
+      "agg": {
+       "hour": 21356
+      },
+      "validite": {
+       "1": 21258,
+       "-1": 98
+      },
+      "verification": {
+       "2": 21356
+      },
+      "unite": {
+       "ug.m-3": 21356
+      },
+      "lignes_gardees": 12049,
+      "t_min": "2026-04-01 00:00:00",
+      "t_max": "2026-09-30 23:00:00",
+      "telecharges": 4,
+      "erreurs": 0,
+      "minutes": 0.0,
+      "directs_trouves": 4,
+      "directs_absents": 0,
+      "directs_erreurs": 0
+     }
+    },
+    "points": 4,
+    "points_joints": 0,
+    "taux_jointure": 0.0,
+    "alerte": "moins de la moitié des points retrouvés dans les métadonnées (points inconnus gardés)",
+    "types_gardes": {
+     "inconnu": 4
+    },
+    "points_gardes": 4,
+    "decalages": {
+     "None": 4
+    },
+    "lignes_non_valides": 4249,
+    "lignes_ecrites": 129824,
+    "fichiers_ecrits": 16,
+    "octets_ecrits": 592061,
+    "fin": "2026-12-22T20:14:50"
    }
   },
   "meta_source": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
