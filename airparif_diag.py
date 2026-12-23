@@ -6,7 +6,7 @@ La clé est lue dans la variable d'environnement AIRPARIF_CLE (secret GitHub du 
 écrite : chaque texte enregistré ou affiché passe par masquer(), qui retire la clé et tout « authkey=… », et le script
 s'arrête sans rien écrire si la clé figure encore dans un fichier à publier.
 
-Ce qu'il fait (une vingtaine de requêtes en tout) :
+Ce qu'il fait (une trentaine de requêtes en tout) :
   1. GetCapabilities WMS 1.3.0 et WCS 1.0.0 : couches, emprises, systèmes de coordonnées, formats, dimension temps.
   2. DescribeCoverage de chaque couverture : grille native (taille, résolution), valeurs manquantes, formats, temps.
   3. Profondeur temporelle : premières et dernières heures annoncées, pas de temps, heures passées et futures par rapport
@@ -14,6 +14,9 @@ Ce qu'il fait (une vingtaine de requêtes en tout) :
      en JSON au centre de Paris : on note seulement si une valeur revient, pas la valeur).
   4. Petit extrait GetCoverage (environ 1 km × 1 km au centre de Paris, résolution native) pour chaque couche, à l'heure
      la plus proche du lancement : format reçu, taille de la grille, statistiques (minimum, médiane, maximum).
+  5. API REST (api.airparif.fr, clé dans l'en-tête X-Api-Key ; ajout du 23/12) : droits de la clé (/key-info), historique
+     horaire de 24 h au centre de Paris (/horair/historique), itinéraire de 100 et 1 000 points à H−24, de 10 points à H−47
+     et H−49 (/horair/itineraire) : statuts, nombres de valeurs, messages et statistiques seulement.
 
 Sortie (dossier passé en argument, branche « analyses ») : airparif/diagnostic.json et airparif/LISEZMOI.txt.
 Seules des métadonnées et des statistiques dérivées sont publiées, tant que les conditions d'utilisation d'Airparif ne
@@ -36,9 +39,10 @@ import xml.etree.ElementTree as ET
 BASE = os.environ.get("AIRPARIF_BASE", "https://namek.airparif.fr/geoserver").rstrip("/")
 ESPACE = os.environ.get("AIRPARIF_ESPACE", "prev_horair")
 CLE = (os.environ.get("AIRPARIF_CLE") or "").strip()
+REST = os.environ.get("AIRPARIF_REST", "https://api.airparif.fr").rstrip("/")
 PARIS = (2.3470, 48.8590)          # Châtelet, centre de l'extrait
 DEMI_COTE = 500.0                  # demi-côté de l'extrait, en mètres
-MAX_REQ = 40                       # garde-fou sur le nombre de requêtes
+MAX_REQ = 50                       # garde-fou sur le nombre de requêtes
 JOURNAL = []                       # une ligne par requête (adresse masquée, statut, durée, taille)
 NREQ = 0
 
@@ -376,6 +380,119 @@ def extrait(nom, desc, t):
     return out
 
 
+def appel_rest(chemin, corps=None):
+    """API REST d'Airparif (clé dans l'en-tête X-Api-Key) : rend (statut, objet JSON ou None, message)."""
+    global NREQ
+    if NREQ >= MAX_REQ:
+        return 0, None, "limite de requêtes atteinte"
+    NREQ += 1
+    t0 = time.time()
+    st, j, msg, n = 0, None, "", 0
+    try:
+        data = json.dumps(corps).encode("utf-8") if corps is not None else None
+        req = urllib.request.Request(REST + chemin, data=data, method="POST" if data else "GET",
+                                     headers={"X-Api-Key": CLE, "Accept": "application/json",
+                                              "Content-Type": "application/json",
+                                              "User-Agent": "QuelAir-diagnostic (GitHub Actions)"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            st, raw = r.status, r.read(20_000_000)
+    except urllib.error.HTTPError as e:
+        st = e.code
+        try:
+            raw = e.read(200_000)
+        except Exception:
+            raw = b""
+    except Exception as e:
+        raw, msg = b"", f"{type(e).__name__}: {e}"
+    n = len(raw)
+    if raw:
+        try:
+            j = json.loads(raw.decode("utf-8"))
+        except Exception:
+            msg = (msg + " " + re.sub(r"\s+", " ", raw[:300].decode("utf-8", "replace"))).strip()
+    if st >= 400 and isinstance(j, dict):
+        msg = (msg + " " + json.dumps(j, ensure_ascii=False)[:300]).strip()
+    JOURNAL.append({"requete": f"REST {'POST' if corps is not None else 'GET'} {chemin}"
+                               + (f" ({len(json.dumps(corps))} o)" if corps is not None else ""),
+                    "statut": st, "type": "", "octets": n, "duree_s": round(time.time() - t0, 2),
+                    "message": masquer(msg)[:400]})
+    return st, j, masquer(msg)
+
+
+def nombres(x):
+    """Toutes les valeurs numériques d'un objet JSON (listes et dictionnaires imbriqués)."""
+    if isinstance(x, bool) or x is None:
+        return []
+    if isinstance(x, (int, float)):
+        return [float(x)]
+    if isinstance(x, dict):
+        return [v for y in x.values() for v in nombres(y)]
+    if isinstance(x, list):
+        return [v for y in x for v in nombres(y)]
+    return []
+
+
+def stats(v):
+    if not v:
+        return None
+    s = sorted(v)
+    return [round(s[0], 2), round(statistics.median(s), 2), round(s[-1], 2)]
+
+
+def rest_essais(res, maintenant):
+    """API REST : droits de la clé, historique horaire en un point, itinéraire (limites). Comptes et statistiques seulement."""
+    out = {"serveur": REST}
+    st, j, msg = appel_rest("/key-info")
+    out["key_info"] = {"statut": st, "message": msg[:300]}
+    if isinstance(j, dict):
+        out["key_info"].update({"expiration": masquer(j.get("expiration")), "droits": masquer(j.get("droits"))})
+    h0 = maintenant.replace(minute=0, second=0, microsecond=0)
+    pol = ["indice", "no2", "o3", "pm10", "pm25"]
+    for nom, fin in (("historique_24h_tu", h0 - dt.timedelta(hours=1)),
+                     ("historique_24h_heure_en_cours", h0)):
+        corps = {"polluants": pol, "longitude": PARIS[0], "latitude": PARIS[1],
+                 "datemax": fin.strftime("%Y-%m-%dT%H:%M:%S"), "heures": 24}
+        st, j, msg = appel_rest("/horair/historique", corps)
+        e = {"statut": st, "datemax_envoye": corps["datemax"], "message": msg[:300]}
+        if isinstance(j, dict):
+            vals = j.get("valeurs") or {}
+            e["datemax_rendu"] = j.get("datemax")
+            e["heures_rendues"] = j.get("heures")
+            e["messages"] = j.get("messages")
+            e["valeurs_par_polluant"] = {k: len(v) if isinstance(v, list) else None for k, v in vals.items()} \
+                if isinstance(vals, dict) else None
+            e["non_nulles_par_polluant"] = {k: sum(1 for x in v if isinstance(x, (int, float))) if isinstance(v, list)
+                                            else None for k, v in vals.items()} if isinstance(vals, dict) else None
+            e["min_mediane_max_no2"] = stats(nombres(vals.get("no2"))) if isinstance(vals, dict) else None
+        out[nom] = e
+        if st != 200:
+            break
+    # Itinéraire : ligne ouest-est à travers Paris, 100 puis 1 000 points ; puis 10 points 47 h avant
+    def ligne(n):
+        return [[round(2.22 + 0.25 * k / max(1, n - 1), 5), 48.8566] for k in range(n)]
+    for nom, n, recul in (("itineraire_100pts_h-24", 100, 24), ("itineraire_1000pts_h-24", 1000, 24),
+                          ("itineraire_10pts_h-47", 10, 47), ("itineraire_10pts_h-49", 10, 49)):
+        t = h0 - dt.timedelta(hours=recul)
+        corps = {"polluants": ["no2", "pm10"], "itineraires": [{"date": t.strftime("%Y-%m-%dT%H:%M:%S"),
+                                                                 "longlats": ligne(n)}]}
+        st, j, msg = appel_rest("/horair/itineraire", corps)
+        e = {"statut": st, "points": n, "date_envoyee": corps["itineraires"][0]["date"], "message": msg[:300]}
+        if isinstance(j, dict):
+            its = j.get("itineraires") or []
+            e["itineraires_rendus"] = len(its)
+            if its and isinstance(its[0], dict):
+                r0 = its[0]
+                e["date_requise_rendue"] = r0.get("dateRequise")
+                e["messages"] = r0.get("messages")
+                rs = r0.get("resultats") or []
+                e["resultats"] = [{"polluant": x.get("polluant"), "date": x.get("date"),
+                                   "valeurs": len(x.get("valeurs") or []) if isinstance(x.get("valeurs"), list) else None,
+                                   "min_mediane_max": stats(nombres(x.get("valeurs"))), "message": x.get("message")}
+                                  for x in rs[:4] if isinstance(x, dict)]
+        out[nom] = e
+    res["rest"] = out
+
+
 def main():
     if len(sys.argv) < 2:
         print("usage : python airparif_diag.py DOSSIER_ANALYSES")
@@ -430,6 +547,11 @@ def main():
         t = proche(ts_par.get(nom) or [], maintenant)
         res["extraits"][nom] = extrait(nom, d, t)
 
+    try:
+        rest_essais(res, maintenant)
+    except Exception as e:
+        res["rest"] = {"erreur": masquer(f"{type(e).__name__}: {e}")[:300]}
+
     res["requetes"] = JOURNAL
     res["nombre_requetes"] = NREQ
 
@@ -480,6 +602,17 @@ def lisezmoi(res):
         for nom, x in res["extraits"].items():
             L.append(f"  {nom} à {x.get('heure')} : statut {x.get('statut')}, {x.get('type')}, {x.get('octets')} octets, "
                      f"{x.get('taille_px')} px, min/médiane/max {x.get('min_mediane_max')} {x.get('message') or ''}".rstrip())
+    r = res.get("rest") or {}
+    if r:
+        L.append(f"API REST ({r.get('serveur')}) :")
+        for k, e in r.items():
+            if isinstance(e, dict):
+                det = {x: e[x] for x in ("expiration", "droits", "datemax_rendu", "heures_rendues", "messages",
+                                         "non_nulles_par_polluant", "min_mediane_max_no2", "itineraires_rendus",
+                                         "date_requise_rendue", "resultats") if e.get(x) not in (None, [], {})}
+                L.append(f"  {k} : statut {e.get('statut')} {e.get('message') or ''} {json.dumps(det, ensure_ascii=False)[:600]}".rstrip())
+            elif k == "erreur":
+                L.append(f"  erreur : {e}")
     return "\n".join(L) + "\n"
 
 
