@@ -8,10 +8,12 @@ heures en heure de Paris (dates rendues avec « +01:00 »), environ dix heures e
 itinéraire. Chaque passage reprend les heures terminées des neuf dernières heures qui ne sont pas encore archivées.
 
 Points (points/points.json, construit au premier passage puis gardé tel quel pour que les numéros restent stables) :
-  - les stations de mesure situées dans l'emprise de la carte (coordonnées STATIONS_REF de index.html) ;
+  - les stations de mesure où horAIR rend une valeur (coordonnées STATIONS_REF de index.html) ;
   - 150 sites sur les autoroutes et routes nationales d'Île-de-France (sections du TMJA, trafic/tmja.json de la branche
-    analyses), 30 par quintile de trafic, distants d'au moins 3 km ; en chaque site, un profil de 11 points en travers de
-    l'axe : 0, ±15, ±30, ±60, ±100 et ±200 m.
+    analyses) où horAIR rend une valeur, 30 par quintile de trafic, distants d'au moins 3 km ; en chaque site, un profil
+    de 11 points en travers de l'axe : 0, ±15, ±30, ±60, ±100 et ±200 m.
+  Construction 2 (23/12/2026) : la première liste (construction 1) prenait les points de l'emprise rectangulaire, dont
+  un cinquième hors d'Île-de-France, sans valeur ; elle est rangée avec ses heures dans points/anciennes/<version>/.
 Sortie (branche « airparif », sous ODbL) : points/AAAA-MM-JJ/HH.bin.gz (heure TU) : une ligne d'en-tête JSON puis, pour
 chaque polluant, les valeurs des points en entiers sur 16 bits (dixièmes de µg/m³ ; 65535 = sans valeur) ; points/etat.json.
 La clé n'est jamais écrite (masquer() et contrôle avant écriture).
@@ -47,6 +49,7 @@ DECALAGES = [-200, -100, -60, -30, -15, 0, 15, 30, 60, 100, 200]
 SITES_PAR_QUINTILE, ECART_SITES_M = 30, 3000.0
 MAX_POINTS = 2000                               # par requête (plafond annoncé par le serveur : 2 200)
 SOURCE = "Données AIRPARIF – horAIR (API REST /horair/itineraire) – Licence ODbL"
+CONSTRUCTION = 2                                # 2 (23/12) : stations et sites gardés seulement si horAIR y a une valeur
 JOURNAL = []
 
 
@@ -194,17 +197,38 @@ def profils(sites):
     return out
 
 
+def couverts(points, date_locale):
+    """Garde les points où horAIR rend une valeur de NO2 (dans l'Île-de-France)."""
+    out = []
+    for i in range(0, len(points), MAX_POINTS):
+        lot = points[i:i + MAX_POINTS]
+        vals, _, _ = itineraire(lot, date_locale)
+        v = vals.get("no2") or []
+        out += [p for p, x in zip(lot, v) if isinstance(x, (int, float))]
+    return out
+
+
 def construire_points(chemin):
     html = lire(INDEX).decode("utf-8", "replace")
-    st = stations_ref(html)
     tm = json.loads(lire(TMJA).decode("utf-8"))
-    sites = choisir_sites(sections_idf(tm))
+    h = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0) - dt.timedelta(hours=2)
+    loc = h.astimezone(PARIS_TZ).replace(tzinfo=None)
+    st0 = stations_ref(html)
+    st = couverts(st0, loc)
+    cand0 = sections_idf(tm)
+    cand = couverts(cand0, loc)
+    if not st or len(cand) < 50:
+        raise RuntimeError(f"contrôle de couverture impossible ({len(st)} stations, {len(cand)} points d'axe couverts)")
+    sites = choisir_sites(cand)
     pts = st + profils(sites)
     for k, p in enumerate(pts):
         p["id"] = k
     doc = {"version": hashlib.sha1(json.dumps(pts, sort_keys=True).encode()).hexdigest()[:12],
+           "construction": CONSTRUCTION,
            "construit_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "stations": len(st), "sites": len(sites), "decalages_m": DECALAGES, "n_points": len(pts),
+           "couverture": {"heure_paris": loc.strftime("%Y-%m-%dT%H:00"), "stations_emprise": len(st0),
+                          "stations_couvertes": len(st), "points_axes_emprise": len(cand0), "points_axes_couverts": len(cand)},
            "sources": {"stations": "STATIONS_REF de index.html (Quel Air)", "axes": tm.get("jeu"),
                        "licence_axes": tm.get("licence")},
            "note": "Décalage positif : à gauche de l'axe dans le sens de numérisation de la section (axe_deg + 90°).",
@@ -226,9 +250,14 @@ def main():
     racine = os.path.join(sys.argv[1], "points")
     os.makedirs(racine, exist_ok=True)
     f_pts = os.path.join(racine, "points.json")
-    if os.path.exists(f_pts) and os.environ.get("AIRPARIF_POINTS_REFAIRE") != "1":
-        doc = json.load(open(f_pts, encoding="utf-8"))
-    else:
+    doc = json.load(open(f_pts, encoding="utf-8")) if os.path.exists(f_pts) else None
+    if doc is None or doc.get("construction", 1) < CONSTRUCTION or os.environ.get("AIRPARIF_POINTS_REFAIRE") == "1":
+        if doc is not None:                              # ancienne liste : rangée avec ses heures, rien n'est perdu
+            dest = os.path.join(racine, "anciennes", doc["version"])
+            os.makedirs(dest, exist_ok=True)
+            for n in sorted(os.listdir(racine)):
+                if n == "points.json" or re.fullmatch(r"\d{4}-\d{2}-\d{2}", n):
+                    os.replace(os.path.join(racine, n), os.path.join(dest, n))
         doc = construire_points(f_pts)
     pts = doc["points"]
     maintenant = dt.datetime.now(dt.timezone.utc)
@@ -324,11 +353,12 @@ def lisezmoi(doc):
 Source : {SOURCE}. Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0
 (https://opendatacommons.org/licenses/odbl/1-0/) ; citer « Airparif », réutilisation sous ODbL.
 
-Points (points.json, version {doc['version']}) : {doc['stations']} stations de mesure dans l'emprise de la carte et
+Points (points.json, version {doc['version']}) : {doc['stations']} stations de mesure où horAIR rend une valeur et
 {doc['sites']} sites sur les autoroutes et routes nationales d'Île-de-France (sections du TMJA du ministère de la
 Transition écologique), 30 par quintile de trafic, à 3 km au moins les uns des autres ; en chaque site, 11 points en
 travers de l'axe : {", ".join(str(d) for d in DECALAGES)} m (décalage positif à gauche dans le sens de numérisation).
-Total : {doc['n_points']} points. Chaque point a un numéro (id) qui ne change pas.
+Total : {doc['n_points']} points. Chaque point a un numéro (id) qui ne change pas. Une ancienne liste et ses heures
+sont rangées dans anciennes/<version>/ (première liste du 23/12/2026, dont un cinquième des points hors d'Île-de-France).
 
 Valeurs : service /horair/itineraire de l'API REST d'Airparif (carte à résolution native), heure demandée à l'heure de
 Paris, reprise après la fin de l'heure (recul_h dans l'en-tête : heures écoulées au moment de la lecture). Le serveur ne
