@@ -1,0 +1,905 @@
+{
+ "lancement_utc": "2026-12-23T09:38:25Z",
+ "serveur": "https://namek.airparif.fr/geoserver",
+ "espace": "prev_horair",
+ "note": "Métadonnées et statistiques dérivées seulement ; clé retirée de tous les textes.",
+ "wms": {
+  "statut": 200,
+  "type": "text/xml",
+  "message": "",
+  "version": "1.3.0",
+  "formats_GetMap": [
+   "image/png",
+   "application/atom+xml",
+   "application/json;type=utfgrid",
+   "application/pdf",
+   "application/rss+xml",
+   "application/vnd.google-earth.kml+xml",
+   "application/vnd.google-earth.kml+xml;mode=networklink",
+   "application/vnd.google-earth.kmz",
+   "image/geotiff",
+   "image/geotiff8",
+   "image/gif",
+   "image/jpeg",
+   "image/png; mode=8bit",
+   "image/svg+xml",
+   "image/tiff",
+   "image/tiff8",
+   "image/vnd.jpeg-png",
+   "image/vnd.jpeg-png8",
+   "text/html; subtype=openlayers",
+   "text/html; subtype=openlayers2",
+   "text/html; subtype=openlayers3"
+  ],
+  "formats_GetFeatureInfo": [
+   "text/plain",
+   "application/vnd.ogc.gml",
+   "text/xml",
+   "application/vnd.ogc.gml/3.1.1",
+   "text/xml; subtype=gml/3.1.1",
+   "text/html",
+   "application/json"
+  ],
+  "couches": [
+   {
+    "nom": "NO2",
+    "titre": "NO2",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "1.4428659418791216",
+     "48.11390451554756",
+     "3.5738172704429196",
+     "49.24313647618603"
+    ],
+    "temps": {
+     "nombre": 7,
+     "premiere": "2026-12-23T09:00Z",
+     "derniere": "2026-12-23T15:00Z",
+     "pas_s_median": 3600,
+     "pas_s_min_max": [
+      3600,
+      3600
+     ],
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.6,
+     "horizon_h": 5.4,
+     "defaut": "2026-12-23T09:00:00Z",
+     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+    },
+    "styles": [
+     "no2_prev"
+    ]
+   },
+   {
+    "nom": "O3",
+    "titre": "O3",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "1.4428659418791216",
+     "48.11390451554756",
+     "3.5738172704429196",
+     "49.24313647618603"
+    ],
+    "temps": {
+     "nombre": 7,
+     "premiere": "2026-12-23T09:00Z",
+     "derniere": "2026-12-23T15:00Z",
+     "pas_s_median": 3600,
+     "pas_s_min_max": [
+      3600,
+      3600
+     ],
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.6,
+     "horizon_h": 5.4,
+     "defaut": "2026-12-23T09:00:00Z",
+     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+    },
+    "styles": [
+     "prev_o3"
+    ]
+   },
+   {
+    "nom": "PM10",
+    "titre": "PM10",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "1.4428659418791216",
+     "48.11390451554756",
+     "3.5738172704429196",
+     "49.24313647618603"
+    ],
+    "temps": {
+     "nombre": 7,
+     "premiere": "2026-12-23T09:00Z",
+     "derniere": "2026-12-23T15:00Z",
+     "pas_s_median": 3600,
+     "pas_s_min_max": [
+      3600,
+      3600
+     ],
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.6,
+     "horizon_h": 5.4,
+     "defaut": "2026-12-23T09:00:00Z",
+     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+    },
+    "styles": [
+     "prev_pm10"
+    ]
+   },
+   {
+    "nom": "PM25",
+    "titre": "PM25",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "1.4428659418791216",
+     "48.11390451554756",
+     "3.5738172704429196",
+     "49.24313647618603"
+    ],
+    "temps": {
+     "nombre": 7,
+     "premiere": "2026-12-23T09:00Z",
+     "derniere": "2026-12-23T15:00Z",
+     "pas_s_median": 3600,
+     "pas_s_min_max": [
+      3600,
+      3600
+     ],
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.6,
+     "horizon_h": 5.4,
+     "defaut": "2026-12-23T09:00:00Z",
+     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+    },
+    "styles": [
+     "prev_pm25"
+    ]
+   },
+   {
+    "nom": "communesIDF",
+    "titre": "communesIDF",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "522930.5753",
+     "2345053.4028",
+     "690705.6336",
+     "2473778.1099"
+    ],
+    "styles": [
+     "poly_trait_blanc"
+    ]
+   },
+   {
+    "nom": "indice",
+    "titre": "indice",
+    "requetable": "1",
+    "crs": [
+     "EPSG:27572",
+     "CRS:84"
+    ],
+    "emprise_lonlat": [
+     "1.4428659418791216",
+     "48.11390451554756",
+     "3.5738172704429196",
+     "49.24313647618603"
+    ],
+    "temps": {
+     "nombre": 7,
+     "premiere": "2026-12-23T09:00Z",
+     "derniere": "2026-12-23T15:00Z",
+     "pas_s_median": 3600,
+     "pas_s_min_max": [
+      3600,
+      3600
+     ],
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.6,
+     "horizon_h": 5.4,
+     "defaut": "2026-12-23T09:00:00Z",
+     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+    },
+    "styles": [
+     "prev_indice"
+    ]
+   }
+  ]
+ },
+ "wcs": {
+  "statut": 200,
+  "type": "application/xml",
+  "message": "",
+  "couvertures": [
+   {
+    "nom": "prev_horair:NO2",
+    "titre": "NO2",
+    "emprise_lonlat": [
+     "1.4428659418791216 48.11390451554756",
+     "3.5738172704429196 49.24313647618603"
+    ]
+   },
+   {
+    "nom": "prev_horair:O3",
+    "titre": "O3",
+    "emprise_lonlat": [
+     "1.4428659418791216 48.11390451554756",
+     "3.5738172704429196 49.24313647618603"
+    ]
+   },
+   {
+    "nom": "prev_horair:PM10",
+    "titre": "PM10",
+    "emprise_lonlat": [
+     "1.4428659418791216 48.11390451554756",
+     "3.5738172704429196 49.24313647618603"
+    ]
+   },
+   {
+    "nom": "prev_horair:PM25",
+    "titre": "PM25",
+    "emprise_lonlat": [
+     "1.4428659418791216 48.11390451554756",
+     "3.5738172704429196 49.24313647618603"
+    ]
+   },
+   {
+    "nom": "prev_horair:indice",
+    "titre": "indice",
+    "emprise_lonlat": [
+     "1.4428659418791216 48.11390451554756",
+     "3.5738172704429196 49.24313647618603"
+    ]
+   }
+  ]
+ },
+ "couvertures": {
+  "prev_horair:NO2": {
+   "statut": 200,
+   "message": "",
+   "srs_grille": "EPSG:27572",
+   "taille_px": [
+    12424,
+    9996
+   ],
+   "origine": "534881.25 2471718.75",
+   "vecteurs": [
+    "12.5 0.0",
+    "0.0 -12.5"
+   ],
+   "resolution": [
+    12.5,
+    12.5
+   ],
+   "emprise": {
+    "srs": "EPSG:27572",
+    "pos": [
+     "534875.0 2346775.0",
+     "690175.0 2471725.0"
+    ]
+   },
+   "temps": {
+    "nombre": 7,
+    "premiere": "2026-12-23T09:00Z",
+    "derniere": "2026-12-23T15:00Z",
+    "pas_s_median": 3600,
+    "pas_s_min_max": [
+     3600,
+     3600
+    ],
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.6,
+    "horizon_h": 5.4
+   },
+   "valeurs_manquantes": [
+    "1"
+   ],
+   "formats": [
+    "GeoTIFF",
+    "GIF",
+    "JPEG",
+    "PNG",
+    "TIFF"
+   ],
+   "crs_requete": [
+    "EPSG:27572"
+   ],
+   "crs_natif": [],
+   "interpolations": [
+    "nearest neighbor",
+    "bilinear",
+    "bicubic"
+   ]
+  },
+  "prev_horair:O3": {
+   "statut": 200,
+   "message": "",
+   "srs_grille": "EPSG:27572",
+   "taille_px": [
+    12424,
+    9996
+   ],
+   "origine": "534881.25 2471718.75",
+   "vecteurs": [
+    "12.5 0.0",
+    "0.0 -12.5"
+   ],
+   "resolution": [
+    12.5,
+    12.5
+   ],
+   "emprise": {
+    "srs": "EPSG:27572",
+    "pos": [
+     "534875.0 2346775.0",
+     "690175.0 2471725.0"
+    ]
+   },
+   "temps": {
+    "nombre": 7,
+    "premiere": "2026-12-23T09:00Z",
+    "derniere": "2026-12-23T15:00Z",
+    "pas_s_median": 3600,
+    "pas_s_min_max": [
+     3600,
+     3600
+    ],
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.6,
+    "horizon_h": 5.4
+   },
+   "valeurs_manquantes": [
+    "1"
+   ],
+   "formats": [
+    "GeoTIFF",
+    "GIF",
+    "JPEG",
+    "PNG",
+    "TIFF"
+   ],
+   "crs_requete": [
+    "EPSG:27572"
+   ],
+   "crs_natif": [],
+   "interpolations": [
+    "nearest neighbor",
+    "bilinear",
+    "bicubic"
+   ]
+  },
+  "prev_horair:PM10": {
+   "statut": 200,
+   "message": "",
+   "srs_grille": "EPSG:27572",
+   "taille_px": [
+    12424,
+    9996
+   ],
+   "origine": "534881.25 2471718.75",
+   "vecteurs": [
+    "12.5 0.0",
+    "0.0 -12.5"
+   ],
+   "resolution": [
+    12.5,
+    12.5
+   ],
+   "emprise": {
+    "srs": "EPSG:27572",
+    "pos": [
+     "534875.0 2346775.0",
+     "690175.0 2471725.0"
+    ]
+   },
+   "temps": {
+    "nombre": 7,
+    "premiere": "2026-12-23T09:00Z",
+    "derniere": "2026-12-23T15:00Z",
+    "pas_s_median": 3600,
+    "pas_s_min_max": [
+     3600,
+     3600
+    ],
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.6,
+    "horizon_h": 5.4
+   },
+   "valeurs_manquantes": [
+    "1"
+   ],
+   "formats": [
+    "GeoTIFF",
+    "GIF",
+    "JPEG",
+    "PNG",
+    "TIFF"
+   ],
+   "crs_requete": [
+    "EPSG:27572"
+   ],
+   "crs_natif": [],
+   "interpolations": [
+    "nearest neighbor",
+    "bilinear",
+    "bicubic"
+   ]
+  },
+  "prev_horair:PM25": {
+   "statut": 200,
+   "message": "",
+   "srs_grille": "EPSG:27572",
+   "taille_px": [
+    12424,
+    9996
+   ],
+   "origine": "534881.25 2471718.75",
+   "vecteurs": [
+    "12.5 0.0",
+    "0.0 -12.5"
+   ],
+   "resolution": [
+    12.5,
+    12.5
+   ],
+   "emprise": {
+    "srs": "EPSG:27572",
+    "pos": [
+     "534875.0 2346775.0",
+     "690175.0 2471725.0"
+    ]
+   },
+   "temps": {
+    "nombre": 7,
+    "premiere": "2026-12-23T09:00Z",
+    "derniere": "2026-12-23T15:00Z",
+    "pas_s_median": 3600,
+    "pas_s_min_max": [
+     3600,
+     3600
+    ],
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.6,
+    "horizon_h": 5.4
+   },
+   "valeurs_manquantes": [
+    "1"
+   ],
+   "formats": [
+    "GeoTIFF",
+    "GIF",
+    "JPEG",
+    "PNG",
+    "TIFF"
+   ],
+   "crs_requete": [
+    "EPSG:27572"
+   ],
+   "crs_natif": [],
+   "interpolations": [
+    "nearest neighbor",
+    "bilinear",
+    "bicubic"
+   ]
+  },
+  "prev_horair:indice": {
+   "statut": 200,
+   "message": "",
+   "srs_grille": "EPSG:27572",
+   "taille_px": [
+    12424,
+    9996
+   ],
+   "origine": "534881.25 2471718.75",
+   "vecteurs": [
+    "12.5 0.0",
+    "0.0 -12.5"
+   ],
+   "resolution": [
+    12.5,
+    12.5
+   ],
+   "emprise": {
+    "srs": "EPSG:27572",
+    "pos": [
+     "534875.0 2346775.0",
+     "690175.0 2471725.0"
+    ]
+   },
+   "temps": {
+    "nombre": 7,
+    "premiere": "2026-12-23T09:00Z",
+    "derniere": "2026-12-23T15:00Z",
+    "pas_s_median": 3600,
+    "pas_s_min_max": [
+     3600,
+     3600
+    ],
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.6,
+    "horizon_h": 5.4
+   },
+   "valeurs_manquantes": [
+    "1"
+   ],
+   "formats": [
+    "GeoTIFF",
+    "GIF",
+    "JPEG",
+    "PNG",
+    "TIFF"
+   ],
+   "crs_requete": [
+    "EPSG:27572"
+   ],
+   "crs_natif": [],
+   "interpolations": [
+    "nearest neighbor",
+    "bilinear",
+    "bicubic"
+   ]
+  }
+ },
+ "essais_temps_couche": "NO2",
+ "essais_temps": {
+  "sans_temps": {
+   "statut": 200,
+   "valeur_presente": true,
+   "champs": [
+    "GRAY_INDEX"
+   ],
+   "type": "application/json;charset=utf-8",
+   "message": "",
+   "heure": null
+  },
+  "h_moins_1": {
+   "statut": 200,
+   "valeur_presente": false,
+   "champs": [],
+   "type": "text/xml;charset=utf-8",
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-23T08:00:00.000Z&apos; réponse non JSON (text/xml;charset=utf-8) : JSONDecodeError",
+   "heure": "2026-12-23T08:00:00.000Z"
+  },
+  "h_moins_24": {
+   "statut": 200,
+   "valeur_presente": false,
+   "champs": [],
+   "type": "text/xml;charset=utf-8",
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-22T09:00:00.000Z&apos; réponse non JSON (text/xml;charset=utf-8) : JSONDecodeError",
+   "heure": "2026-12-22T09:00:00.000Z"
+  },
+  "h_moins_72": {
+   "statut": 200,
+   "valeur_presente": false,
+   "champs": [],
+   "type": "text/xml;charset=utf-8",
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-20T09:00:00.000Z&apos; réponse non JSON (text/xml;charset=utf-8) : JSONDecodeError",
+   "heure": "2026-12-20T09:00:00.000Z"
+  },
+  "h_plus_24": {
+   "statut": 200,
+   "valeur_presente": false,
+   "champs": [],
+   "type": "text/xml;charset=utf-8",
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-24T09:00:00.000Z&apos; réponse non JSON (text/xml;charset=utf-8) : JSONDecodeError",
+   "heure": "2026-12-24T09:00:00.000Z"
+  },
+  "premiere_annoncee": {
+   "statut": 200,
+   "valeur_presente": true,
+   "champs": [
+    "GRAY_INDEX"
+   ],
+   "type": "application/json;charset=utf-8",
+   "message": "",
+   "heure": "2026-12-23T09:00:00.000Z"
+  },
+  "derniere_annoncee": {
+   "statut": 200,
+   "valeur_presente": true,
+   "champs": [
+    "GRAY_INDEX"
+   ],
+   "type": "application/json;charset=utf-8",
+   "message": "",
+   "heure": "2026-12-23T15:00:00.000Z"
+  }
+ },
+ "extraits": {
+  "prev_horair:NO2": {
+   "heure": "2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "format_demande": "GeoTIFF",
+   "type": "image/tiff",
+   "octets": 26004,
+   "crs": "EPSG:27572",
+   "message": "",
+   "dtype": "float32",
+   "taille_px": [
+    80,
+    80
+   ],
+   "valeur_manquante_tiff": -9999.0,
+   "mailles_valides": 6400,
+   "min_mediane_max": [
+    28.62,
+    33.06,
+    43.5
+   ],
+   "valeurs_distinctes": 206
+  },
+  "prev_horair:O3": {
+   "heure": "2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "format_demande": "GeoTIFF",
+   "type": "image/tiff",
+   "octets": 26004,
+   "crs": "EPSG:27572",
+   "message": "",
+   "dtype": "float32",
+   "taille_px": [
+    80,
+    80
+   ],
+   "valeur_manquante_tiff": -9999.0,
+   "mailles_valides": 6400,
+   "min_mediane_max": [
+    35.44,
+    36.5,
+    37.5
+   ],
+   "valeurs_distinctes": 34
+  },
+  "prev_horair:PM10": {
+   "heure": "2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "format_demande": "GeoTIFF",
+   "type": "image/tiff",
+   "octets": 26004,
+   "crs": "EPSG:27572",
+   "message": "",
+   "dtype": "float32",
+   "taille_px": [
+    80,
+    80
+   ],
+   "valeur_manquante_tiff": -9999.0,
+   "mailles_valides": 6400,
+   "min_mediane_max": [
+    14.38,
+    15.56,
+    22.62
+   ],
+   "valeurs_distinctes": 114
+  },
+  "prev_horair:PM25": {
+   "heure": "2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "format_demande": "GeoTIFF",
+   "type": "image/tiff",
+   "octets": 26004,
+   "crs": "EPSG:27572",
+   "message": "",
+   "dtype": "float32",
+   "taille_px": [
+    80,
+    80
+   ],
+   "valeur_manquante_tiff": -9999.0,
+   "mailles_valides": 6400,
+   "min_mediane_max": [
+    4.44,
+    5.12,
+    8.94
+   ],
+   "valeurs_distinctes": 67
+  },
+  "prev_horair:indice": {
+   "heure": "2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "format_demande": "GeoTIFF",
+   "type": "image/tiff",
+   "octets": 26004,
+   "crs": "EPSG:27572",
+   "message": "",
+   "dtype": "float32",
+   "taille_px": [
+    80,
+    80
+   ],
+   "valeur_manquante_tiff": -9999.0,
+   "mailles_valides": 6400,
+   "min_mediane_max": [
+    9.0,
+    10.0,
+    14.0
+   ],
+   "valeurs_distinctes": 6
+  }
+ },
+ "requetes": [
+  {
+   "requete": "wms GetCapabilities version=1.3.0",
+   "statut": 200,
+   "type": "text/xml",
+   "octets": 200165,
+   "duree_s": 0.82,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCapabilities version=1.0.0",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 4990,
+   "duree_s": 0.57,
+   "message": ""
+  },
+  {
+   "requete": "wcs DescribeCoverage version=1.0.0 coverage=prev_horair:NO2",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 3213,
+   "duree_s": 0.46,
+   "message": ""
+  },
+  {
+   "requete": "wcs DescribeCoverage version=1.0.0 coverage=prev_horair:O3",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 3208,
+   "duree_s": 0.47,
+   "message": ""
+  },
+  {
+   "requete": "wcs DescribeCoverage version=1.0.0 coverage=prev_horair:PM10",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 3218,
+   "duree_s": 0.46,
+   "message": ""
+  },
+  {
+   "requete": "wcs DescribeCoverage version=1.0.0 coverage=prev_horair:PM25",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 3218,
+   "duree_s": 0.56,
+   "message": ""
+  },
+  {
+   "requete": "wcs DescribeCoverage version=1.0.0 coverage=prev_horair:indice",
+   "statut": 200,
+   "type": "application/xml",
+   "octets": 3228,
+   "duree_s": 0.35,
+   "message": ""
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1",
+   "statut": 200,
+   "type": "application/json;charset=utf-8",
+   "octets": 215,
+   "duree_s": 0.47,
+   "message": ""
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-23T08:00:00.000Z",
+   "statut": 200,
+   "type": "text/xml;charset=utf-8",
+   "octets": 493,
+   "duree_s": 0.58,
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-23T08:00:00.000Z&apos;"
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-22T09:00:00.000Z",
+   "statut": 200,
+   "type": "text/xml;charset=utf-8",
+   "octets": 493,
+   "duree_s": 0.46,
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-22T09:00:00.000Z&apos;"
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-20T09:00:00.000Z",
+   "statut": 200,
+   "type": "text/xml;charset=utf-8",
+   "octets": 493,
+   "duree_s": 0.34,
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-20T09:00:00.000Z&apos;"
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-24T09:00:00.000Z",
+   "statut": 200,
+   "type": "text/xml;charset=utf-8",
+   "octets": 493,
+   "duree_s": 0.57,
+   "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-24T09:00:00.000Z&apos;"
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "application/json;charset=utf-8",
+   "octets": 215,
+   "duree_s": 0.56,
+   "message": ""
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-23T15:00:00.000Z",
+   "statut": 200,
+   "type": "application/json;charset=utf-8",
+   "octets": 210,
+   "duree_s": 0.36,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCoverage version=1.0.0 coverage=prev_horair:NO2 crs=EPSG:27572 bbox=600270.5,2428462.9,601270.5,2429462.9 width=80 height=80 format=GeoTIFF time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "image/tiff",
+   "octets": 26004,
+   "duree_s": 0.55,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCoverage version=1.0.0 coverage=prev_horair:O3 crs=EPSG:27572 bbox=600270.5,2428462.9,601270.5,2429462.9 width=80 height=80 format=GeoTIFF time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "image/tiff",
+   "octets": 26004,
+   "duree_s": 0.43,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCoverage version=1.0.0 coverage=prev_horair:PM10 crs=EPSG:27572 bbox=600270.5,2428462.9,601270.5,2429462.9 width=80 height=80 format=GeoTIFF time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "image/tiff",
+   "octets": 26004,
+   "duree_s": 0.43,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCoverage version=1.0.0 coverage=prev_horair:PM25 crs=EPSG:27572 bbox=600270.5,2428462.9,601270.5,2429462.9 width=80 height=80 format=GeoTIFF time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "image/tiff",
+   "octets": 26004,
+   "duree_s": 0.43,
+   "message": ""
+  },
+  {
+   "requete": "wcs GetCoverage version=1.0.0 coverage=prev_horair:indice crs=EPSG:27572 bbox=600270.5,2428462.9,601270.5,2429462.9 width=80 height=80 format=GeoTIFF time=2026-12-23T09:00:00.000Z",
+   "statut": 200,
+   "type": "image/tiff",
+   "octets": 26004,
+   "duree_s": 0.65,
+   "message": ""
+  }
+ ],
+ "nombre_requetes": 19
+}
