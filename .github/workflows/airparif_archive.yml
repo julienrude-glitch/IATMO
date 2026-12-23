@@ -1,0 +1,81 @@
+# Quel Air : archive horaire de la carte horAIR PREVI d'Airparif, agrégée au kilomètre (NO2, O3, PM10, PM2,5).
+# Tourne toute seule chaque heure (minute 17) ; on peut aussi la lancer à la main : onglet Actions,
+# « Archive horAIR (Airparif) », bouton « Run workflow ».
+# Le serveur d'Airparif ne garde que l'heure en cours et les six suivantes : chaque passage archive l'heure en cours,
+# une heure manquée est perdue (etat.json les liste).
+# Prérequis : la clé d'Airparif, secret du dépôt AIRPARIF_CLE (déjà enregistré pour le diagnostic). Elle n'est jamais écrite.
+# Le script airparif_archive.py (racine de la branche principale) publie sur la branche « airparif », qu'aucune autre tâche
+# ne touche : grille/AAAA-MM-JJ/HH.bin.gz (heure TU, environ 40 à 60 Ko), etat.json et LISEZMOI.txt.
+# Licence de cette branche : ODbL (données Airparif, partage à l'identique), distincte de la Licence Ouverte de Quel Air.
+# Durée : moins d'une minute par passage.
+# À enregistrer dans le dépôt sous le nom .github/workflows/airparif_archive.yml
+name: Archive horAIR (Airparif)
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: airparif-branche
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Scripts de la branche principale
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: python -m pip install -q numpy tifffile
+
+      - name: Reprise de la branche airparif
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" airparif >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch airparif "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/airparif
+          else
+            mkdir -p /tmp/airparif && cd /tmp/airparif && git init -q && git checkout -q --orphan airparif
+          fi
+
+      - name: Carte horAIR de l'heure en cours (clé lue dans le secret)
+        env:
+          AIRPARIF_CLE: ${{ secrets.AIRPARIF_CLE }}
+        run: python airparif_archive.py /tmp/airparif || echo "ECHEC=1" >> "$GITHUB_ENV"
+
+      - name: Publier sur la branche airparif
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/airparif
+          [ -f etat.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "horAIR $(python -c 'import json;print(json.load(open("etat.json"))["dernier_passage"].get("heure_utc","?"))') (Airparif, ODbL)" || { echo "Rien de nouveau"; exit 0; }
+          for i in 1 2 3; do
+            git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/airparif && exit 0
+            sleep 10
+            git pull -q --rebase "https://x-access-token:${TOKEN}@github.com/${REPO}.git" airparif || true
+          done
+          echo "::error::Envoi sur la branche airparif impossible"; exit 1
+
+      - name: Bilan
+        if: env.ECHEC == '1'
+        run: |
+          echo "::error::Heure non archivée (voir etat.json, branche airparif)."
+          exit 1
