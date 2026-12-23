@@ -1,15 +1,25 @@
-# Quel Air : profils annuels de NO2 en travers des grands axes, tirés des cartes annuelles d'Atmo Auvergne-Rhône-Alpes (WCS,
-# moyennes annuelles 2022 à 2025 à 10 m, licence ODbL), pour les comparer à l'incrément routier de Quel Air.
-# Tâche ponctuelle, lancée à la main : onglet Actions, « Profils annuels en travers des axes (Atmo AURA) », bouton « Run workflow ».
+# Quel Air : profils annuels de NO2 en travers des grands axes, tirés des cartes annuelles modélisées des AASQA (WCS, moyennes
+# annuelles 2022 à 2025, licence ODbL) : Atmo Auvergne-Rhône-Alpes (« aura », 10 m) ou AtmoSud (« sud », 25 m ; depuis le
+# 23/12/2026), pour les comparer à l'incrément routier de Quel Air.
+# Tâche ponctuelle, lancée à la main : onglet Actions, « Profils annuels en travers des axes (AASQA) », bouton « Run workflow »,
+# puis choisir la région dans la liste.
 # Aucune clé. Le script profils_annuels.py (racine de la branche principale) choisit 150 sites sur les autoroutes et routes
 # nationales de la région (trafic/tmja.json de la branche analyses), lit autour de chacun une fenêtre de 440 m pour chaque année
 # (environ 800 petites requêtes, espacées) et publie cartes_annuelles/profils_aura.json et LISEZMOI_profils.txt sur la branche
-# « analyses » (base dérivée sous ODbL). Durée : 10 à 20 minutes.
+# « analyses » (base dérivée sous ODbL ; profils_aura.json ou profils_sud.json). Durée : 10 à 20 minutes.
 # À enregistrer dans le dépôt sous le nom .github/workflows/profils_annuels.yml
-name: Profils annuels en travers des axes (Atmo AURA)
+name: Profils annuels en travers des axes (AASQA)
 
 on:
   workflow_dispatch:
+    inputs:
+      region:
+        description: "Région : aura (Atmo AURA, 10 m) ou sud (AtmoSud, 25 m)"
+        type: choice
+        options:
+          - sud
+          - aura
+        default: sud
 
 permissions:
   contents: write
@@ -43,7 +53,9 @@ jobs:
           set -euo pipefail
           git clone -q --depth 1 --branch analyses "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/analyses
 
-      - name: Profils annuels (WCS d'Atmo AURA)
+      - name: Profils annuels (WCS de l'AASQA choisie)
+        env:
+          PROFILS_REGION: ${{ inputs.region }}
         run: python profils_annuels.py /tmp/analyses
 
       - name: Publier sur la branche analyses
@@ -51,11 +63,11 @@ jobs:
         run: |
           set -euo pipefail
           cd /tmp/analyses
-          [ -f cartes_annuelles/profils_aura.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          [ -f "cartes_annuelles/profils_${{ inputs.region }}.json" ] || { echo "Aucun résultat à publier"; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add cartes_annuelles
-          git commit -qm "Profils annuels de NO2 en travers des axes (Atmo AURA, ODbL)" || { echo "Rien de nouveau"; exit 0; }
+          git commit -qm "Profils annuels de NO2 en travers des axes (${{ inputs.region }}, ODbL)" || { echo "Rien de nouveau"; exit 0; }
           for i in 1 2 3; do
             git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/analyses && exit 0
             sleep 10
