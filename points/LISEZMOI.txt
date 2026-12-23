@@ -1,0 +1,25 @@
+Quel Air – archive horaire de la carte horAIR d'Airparif en des points fixes
+
+Source : Données AIRPARIF – horAIR (API REST /horair/itineraire) – Licence ODbL. Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0
+(https://opendatacommons.org/licenses/odbl/1-0/) ; citer « Airparif », réutilisation sous ODbL.
+
+Points (points.json, version ce01c773bde3) : 52 stations de mesure dans l'emprise de la carte et
+150 sites sur les autoroutes et routes nationales d'Île-de-France (sections du TMJA du ministère de la
+Transition écologique), 30 par quintile de trafic, à 3 km au moins les uns des autres ; en chaque site, 11 points en
+travers de l'axe : -200, -100, -60, -30, -15, 0, 15, 30, 60, 100, 200 m (décalage positif à gauche dans le sens de numérisation).
+Total : 1702 points. Chaque point a un numéro (id) qui ne change pas.
+
+Valeurs : service /horair/itineraire de l'API REST d'Airparif (carte à résolution native), heure demandée à l'heure de
+Paris, reprise après la fin de l'heure (recul_h dans l'en-tête : heures écoulées au moment de la lecture). Le serveur ne
+garde qu'une dizaine d'heures : la tâche passe chaque heure et reprend les heures manquantes des neuf dernières heures.
+
+Fichiers : AAAA-MM-JJ/HH.bin.gz (HH = heure TU). Après décompression : une ligne d'en-tête JSON, puis
+5 × 1702 entiers sur 16 bits (petit-boutiste), polluant par polluant (no2, o3, pm10, pm25, indice),
+dans l'ordre des id ; valeur = dixièmes de µg/m³ (indice : échelle d'Airparif, à confirmer) ; 65535 = sans valeur.
+
+Lecture en Python :
+  import gzip, json, numpy as np
+  b = gzip.open("2026-12-23/10.bin.gz").read(); i = b.index(b"\n"); tete = json.loads(b[:i])
+  v = np.frombuffer(b[i + 1:], "<u2").reshape(len(tete["polluants"]), tete["n_points"]).astype(float)
+  v[v == 65535] = np.nan; v /= 10
+  pts = json.load(open("points.json"))["points"]
