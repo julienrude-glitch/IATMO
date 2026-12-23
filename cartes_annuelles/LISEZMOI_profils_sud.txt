@@ -1,0 +1,7 @@
+Quel Air – profils annuels de NO2 en travers des grands axes (Provence-Alpes-Côte d'Azur)
+
+Source : AtmoSud – cartes annuelles modélisées du NO2 (moyenne annuelle, 25 m) – Licence ODbL.
+Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0 ; citer « AtmoSud ».
+
+149 sites (30 par quintile de TMJA au plus ; seuils [12926, 23727, 50221, 69693] véh/j), années [2022, 2023, 2024, 2025].
+Profils de −200 à +200 m tous les 10 m, moyenne de trois transects (−20, 0, +20 m le long de l'axe), interpolation bilinéaire de la carte à 25 m. Fichier : profils_sud.json.
