@@ -1,0 +1,81 @@
+# Quel Air : archive de la carte horAIR d'Airparif en des points fixes (stations et profils en travers des grands axes).
+# Planification GitHub toutes les heures (minute 41), en secours : GitHub saute une partie des passages planifiés ; le mieux est
+# de la faire aussi appeler par cron-job.org, comme la copie des mesures. On peut la lancer à la main : onglet Actions,
+# « Points horAIR (Airparif) », bouton « Run workflow ». Un passage sans heure manquante ne fait aucune requête.
+# L'API REST d'Airparif (/horair/itineraire) ne garde qu'une dizaine d'heures : chaque passage reprend les heures terminées
+# des neuf dernières heures qui manquent. Prérequis : secret AIRPARIF_CLE (déjà enregistré). La clé n'est jamais écrite.
+# Le script airparif_points.py (racine de la branche principale) lit index.html (coordonnées des stations) et
+# trafic/tmja.json de la branche analyses (axes), et publie sur la branche « airparif » (ODbL) : points/points.json
+# (liste fixe des points), points/AAAA-MM-JJ/HH.bin.gz (heure TU), points/etat.json et points/LISEZMOI.txt.
+# Même groupe de concurrence que l'archive de la grille : les deux tâches n'écrivent jamais en même temps.
+# À enregistrer dans le dépôt sous le nom .github/workflows/airparif_points.yml
+name: Points horAIR (Airparif)
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: airparif-branche
+  cancel-in-progress: false
+
+jobs:
+  points:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Scripts et page de la branche principale
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: python -m pip install -q numpy
+
+      - name: Reprise de la branche airparif
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" airparif >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch airparif "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/airparif
+          else
+            mkdir -p /tmp/airparif && cd /tmp/airparif && git init -q && git checkout -q --orphan airparif
+          fi
+
+      - name: Valeurs horAIR aux points (clé lue dans le secret)
+        env:
+          AIRPARIF_CLE: ${{ secrets.AIRPARIF_CLE }}
+        run: python airparif_points.py /tmp/airparif || echo "ECHEC=1" >> "$GITHUB_ENV"
+
+      - name: Publier sur la branche airparif
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/airparif
+          [ -f points/etat.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A points
+          git commit -qm "horAIR aux points $(date -u +%Y-%m-%dT%H:%MZ) (Airparif, ODbL)" || { echo "Rien de nouveau"; exit 0; }
+          for i in 1 2 3; do
+            git push -q "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/airparif && exit 0
+            sleep 10
+            git pull -q --rebase "https://x-access-token:${TOKEN}@github.com/${REPO}.git" airparif || true
+          done
+          echo "::error::Envoi sur la branche airparif impossible"; exit 1
+
+      - name: Bilan
+        if: env.ECHEC == '1'
+        run: |
+          echo "::error::Au moins une heure n'a pas pu être lue (voir points/etat.json, branche airparif)."
+          exit 1

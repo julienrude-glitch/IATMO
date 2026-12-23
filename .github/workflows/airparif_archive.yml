@@ -1,6 +1,8 @@
 # Quel Air : archive horaire de la carte horAIR PREVI d'Airparif, agrégée au kilomètre (NO2, O3, PM10, PM2,5).
-# Tourne toute seule chaque heure (minute 17) ; on peut aussi la lancer à la main : onglet Actions,
-# « Archive horAIR (Airparif) », bouton « Run workflow ».
+# Planification GitHub chaque heure (minute 17), en secours : GitHub saute une partie des passages planifiés, et une heure
+# manquée est perdue ; le mieux est de la faire appeler toutes les 20 minutes par cron-job.org, comme la copie des mesures
+# (un passage sans heure nouvelle ne lit que GetCapabilities). À la main : onglet Actions, « Archive horAIR (Airparif) »,
+# bouton « Run workflow ».
 # Le serveur d'Airparif ne garde que l'heure en cours et les six suivantes : chaque passage archive l'heure en cours,
 # une heure manquée est perdue (etat.json les liste).
 # Prérequis : la clé d'Airparif, secret du dépôt AIRPARIF_CLE (déjà enregistré pour le diagnostic). Elle n'est jamais écrite.
