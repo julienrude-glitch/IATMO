@@ -15,8 +15,9 @@ Ce qu'il fait (une trentaine de requêtes en tout) :
   4. Petit extrait GetCoverage (environ 1 km × 1 km au centre de Paris, résolution native) pour chaque couche, à l'heure
      la plus proche du lancement : format reçu, taille de la grille, statistiques (minimum, médiane, maximum).
   5. API REST (api.airparif.fr, clé dans l'en-tête X-Api-Key ; ajout du 23/12) : droits de la clé (/key-info), historique
-     horaire de 24 h au centre de Paris (/horair/historique), itinéraire de 100 et 1 000 points à H−24, de 10 points à H−47
-     et H−49 (/horair/itineraire) : statuts, nombres de valeurs, messages et statistiques seulement.
+     horaire de 24 h au centre de Paris (/horair/historique), fuseau horaire de « datemax » (comparaison avec
+     GetFeatureInfo, heures TU explicites), itinéraire de 100, 1 000 et 5 000 points au début de la fenêtre du WMS, de
+     100 points 3 h avant et 1 h après (/horair/itineraire) : statuts, nombres de valeurs, messages et statistiques.
 
 Sortie (dossier passé en argument, branche « analyses ») : airparif/diagnostic.json et airparif/LISEZMOI.txt.
 Seules des métadonnées et des statistiques dérivées sont publiées, tant que les conditions d'utilisation d'Airparif ne
@@ -321,6 +322,24 @@ def essai_point(couche, t):
     return {"statut": st, "valeur_presente": present, "champs": champs, "type": typ, "message": msg[:300]}
 
 
+def valeur_point(couche, t, lon, lat):
+    """Valeur GetFeatureInfo en un point à l'heure t (usage interne : seule la comparaison est publiée)."""
+    e = 0.0005
+    p = {"service": "WMS", "version": "1.3.0", "request": "GetFeatureInfo", "layers": couche, "query_layers": couche,
+         "styles": "", "crs": "EPSG:4326", "bbox": f"{lat - e},{lon - e},{lat + e},{lon + e}", "width": "11",
+         "height": "11", "i": "5", "j": "5", "info_format": "application/json", "feature_count": "1",
+         "time": fmt_t(t)}
+    st, typ, data, msg = appel("wms", p)
+    if st != 200:
+        return None
+    try:
+        f = json.loads(data.decode("utf-8")).get("features") or []
+        v = (f[0].get("properties") or {}).get("GRAY_INDEX") if f else None
+        return float(v) if isinstance(v, (int, float)) else None
+    except Exception:
+        return None
+
+
 def extrait(nom, desc, t):
     """GetCoverage d'environ 1 km × 1 km au centre de Paris ; rend des statistiques seulement."""
     out = {"heure": fmt_t(t) if t else None}
@@ -467,12 +486,39 @@ def rest_essais(res, maintenant):
         out[nom] = e
         if st != 200:
             break
-    # Itinéraire : ligne ouest-est à travers Paris, 100 puis 1 000 points ; puis 10 points 47 h avant
+    # Fuseau horaire de datemax : comparaison avec GetFeatureInfo (heures TU explicites) aux deux premières heures
+    # de la fenêtre du WMS ; seules les correspondances sont publiées.
+    ts = res.get("_ts") or []
+    if len(ts) >= 2 and ts[0] <= maintenant:
+        t0, t1 = ts[0], ts[1]
+        g = [valeur_point("NO2", t, *PARIS) for t in (t0, t1)]
+        corps = {"polluants": ["no2"], "longitude": PARIS[0], "latitude": PARIS[1],
+                 "datemax": t1.strftime("%Y-%m-%dT%H:%M:%S"), "heures": 4}
+        st, j, msg = appel_rest("/horair/historique", corps)
+        f = {"statut": st, "datemax_envoye": corps["datemax"], "gfi_trouve": [x is not None for x in g],
+             "message": msg[:200]}
+        v = (j or {}).get("valeurs", {}).get("no2") if isinstance(j, dict) and isinstance(j.get("valeurs"), dict) else None
+        if isinstance(v, list) and all(x is not None for x in g):
+            f["valeurs_rendues"] = len(v)
+            proches = lambda a, b: a is not None and b is not None and abs(a - b) <= 0.05
+            hyp = {}
+            for sens, w in (("ordre_chronologique", v), ("ordre_inverse", v[::-1])):
+                if len(w) >= 2:
+                    # datemax en TU : dernière valeur = GFI(t1), avant-dernière = GFI(t0)
+                    hyp[sens + " / datemax en TU"] = proches(w[-1], g[1]) and proches(w[-2], g[0])
+                    # datemax à l'heure de Paris (TU + 1 h en hiver) : dernière valeur = GFI(t0)
+                    hyp[sens + " / datemax à l'heure de Paris"] = proches(w[-1], g[0])
+            f["correspondances"] = hyp
+        out["fuseau_datemax"] = f
+    # Itinéraire à l'heure de début de la fenêtre et 3 h avant (même journée) ; limites du nombre de points
     def ligne(n):
         return [[round(2.22 + 0.25 * k / max(1, n - 1), 5), 48.8566] for k in range(n)]
-    for nom, n, recul in (("itineraire_100pts_h-24", 100, 24), ("itineraire_1000pts_h-24", 1000, 24),
-                          ("itineraire_10pts_h-47", 10, 47), ("itineraire_10pts_h-49", 10, 49)):
-        t = h0 - dt.timedelta(hours=recul)
+    base = ts[0] if ts else h0
+    cas = [("itineraire_100pts_debut_fenetre", 100, 0), ("itineraire_1000pts_debut_fenetre", 1000, 0),
+           ("itineraire_5000pts_debut_fenetre", 5000, 0), ("itineraire_100pts_moins_3h", 100, 3),
+           ("itineraire_100pts_plus_1h", 100, -1)]
+    for nom, n, recul in cas:
+        t = base - dt.timedelta(hours=recul)
         corps = {"polluants": ["no2", "pm10"], "itineraires": [{"date": t.strftime("%Y-%m-%dT%H:%M:%S"),
                                                                  "longlats": ligne(n)}]}
         st, j, msg = appel_rest("/horair/itineraire", corps)
@@ -547,11 +593,13 @@ def main():
         t = proche(ts_par.get(nom) or [], maintenant)
         res["extraits"][nom] = extrait(nom, d, t)
 
+    res["_ts"] = (ref.get("_ts") if ref is not None else None) or []
     try:
         rest_essais(res, maintenant)
     except Exception as e:
         res["rest"] = {"erreur": masquer(f"{type(e).__name__}: {e}")[:300]}
 
+    res.pop("_ts", None)
     res["requetes"] = JOURNAL
     res["nombre_requetes"] = NREQ
 
@@ -609,7 +657,7 @@ def lisezmoi(res):
             if isinstance(e, dict):
                 det = {x: e[x] for x in ("expiration", "droits", "datemax_rendu", "heures_rendues", "messages",
                                          "non_nulles_par_polluant", "min_mediane_max_no2", "itineraires_rendus",
-                                         "date_requise_rendue", "resultats") if e.get(x) not in (None, [], {})}
+                                         "date_requise_rendue", "resultats", "gfi_trouve", "valeurs_rendues", "correspondances") if e.get(x) not in (None, [], {})}
                 L.append(f"  {k} : statut {e.get('statut')} {e.get('message') or ''} {json.dumps(det, ensure_ascii=False)[:600]}".rstrip())
             elif k == "erreur":
                 L.append(f"  erreur : {e}")
