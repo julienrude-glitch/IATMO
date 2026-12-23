@@ -1,5 +1,5 @@
 {
- "lancement_utc": "2026-12-23T10:13:25Z",
+ "lancement_utc": "2026-12-23T10:22:52Z",
  "serveur": "https://namek.airparif.fr/geoserver",
  "espace": "prev_horair",
  "note": "Métadonnées et statistiques dérivées seulement ; clé retirée de tous les textes.",
@@ -66,8 +66,8 @@
      ],
      "heures_passees": 1,
      "heures_futures": 6,
-     "recul_h": 0.2,
-     "horizon_h": 5.8,
+     "recul_h": 0.4,
+     "horizon_h": 5.6,
      "defaut": "2026-12-23T10:00:00Z",
      "brut_debut": "2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23T15:00:00.000Z,2026-12-23"
     },
@@ -91,19 +91,19 @@
     ],
     "temps": {
      "nombre": 7,
-     "premiere": "2026-12-23T09:00Z",
-     "derniere": "2026-12-23T15:00Z",
+     "premiere": "2026-12-23T10:00Z",
+     "derniere": "2026-12-23T16:00Z",
      "pas_s_median": 3600,
      "pas_s_min_max": [
       3600,
       3600
      ],
-     "heures_passees": 2,
-     "heures_futures": 5,
-     "recul_h": 1.2,
-     "horizon_h": 4.8,
-     "defaut": "2026-12-23T09:00:00Z",
-     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.4,
+     "horizon_h": 5.6,
+     "defaut": "2026-12-23T10:00:00Z",
+     "brut_debut": "2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23T15:00:00.000Z,2026-12-23"
     },
     "styles": [
      "prev_o3"
@@ -134,8 +134,8 @@
      ],
      "heures_passees": 1,
      "heures_futures": 6,
-     "recul_h": 0.2,
-     "horizon_h": 5.8,
+     "recul_h": 0.4,
+     "horizon_h": 5.6,
      "defaut": "2026-12-23T10:00:00Z",
      "brut_debut": "2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23T15:00:00.000Z,2026-12-23"
     },
@@ -159,19 +159,19 @@
     ],
     "temps": {
      "nombre": 7,
-     "premiere": "2026-12-23T09:00Z",
-     "derniere": "2026-12-23T15:00Z",
+     "premiere": "2026-12-23T10:00Z",
+     "derniere": "2026-12-23T16:00Z",
      "pas_s_median": 3600,
      "pas_s_min_max": [
       3600,
       3600
      ],
-     "heures_passees": 2,
-     "heures_futures": 5,
-     "recul_h": 1.2,
-     "horizon_h": 4.8,
-     "defaut": "2026-12-23T09:00:00Z",
-     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.4,
+     "horizon_h": 5.6,
+     "defaut": "2026-12-23T10:00:00Z",
+     "brut_debut": "2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23T15:00:00.000Z,2026-12-23"
     },
     "styles": [
      "prev_pm25"
@@ -211,19 +211,19 @@
     ],
     "temps": {
      "nombre": 7,
-     "premiere": "2026-12-23T09:00Z",
-     "derniere": "2026-12-23T15:00Z",
+     "premiere": "2026-12-23T10:00Z",
+     "derniere": "2026-12-23T16:00Z",
      "pas_s_median": 3600,
      "pas_s_min_max": [
       3600,
       3600
      ],
-     "heures_passees": 2,
-     "heures_futures": 5,
-     "recul_h": 1.2,
-     "horizon_h": 4.8,
-     "defaut": "2026-12-23T09:00:00Z",
-     "brut_debut": "2026-12-23T09:00:00.000Z,2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23"
+     "heures_passees": 1,
+     "heures_futures": 6,
+     "recul_h": 0.4,
+     "horizon_h": 5.6,
+     "defaut": "2026-12-23T10:00:00Z",
+     "brut_debut": "2026-12-23T10:00:00.000Z,2026-12-23T11:00:00.000Z,2026-12-23T12:00:00.000Z,2026-12-23T13:00:00.000Z,2026-12-23T14:00:00.000Z,2026-12-23T15:00:00.000Z,2026-12-23"
     },
     "styles": [
      "prev_indice"
@@ -314,8 +314,8 @@
     ],
     "heures_passees": 1,
     "heures_futures": 6,
-    "recul_h": 0.2,
-    "horizon_h": 5.8
+    "recul_h": 0.4,
+    "horizon_h": 5.6
    },
    "valeurs_manquantes": [
     "1"
@@ -363,17 +363,17 @@
    },
    "temps": {
     "nombre": 7,
-    "premiere": "2026-12-23T09:00Z",
-    "derniere": "2026-12-23T15:00Z",
+    "premiere": "2026-12-23T10:00Z",
+    "derniere": "2026-12-23T16:00Z",
     "pas_s_median": 3600,
     "pas_s_min_max": [
      3600,
      3600
     ],
-    "heures_passees": 2,
-    "heures_futures": 5,
-    "recul_h": 1.2,
-    "horizon_h": 4.8
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.4,
+    "horizon_h": 5.6
    },
    "valeurs_manquantes": [
     "1"
@@ -430,8 +430,8 @@
     ],
     "heures_passees": 1,
     "heures_futures": 6,
-    "recul_h": 0.2,
-    "horizon_h": 5.8
+    "recul_h": 0.4,
+    "horizon_h": 5.6
    },
    "valeurs_manquantes": [
     "1"
@@ -479,17 +479,17 @@
    },
    "temps": {
     "nombre": 7,
-    "premiere": "2026-12-23T09:00Z",
-    "derniere": "2026-12-23T15:00Z",
+    "premiere": "2026-12-23T10:00Z",
+    "derniere": "2026-12-23T16:00Z",
     "pas_s_median": 3600,
     "pas_s_min_max": [
      3600,
      3600
     ],
-    "heures_passees": 2,
-    "heures_futures": 5,
-    "recul_h": 1.2,
-    "horizon_h": 4.8
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.4,
+    "horizon_h": 5.6
    },
    "valeurs_manquantes": [
     "1"
@@ -537,17 +537,17 @@
    },
    "temps": {
     "nombre": 7,
-    "premiere": "2026-12-23T09:00Z",
-    "derniere": "2026-12-23T15:00Z",
+    "premiere": "2026-12-23T10:00Z",
+    "derniere": "2026-12-23T16:00Z",
     "pas_s_median": 3600,
     "pas_s_min_max": [
      3600,
      3600
     ],
-    "heures_passees": 2,
-    "heures_futures": 5,
-    "recul_h": 1.2,
-    "horizon_h": 4.8
+    "heures_passees": 1,
+    "heures_futures": 6,
+    "recul_h": 0.4,
+    "horizon_h": 5.6
    },
    "valeurs_manquantes": [
     "1"
@@ -772,15 +772,15 @@
     "pm25": 24
    },
    "non_nulles_par_polluant": {
-    "indice": 10,
-    "no2": 10,
-    "pm10": 10,
-    "o3": 10,
-    "pm25": 10
+    "indice": 9,
+    "no2": 9,
+    "pm10": 9,
+    "o3": 9,
+    "pm25": 9
    },
    "min_mediane_max_no2": [
     17.31,
-    26.31,
+    22.88,
     35.88
    ]
   },
@@ -801,115 +801,198 @@
     "pm25": 24
    },
    "non_nulles_par_polluant": {
-    "indice": 11,
-    "no2": 11,
-    "pm10": 11,
-    "o3": 11,
-    "pm25": 11
+    "indice": 10,
+    "no2": 10,
+    "pm10": 10,
+    "o3": 10,
+    "pm25": 10
    },
    "min_mediane_max_no2": [
     17.31,
-    29.75,
+    26.31,
     35.88
    ]
   },
-  "itineraire_100pts_h-24": {
+  "fuseau_datemax": {
+   "statut": 200,
+   "datemax_envoye": "2026-12-23T11:00:00",
+   "gfi_trouve": [
+    true,
+    true
+   ],
+   "message": "",
+   "valeurs_rendues": 4,
+   "correspondances": {
+    "ordre_chronologique / datemax en TU": false,
+    "ordre_chronologique / datemax à l'heure de Paris": true,
+    "ordre_inverse / datemax en TU": false,
+    "ordre_inverse / datemax à l'heure de Paris": false
+   }
+  },
+  "itineraire_100pts_debut_fenetre": {
    "statut": 200,
    "points": 100,
-   "date_envoyee": "2026-12-22T10:00:00",
+   "date_envoyee": "2026-12-23T10:00:00",
    "message": "",
    "itineraires_rendus": 1,
-   "date_requise_rendue": "2026-12-22T10:00:00",
+   "date_requise_rendue": "2026-12-23T10:00:00",
    "messages": [],
    "resultats": [
     {
      "polluant": "no2",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      20.62,
+      32.03,
+      53.5
+     ],
+     "message": null
     },
     {
      "polluant": "pm10",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      11.88,
+      15.0,
+      24.5
+     ],
+     "message": null
     }
    ]
   },
-  "itineraire_1000pts_h-24": {
+  "itineraire_1000pts_debut_fenetre": {
    "statut": 200,
    "points": 1000,
-   "date_envoyee": "2026-12-22T10:00:00",
+   "date_envoyee": "2026-12-23T10:00:00",
    "message": "",
    "itineraires_rendus": 1,
-   "date_requise_rendue": "2026-12-22T10:00:00",
+   "date_requise_rendue": "2026-12-23T10:00:00",
    "messages": [],
    "resultats": [
     {
      "polluant": "no2",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 1000,
+     "min_mediane_max": [
+      20.62,
+      32.19,
+      59.88
+     ],
+     "message": null
     },
     {
      "polluant": "pm10",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 1000,
+     "min_mediane_max": [
+      11.88,
+      15.12,
+      27.94
+     ],
+     "message": null
     }
    ]
   },
-  "itineraire_10pts_h-47": {
+  "itineraire_5000pts_debut_fenetre": {
    "statut": 200,
-   "points": 10,
-   "date_envoyee": "2026-12-21T11:00:00",
+   "points": 5000,
+   "date_envoyee": "2026-12-23T10:00:00",
    "message": "",
    "itineraires_rendus": 1,
-   "date_requise_rendue": "2026-12-21T11:00:00",
-   "messages": [],
+   "date_requise_rendue": "2026-12-23T10:00:00",
+   "messages": [
+    "Nombre maximal de points dépassé. Seuls les 2200 premiers points sont calculés"
+   ],
    "resultats": [
     {
      "polluant": "no2",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 2200,
+     "min_mediane_max": [
+      20.62,
+      29.31,
+      38.69
+     ],
+     "message": null
     },
     {
      "polluant": "pm10",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T10:00:00+01:00",
+     "valeurs": 2200,
+     "min_mediane_max": [
+      11.88,
+      14.44,
+      19.06
+     ],
+     "message": null
     }
    ]
   },
-  "itineraire_10pts_h-49": {
+  "itineraire_100pts_moins_3h": {
    "statut": 200,
-   "points": 10,
-   "date_envoyee": "2026-12-21T09:00:00",
+   "points": 100,
+   "date_envoyee": "2026-12-23T07:00:00",
    "message": "",
    "itineraires_rendus": 1,
-   "date_requise_rendue": "2026-12-21T09:00:00",
+   "date_requise_rendue": "2026-12-23T07:00:00",
    "messages": [],
    "resultats": [
     {
      "polluant": "no2",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T07:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      21.25,
+      29.72,
+      58.56
+     ],
+     "message": null
     },
     {
      "polluant": "pm10",
-     "date": null,
-     "valeurs": null,
-     "min_mediane_max": null,
-     "message": "Données non disponibles"
+     "date": "2026-12-23T07:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      10.19,
+      19.97,
+      33.94
+     ],
+     "message": null
+    }
+   ]
+  },
+  "itineraire_100pts_plus_1h": {
+   "statut": 200,
+   "points": 100,
+   "date_envoyee": "2026-12-23T11:00:00",
+   "message": "",
+   "itineraires_rendus": 1,
+   "date_requise_rendue": "2026-12-23T11:00:00",
+   "messages": [],
+   "resultats": [
+    {
+     "polluant": "no2",
+     "date": "2026-12-23T11:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      16.69,
+      29.41,
+      51.44
+     ],
+     "message": null
+    },
+    {
+     "polluant": "pm10",
+     "date": "2026-12-23T11:00:00+01:00",
+     "valeurs": 100,
+     "min_mediane_max": [
+      10.94,
+      15.5,
+      24.5
+     ],
+     "message": null
     }
    ]
   }
@@ -920,7 +1003,7 @@
    "statut": 200,
    "type": "text/xml",
    "octets": 200165,
-   "duree_s": 0.92,
+   "duree_s": 0.8,
    "message": ""
   },
   {
@@ -928,7 +1011,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 4990,
-   "duree_s": 0.55,
+   "duree_s": 0.56,
    "message": ""
   },
   {
@@ -936,7 +1019,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 3213,
-   "duree_s": 0.39,
+   "duree_s": 0.66,
    "message": ""
   },
   {
@@ -944,7 +1027,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 3208,
-   "duree_s": 0.39,
+   "duree_s": 0.56,
    "message": ""
   },
   {
@@ -952,7 +1035,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 3218,
-   "duree_s": 0.73,
+   "duree_s": 0.47,
    "message": ""
   },
   {
@@ -960,7 +1043,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 3218,
-   "duree_s": 0.4,
+   "duree_s": 0.47,
    "message": ""
   },
   {
@@ -968,7 +1051,7 @@
    "statut": 200,
    "type": "application/xml",
    "octets": 3228,
-   "duree_s": 0.39,
+   "duree_s": 0.46,
    "message": ""
   },
   {
@@ -976,7 +1059,7 @@
    "statut": 200,
    "type": "application/json;charset=utf-8",
    "octets": 215,
-   "duree_s": 0.41,
+   "duree_s": 0.56,
    "message": ""
   },
   {
@@ -984,7 +1067,7 @@
    "statut": 200,
    "type": "text/xml;charset=utf-8",
    "octets": 493,
-   "duree_s": 0.73,
+   "duree_s": 0.34,
    "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-23T09:00:00.000Z&apos;"
   },
   {
@@ -992,7 +1075,7 @@
    "statut": 200,
    "type": "text/xml;charset=utf-8",
    "octets": 493,
-   "duree_s": 0.39,
+   "duree_s": 0.45,
    "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-22T10:00:00.000Z&apos;"
   },
   {
@@ -1000,7 +1083,7 @@
    "statut": 200,
    "type": "text/xml;charset=utf-8",
    "octets": 493,
-   "duree_s": 0.38,
+   "duree_s": 0.45,
    "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-20T10:00:00.000Z&apos;"
   },
   {
@@ -1008,7 +1091,7 @@
    "statut": 200,
    "type": "text/xml;charset=utf-8",
    "octets": 493,
-   "duree_s": 0.4,
+   "duree_s": 0.46,
    "message": "Could not find a match for &apos;time&apos; value: &apos;2026-12-24T10:00:00.000Z&apos;"
   },
   {
@@ -1016,7 +1099,7 @@
    "statut": 200,
    "type": "application/json;charset=utf-8",
    "octets": 215,
-   "duree_s": 0.53,
+   "duree_s": 0.35,
    "message": ""
   },
   {
@@ -1024,7 +1107,7 @@
    "statut": 200,
    "type": "application/json;charset=utf-8",
    "octets": 215,
-   "duree_s": 0.4,
+   "duree_s": 0.46,
    "message": ""
   },
   {
@@ -1032,7 +1115,7 @@
    "statut": 200,
    "type": "image/tiff",
    "octets": 26004,
-   "duree_s": 0.5,
+   "duree_s": 0.44,
    "message": ""
   },
   {
@@ -1040,7 +1123,7 @@
    "statut": 200,
    "type": "image/tiff",
    "octets": 26004,
-   "duree_s": 0.49,
+   "duree_s": 0.66,
    "message": ""
   },
   {
@@ -1048,7 +1131,7 @@
    "statut": 200,
    "type": "image/tiff",
    "octets": 26004,
-   "duree_s": 0.5,
+   "duree_s": 0.44,
    "message": ""
   },
   {
@@ -1056,7 +1139,7 @@
    "statut": 200,
    "type": "image/tiff",
    "octets": 26004,
-   "duree_s": 0.51,
+   "duree_s": 0.64,
    "message": ""
   },
   {
@@ -1064,7 +1147,7 @@
    "statut": 200,
    "type": "image/tiff",
    "octets": 26004,
-   "duree_s": 0.49,
+   "duree_s": 0.55,
    "message": ""
   },
   {
@@ -1072,57 +1155,89 @@
    "statut": 200,
    "type": "",
    "octets": 85,
-   "duree_s": 0.5,
+   "duree_s": 0.56,
    "message": ""
   },
   {
    "requete": "REST POST /horair/historique (142 o)",
    "statut": 200,
    "type": "",
-   "octets": 820,
-   "duree_s": 0.64,
+   "octets": 818,
+   "duree_s": 0.56,
    "message": ""
   },
   {
    "requete": "REST POST /horair/historique (142 o)",
    "statut": 200,
    "type": "",
-   "octets": 820,
-   "duree_s": 0.48,
+   "octets": 818,
+   "duree_s": 0.54,
+   "message": ""
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-23T10:00:00.000Z",
+   "statut": 200,
+   "type": "application/json;charset=utf-8",
+   "octets": 215,
+   "duree_s": 0.35,
+   "message": ""
+  },
+  {
+   "requete": "wms GetFeatureInfo version=1.3.0 layers=NO2 query_layers=NO2 styles= crs=EPSG:4326 bbox=48.8585,2.3465,48.859500000000004,2.3475 width=11 height=11 i=5 j=5 info_format=application/json feature_count=1 time=2026-12-23T11:00:00.000Z",
+   "statut": 200,
+   "type": "application/json;charset=utf-8",
+   "octets": 215,
+   "duree_s": 0.46,
+   "message": ""
+  },
+  {
+   "requete": "REST POST /horair/historique (109 o)",
+   "statut": 200,
+   "type": "",
+   "octets": 138,
+   "duree_s": 0.47,
    "message": ""
   },
   {
    "requete": "REST POST /horair/itineraire (2080 o)",
    "statut": 200,
    "type": "",
-   "octets": 2049,
-   "duree_s": 0.52,
+   "octets": 3229,
+   "duree_s": 0.46,
    "message": ""
   },
   {
    "requete": "REST POST /horair/itineraire (19982 o)",
    "statut": 200,
    "type": "",
-   "octets": 18151,
-   "duree_s": 0.6,
+   "octets": 29854,
+   "duree_s": 0.65,
    "message": ""
   },
   {
-   "requete": "REST POST /horair/itineraire (288 o)",
+   "requete": "REST POST /horair/itineraire (99538 o)",
    "statut": 200,
    "type": "",
-   "octets": 437,
-   "duree_s": 0.4,
+   "octets": 115557,
+   "duree_s": 1.02,
    "message": ""
   },
   {
-   "requete": "REST POST /horair/itineraire (288 o)",
+   "requete": "REST POST /horair/itineraire (2080 o)",
    "statut": 200,
    "type": "",
-   "octets": 437,
-   "duree_s": 0.39,
+   "octets": 3219,
+   "duree_s": 0.46,
+   "message": ""
+  },
+  {
+   "requete": "REST POST /horair/itineraire (2080 o)",
+   "statut": 200,
+   "type": "",
+   "octets": 3222,
+   "duree_s": 0.48,
    "message": ""
   }
  ],
- "nombre_requetes": 26
+ "nombre_requetes": 30
 }

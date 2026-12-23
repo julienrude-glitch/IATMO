@@ -1,20 +1,20 @@
 Quel Air : diagnostic de l'API cartes temps réel d'Airparif (horAIR PREVI)
-Lancement : 2026-12-23T10:13:25Z (TU) ; serveur https://namek.airparif.fr/geoserver/prev_horair ; 26 requêtes.
+Lancement : 2026-12-23T10:22:52Z (TU) ; serveur https://namek.airparif.fr/geoserver/prev_horair ; 30 requêtes.
 Métadonnées et statistiques dérivées seulement ; clé retirée. Détail : diagnostic.json.
 
 WMS GetCapabilities : statut 200
   NO2 : 7 heures annoncées, de 2026-12-23T10:00Z à 2026-12-23T16:00Z, pas 3600 s, 1 passées / 6 futures
-  O3 : 7 heures annoncées, de 2026-12-23T09:00Z à 2026-12-23T15:00Z, pas 3600 s, 2 passées / 5 futures
+  O3 : 7 heures annoncées, de 2026-12-23T10:00Z à 2026-12-23T16:00Z, pas 3600 s, 1 passées / 6 futures
   PM10 : 7 heures annoncées, de 2026-12-23T10:00Z à 2026-12-23T16:00Z, pas 3600 s, 1 passées / 6 futures
-  PM25 : 7 heures annoncées, de 2026-12-23T09:00Z à 2026-12-23T15:00Z, pas 3600 s, 2 passées / 5 futures
+  PM25 : 7 heures annoncées, de 2026-12-23T10:00Z à 2026-12-23T16:00Z, pas 3600 s, 1 passées / 6 futures
   communesIDF : 0 heures annoncées
-  indice : 7 heures annoncées, de 2026-12-23T09:00Z à 2026-12-23T15:00Z, pas 3600 s, 2 passées / 5 futures
+  indice : 7 heures annoncées, de 2026-12-23T10:00Z à 2026-12-23T16:00Z, pas 3600 s, 1 passées / 6 futures
 WCS GetCapabilities : statut 200
   prev_horair:NO2 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T10:00Z → 2026-12-23T16:00Z)
-  prev_horair:O3 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T09:00Z → 2026-12-23T15:00Z)
+  prev_horair:O3 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T10:00Z → 2026-12-23T16:00Z)
   prev_horair:PM10 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T10:00Z → 2026-12-23T16:00Z)
-  prev_horair:PM25 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T09:00Z → 2026-12-23T15:00Z)
-  prev_horair:indice : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T09:00Z → 2026-12-23T15:00Z)
+  prev_horair:PM25 : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T10:00Z → 2026-12-23T16:00Z)
+  prev_horair:indice : DescribeCoverage 200, grille [12424, 9996] px, résolution [12.5, 12.5] (EPSG:27572), formats GeoTIFF, GIF, JPEG, PNG, TIFF, 7 heures (2026-12-23T10:00Z → 2026-12-23T16:00Z)
 Lecture ponctuelle au centre de Paris (NO2) :
   sans_temps (heure par défaut) : statut 200, valeur présente
   h_moins_1 (2026-12-23T09:00:00.000Z) : statut 200, valeur absente Could not find a match for &apos;time&apos; value: &apos;2026-12-23T09:00:00.000Z&apos; réponse non JSON (text/xml;charset=utf-8) : JSONDecodeError
@@ -31,9 +31,11 @@ Extraits GetCoverage (environ 1 km × 1 km, centre de Paris) :
   prev_horair:indice à 2026-12-23T10:00:00.000Z : statut 200, image/tiff, 26004 octets, [80, 80] px, min/médiane/max [9.0, 10.0, 14.0]
 API REST (https://api.airparif.fr) :
   key_info : statut 200  {"expiration": "2031-12-22T08:32:30.754352", "droits": "[\"Cartes et résultats Hor'Air\"]"}
-  historique_24h_tu : statut 200  {"datemax_rendu": "2026-12-23T09:00:00", "heures_rendues": 24, "messages": ["Données introuvables pour au point une date et un polluant"], "non_nulles_par_polluant": {"indice": 10, "no2": 10, "pm10": 10, "o3": 10, "pm25": 10}, "min_mediane_max_no2": [17.31, 26.31, 35.88]}
-  historique_24h_heure_en_cours : statut 200  {"datemax_rendu": "2026-12-23T10:00:00", "heures_rendues": 24, "messages": ["Données introuvables pour au point une date et un polluant"], "non_nulles_par_polluant": {"indice": 11, "no2": 11, "pm10": 11, "o3": 11, "pm25": 11}, "min_mediane_max_no2": [17.31, 29.75, 35.88]}
-  itineraire_100pts_h-24 : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-22T10:00:00", "resultats": [{"polluant": "no2", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}, {"polluant": "pm10", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}]}
-  itineraire_1000pts_h-24 : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-22T10:00:00", "resultats": [{"polluant": "no2", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}, {"polluant": "pm10", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}]}
-  itineraire_10pts_h-47 : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-21T11:00:00", "resultats": [{"polluant": "no2", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}, {"polluant": "pm10", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}]}
-  itineraire_10pts_h-49 : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-21T09:00:00", "resultats": [{"polluant": "no2", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}, {"polluant": "pm10", "date": null, "valeurs": null, "min_mediane_max": null, "message": "Données non disponibles"}]}
+  historique_24h_tu : statut 200  {"datemax_rendu": "2026-12-23T09:00:00", "heures_rendues": 24, "messages": ["Données introuvables pour au point une date et un polluant"], "non_nulles_par_polluant": {"indice": 9, "no2": 9, "pm10": 9, "o3": 9, "pm25": 9}, "min_mediane_max_no2": [17.31, 22.88, 35.88]}
+  historique_24h_heure_en_cours : statut 200  {"datemax_rendu": "2026-12-23T10:00:00", "heures_rendues": 24, "messages": ["Données introuvables pour au point une date et un polluant"], "non_nulles_par_polluant": {"indice": 10, "no2": 10, "pm10": 10, "o3": 10, "pm25": 10}, "min_mediane_max_no2": [17.31, 26.31, 35.88]}
+  fuseau_datemax : statut 200  {"gfi_trouve": [true, true], "valeurs_rendues": 4, "correspondances": {"ordre_chronologique / datemax en TU": false, "ordre_chronologique / datemax à l'heure de Paris": true, "ordre_inverse / datemax en TU": false, "ordre_inverse / datemax à l'heure de Paris": false}}
+  itineraire_100pts_debut_fenetre : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-23T10:00:00", "resultats": [{"polluant": "no2", "date": "2026-12-23T10:00:00+01:00", "valeurs": 100, "min_mediane_max": [20.62, 32.03, 53.5], "message": null}, {"polluant": "pm10", "date": "2026-12-23T10:00:00+01:00", "valeurs": 100, "min_mediane_max": [11.88, 15.0, 24.5], "message": null}]}
+  itineraire_1000pts_debut_fenetre : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-23T10:00:00", "resultats": [{"polluant": "no2", "date": "2026-12-23T10:00:00+01:00", "valeurs": 1000, "min_mediane_max": [20.62, 32.19, 59.88], "message": null}, {"polluant": "pm10", "date": "2026-12-23T10:00:00+01:00", "valeurs": 1000, "min_mediane_max": [11.88, 15.12, 27.94], "message": null}]}
+  itineraire_5000pts_debut_fenetre : statut 200  {"messages": ["Nombre maximal de points dépassé. Seuls les 2200 premiers points sont calculés"], "itineraires_rendus": 1, "date_requise_rendue": "2026-12-23T10:00:00", "resultats": [{"polluant": "no2", "date": "2026-12-23T10:00:00+01:00", "valeurs": 2200, "min_mediane_max": [20.62, 29.31, 38.69], "message": null}, {"polluant": "pm10", "date": "2026-12-23T10:00:00+01:00", "valeurs": 2200, "min_mediane_max": [11.88, 14.44, 19.06], "message": null}]}
+  itineraire_100pts_moins_3h : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-23T07:00:00", "resultats": [{"polluant": "no2", "date": "2026-12-23T07:00:00+01:00", "valeurs": 100, "min_mediane_max": [21.25, 29.72, 58.56], "message": null}, {"polluant": "pm10", "date": "2026-12-23T07:00:00+01:00", "valeurs": 100, "min_mediane_max": [10.19, 19.97, 33.94], "message": null}]}
+  itineraire_100pts_plus_1h : statut 200  {"itineraires_rendus": 1, "date_requise_rendue": "2026-12-23T11:00:00", "resultats": [{"polluant": "no2", "date": "2026-12-23T11:00:00+01:00", "valeurs": 100, "min_mediane_max": [16.69, 29.41, 51.44], "message": null}, {"polluant": "pm10", "date": "2026-12-23T11:00:00+01:00", "valeurs": 100, "min_mediane_max": [10.94, 15.5, 24.5], "message": null}]}
