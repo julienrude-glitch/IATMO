@@ -1,0 +1,86 @@
+Quel Air : diagnostic des cartes annuelles modélisées des AASQA
+Lancement : 2026-12-23T11:27:03Z (TU) ; 19 requêtes. Métadonnées seulement.
+
+Atmo Occitanie, tuiles : statut 200, 100 services, dont 100 « mod »
+   mod_occitanie_2017_pm10_moyan (MapServer)
+   mod_ppatoulouse_2016_pm10_moyan (MapServer)
+   mod_ppatoulouse_2017_pm10_moyan (MapServer)
+   mod_ppatoulouse_2016_no2_moyan (MapServer)
+   mod_occitanie_2017_no2_moyan (MapServer)
+   mod_occitanie_2016_pm10_moyan (MapServer)
+   mod_occitanie_2016_no2_moyan (MapServer)
+   mod_ppatoulouse_2017_no2_moyan (MapServer)
+   mod_ppatoulouse_2021_pm10_moyan (MapServer)
+   mod_ppamontpellier_2016_pm10_moyan (MapServer)
+   mod_ppamontpellier_2019_no2_moyan (MapServer)
+   mod_ppatoulouse_2021_no2_moyan (MapServer)
+   mod_ppatoulouse_2019_no2_moyan (MapServer)
+   mod_ppatoulouse_2019_pm25_moyan (MapServer)
+   mod_ppatoulouse_2018_no2_moyan (MapServer)
+   mod_ppamontpellier_2021_no2_moyan (MapServer)
+   mod_ppamontpellier_2021_pm25_moyan (MapServer)
+   mod_ppamontpellier_2021_pm10_moyan (MapServer)
+   mod_ppamontpellier_2022_pm10_moyan (MapServer)
+   mod_ppamontpellier_2022_pm25_moyan (MapServer)
+   mod_ppamontpellier_2016_pm25_moyan (MapServer)
+   mod_ppamontpellier_2020_no2_moyan (MapServer)
+   mod_ppatoulouse_2020_no2_moyan (MapServer)
+   mod_ppatoulouse_2023_no2_moyan (MapServer)
+   mod_ppatoulouse_2022_pm10_moyan (MapServer)
+   mod_ppatoulouse_2022_pm25_moyan (MapServer)
+   mod_ppatoulouse_2022_no2_moyan (MapServer)
+   mod_ppamontpellier_2018_no2_moyan (MapServer)
+   mod_ppamontpellier_2017_no2_moyan (MapServer)
+   mod_ppamontpellier_2016_no2_moyan (MapServer)
+   mod_ppatoulouse_2023_pm25_moyan (MapServer)
+   mod_ppatoulouse_2023_pm10_moyan (MapServer)
+   mod_ppatoulouse_2020_pm10_moyan (MapServer)
+   mod_ppatoulouse_2017_pm25_moyan (MapServer)
+   mod_ppatoulouse_2024_pm25_moyan (MapServer)
+   mod_ppatoulouse_2024_pm10_moyan (MapServer)
+   mod_ppatoulouse_2024_no2_moyan (MapServer)
+   mod_occitanie_2021_o3_dep120c (MapServer)
+   mod_ppamontpellier_2018_pm10_moyan (MapServer)
+   mod_ppatoulouse_2018_pm25_moyan (MapServer)
+   mod_ppamontpellier_2022_no2_moyan (MapServer)
+   mod_ppatoulouse_2016_pm25_moyan (MapServer)
+   mod_ppamontpellier_2024_no2_moyan (MapServer)
+   mod_ppamontpellier_2019_pm10_moyan (MapServer)
+   mod_ppamontpellier_2018_pm25_moyan (MapServer)
+   mod_ppamontpellier_2023_no2_moyan (MapServer)
+   mod_ppatoulouse_2018_pm10_moyan (MapServer)
+   mod_ppatoulouse_2025_pm25_moyan (MapServer)
+   mod_ppamontpellier_2019_pm25_moyan (MapServer)
+   mod_ppamontpellier_2017_pm25_moyan (MapServer)
+   mod_ppamontpellier_2017_pm10_moyan (MapServer)
+   mod_occitanie_2023_pm10_moyan (MapServer)
+   mod_ppamontpellier_2023_pm10_moyan (MapServer)
+   mod_occitanie_2024_o3_dep120c (MapServer)
+   mod_ppatoulouse_2020_pm25_moyan (MapServer)
+   mod_ppamontpellier_2020_pm25_moyan (MapServer)
+   mod_ppamontpellier_2024_pm25_moyan (MapServer)
+   mod_ppatoulouse_2019_pm10_moyan (MapServer)
+   mod_ppamontpellier_2024_pm10_moyan (MapServer)
+   mod_ppamontpellier_2020_pm10_moyan (MapServer)
+Atmo Occitanie, entites : statut 200, 34 services, dont 0 « mod »
+Atmo Occitanie, images : statut 200, 0 services, dont 0 « mod »
+Application urbaine : 84 cartes web ;  Modélisation Montpellier - Moyenne NO2 - 2022,  Modélisation Montpellier - Moyenne PM10 - 2022, Modélisation Montpellier - Moyenne NO2 - 2016, Modélisation Montpellier - Moyenne NO2 - 2017, Modélisation Montpellier - Moyenne NO2 - 2018, Modélisation Montpellier - Moyenne NO2 - 2019, Modélisation Montpellier - Moyenne NO2 - 2020, Modélisation Montpellier - Moyenne NO2 - 2021, Modélisation Montpellier - Moyenne NO2 - 2023, Modélisation Montpellier - Moyenne NO2 - 2024, Modélisation Montpellier - Moyenne NO2 - 2025, Modélisation Montpellier - Moyenne PM10 - 2016, Modélisation Montpellier - Moyen
+   {"carte": "Modélisation Toulouse - Moyenne NO2 - 2024", "titre": "mod_ppatoulouse_2024_no2_moyan", "layerType": "ArcGISTiledMapServiceLayer", "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2024_no2_moyan/MapServer", "element": "204bb36536e1429c8747dd8dd0
+   {"carte": "Modélisation Toulouse - Moyenne NO2 - 2024", "licence_element": "Licence : CC-By-SA"}
+   {"carte": "Modélisation Toulouse - Moyenne NO2 - 2025", "titre": "mod_ppatoulouse_2025_no2_moyan", "layerType": "ArcGISTiledMapServiceLayer", "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer", "element": "6c1ea03498b74ec0b6086a9158
+   {"carte": "Modélisation Toulouse - Moyenne NO2 - 2025", "licence_element": " Licence : CC-By-SA "}
+Service MapServer : {"url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer", "type": "MapServer", "statut": 200, "message": "", "serviceDescription": "", "description": " Niveaux annuels du dioxyde d'azote en 2025 issus de la modélisation du PPA de Toulouse.&nbsp; &nbsp;  Toutes les données fournies sont en μg/m³ (microgramme par mètre cube).  &nbsp;   Généalogie au sens Inspire  : Donnée créée avec un modèle de dispersion atmosphérique à l'échelle urbaine. Utilisation de l'inventaire des émissions de la région Occitanie. Statistique annuelle : dioxyde d'azote NO2", "copyrightText": "", "capabilities": "Map,TilesOnly,Tilemap", "singleFusedMapCache": true, "tileInfo": {"rows": 256, "format": "Mixed", "lods": [[18, 0.597], [19, 0.299], [20, 0.149], [21, 0.075], [22, 0.037], [23, 0.019]]}, "currentVersion": 10.81, "spatialReference": {"wkid": 102100, "latestWkid": 3857}, "fullExtent": {"xmin": 112172.71430604572, "ymin": 5366885.579628728, "xmax": 190945.02656107146, "ymax": 5430190.442419486, "spatialReference": {"wkid": 102100, "latestWkid": 3857}}, "units": "esriMeters", "layers": [{"id": 0, "name": "mod_ppatoulouse_2025_no2_moyan"}], "legende": [{"couche": "mod_ppatoulouse_2025_no2_moyan", "classes": ["Rouge :Band_1", "Vert : Band_2", "Bleu : Band_3"]}], "identify": {"statut": 404, "message": "réponse non JSON : <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<title>ArcGIS Online Hosted Services - Page Not Found</title>\n<style>\nhtml
+Atmo AURA WCS : statut 200, 1043 couches ; NO2 2022-2025 : mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory, mod_aura_region_2023:mod_aura_2023_no2_moyan, mod_aura_region_2023:mod_aura_2023_no2_moyan_boolean, mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030, mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030_boolean, mod_aura_region_2023:mod_aura_2023_no2_moyan_oms, mod_aura_region_2023:mod_aura_2023_no2_moyan_oms_boolean, mod_aura_region_2023:mod_aura_2023_no2_moyan_terristory, mod_aura_region_2023:mod_aura_2023_no2_nbjdep25_boolean, mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030, mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030_boolean, mod_aura_region_2024:mod_aura_2024_no2_moyan_terristory, mod_aura_region_2025:mod_aura_2025_no2_moyan_terristory, mod_aura_region_2024:mod_aura_2024_no
+Atmo AURA WMS : statut 200, 1900 couches ; NO2 2022-2025 : mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory, mod_aura_region_2023:mod_aura_2023_no2_moyan, mod_aura_region_2023:mod_aura_2023_no2_moyan_boolean, mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030, mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030_boolean, mod_aura_region_2023:mod_aura_2023_no2_moyan_oms, mod_aura_region_2023:mod_aura_2023_no2_moyan_oms_boolean, mod_aura_region_2023:mod_aura_2023_no2_moyan_terristory, mod_aura_region_2023:mod_aura_2023_no2_nbjdep25_boolean, mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030, mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030_boolean, mod_aura_region_2024:mod_aura_2024_no2_moyan, mod_aura_region_2024:mod_aura_2024_no2_moyan_terristory, mod_aura_region_2024:mod_aura_2024_no2_nbjdep25,
+   DescribeCoverage : {"couverture": "mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory", "statut": 200, "message": "", "srs": ["urn:ogc:def:crs:OGC:1.3:CRS84", "EPSG:2154", "EPSG:2154"], "limites": ["40117 29542"], "vecteurs": ["10.0 0.0", "0.0 -10.0"], "formats": [], "nulles": []}
+   GetFeatureInfo près du périphérique de Lyon : {"statut": 200, "message": "", "proprietes": {"GRAY_INDEX": 14.399999618530273}}
+   Application AURA : {"titre": "Cartes annuelles 2023", "type": "Web Mapping Application", "url": "https://AtmoAURA.maps.arcgis.com/apps/instant/portfolio/index.html?appid=99a32efdf20c451f85d03d0573eb3e7b", "licence": "Licence  ODBL "}
+data.gouv.fr cartes-annuelles-2023 : Atmo Auvergne-Rhône-Alpes ; licence odc-odbl ; None
+   web page : ArcGIS Hub Dataset → https://data-atmoaura.opendata.arcgis.com/apps/99a32efdf20c451f85d03d0573eb3e7b
+   arcgis geoservices rest api : ArcGIS GeoService → https://AtmoAURA.maps.arcgis.com/apps/instant/portfolio/index.html?appid=99a32efdf20c451f85d03d0573eb3e7b
+   web page : ArcGIS Hub Dataset → https://data-atmoaura.opendata.arcgis.com/apps/AtmoAURA::cartes-annuelles-2023
+data.gouv.fr modelisation-annuelle-de-dioxyde-dazote-no2-en-2024-moyenne-annuelle : AtmoSud ; licence notspecified ; {'end': '2050-12-31', 'start': '1979-01-01'}
+data.gouv.fr historique-des-modelisations-urbaines-sur-les-agglomerations-de-toulouse-et-montpellier : Atmo Occitanie ; licence cc-by-sa ; {'end': '2023-12-31', 'start': '2016-01-01'}
+   web page : ArcGIS Hub Dataset → https://data-atmo-occitanie.opendata.arcgis.com/apps/5b8e7f946d6c46da818e4ed16ef48124
+   arcgis geoservices rest api : ArcGIS GeoService → https://experience.arcgis.com/experience/5b8e7f946d6c46da818e4ed16ef48124/
+   arcgis geoservices rest api : ArcGIS GeoService → https://experience.arcgis.com/experience/5b8e7f946d6c46da818e4ed16ef48124

@@ -1,0 +1,1103 @@
+{
+ "lancement_utc": "2026-12-23T11:27:03Z",
+ "occitanie": {
+  "tuiles": {
+   "statut": 200,
+   "message": "",
+   "total": 100,
+   "mod": [
+    {
+     "nom": "mod_occitanie_2017_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2017_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2016_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2016_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2017_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2017_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2016_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2016_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2017_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2017_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2016_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2016_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2016_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2016_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2017_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2017_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2021_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2021_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2016_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2016_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2019_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2019_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2021_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2021_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2019_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2019_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2019_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2019_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2018_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2018_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2021_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2021_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2021_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2021_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2021_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2021_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2022_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2022_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2022_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2022_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2016_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2016_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2020_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2020_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2020_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2020_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2023_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2023_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2022_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2022_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2022_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2022_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2022_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2022_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2018_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2018_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2017_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2017_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2016_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2016_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2023_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2023_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2023_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2023_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2020_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2020_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2017_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2017_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2024_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2024_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2024_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2024_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2024_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2024_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2021_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2021_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2018_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2018_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2018_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2018_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2022_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2022_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2016_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2016_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2024_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2024_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2019_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2019_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2018_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2018_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2023_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2023_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2018_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2018_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2025_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2019_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2019_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2017_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2017_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2017_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2017_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2023_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2023_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2023_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2023_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2024_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2024_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2020_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2020_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2020_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2020_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2024_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2024_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2019_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2019_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2024_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2024_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2020_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2020_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2023_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2023_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2024_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2024_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2024_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2024_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2025_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2025_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2025_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2025_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2025_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2025_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2024_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2024_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2024_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2024_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2024_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2024_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2025_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2025_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppamontpellier_2025_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppamontpellier_2025_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2018_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2018_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2024_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2024_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2024_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2024_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2025_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2025_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2023_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2023_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2024_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2024_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2025_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2025_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2020_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2020_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2025_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2025_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2023_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2023_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2025_no2_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2025_no2_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2022_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2022_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2025_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2025_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2022_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2022_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2025_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2025_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2021_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2021_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2018_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2018_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2020_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2020_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2019_o3_dep120c",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2019_o3_dep120c/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2025_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2025_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppatoulouse_2021_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2021_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2022_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2022_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2021_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2021_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2020_pm10_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2020_pm10_moyan/MapServer"
+    },
+    {
+     "nom": "mod_cuperpignan_2025_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_cuperpignan_2025_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2019_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2019_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_occitanie_2018_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_occitanie_2018_pm25_moyan/MapServer"
+    },
+    {
+     "nom": "mod_ppanimes_2023_pm25_moyan",
+     "type": "MapServer",
+     "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppanimes_2023_pm25_moyan/MapServer"
+    }
+   ],
+   "autres_exemples": []
+  },
+  "entites": {
+   "statut": 200,
+   "message": "",
+   "total": 34,
+   "mod": [],
+   "autres_exemples": [
+    "dep_occ",
+    "dispositif_mesure_fixe",
+    "epci_occ",
+    "epipol_3j_occitanie",
+    "epipol_occitanie",
+    "fl_exp_occitanie_zas_2016",
+    "fl_exp_occitanie_zas_2017",
+    "fl_exp_occitanie_zas_2018",
+    "fl_exp_occitanie_zas_2019",
+    "fl_exp_occitanie_zas_2020",
+    "fl_exp_occitanie_zas_2021",
+    "fl_exp_occitanie_zas_2022",
+    "fl_exp_occitanie_zas_2023",
+    "Indice_quotidien_de_qualité_de_l’air_pour_les_collectivités_territoriales_en_Occitanie",
+    "Mesure_horaire_(30j)_Region_Occitanie_Polluants_Reglementaires_1",
+    "mesures_occitanie_72h_poll_princ",
+    "mesures_occitanie_annuelle_poll_princ",
+    "mesures_occitanie_journaliere_poll_princ",
+    "mesures_occitanie_mensuelle_poll_princ",
+    "alrt3j_occitanie",
+    "fl_exp_occitanie_zas_2024",
+    "exp_occitanie_zas_2024",
+    "Indice_Pollens_sur_la_region_Occitanie",
+    "fl_exp_occitanie_zas_2025",
+    "fl_emi_occitanie_dpt_sectorise",
+    "fl_emi_occitanie_region_sectorise",
+    "emi_occitanie_region_sectorise",
+    "fl_emi_occitanie_epci",
+    "fl_emi_occitanie_dpt",
+    "fl_emi_occitanie_region",
+    "exp_occitanie_zas_2025",
+    "Concentrations_hebdomadaires_Pesticides_sur_la_Region_Occitanie",
+    "mes_occitanie_pesticides_hebdo",
+    "ind_pollens_occitanie"
+   ]
+  },
+  "images": {
+   "statut": 200,
+   "message": "",
+   "total": 0,
+   "mod": [],
+   "autres_exemples": []
+  },
+  "application": {
+   "statut": 200,
+   "message": "",
+   "cartes_web": 84,
+   "libelles": [
+    " Modélisation Montpellier - Moyenne NO2 - 2022",
+    " Modélisation Montpellier - Moyenne PM10 - 2022",
+    "Modélisation Montpellier - Moyenne NO2 - 2016",
+    "Modélisation Montpellier - Moyenne NO2 - 2017",
+    "Modélisation Montpellier - Moyenne NO2 - 2018",
+    "Modélisation Montpellier - Moyenne NO2 - 2019",
+    "Modélisation Montpellier - Moyenne NO2 - 2020",
+    "Modélisation Montpellier - Moyenne NO2 - 2021",
+    "Modélisation Montpellier - Moyenne NO2 - 2023",
+    "Modélisation Montpellier - Moyenne NO2 - 2024",
+    "Modélisation Montpellier - Moyenne NO2 - 2025",
+    "Modélisation Montpellier - Moyenne PM10 - 2016",
+    "Modélisation Montpellier - Moyenne PM10 - 2017",
+    "Modélisation Montpellier - Moyenne PM10 - 2018",
+    "Modélisation Montpellier - Moyenne PM10 - 2019",
+    "Modélisation Montpellier - Moyenne PM10 - 2020",
+    "Modélisation Montpellier - Moyenne PM10 - 2021",
+    "Modélisation Montpellier - Moyenne PM10 - 2023",
+    "Modélisation Montpellier - Moyenne PM10 - 2024",
+    "Modélisation Montpellier - Moyenne PM10 - 2025",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2016",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2017",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2018",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2019",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2020",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2021",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2022",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2023",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2024",
+    "Modélisation Montpellier - Moyenne PM2.5 - 2025",
+    "Modélisation Nîmes - Moyenne NO2 - 2023",
+    "Modélisation Nîmes - Moyenne NO2 - 2024",
+    "Modélisation Nîmes - Moyenne NO2 - 2025",
+    "Modélisation Nîmes - Moyenne PM10 - 2023",
+    "Modélisation Nîmes - Moyenne PM10 - 2024",
+    "Modélisation Nîmes - Moyenne PM10 - 2025",
+    "Modélisation Nîmes - Moyenne PM2.5 - 2023",
+    "Modélisation Nîmes - Moyenne PM2.5 - 2024",
+    "Modélisation Nîmes - Moyenne PM2.5 - 2025",
+    "Modélisation Perpignan - Moyenne NO2 - 2023",
+    "Modélisation Perpignan - Moyenne NO2 - 2024",
+    "Modélisation Perpignan - Moyenne NO2 - 2025",
+    "Modélisation Perpignan - Moyenne PM10 - 2023",
+    "Modélisation Perpignan - Moyenne PM10 - 2024",
+    "Modélisation Perpignan - Moyenne PM10 - 2025",
+    "Modélisation Perpignan - Moyenne PM2.5 - 2023",
+    "Modélisation Perpignan - Moyenne PM2.5 - 2024",
+    "Modélisation Perpignan - Moyenne PM2.5 - 2025",
+    "Modélisation Toulouse - Moyenne NO2 - 2016",
+    "Modélisation Toulouse - Moyenne NO2 - 2017",
+    "Modélisation Toulouse - Moyenne NO2 - 2018",
+    "Modélisation Toulouse - Moyenne NO2 - 2019",
+    "Modélisation Toulouse - Moyenne NO2 - 2020",
+    "Modélisation Toulouse - Moyenne NO2 - 2021",
+    "Modélisation Toulouse - Moyenne NO2 - 2022",
+    "Modélisation Toulouse - Moyenne NO2 - 2023",
+    "Modélisation Toulouse - Moyenne NO2 - 2024",
+    "Modélisation Toulouse - Moyenne NO2 - 2025",
+    "Modélisation Toulouse - Moyenne PM10 - 2016",
+    "Modélisation Toulouse - Moyenne PM10 - 2017",
+    "Modélisation Toulouse - Moyenne PM10 - 2018",
+    "Modélisation Toulouse - Moyenne PM10 - 2019",
+    "Modélisation Toulouse - Moyenne PM10 - 2020",
+    "Modélisation Toulouse - Moyenne PM10 - 2021",
+    "Modélisation Toulouse - Moyenne PM10 - 2022 ",
+    "Modélisation Toulouse - Moyenne PM10 - 2023",
+    "Modélisation Toulouse - Moyenne PM10 - 2024",
+    "Modélisation Toulouse - Moyenne PM10 - 2025",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2016",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2017",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2018",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2019",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2020",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2021",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2022",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2023",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2024",
+    "Modélisation Toulouse - Moyenne PM2.5 - 2025"
+   ]
+  },
+  "couches_toulouse_no2": [
+   {
+    "carte": "Modélisation Toulouse - Moyenne NO2 - 2024",
+    "titre": "mod_ppatoulouse_2024_no2_moyan",
+    "layerType": "ArcGISTiledMapServiceLayer",
+    "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2024_no2_moyan/MapServer",
+    "element": "204bb36536e1429c8747dd8dd02ac473"
+   },
+   {
+    "carte": "Modélisation Toulouse - Moyenne NO2 - 2024",
+    "licence_element": "Licence : CC-By-SA"
+   },
+   {
+    "carte": "Modélisation Toulouse - Moyenne NO2 - 2025",
+    "titre": "mod_ppatoulouse_2025_no2_moyan",
+    "layerType": "ArcGISTiledMapServiceLayer",
+    "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer",
+    "element": "6c1ea03498b74ec0b6086a9158001f1b"
+   },
+   {
+    "carte": "Modélisation Toulouse - Moyenne NO2 - 2025",
+    "licence_element": " Licence : CC-By-SA "
+   }
+  ],
+  "services_detail": [
+   {
+    "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer",
+    "type": "MapServer",
+    "statut": 200,
+    "message": "",
+    "serviceDescription": "",
+    "description": " Niveaux annuels du dioxyde d'azote en 2025 issus de la modélisation du PPA de Toulouse.&nbsp; &nbsp;  Toutes les données fournies sont en μg/m³ (microgramme par mètre cube).  &nbsp;   Généalogie au sens Inspire  : Donnée créée avec un modèle de dispersion atmosphérique à l'échelle urbaine. Utilisation de l'inventaire des émissions de la région Occitanie. Statistique annuelle : dioxyde d'azote NO2",
+    "copyrightText": "",
+    "capabilities": "Map,TilesOnly,Tilemap",
+    "singleFusedMapCache": true,
+    "tileInfo": {
+     "rows": 256,
+     "format": "Mixed",
+     "lods": [
+      [
+       18,
+       0.597
+      ],
+      [
+       19,
+       0.299
+      ],
+      [
+       20,
+       0.149
+      ],
+      [
+       21,
+       0.075
+      ],
+      [
+       22,
+       0.037
+      ],
+      [
+       23,
+       0.019
+      ]
+     ]
+    },
+    "currentVersion": 10.81,
+    "spatialReference": {
+     "wkid": 102100,
+     "latestWkid": 3857
+    },
+    "fullExtent": {
+     "xmin": 112172.71430604572,
+     "ymin": 5366885.579628728,
+     "xmax": 190945.02656107146,
+     "ymax": 5430190.442419486,
+     "spatialReference": {
+      "wkid": 102100,
+      "latestWkid": 3857
+     }
+    },
+    "units": "esriMeters",
+    "layers": [
+     {
+      "id": 0,
+      "name": "mod_ppatoulouse_2025_no2_moyan"
+     }
+    ],
+    "legende": [
+     {
+      "couche": "mod_ppatoulouse_2025_no2_moyan",
+      "classes": [
+       "Rouge :Band_1",
+       "Vert : Band_2",
+       "Bleu : Band_3"
+      ]
+     }
+    ],
+    "identify": {
+     "statut": 404,
+     "message": "réponse non JSON : <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<title>ArcGIS Online Hosted Services - Page Not Found</title>\n<style>\nhtml, body {width:100%; height:100%; margin:0; padding:0; overflow:hidden; min-height:100v",
+     "resultats": null,
+     "attributs": null
+    }
+   }
+  ]
+ },
+ "aura": {
+  "wcs": {
+   "statut": 200,
+   "message": "",
+   "couches": 1043,
+   "no2_2022_2025": [
+    "mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_boolean",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030_boolean",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_oms",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_oms_boolean",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_terristory",
+    "mod_aura_region_2023:mod_aura_2023_no2_nbjdep25_boolean",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030_boolean",
+    "mod_aura_region_2024:mod_aura_2024_no2_moyan_terristory",
+    "mod_aura_region_2025:mod_aura_2025_no2_moyan_terristory",
+    "mod_aura_region_2024:mod_aura_2024_no2_moyan",
+    "mod_aura_region_2025:mod_aura_2025_no2_moyan",
+    "mod_aura_region_2024:mod_aura_2024_no2_nbjdep25",
+    "mod_aura_region_2025:mod_aura_2025_no2_nbjdep25",
+    "mod_aura_region_2024:mod_aura_2024_no2_nbjdep50",
+    "mod_aura_region_2025:mod_aura_2025_no2_nbjdep50",
+    "mod_aura_region_2022:no2_moyan_2022",
+    "mod_aura_region_2022_dir2035:no2_moyan_2022",
+    "mod_aura_region_2022_dir2030:no2_moyan_2022_dir2030",
+    "mod_aura_region_2022:no2_moyan_2022_oms"
+   ],
+   "exemples": [
+    "ambroisie:Ambroisie_2018",
+    "ambroisie:Ambroisie_2020",
+    "ambroisie:Ambroisie_2024_AURA",
+    "csa_grenoble:CSA2023_GAM",
+    "csa_gresivaudan:CSA_2023_Gresivaudan",
+    "csa_vra:CSA_2023_VRA",
+    "csa_annecy:CSA_Annecy_13classes",
+    "csa_grenoble:CSA_GAM_2023_2025",
+    "csa_grenoble:CSA_GAM_7classes",
+    "csa_montlucon:CSA_Montlucon",
+    "csa_ppa_grenoble:CSA_PPA_Grenoble",
+    "csa_ppa_lyon:CSA_PPA_Lyon",
+    "csa_vichy:CSA_Vichy",
+    "csa_voiron:CSA_Voiron_13classes",
+    "csa_lyon:CSA_metropole_de_lyon_2023",
+    "csa_region:CSA_region",
+    "csa_suisse:CSA_region_2026_decoup",
+    "csa_2025:CSA_region_7classes_2023_2025_decoup_aura",
+    "csa_region:CSA_region_aura",
+    "csa_region:CSA_region_nb",
+    "csa_region:CSA_region_nb_aura",
+    "ppa3:Combine_NO2_10m_grenoble_acPPA",
+    "ppa3:Combine_PM10_10m_grenoble_acPPA",
+    "ppa3:Combine_PM25_10m_grenoble_acPPA",
+    "orhane:ind_airbruit_multipart_ra_2021_2154"
+   ]
+  },
+  "wms": {
+   "statut": 200,
+   "message": "",
+   "couches": 1900,
+   "no2_2022_2025": [
+    "mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_boolean",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_moyan_dir2030_boolean",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_oms",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_oms_boolean",
+    "mod_aura_region_2023:mod_aura_2023_no2_moyan_terristory",
+    "mod_aura_region_2023:mod_aura_2023_no2_nbjdep25_boolean",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030",
+    "mod_aura_region_2023_dir2030:mod_aura_2023_no2_nbjdep50_dir2030_boolean",
+    "mod_aura_region_2024:mod_aura_2024_no2_moyan",
+    "mod_aura_region_2024:mod_aura_2024_no2_moyan_terristory",
+    "mod_aura_region_2024:mod_aura_2024_no2_nbjdep25",
+    "mod_aura_region_2024:mod_aura_2024_no2_nbjdep50",
+    "mod_aura_region_2025:mod_aura_2025_no2_moyan",
+    "mod_aura_region_2025:mod_aura_2025_no2_moyan_terristory",
+    "mod_aura_region_2025:mod_aura_2025_no2_nbjdep25",
+    "mod_aura_region_2025:mod_aura_2025_no2_nbjdep50",
+    "mod_aura_region_2022:no2_moyan_2022",
+    "mod_aura_region_2022_dir2035:no2_moyan_2022",
+    "mod_aura_region_2022_dir2030:no2_moyan_2022_dir2030",
+    "mod_aura_region_2022:no2_moyan_2022_oms",
+    "mod_aura_region_2022:vuemat_expo_dept_2022_no2",
+    "mod_aura_region_2022:vuemat_expo_epci_2022_no2",
+    "mod_aura_region_2023_dir2030:vuemat_expo_epci_2023_no2_dir2030",
+    "mod_aura_region_2023_dir2030:vuemat_expo_epci_2023_no2jour_dir2030",
+    "mod_aura_region_2023:vuemat_expo_zas_2023_no2",
+    "mod_aura_region_2023_dir2030:vuemat_expo_zas_2023_no2_dir2030",
+    "mod_aura_region_2023_dir2030:vuemat_expo_zas_2023_no2j_dir2030"
+   ],
+   "exemples": [
+    "ambroisie:ambroisie 2019",
+    "ambroisie:ambroisie_2019_terristory",
+    "ambroisie:ambroisie_2022_aura",
+    "ambroisie:ambroisie_2022_terristory",
+    "pollens:ambrosia_ensemble_d0_aura",
+    "pollens:ambrosia_ensemble_d1_aura",
+    "pollens:ambrosia_ensemble_d2_aura",
+    "aura:atmo_aura_jm1",
+    "atmo_aura_jp0_carto_mail",
+    "aura:atmo_aura_jp1",
+    "aura:atmo_aura_jp2",
+    "bfc:atmo_bfc_jm1",
+    "bfc:atmo_bfc_jp0",
+    "bfc:atmo_bfc_jp1",
+    "bfc:atmo_dataset",
+    "bfc:no2_jm1",
+    "bfc:no2_jp0",
+    "bfc:no2_jp1",
+    "bfc:o3_jm1",
+    "bfc:o3_jp0",
+    "bfc:o3_jp1",
+    "bfc:pm10_jm1",
+    "bfc:pm10_jp0",
+    "bfc:pm10_jp1",
+    "bfc:pm25_jm1"
+   ]
+  },
+  "describe": {
+   "couverture": "mod_aura_region_2022:mod_aura_2022_no2_moyan_terristory",
+   "statut": 200,
+   "message": "",
+   "srs": [
+    "urn:ogc:def:crs:OGC:1.3:CRS84",
+    "EPSG:2154",
+    "EPSG:2154"
+   ],
+   "limites": [
+    "40117 29542"
+   ],
+   "vecteurs": [
+    "10.0 0.0",
+    "0.0 -10.0"
+   ],
+   "formats": [],
+   "nulles": []
+  },
+  "valeur_lyon_periph": {
+   "statut": 200,
+   "message": "",
+   "proprietes": {
+    "GRAY_INDEX": 14.399999618530273
+   }
+  },
+  "application": {
+   "titre": "Cartes annuelles 2023",
+   "type": "Web Mapping Application",
+   "url": "https://AtmoAURA.maps.arcgis.com/apps/instant/portfolio/index.html?appid=99a32efdf20c451f85d03d0573eb3e7b",
+   "licence": "Licence  ODBL "
+  }
+ },
+ "datagouv": {
+  "cartes-annuelles-2023": {
+   "titre": "Cartes annuelles 2023",
+   "organisation": "Atmo Auvergne-Rhône-Alpes",
+   "licence": "odc-odbl",
+   "couverture": null,
+   "ressources": [
+    {
+     "titre": "ArcGIS Hub Dataset",
+     "format": "web page",
+     "url": "https://data-atmoaura.opendata.arcgis.com/apps/99a32efdf20c451f85d03d0573eb3e7b"
+    },
+    {
+     "titre": "ArcGIS GeoService",
+     "format": "arcgis geoservices rest api",
+     "url": "https://AtmoAURA.maps.arcgis.com/apps/instant/portfolio/index.html?appid=99a32efdf20c451f85d03d0573eb3e7b"
+    },
+    {
+     "titre": "ArcGIS Hub Dataset",
+     "format": "web page",
+     "url": "https://data-atmoaura.opendata.arcgis.com/apps/AtmoAURA::cartes-annuelles-2023"
+    }
+   ]
+  },
+  "modelisation-annuelle-de-dioxyde-dazote-no2-en-2024-moyenne-annuelle": {
+   "titre": "Modélisation annuelle de dioxyde d’azote (NO₂) en 2024 - Moyenne annuelle",
+   "organisation": "AtmoSud",
+   "licence": "notspecified",
+   "couverture": {
+    "end": "2050-12-31",
+    "start": "1979-01-01"
+   },
+   "ressources": []
+  },
+  "historique-des-modelisations-urbaines-sur-les-agglomerations-de-toulouse-et-montpellier": {
+   "titre": "Historique des Modélisations Urbaines sur les agglomérations principales d'Occitanie",
+   "organisation": "Atmo Occitanie",
+   "licence": "cc-by-sa",
+   "couverture": {
+    "end": "2023-12-31",
+    "start": "2016-01-01"
+   },
+   "ressources": [
+    {
+     "titre": "ArcGIS Hub Dataset",
+     "format": "web page",
+     "url": "https://data-atmo-occitanie.opendata.arcgis.com/apps/5b8e7f946d6c46da818e4ed16ef48124"
+    },
+    {
+     "titre": "ArcGIS GeoService",
+     "format": "arcgis geoservices rest api",
+     "url": "https://experience.arcgis.com/experience/5b8e7f946d6c46da818e4ed16ef48124/"
+    },
+    {
+     "titre": "ArcGIS GeoService",
+     "format": "arcgis geoservices rest api",
+     "url": "https://experience.arcgis.com/experience/5b8e7f946d6c46da818e4ed16ef48124"
+    }
+   ]
+  }
+ },
+ "requetes": [
+  {
+   "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services?f=json",
+   "statut": 200,
+   "octets": 34030,
+   "duree_s": 0.43,
+   "message": ""
+  },
+  {
+   "url": "https://services9.arcgis.com/7Sr9Ek9c1QTKmbwr/arcgis/rest/services?f=json",
+   "statut": 200,
+   "octets": 6220,
+   "duree_s": 0.33,
+   "message": ""
+  },
+  {
+   "url": "https://tiledimageservices9.arcgis.com/7Sr9Ek9c1QTKmbwr/arcgis/rest/services?f=json",
+   "statut": 200,
+   "octets": 35,
+   "duree_s": 0.38,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/5b8e7f946d6c46da818e4ed16ef48124/data?f=json",
+   "statut": 200,
+   "octets": 480438,
+   "duree_s": 0.28,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/05bb9ba652dd41bd9cf0d61fe2719602/data?f=json",
+   "statut": 200,
+   "octets": 1194,
+   "duree_s": 0.17,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/05bb9ba652dd41bd9cf0d61fe2719602?f=json",
+   "statut": 200,
+   "octets": 2807,
+   "duree_s": 0.11,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/b73e7d2c1dab423385f717cdc7105279/data?f=json",
+   "statut": 200,
+   "octets": 1547,
+   "duree_s": 0.21,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/b73e7d2c1dab423385f717cdc7105279?f=json",
+   "statut": 200,
+   "octets": 2832,
+   "duree_s": 0.11,
+   "message": ""
+  },
+  {
+   "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer?f=json",
+   "statut": 200,
+   "octets": 4992,
+   "duree_s": 0.14,
+   "message": ""
+  },
+  {
+   "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer/legend?f=json",
+   "statut": 200,
+   "octets": 1170,
+   "duree_s": 0.09,
+   "message": ""
+  },
+  {
+   "url": "https://tiles.arcgis.com/tiles/7Sr9Ek9c1QTKmbwr/arcgis/rest/services/mod_ppatoulouse_2025_no2_moyan/MapServer/identify?f=json&geometry=%7B%22x%22%3A%201.4675%2C%20%22y%22%3A%2043.6265%2C%20%22spatialReference%22%3A%20%7B%22wkid%22%3A%204326%7D%7D&geometryType=esriGeometryPoint&sr=4326&tolerance=1&ma",
+   "statut": 404,
+   "octets": 7087,
+   "duree_s": 0.06,
+   "message": ""
+  },
+  {
+   "url": "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows?service=WCS&version=1.0.0&request=GetCapabilities",
+   "statut": 200,
+   "octets": 547598,
+   "duree_s": 1.12,
+   "message": ""
+  },
+  {
+   "url": "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows?service=WMS&version=1.3.0&request=GetCapabilities",
+   "statut": 200,
+   "octets": 3285735,
+   "duree_s": 2.41,
+   "message": ""
+  },
+  {
+   "url": "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows?service=WCS&version=1.0.0&request=DescribeCoverage&coverage=mod_aura_region_2022%3Amod_aura_2022_no2_moyan_terristory",
+   "statut": 200,
+   "octets": 2634,
+   "duree_s": 0.57,
+   "message": ""
+  },
+  {
+   "url": "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=mod_aura_region_2022%3Amod_aura_2022_no2_moyan_terristory&query_layers=mod_aura_region_2022%3Amod_aura_2022_no2_moyan_terristory&styles=&srs=EPSG:4326&bbox=4.8905,45.7915,4.8935,45.7945&width",
+   "statut": 200,
+   "octets": 226,
+   "duree_s": 0.97,
+   "message": ""
+  },
+  {
+   "url": "https://www.arcgis.com/sharing/rest/content/items/99a32efdf20c451f85d03d0573eb3e7b?f=json",
+   "statut": 200,
+   "octets": 2737,
+   "duree_s": 0.1,
+   "message": ""
+  },
+  {
+   "url": "https://www.data.gouv.fr/api/1/datasets/cartes-annuelles-2023/",
+   "statut": 200,
+   "octets": 8924,
+   "duree_s": 0.6,
+   "message": ""
+  },
+  {
+   "url": "https://www.data.gouv.fr/api/1/datasets/modelisation-annuelle-de-dioxyde-dazote-no2-en-2024-moyenne-annuelle/",
+   "statut": 200,
+   "octets": 5816,
+   "duree_s": 0.35,
+   "message": ""
+  },
+  {
+   "url": "https://www.data.gouv.fr/api/1/datasets/historique-des-modelisations-urbaines-sur-les-agglomerations-de-toulouse-et-montpellier/",
+   "statut": 200,
+   "octets": 8905,
+   "duree_s": 0.73,
+   "message": ""
+  }
+ ]
+}
