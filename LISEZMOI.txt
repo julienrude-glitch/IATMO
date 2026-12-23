@@ -1,0 +1,33 @@
+Quel Air – archive horaire de la carte horAIR PREVI d'Airparif, agrégée au kilomètre
+
+Source : Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL.
+Licence : cette archive est une base de données dérivée des données d'Airparif ; elle est diffusée sous la même licence,
+Open Database License (ODbL) 1.0 : https://opendatacommons.org/licenses/odbl/1-0/ (traduction française :
+https://vvlibri.org/fr/licence/odbl-10/legalcode/unofficial). Toute réutilisation doit citer « Airparif » et rester sous
+ODbL. Airparif n'est pas responsable de l'usage fait de ces données ni de leur agrégation par Quel Air.
+Les fichiers de Quel Air sous Licence Ouverte 2.0 (grilles téléchargées depuis quelair.fr) ne contiennent pas ces données.
+
+Contenu : pour chaque heure (TU), la carte horAIR de l'heure en cours (échéance 0), lue sur le serveur cartographique
+d'Airparif (WCS) pendant l'heure elle-même : le serveur ne garde que l'heure en cours et les six suivantes, une heure
+manquée est perdue (voir etat.json).
+Méthode : carte native à 12,5 m (sorties du modèle à 50 m en Île-de-France, 25 m en petite couronne, 12,5 m à Paris),
+échantillonnée par le serveur tous les 200 m au plus proche voisin (25 points par km²), puis agrégée par maille de
+1 km : moyenne des points (maximum en plus pour le NO2) ; maille sans valeur si moins de la moitié des points en ont une.
+Arrondi au µg/m³. La moyenne de 25 points approche la moyenne de la maille ; le maximum est celui des points, pas
+celui de la carte native.
+
+Fichiers : grille/AAAA-MM-JJ/HH.bin.gz (HH = heure TU). Après décompression (gzip) : une ligne d'en-tête JSON terminée
+par un saut de ligne, puis les couches l'une après l'autre, chacune de 125 lignes × 156 colonnes d'octets (uint8),
+ligne 0 au nord, colonne 0 à l'ouest ; 255 = sans valeur ; valeurs en µg/m³, plafonnées à 254.
+Couches : no2_moy, no2_max, o3_moy, pm10_moy, pm25_moy.
+Grille : Lambert II étendu (EPSG:27572), coin nord-ouest x = 534875 m, y = 2471725 m, maille de 1 000 m ; le
+centre de la maille (i, j) (ligne i, colonne j) est en x = 534875 + 1000 j + 500, y = 2471725 − 1000 i − 500.
+
+Lecture en Python :
+  import gzip, json, numpy as np
+  b = gzip.open("grille/2026-12-23/10.bin.gz").read()
+  i = b.index(b"\n"); tete = json.loads(b[:i]); a = np.frombuffer(b[i + 1:], np.uint8)
+  a = a.reshape(len(tete["couches"]), tete["ny"], tete["nx"]).astype(float); a[a == 255] = np.nan
+
+Production : tâche GitHub « Archive horAIR (Airparif) » du dépôt julienrude-glitch/IATMO, chaque heure (script
+airparif_archive.py de la branche principale). La clé d'accès d'Airparif reste un secret du dépôt, jamais écrit ici.
