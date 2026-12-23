@@ -1,66 +1,31 @@
 {
  "source": "Données AIRPARIF – horAIR (API REST /horair/itineraire) – Licence ODbL",
  "licence": "ODbL 1.0",
- "points": 1702,
- "version_points": "ce01c773bde3",
+ "points": 1696,
+ "version_points": "f1bd5eabfa62",
  "dernier_passage": {
-  "lancement_utc": "2026-12-23T10:58:16Z",
-  "points": 1702,
-  "version_points": "ce01c773bde3",
+  "lancement_utc": "2026-12-23T11:07:04Z",
+  "points": 1696,
+  "version_points": "f1bd5eabfa62",
   "heures": [
-   {
-    "heure_utc": "2026-12-23T01:00Z",
-    "heure_paris": "2026-12-23T02:00",
-    "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
-    },
-    "dates_rendues": [
-     "2026-12-23T02:00:00+01:00"
-    ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
-    "resultat": "archivée",
-    "octets": 5877,
-    "no2_min_mediane_max": [
-     5.6,
-     22.2,
-     53.1
-    ]
-   },
    {
     "heure_utc": "2026-12-23T02:00Z",
     "heure_paris": "2026-12-23T03:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T03:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 5623,
+    "octets": 6410,
     "no2_min_mediane_max": [
      5.6,
-     16.9,
+     17.1,
      43.2
     ]
    },
@@ -68,27 +33,20 @@
     "heure_utc": "2026-12-23T03:00Z",
     "heure_paris": "2026-12-23T04:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T04:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 5915,
+    "octets": 6802,
     "no2_min_mediane_max": [
      5.2,
-     15.1,
+     15.3,
      41.6
     ]
    },
@@ -96,27 +54,20 @@
     "heure_utc": "2026-12-23T04:00Z",
     "heure_paris": "2026-12-23T05:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T05:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6333,
+    "octets": 7305,
     "no2_min_mediane_max": [
      3.1,
-     15.1,
+     15.4,
      61.1
     ]
    },
@@ -124,27 +75,20 @@
     "heure_utc": "2026-12-23T05:00Z",
     "heure_paris": "2026-12-23T06:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T06:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6492,
+    "octets": 7483,
     "no2_min_mediane_max": [
      4.0,
-     21.4,
+     21.5,
      85.2
     ]
    },
@@ -152,27 +96,20 @@
     "heure_utc": "2026-12-23T06:00Z",
     "heure_paris": "2026-12-23T07:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T07:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6715,
+    "octets": 7727,
     "no2_min_mediane_max": [
      2.9,
-     25.2,
+     25.4,
      84.1
     ]
    },
@@ -180,24 +117,17 @@
     "heure_utc": "2026-12-23T07:00Z",
     "heure_paris": "2026-12-23T08:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T08:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6969,
+    "octets": 8066,
     "no2_min_mediane_max": [
      0.0,
      27.7,
@@ -208,27 +138,20 @@
     "heure_utc": "2026-12-23T08:00Z",
     "heure_paris": "2026-12-23T09:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T09:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6969,
+    "octets": 8089,
     "no2_min_mediane_max": [
      0.0,
-     27.7,
+     27.8,
      92.0
     ]
    },
@@ -236,41 +159,58 @@
     "heure_utc": "2026-12-23T09:00Z",
     "heure_paris": "2026-12-23T10:00",
     "valeurs": {
-     "no2": 1363,
-     "o3": 1363,
-     "pm10": 1363,
-     "pm25": 1363,
-     "indice": 1363
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
     },
     "dates_rendues": [
      "2026-12-23T10:00:00+01:00"
     ],
-    "messages": [
-     "indice : Au moins un point est situé en dehors de l'Île-de-France",
-     "no2 : Au moins un point est situé en dehors de l'Île-de-France",
-     "o3 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm10 : Au moins un point est situé en dehors de l'Île-de-France",
-     "pm25 : Au moins un point est situé en dehors de l'Île-de-France"
-    ],
     "resultat": "archivée",
-    "octets": 6803,
+    "octets": 7860,
     "no2_min_mediane_max": [
      1.9,
-     22.8,
+     22.9,
      73.5
+    ]
+   },
+   {
+    "heure_utc": "2026-12-23T10:00Z",
+    "heure_paris": "2026-12-23T11:00",
+    "valeurs": {
+     "no2": 1693,
+     "o3": 1693,
+     "pm10": 1693,
+     "pm25": 1693,
+     "indice": 1693
+    },
+    "dates_rendues": [
+     "2026-12-23T11:00:00+01:00"
+    ],
+    "resultat": "archivée",
+    "octets": 7725,
+    "no2_min_mediane_max": [
+     0.9,
+     19.8,
+     79.0
     ]
    }
   ],
   "requetes": [
-   "itineraire 2026-12-23T02:00:00 1702 points 200 2.8 s",
-   "itineraire 2026-12-23T03:00:00 1702 points 200 3.4 s",
-   "itineraire 2026-12-23T04:00:00 1702 points 200 3.3 s",
-   "itineraire 2026-12-23T05:00:00 1702 points 200 3.2 s",
-   "itineraire 2026-12-23T06:00:00 1702 points 200 3.4 s",
-   "itineraire 2026-12-23T07:00:00 1702 points 200 3.1 s",
-   "itineraire 2026-12-23T08:00:00 1702 points 200 3.1 s",
-   "itineraire 2026-12-23T09:00:00 1702 points 200 3.1 s",
-   "itineraire 2026-12-23T10:00:00 1702 points 200 2.5 s"
+   "itineraire 2026-12-23T10:00:00 52 points 200 2.1 s",
+   "itineraire 2026-12-23T10:00:00 2000 points 200 5.5 s",
+   "itineraire 2026-12-23T10:00:00 943 points 200 2.4 s",
+   "itineraire 2026-12-23T03:00:00 1696 points 200 4.0 s",
+   "itineraire 2026-12-23T04:00:00 1696 points 200 4.2 s",
+   "itineraire 2026-12-23T05:00:00 1696 points 200 5.2 s",
+   "itineraire 2026-12-23T06:00:00 1696 points 200 4.1 s",
+   "itineraire 2026-12-23T07:00:00 1696 points 200 3.1 s",
+   "itineraire 2026-12-23T08:00:00 1696 points 200 2.8 s",
+   "itineraire 2026-12-23T09:00:00 1696 points 200 4.5 s",
+   "itineraire 2026-12-23T10:00:00 1696 points 200 2.9 s",
+   "itineraire 2026-12-23T11:00:00 1696 points 200 3.5 s"
   ]
  },
  "passages": [
@@ -543,9 +483,219 @@
     "itineraire 2026-12-23T09:00:00 1702 points 200 3.1 s",
     "itineraire 2026-12-23T10:00:00 1702 points 200 2.5 s"
    ]
+  },
+  {
+   "lancement_utc": "2026-12-23T11:07:04Z",
+   "points": 1696,
+   "version_points": "f1bd5eabfa62",
+   "heures": [
+    {
+     "heure_utc": "2026-12-23T02:00Z",
+     "heure_paris": "2026-12-23T03:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T03:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 6410,
+     "no2_min_mediane_max": [
+      5.6,
+      17.1,
+      43.2
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T03:00Z",
+     "heure_paris": "2026-12-23T04:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T04:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 6802,
+     "no2_min_mediane_max": [
+      5.2,
+      15.3,
+      41.6
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T04:00Z",
+     "heure_paris": "2026-12-23T05:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T05:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7305,
+     "no2_min_mediane_max": [
+      3.1,
+      15.4,
+      61.1
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T05:00Z",
+     "heure_paris": "2026-12-23T06:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T06:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7483,
+     "no2_min_mediane_max": [
+      4.0,
+      21.5,
+      85.2
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T06:00Z",
+     "heure_paris": "2026-12-23T07:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T07:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7727,
+     "no2_min_mediane_max": [
+      2.9,
+      25.4,
+      84.1
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T07:00Z",
+     "heure_paris": "2026-12-23T08:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T08:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 8066,
+     "no2_min_mediane_max": [
+      0.0,
+      27.7,
+      93.1
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T08:00Z",
+     "heure_paris": "2026-12-23T09:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T09:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 8089,
+     "no2_min_mediane_max": [
+      0.0,
+      27.8,
+      92.0
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T09:00Z",
+     "heure_paris": "2026-12-23T10:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T10:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7860,
+     "no2_min_mediane_max": [
+      1.9,
+      22.9,
+      73.5
+     ]
+    },
+    {
+     "heure_utc": "2026-12-23T10:00Z",
+     "heure_paris": "2026-12-23T11:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-23T11:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7725,
+     "no2_min_mediane_max": [
+      0.9,
+      19.8,
+      79.0
+     ]
+    }
+   ],
+   "requetes": [
+    "itineraire 2026-12-23T10:00:00 52 points 200 2.1 s",
+    "itineraire 2026-12-23T10:00:00 2000 points 200 5.5 s",
+    "itineraire 2026-12-23T10:00:00 943 points 200 2.4 s",
+    "itineraire 2026-12-23T03:00:00 1696 points 200 4.0 s",
+    "itineraire 2026-12-23T04:00:00 1696 points 200 4.2 s",
+    "itineraire 2026-12-23T05:00:00 1696 points 200 5.2 s",
+    "itineraire 2026-12-23T06:00:00 1696 points 200 4.1 s",
+    "itineraire 2026-12-23T07:00:00 1696 points 200 3.1 s",
+    "itineraire 2026-12-23T08:00:00 1696 points 200 2.8 s",
+    "itineraire 2026-12-23T09:00:00 1696 points 200 4.5 s",
+    "itineraire 2026-12-23T10:00:00 1696 points 200 2.9 s",
+    "itineraire 2026-12-23T11:00:00 1696 points 200 3.5 s"
+   ]
   }
  ],
  "heures_archivees": 9,
- "premiere_heure": "2026-12-23T01",
- "derniere_heure": "2026-12-23T09"
+ "premiere_heure": "2026-12-23T02",
+ "derniere_heure": "2026-12-23T10"
 }
