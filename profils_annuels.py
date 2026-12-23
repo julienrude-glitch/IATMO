@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Quel Air : profils annuels de NO2 en travers des grands axes, tirés des cartes annuelles d'Atmo Auvergne-Rhône-Alpes.
+"""Quel Air : profils annuels de NO2 en travers des grands axes, tirés des cartes annuelles d'Atmo Auvergne-Rhône-Alpes
+(PROFILS_REGION=aura, 10 m) ou d'AtmoSud (PROFILS_REGION=sud, 25 m ; ajout du 23/12/2026, mêmes années 2022 à 2025).
 
 Lancé à la main par la tâche GitHub « Profils annuels en travers des axes (Atmo AURA) » (.github/workflows/profils_annuels.yml).
 Diagnostic du 23/12/2026 : le GeoServer d'Atmo AURA (sig.atmo-auvergnerhonealpes.fr) sert en WCS les moyennes annuelles de NO2
@@ -10,7 +11,7 @@ Sites : sections du TMJA du réseau routier national (trafic/tmja.json, branche 
 trafic, à 3 km au moins les uns des autres, gardés seulement si la carte 2024 a des valeurs autour du site.
 En chaque site et pour chaque année : une fenêtre de 440 m × 440 m à 10 m (WCS GetCoverage, GeoTIFF), puis un profil en travers
 de l'axe de −200 à +200 m tous les 10 m (interpolation bilinéaire), moyenne de trois transects distants de 20 m le long de l'axe.
-Sortie (branche « analyses », dossier passé en argument) : cartes_annuelles/profils_aura.json et LISEZMOI_profils.txt
+Sortie (branche « analyses », dossier passé en argument) : cartes_annuelles/profils_<région>.json et LISEZMOI_profils_<région>.txt
 (base dérivée des données d'Atmo AURA, sous ODbL).
 Variables facultatives : PROFILS_TMJA (adresse ou fichier de tmja.json), PROFILS_SITES (30 par quintile), PROFILS_MAX_REQ.
 """
@@ -31,19 +32,34 @@ import numpy as np
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "julienrude-glitch/IATMO")
 TMJA = os.environ.get("PROFILS_TMJA", f"https://raw.githubusercontent.com/{REPO}/analyses/trafic/tmja.json")
-WCS = os.environ.get("PROFILS_WCS", "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows")
-ANNEES = {2022: "mod_aura_region_2022:no2_moyan_2022", 2023: "mod_aura_region_2023:mod_aura_2023_no2_moyan",
-          2024: "mod_aura_region_2024:mod_aura_2024_no2_moyan", 2025: "mod_aura_region_2025:mod_aura_2025_no2_moyan"}
+REGIONS = {
+    "aura": {"wcs": "https://sig.atmo-auvergnerhonealpes.fr/geoserver/ows", "pas": 10.0,
+             "annees": {2022: "mod_aura_region_2022:no2_moyan_2022", 2023: "mod_aura_region_2023:mod_aura_2023_no2_moyan",
+                        2024: "mod_aura_region_2024:mod_aura_2024_no2_moyan", 2025: "mod_aura_region_2025:mod_aura_2025_no2_moyan"},
+             "emprise": (2.05, 44.10, 7.20, 46.82),
+             "source": "Atmo Auvergne-Rhône-Alpes – cartes annuelles modélisées du NO2 (moyenne annuelle, 10 m) – Licence ODbL",
+             "citer": "Atmo Auvergne-Rhône-Alpes", "nom": "Auvergne-Rhône-Alpes"},
+    "sud": {"wcs": "https://geoservices.atmosud.org/geoserver/ows", "pas": 25.0,
+            "annees": {an: f"mod_sudpaca_{an}:mod_sudpaca_{an}_no2_moyan" for an in (2022, 2023, 2024, 2025)},
+            "emprise": (4.20, 42.95, 7.75, 45.15),
+            "source": "AtmoSud – cartes annuelles modélisées du NO2 (moyenne annuelle, 25 m) – Licence ODbL",
+            "citer": "AtmoSud", "nom": "Provence-Alpes-Côte d'Azur"}}
+REGION = os.environ.get("PROFILS_REGION", "aura").strip().lower()
+if REGION not in REGIONS:
+    raise SystemExit(f"région inconnue : {REGION} (aura ou sud)")
+R = REGIONS[REGION]
+WCS = os.environ.get("PROFILS_WCS", R["wcs"])
+ANNEES = R["annees"]
 ANNEE_TEST = 2024
-EMPRISE = (2.05, 44.10, 7.20, 46.82)            # lon min, lat min, lon max, lat max (région Auvergne-Rhône-Alpes, large)
+EMPRISE = R["emprise"]                          # lon min, lat min, lon max, lat max
 PAR_QUINTILE = int(os.environ.get("PROFILS_SITES", "30"))
 ECART_M = 3000.0
 DEMI = 220.0                                    # demi-côté de la fenêtre (m)
-PAS = 10.0
+PAS = R["pas"]                                  # résolution native de la carte (m)
 DIST = np.arange(-200, 201, 10)
 LONG = (-20.0, 0.0, 20.0)                       # transects le long de l'axe (m)
 MAX_REQ = int(os.environ.get("PROFILS_MAX_REQ", "1200"))
-SOURCE = "Atmo Auvergne-Rhône-Alpes – cartes annuelles modélisées du NO2 (moyenne annuelle, 10 m) – Licence ODbL"
+SOURCE = R["source"]
 NREQ, JOURNAL = 0, []
 
 
@@ -115,6 +131,7 @@ def profil(a, th):
     """Profil moyen en travers de l'axe (th : direction de l'axe en radians, depuis l'est, en Lambert-93)."""
     n = a.shape[0]
     c = (n - 1) / 2.0
+    pix = 2 * DEMI / n                                   # taille d'une maille de la fenêtre (m)
     ux, uy = math.cos(th), math.sin(th)                  # le long de l'axe
     px, py = -uy, ux                                     # perpendiculaire (à gauche)
     out = []
@@ -123,7 +140,7 @@ def profil(a, th):
         for s in LONG:
             X = s * ux + d * px
             Y = s * uy + d * py
-            v = bilineaire(a, c + X / PAS, c - Y / PAS)    # ligne 0 au nord
+            v = bilineaire(a, c + X / pix, c - Y / pix)    # ligne 0 au nord
             if np.isfinite(v):
                 vals.append(v)
         out.append(round(float(np.mean(vals)), 2) if len(vals) >= 2 else None)
@@ -201,21 +218,21 @@ def main():
            "construit_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "couvertures": ANNEES, "distances_m": DIST.tolist(), "transects_m": LONG, "fenetre_m": 2 * DEMI, "pas_m": PAS,
            "quintiles_tmja": [round(float(x)) for x in q], "candidats": len(cand), "sites_refuses": refus,
-           "requetes": NREQ, "journal": JOURNAL[-40:],
+           "requetes": NREQ, "journal": JOURNAL[-40:], "region": REGION,
            "note": "Distance positive : à gauche de l'axe dans le sens de numérisation de la section du TMJA (axe_deg, "
                    "depuis l'est, en Lambert-93). La géométrie du TMJA peut être décalée de quelques dizaines de mètres "
                    "de la chaussée : recentrer chaque profil sur son maximum avant de comparer.",
            "sites": sites}
     d = os.path.join(sys.argv[1], "cartes_annuelles")
     os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "profils_aura.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, f"profils_{REGION}.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
-    lis = (f"Quel Air – profils annuels de NO2 en travers des grands axes (Auvergne-Rhône-Alpes)\n\nSource : {SOURCE}.\n"
-           "Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0 ; citer « Atmo Auvergne-Rhône-Alpes ».\n\n"
+    lis = (f"Quel Air – profils annuels de NO2 en travers des grands axes ({R['nom']})\n\nSource : {SOURCE}.\n"
+           f"Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0 ; citer « {R['citer']} ».\n\n"
            f"{len(sites)} sites (30 par quintile de TMJA au plus ; seuils {res['quintiles_tmja']} véh/j), années {sorted(ANNEES)}.\n"
            "Profils de −200 à +200 m tous les 10 m, moyenne de trois transects (−20, 0, +20 m le long de l'axe), "
-           "interpolation bilinéaire de la carte à 10 m. Fichier : profils_aura.json.\n")
-    with open(os.path.join(d, "LISEZMOI_profils.txt"), "w", encoding="utf-8", newline="\r\n") as f:
+           f"interpolation bilinéaire de la carte à {PAS:.0f} m. Fichier : profils_{REGION}.json.\n")
+    with open(os.path.join(d, f"LISEZMOI_profils_{REGION}.txt"), "w", encoding="utf-8", newline="\r\n") as f:
         f.write(lis)
     print(lis)
     print(f"{NREQ} requêtes, {refus} sites refusés (pas de valeurs), {len(JOURNAL)} incidents")
