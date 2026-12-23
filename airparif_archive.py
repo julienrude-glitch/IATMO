@@ -5,7 +5,9 @@ Lancé chaque heure par la tâche GitHub « Archive horAIR (Airparif) » (.githu
 Le serveur d'Airparif ne garde que l'heure en cours et les six suivantes (diagnostic du 23/12/2026) : une heure qui n'est pas
 archivée pendant qu'elle est en cours est perdue.
 
-Pour l'heure en cours H (première heure annoncée par le serveur), quatre requêtes WCS GetCoverage (NO2, O3, PM10, PM2,5)
+Pour la première heure annoncée par le serveur (échéance 0 ; au premier passage du 23/12 à 10 h 01 TU, c'était encore
+09 h TU), et pour l'heure suivante si elle est déjà commencée (échéance 1, remplacée au passage suivant par l'échéance 0),
+quatre requêtes WCS GetCoverage (NO2, O3, PM10, PM2,5)
 sur toute l'emprise de la carte, échantillonnée tous les 200 m (plus proche voisin, 25 points par km²), puis agrégation par
 maille de 1 km (moyenne ; maximum en plus pour le NO2, qui garde la trace des grands axes). Valeurs arrondies au µg/m³.
 
@@ -197,9 +199,11 @@ https://vvlibri.org/fr/licence/odbl-10/legalcode/unofficial). Toute réutilisati
 ODbL. Airparif n'est pas responsable de l'usage fait de ces données ni de leur agrégation par Quel Air.
 Les fichiers de Quel Air sous Licence Ouverte 2.0 (grilles téléchargées depuis quelair.fr) ne contiennent pas ces données.
 
-Contenu : pour chaque heure (TU), la carte horAIR de l'heure en cours (échéance 0), lue sur le serveur cartographique
-d'Airparif (WCS) pendant l'heure elle-même : le serveur ne garde que l'heure en cours et les six suivantes, une heure
-manquée est perdue (voir etat.json).
+Contenu : pour chaque heure (TU), la carte horAIR lue sur le serveur cartographique d'Airparif (WCS). Le serveur ne
+propose que sept heures : la première (échéance 0, la plus récente mise à jour) et les six suivantes ; une heure qui n'a
+pas été lue pendant qu'elle y figurait est perdue (voir etat.json). Chaque passage archive la première heure et, si
+elle est déjà commencée alors que le serveur n'a pas encore avancé, l'heure suivante (échéance 1), remplacée au passage
+suivant par sa version d'échéance 0. L'en-tête de chaque fichier donne l'échéance (echeance_h) et le début de la fenêtre.
 Méthode : carte native à 12,5 m (sorties du modèle à 50 m en Île-de-France, 25 m en petite couronne, 12,5 m à Paris),
 échantillonnée par le serveur tous les {PAS} m au plus proche voisin ({K * K} points par km²), puis agrégée par maille de
 1 km : moyenne des points (maximum en plus pour le NO2) ; maille sans valeur si moins de la moitié des points en ont une.
@@ -248,20 +252,29 @@ def main():
         h, ts = heure_en_cours()
         passage["heure_utc"] = h.strftime("%Y-%m-%dT%H:00Z")
         passage["fenetre"] = [ts[0].strftime("%Y-%m-%dT%H:00Z"), ts[-1].strftime("%Y-%m-%dT%H:00Z"), len(ts)]
-        rel = os.path.join("grille", h.strftime("%Y-%m-%d"), h.strftime("%H") + ".bin.gz")
-        chemin = os.path.join(racine, rel)
-        if os.path.exists(chemin) and os.environ.get("AIRPARIF_FORCER") != "1":
-            passage["resultat"] = "déjà archivée"
-        else:
+        # Heures déjà commencées : la première heure annoncée (échéance 0) et, si le serveur n'a pas encore avancé sa
+        # fenêtre, l'heure en cours (échéance 1), remplacée au passage suivant par sa version d'échéance 0.
+        h_now = maintenant.replace(minute=0, second=0, microsecond=0)
+        faites = []
+        for e, t in enumerate(ts):
+            if t > h_now or e > 1:
+                break
+            rel = os.path.join("grille", t.strftime("%Y-%m-%d"), t.strftime("%H") + ".bin.gz")
+            chemin = os.path.join(racine, rel)
+            e_avant = echeance_fichier(chemin)
+            if e_avant is not None and e_avant <= e and os.environ.get("AIRPARIF_FORCER") != "1":
+                faites.append({"heure_utc": t.strftime("%Y-%m-%dT%H:00Z"), "echeance_h": e, "resultat": "déjà archivée"})
+                continue
             cache, couches, valides = {}, [], {}
             for nom, cov, mode in COUCHES:
                 if cov not in cache:
-                    cache[cov] = grille(cov, h)
+                    cache[cov] = grille(cov, t)
                 o, n = agreger(cache[cov], mode)
                 couches.append(o)
                 valides[nom] = n
-            tete = {"format": "quelair-horair-1km-v1", "heure_utc": h.strftime("%Y-%m-%dT%H:00:00Z"),
-                    "echeance_h": 0, "lu_utc": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "crs": "EPSG:27572",
+            tete = {"format": "quelair-horair-1km-v1", "heure_utc": t.strftime("%Y-%m-%dT%H:00:00Z"),
+                    "echeance_h": e, "debut_fenetre_utc": ts[0].strftime("%Y-%m-%dT%H:00:00Z"),
+                    "lu_utc": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "crs": "EPSG:27572",
                     "x_ouest": X0, "y_nord": Y1, "maille_m": MAILLE, "nx": NX, "ny": NY,
                     "couches": [c[0] for c in COUCHES], "unite": "µg/m³", "sans_valeur": 255, "plafond": 254,
                     "echantillonnage_m": PAS, "source": SOURCE, "licence": "ODbL 1.0"}
@@ -269,12 +282,14 @@ def main():
             os.makedirs(os.path.dirname(chemin), exist_ok=True)
             with open(chemin, "wb") as f:
                 f.write(gzip.compress(corps, 9, mtime=0))
-            passage["resultat"] = "archivée"
-            passage["fichier"] = rel.replace(os.sep, "/")
-            passage["octets"] = os.path.getsize(chemin)
-            passage["mailles_valides"] = valides
-            passage["moyennes"] = {c[0]: round(float(np.mean(o[o < 255])), 1) if np.any(o < 255) else None
-                                   for c, o in zip(COUCHES, couches)}
+            faites.append({"heure_utc": t.strftime("%Y-%m-%dT%H:00Z"), "echeance_h": e,
+                           "resultat": "remplacée" if e_avant is not None else "archivée",
+                           "fichier": rel.replace(os.sep, "/"), "octets": os.path.getsize(chemin),
+                           "mailles_valides": valides,
+                           "moyennes": {c[0]: round(float(np.mean(o[o < 255])), 1) if np.any(o < 255) else None
+                                        for c, o in zip(COUCHES, couches)}})
+        passage["heures"] = faites
+        passage["resultat"] = ", ".join(f"{x['heure_utc'][11:13]} h {x['resultat']}" for x in faites) or "rien à archiver"
     except Exception as e:
         passage["resultat"] = "échec"
         passage["erreur"] = masquer(f"{type(e).__name__}: {e}")[:400]
@@ -307,6 +322,17 @@ def main():
         f.write(lis)
     print(masquer(json.dumps(passage, ensure_ascii=False)))
     return code
+
+
+def echeance_fichier(chemin):
+    """Échéance enregistrée dans un fichier déjà archivé (None s'il n'existe pas ou ne se lit pas)."""
+    if not os.path.exists(chemin):
+        return None
+    try:
+        with gzip.open(chemin, "rb") as f:
+            return int(json.loads(f.readline().decode("utf-8")).get("echeance_h", 0))
+    except Exception:
+        return 99
 
 
 def manquantes(recentes, maintenant):
