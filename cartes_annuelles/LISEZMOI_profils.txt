@@ -1,0 +1,7 @@
+Quel Air – profils annuels de NO2 en travers des grands axes (Auvergne-Rhône-Alpes)
+
+Source : Atmo Auvergne-Rhône-Alpes – cartes annuelles modélisées du NO2 (moyenne annuelle, 10 m) – Licence ODbL.
+Licence : base de données dérivée, diffusée sous Open Database License (ODbL) 1.0 ; citer « Atmo Auvergne-Rhône-Alpes ».
+
+150 sites (30 par quintile de TMJA au plus ; seuils [10678, 15208, 25381, 47277] véh/j), années [2022, 2023, 2024, 2025].
+Profils de −200 à +200 m tous les 10 m, moyenne de trois transects (−20, 0, +20 m le long de l'axe), interpolation bilinéaire de la carte à 10 m. Fichier : profils_aura.json.
