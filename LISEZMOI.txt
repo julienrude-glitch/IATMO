@@ -7,9 +7,11 @@ https://vvlibri.org/fr/licence/odbl-10/legalcode/unofficial). Toute réutilisati
 ODbL. Airparif n'est pas responsable de l'usage fait de ces données ni de leur agrégation par Quel Air.
 Les fichiers de Quel Air sous Licence Ouverte 2.0 (grilles téléchargées depuis quelair.fr) ne contiennent pas ces données.
 
-Contenu : pour chaque heure (TU), la carte horAIR de l'heure en cours (échéance 0), lue sur le serveur cartographique
-d'Airparif (WCS) pendant l'heure elle-même : le serveur ne garde que l'heure en cours et les six suivantes, une heure
-manquée est perdue (voir etat.json).
+Contenu : pour chaque heure (TU), la carte horAIR lue sur le serveur cartographique d'Airparif (WCS). Le serveur ne
+propose que sept heures : la première (échéance 0, la plus récente mise à jour) et les six suivantes ; une heure qui n'a
+pas été lue pendant qu'elle y figurait est perdue (voir etat.json). Chaque passage archive la première heure et, si
+elle est déjà commencée alors que le serveur n'a pas encore avancé, l'heure suivante (échéance 1), remplacée au passage
+suivant par sa version d'échéance 0. L'en-tête de chaque fichier donne l'échéance (echeance_h) et le début de la fenêtre.
 Méthode : carte native à 12,5 m (sorties du modèle à 50 m en Île-de-France, 25 m en petite couronne, 12,5 m à Paris),
 échantillonnée par le serveur tous les 200 m au plus proche voisin (25 points par km²), puis agrégée par maille de
 1 km : moyenne des points (maximum en plus pour le NO2) ; maille sans valeur si moins de la moitié des points en ont une.
