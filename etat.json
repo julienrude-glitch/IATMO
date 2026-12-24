@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-24T15:30:39Z",
+  "lancement_utc": "2026-12-24T15:45:59Z",
   "heure_utc": "2026-12-24T15:00Z",
   "fenetre": [
    "2026-12-24T15:00Z",
@@ -18,7 +18,7 @@
   ],
   "resultat": "15 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 1.0 s"
+   "GetCapabilities  200 200165 o 1.3 s"
   ]
  },
  "passages": [
@@ -1043,6 +1043,26 @@
    "resultat": "15 h déjà archivée",
    "requetes": [
     "GetCapabilities  200 200165 o 1.0 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-24T15:45:59Z",
+   "heure_utc": "2026-12-24T15:00Z",
+   "fenetre": [
+    "2026-12-24T15:00Z",
+    "2026-12-24T21:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-24T15:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "15 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.3 s"
    ]
   }
  ],
