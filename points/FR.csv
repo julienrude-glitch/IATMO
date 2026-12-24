@@ -205,7 +205,7 @@ FR12053,2.2302,43.6105,183.0,Urbaine,lcsqa,aee,2.25,43.5,184.0
 FR12056,3.07218,44.10618,389.0,Urbaine,geodair,geodair,3.0,44.0,386.0
 FR12057,1.62259,43.11442,301.0,Urbaine,geodair,geodair,1.5,43.0,299.0
 FR12095,2.5707,44.35699,,Urbaine,lcsqa,quel_air,2.5,44.25,584.0
-FR14004,4.0311,49.2586,90.0,urban,aee,aee,,,
+FR14004,4.0311,49.2586,90.0,urban,aee,aee,4.0,49.25,94.0
 FR14008,4.63,49.9078,395.0,Rurale nationale,lcsqa,aee,4.75,50.0,398.0
 FR14010,4.0511,49.2822,90.0,Périurbaine,lcsqa,aee,4.0,49.25,91.0
 FR14012,4.0206,49.2242,93.0,Urbaine,lcsqa,aee,4.0,49.25,101.0
@@ -216,11 +216,11 @@ FR14032,4.1172,48.2992,110.0,Périurbaine,lcsqa,aee,4.0,48.25,124.0
 FR14033,4.0503,48.295,110.0,Urbaine,lcsqa,aee,4.0,48.25,119.0
 FR14042,4.9661,48.6458,147.0,Urbaine,lcsqa,aee,5.0,48.75,152.0
 FR14051,4.7192,49.7453,160.0,Urbaine,lcsqa,aee,4.75,49.75,159.0
-FR14201,4.06959,49.34915,89.0,Rurale près des villes,geodair,geodair,,,
+FR14201,4.06959,49.34915,89.0,Rurale près des villes,geodair,geodair,4.0,49.25,92.0
 FR14203,3.91261,49.1586,153.0,Rurale près des villes,geodair,geodair,,,
 FR15001,5.5178,45.4276,491.0,rural,aee,aee,,,
 FR15013,5.7287,45.0795,267.0,Périurbaine,lcsqa,aee,5.75,45.0,268.0
-FR15017,5.687,45.1905,210.0,urban,aee,aee,,,
+FR15017,5.687,45.1905,210.0,urban,aee,aee,5.75,45.25,213.0
 FR15018,5.5894,45.3602,290.0,Urbaine,lcsqa,aee,5.5,45.25,287.0
 FR15031,6.4694,44.997,1750.0,Rurale nationale,lcsqa,aee,6.5,45.0,1727.0
 FR15038,5.7531,45.1828,219.0,Urbaine,lcsqa,aee,5.75,45.25,213.0
@@ -251,7 +251,7 @@ FR18043,2.4744,49.2596,34.0,Urbaine,lcsqa,aee,2.5,49.25,31.0
 FR18045,2.8011,49.6967,86.0,rural,aee,aee,2.75,49.75,84.0
 FR18049,3.2233,49.6131,45.0,urban,aee,aee,,,
 FR18053,2.3046,49.9017,28.0,Urbaine,lcsqa,aee,2.25,50.0,34.0
-FR18054,4.09056,49.92056,178.0,Périurbaine,geodair,geodair,,,
+FR18054,4.09056,49.92056,178.0,Périurbaine,geodair,geodair,4.0,50.0,187.0
 FR18057,3.26082,49.17493,,Rurale régionale,lcsqa,quel_air,3.25,49.25,112.0
 FR18058,1.96326,49.61563,,Rurale régionale,lcsqa,quel_air,2.0,49.5,181.0
 FR19008,-1.8363,47.8319,30.0,rural,aee,aee,-1.75,47.75,31.0
@@ -259,11 +259,11 @@ FR19010,-1.6829,48.1108,47.0,urban,aee,aee,-1.75,48.0,36.0
 FR19012,-4.4866,48.3862,48.0,Urbaine,lcsqa,aee,-4.5,48.5,47.0
 FR19015,-4.4751,48.4119,69.0,urban,aee,aee,-4.5,48.5,70.0
 FR19016,-4.56806,48.35944,,Périurbaine,lcsqa,quel_air,-4.5,48.5,67.0
-FR19017,-1.65911,48.08965,45.0,Urbaine,geodair,geodair,,,
+FR19017,-1.65911,48.08965,45.0,Urbaine,geodair,geodair,-1.75,48.0,46.0
 FR19018,-1.83458,48.08288,,Périurbaine,lcsqa,quel_air,-1.75,48.0,44.0
 FR19020,-2.94363,48.26196,,Rurale nationale,lcsqa,quel_air,-3.0,48.25,306.0
 FR19021,-3.375,47.7517,25.0,urban,aee,aee,-3.25,47.75,15.0
-FR19031,-2.7583,47.657,17.0,urban,aee,aee,,,
+FR19031,-2.7583,47.657,17.0,urban,aee,aee,-2.75,47.75,24.0
 FR19032,-3.395,47.7425,29.0,Urbaine,lcsqa,aee,-3.25,47.75,32.0
 FR19033,-2.764,47.6489,17.0,Urbaine,lcsqa,aee,-2.75,47.75,15.0
 FR19039,-1.67309,48.11521,,Urbaine,lcsqa,quel_air,-1.75,48.0,53.0
@@ -272,7 +272,7 @@ FR19053,-4.09766,47.98661,,Urbaine,lcsqa,quel_air,-4.0,48.0,63.0
 FR19061,-2.7495,48.5135,43.0,urban,aee,aee,-2.75,48.5,79.0
 FR19081,-1.9961,48.6547,10.0,urban,aee,aee,-2.0,48.5,6.0
 FR19082,-2.00268,48.65306,,Périurbaine,lcsqa,quel_air,-2.0,48.5,7.0
-FR19091,-1.2016,48.3475,110.0,urban,aee,aee,,,
+FR19091,-1.2016,48.3475,110.0,urban,aee,aee,-1.25,48.25,110.0
 FR20004,4.8203,45.7553,250.0,urban,aee,aee,,,
 FR20017,4.8298,45.7353,172.0,Urbaine,lcsqa,aee,4.75,45.75,166.0
 FR20037,4.8022,45.6019,235.0,Périurbaine,lcsqa,aee,4.75,45.5,213.0
@@ -281,7 +281,7 @@ FR20046,4.9247,45.7789,173.0,Urbaine,lcsqa,aee,5.0,45.75,173.0
 FR20047,4.954,45.8232,180.0,Périurbaine,lcsqa,aee,5.0,45.75,187.0
 FR20048,5.0722,45.7533,217.0,Périurbaine,lcsqa,aee,5.0,45.75,226.0
 FR20049,4.4657,45.9614,540.0,Rurale près des villes,lcsqa,aee,4.5,46.0,556.0
-FR20061,4.7196,45.9862,204.0,urban,aee,aee,,,
+FR20061,4.7196,45.9862,204.0,urban,aee,aee,4.75,46.0,190.0
 FR20062,4.8542,45.7577,160.0,Urbaine,lcsqa,aee,4.75,45.75,169.0
 FR20068,4.7961,45.9363,179.0,suburban,aee,aee,,,
 FR20077,4.71557,45.99011,,Urbaine,lcsqa,quel_air,4.75,46.0,191.0
