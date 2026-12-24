@@ -1,0 +1,70 @@
+# Quel Air : archive horaire des microcapteurs Sensor.Community (particules, humidité, température), France et DROM.
+# Planification GitHub toutes les heures (minute 7), en secours : GitHub saute une partie des passages planifiés ; le mieux est de la
+# faire aussi appeler par cron-job.org, comme la copie des mesures (même jeton à grain fin, permission Actions seulement).
+# On peut la lancer à la main : onglet Actions, « Microcapteurs (Sensor.Community) », bouton « Run workflow ».
+# Le script capteurs.py (racine de la branche principale) lit data.1h.json de Sensor.Community (moyenne de la dernière heure,
+# environ 1 Mo par capteur et par mois au total pour la France) et publie sur la branche « capteurs » (ODbL) :
+# capteurs/AAAA-MM-JJ/HH.json.gz (heure TU), capteurs/etat.json et capteurs/LISEZMOI.txt ; 60 jours gardés.
+# La branche ne garde qu'un seul état (poussée forcée) : son historique ne grossit pas. Aucune clé n'est nécessaire.
+# But : tester, dans quelques semaines, l'apport de ces capteurs au krigeage des PM₂,₅ et des PM₁₀ (validation croisée aux stations
+# de référence) ; rien n'est affiché sur la carte.
+# À enregistrer dans le dépôt sous le nom .github/workflows/capteurs.yml
+name: Microcapteurs (Sensor.Community)
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: capteurs-branche
+  cancel-in-progress: false
+
+jobs:
+  capteurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Script de la branche principale
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Reprise de la branche capteurs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" capteurs >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch capteurs "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/capteurs
+          else
+            mkdir -p /tmp/capteurs && cd /tmp/capteurs && git init -q && git checkout -q --orphan capteurs
+          fi
+
+      - name: Lecture de Sensor.Community
+        run: python capteurs.py /tmp/capteurs
+
+      - name: Publier sur la branche capteurs (un seul état)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/capteurs
+          [ -f capteurs/etat.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan etat_courant
+          git add -A capteurs
+          git commit -qm "Microcapteurs Sensor.Community $(date -u +%Y-%m-%dT%H:%MZ) (ODbL)"
+          for i in 1 2 3; do
+            git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/capteurs && exit 0
+            sleep 10
+          done
+          echo "::error::Envoi sur la branche capteurs impossible"; exit 1
