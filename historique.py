@@ -852,29 +852,39 @@ def tester(J, C):
 # Le modèle paramétrique reste la base : un modèle de gradient boosting apprend, sur les 30 jours de la fenêtre, l'écart
 # résiduel mesure − (fond + incrément calé) aux stations trafic, à partir de variables disponibles aussi sur la carte.
 # Deux candidats comparés : gradient boosting (avec contraintes de monotonie) et perceptron multicouche (moyenne de graines).
-# Évaluation : (1) test à l'aveugle sur le jour J, toutes stations ; (2) NO₂ : validation croisée en 5 groupes de zones
-# administratives de surveillance (ZAS) : la correction est apprise sans les stations du groupe, puis appliquée à elles le jour J.
+# Évaluation : (1) test à l'aveugle sur le jour J, toutes stations ; (2) NO₂, PM₁₀ et PM₂,₅ : validation croisée en 5 groupes de
+# zones administratives de surveillance (ZAS) : la correction est apprise sans les stations du groupe, puis appliquée à elles le jour J.
+# Variante « carte » (depuis le 24/12/2026, choix de Julien) : seules les variables connues en tout point de la carte (heure,
+# week-end, vent, pluie, fond, incrément du modèle). Le trafic, le rapport H/L et la distance à la bordure des dossiers stations,
+# connus aux seules stations documentées, servaient d'identifiant (mémorisation, bilan du 21/11 au 23/12) ; ML_STATION = True
+# les remet. Les jours évalués avec une autre variante sont recalculés (au plus ML_MAX par passage, du plus récent au plus ancien).
 try:
     import sklearn; from sklearn.ensemble import HistGradientBoostingRegressor; from sklearn.neural_network import MLPRegressor; SKL = sklearn.__version__
 except Exception: SKL = None
-ML_MAX = int(os.environ.get("IATMO_ML_MAX", 3))            # jours évalués au plus par passage
-ML_VARS = [("heure", [0, 1]), ("week-end", [2]), ("vent", [3]), ("pluie", [4]), ("fond", [5]), ("incrément du modèle", [6]),
-           ("trafic (TMJA)", [7]), ("rapport H/L", [8]), ("distance à la bordure", [9])]
-ML_MANQ = [3, 4, 7, 8, 9]                                   # variables parfois absentes (perceptron : indicateur « absente »)
-# Contraintes de monotonie du gradient boosting sur la correction : croissante avec le trafic, décroissante avec la distance à la
-# bordure et, pour le NO₂, avec le vent (dilution ; pour les particules, le vent peut aussi remettre en suspension)
+ML_MAX = int(os.environ.get("IATMO_ML_MAX", 8))            # jours évalués au plus par passage (nouveaux jours, puis rattrapage)
+ML_FEN = 30                                                 # jours récents gardés à jour avec la variante courante
+ML_BUDGET = float(os.environ.get("IATMO_ML_BUDGET", 380))  # secondes depuis le début du script : pas de nouveau jour au-delà (étape limitée à 8 min)
+ML_STATION = False                                          # variables des dossiers stations (absentes de la carte)
+ML_VARIANTE = "station" if ML_STATION else "carte"
+ML_VARS = [("heure", [0, 1]), ("week-end", [2]), ("vent", [3]), ("pluie", [4]), ("fond", [5]), ("incrément du modèle", [6])] + \
+          ([("trafic (TMJA)", [7]), ("rapport H/L", [8]), ("distance à la bordure", [9])] if ML_STATION else [])
+ML_NCOL = 10 if ML_STATION else 7
+ML_MANQ = [3, 4, 7, 8, 9] if ML_STATION else [3, 4]        # variables parfois absentes (perceptron : indicateur « absente »)
+# Contraintes de monotonie du gradient boosting sur la correction : pour le NO₂, décroissante avec le vent (dilution ; pour les
+# particules, le vent peut aussi remettre en suspension) ; avec les dossiers : croissante avec le trafic, décroissante avec la bordure
 ML_MONO = {"NO2": [0, 0, 0, -1, 0, 0, 0, 1, 0, -1], "PM10": [0, 0, 0, 0, 0, 0, 0, 1, 0, -1], "PM25": [0, 0, 0, 0, 0, 0, 0, 1, 0, -1]}
 MLP_GRAINES = (3, 2)                                        # perceptron : graines moyennées pour le test, pour chaque groupe de validation
 MLP_LIGNES = 20000                                          # perceptron : lignes horaires tirées au plus pour l'apprentissage (temps de calcul)
 def ml_matrice(L):
-    X = np.full((len(L), 10), np.nan); y = np.zeros(len(L)); base = np.zeros(len(L)); F = np.zeros(len(L)); T = np.zeros(len(L))
+    X = np.full((len(L), ML_NCOL), np.nan); y = np.zeros(len(L)); base = np.zeros(len(L)); F = np.zeros(len(L)); T = np.zeros(len(L))
     for i, (p, t, J, h, we, u, P, Fi, dref, dc, Ti) in enumerate(L):
         fi = FICHES.get(t) or {}
         X[i, :7] = [math.sin(2 * math.pi * h / 24), math.cos(2 * math.pi * h / 24), 1.0 if we else 0.0,
                     u if u is not None else np.nan, P if P is not None else np.nan, Fi, dc]
-        if fi.get("tmja"): X[i, 7] = math.log(fi["tmja"])
-        if fi.get("A") is not None: X[i, 8] = fi["A"]
-        if fi.get("dbord") is not None: X[i, 9] = fi["dbord"]
+        if ML_STATION:
+            if fi.get("tmja"): X[i, 7] = math.log(fi["tmja"])
+            if fi.get("A") is not None: X[i, 8] = fi["A"]
+            if fi.get("dbord") is not None: X[i, 9] = fi["dbord"]
         base[i] = Fi + dc; F[i] = Fi; T[i] = Ti; y[i] = Ti - base[i]
     return X, y, base, F, T
 class PerceptronMoyen:
@@ -913,29 +923,29 @@ def ml_evaluer(J, C):
     if C["nj_obs"] < HIST_MIN: return None
     tr = lignes(C["jours"], C); te = lignes([J], C)
     res = {"lib": "scikit-learn " + SKL + ", HistGradientBoostingRegressor (contraintes de monotonie)", "jours": C["nj_obs"], "test": {}, "cv": {}, "imp": {},
+           "variante": ML_VARIANTE, "vars": [nom for nom, _ in ML_VARS],
            "mlp": {"lib": "scikit-learn " + SKL + ", MLPRegressor (32, 16), moyenne de %d graines" % MLP_GRAINES[0], "test": {}, "cv": {}, "imp": {}}}
     zas = lambda t: (ST.get(t) or {}).get("zas") or t
     for p in ("NO2", "PM10", "PM25"):
         La = [r for r in tr if r[0] == p]; Lt = [r for r in te if r[0] == p]
         if len(La) < 2000 or len(Lt) < 50: continue
         Xa, ya, _, _, _ = ml_matrice(La); Xt, yt, bt, Ft, Tt = ml_matrice(Lt)
-        if p == "NO2":
-            gs = sorted({zas(r[1]) for r in La + Lt}, key=lambda g: hashlib.md5(g.encode()).hexdigest()); pli = {g: i % 5 for i, g in enumerate(gs)}
-            ga = np.array([pli[zas(r[1])] for r in La]); gt = np.array([pli[zas(r[1])] for r in Lt])
+        gs = sorted({zas(r[1]) for r in La + Lt}, key=lambda g: hashlib.md5(g.encode()).hexdigest()); pli = {g: i % 5 for i, g in enumerate(gs)}
+        ga = np.array([pli[zas(r[1])] for r in La]); gt = np.array([pli[zas(r[1])] for r in Lt])
         for cand, fab in CANDIDATS.items():
             R = res if cand == "gbm" else res["mlp"]
             m = fab(p, False).fit(Xa, ya); hy = np.maximum(0.0, bt + m.predict(Xt))
             R["test"][p] = {"n": len(Lt), "hyb": round(ml_rmse(hy, Tt), 2), "biais": round(float(np.mean(hy - Tt)), 2)}
-            if p != "NO2": continue
-            # Importance par permutation (jour J) : hausse de l'erreur quand une variable est mélangée
-            rg = np.random.default_rng(0); e0 = ml_rmse(hy, Tt); imp = {}
-            for nom, cols in ML_VARS:
-                d = []
-                for _ in range(3):
-                    Xp = Xt.copy(); o = rg.permutation(len(Xp)); Xp[:, cols] = Xt[o][:, cols]
-                    d.append(ml_rmse(np.maximum(0.0, bt + m.predict(Xp)), Tt) - e0)
-                imp[nom] = round(float(np.mean(d)), 2)
-            R["imp"][p] = imp
+            if p == "NO2":
+                # Importance par permutation (jour J) : hausse de l'erreur quand une variable est mélangée
+                rg = np.random.default_rng(0); e0 = ml_rmse(hy, Tt); imp = {}
+                for nom, cols in ML_VARS:
+                    d = []
+                    for _ in range(3):
+                        Xp = Xt.copy(); o = rg.permutation(len(Xp)); Xp[:, cols] = Xt[o][:, cols]
+                        d.append(ml_rmse(np.maximum(0.0, bt + m.predict(Xp)), Tt) - e0)
+                    imp[nom] = round(float(np.mean(d)), 2)
+                R["imp"][p] = imp
             # Validation croisée par agglomération écartée (5 groupes de ZAS)
             se = [0.0, 0.0, 0.0]; n = 0
             for f in range(5):
@@ -961,11 +971,18 @@ for J in [j for j in complets[-RATTRAPAGE:] if j not in faits_cj]:
     CJ[:] = [x for x in CJ if x["jour"] != J]; CJ.append(e); CJC[J] = C; print("progression du calage", J, ": fenêtre", e["fen"], "jours ; test", e["test"], ";", round(time.time() - t1, 1), "s")
 # Correction apprise : derniers jours sans évaluation (au plus ML_MAX par passage)
 if SKL:
-    for e in [e for e in CJ if e["jour"] in complets[-ML_MAX:] and ("ml" not in e or (e["ml"] and "mlp" not in e["ml"]))]:
+    a_faire = [e for e in CJ if e["jour"] in complets[-ML_FEN:] and ("ml" not in e or (e["ml"] and (e["ml"].get("variante", "station") != ML_VARIANTE or "mlp" not in e["ml"])))]
+    duree = 75.0                                            # durée estimée d'un jour (s), remplacée par la plus longue mesurée
+    for e in sorted(a_faire, key=lambda e: e["jour"], reverse=True)[:ML_MAX]:
+        if time.time() - T0 + duree > ML_BUDGET: print("correction apprise : budget atteint, jours restants au passage suivant"); break
         t1 = time.time(); J = e["jour"]; C = CJC.get(J) or caler([j for j in complets if j < J][-30:])[0]
+        v0 = (e.get("ml") or {}).get("variante", "station")
+        if e.get("ml") and v0 != ML_VARIANTE:              # résultat de l'autre variante gardé à part (erreurs seules)
+            e["ml_" + v0] = {k: e["ml"][k] for k in ("test", "cv") if k in e["ml"]} | {"mlp": {k: (e["ml"].get("mlp") or {}).get(k, {}) for k in ("test", "cv")}}
         e["ml"] = ml_evaluer(J, C) if C["D"] else None
         print("correction apprise", J, ": gradient boosting", {k: v for k, v in (e["ml"] or {}).items() if k in ("test", "cv")},
               "; perceptron", {k: v for k, v in ((e["ml"] or {}).get("mlp") or {}).items() if k in ("test", "cv")}, ";", round(time.time() - t1, 1), "s")
+        duree = max(duree if duree != 75.0 else 0.0, time.time() - t1)
 else: print("correction apprise : scikit-learn absent, évaluation sautée")
 CJ = sorted(CJ, key=lambda e: e["jour"])[-400:]
 ecrire_json(fcj, CJ)
