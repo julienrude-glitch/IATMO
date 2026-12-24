@@ -13,7 +13,7 @@ FR01060,6.21267,49.16885,173.0,Rurale près des villes,geodair,geodair,6.25,49.2
 FR02001,5.1719,43.4862,6.0,Périurbaine,lcsqa,aee,5.25,43.5,7.0
 FR02004,5.0427,43.4167,107.0,Urbaine,lcsqa,aee,5.0,43.5,104.0
 FR02005,5.0516,43.4053,1.0,urban,aee,aee,5.0,43.5,0.0
-FR02009,4.801,43.3938,1.0,Périurbaine,geodair,aee_metadonnees,,,
+FR02009,4.801,43.3938,1.0,Périurbaine,geodair,aee_metadonnees,4.75,43.5,1.0
 FR02010,4.8538,43.5008,5.0,Rurale,geodair,aee_metadonnees,,,
 FR02012,4.9829,43.5061,10.0,urban,aee,aee,5.0,43.5,21.0
 FR02019,5.2541,43.446,110.0,urban,aee,aee,5.25,43.5,86.0
@@ -22,9 +22,9 @@ FR02022,4.6292,43.6751,15.0,Urbaine,lcsqa,aee,4.75,43.75,25.0
 FR02023,4.8347,43.7884,60.0,rural,aee,aee,,,
 FR02024,4.428,43.4571,2.0,rural,aee,aee,4.5,43.5,3.0
 FR02026,5.0065,43.5847,51.0,urban,aee,aee,,,
-FR02029,5.1132,43.3995,17.0,Périurbaine,geodair,aee_metadonnees,,,
+FR02029,5.1132,43.3995,17.0,Périurbaine,geodair,aee_metadonnees,5.0,43.5,11.0
 FR02031,5.2169,43.4157,10.0,urban,aee,aee,5.25,43.5,15.0
-FR02037,4.986,43.4139,18.0,urban,aee,aee,,,
+FR02037,4.986,43.4139,18.0,urban,aee,aee,5.0,43.5,24.0
 FR02041,5.1011,43.639,,Urbaine,lcsqa,quel_air,5.0,43.75,84.0
 FR02043,5.22228,43.41653,,Urbaine,lcsqa,quel_air,5.25,43.5,16.0
 FR03014,5.3601,43.3481,64.0,Urbaine,lcsqa,aee,5.25,43.5,62.0
@@ -53,7 +53,7 @@ FR03088,5.0674,44.0604,104.0,Périurbaine,lcsqa,aee,5.0,44.0,114.0
 FR04001,2.2692,48.8225,36.0,urban,aee,aee,,,
 FR04002,2.2944,48.9303,28.0,Urbaine,lcsqa,aee,2.25,49.0,31.0
 FR04004,2.3467,48.8917,60.0,Urbaine,lcsqa,aee,2.25,49.0,68.0
-FR04008,2.3306,48.7994,51.0,urban,aee,aee,,,
+FR04008,2.3306,48.7994,51.0,urban,aee,aee,2.25,48.75,61.0
 FR04014,2.3939,48.8372,40.0,Urbaine,lcsqa,aee,2.5,48.75,48.0
 FR04017,2.2781,48.8814,36.0,Urbaine,lcsqa,aee,2.25,49.0,46.0
 FR04018,2.3847,48.9039,42.0,Urbaine,lcsqa,aee,2.5,49.0,45.0
@@ -79,7 +79,7 @@ FR04101,2.5175,48.8164,74.0,Urbaine,lcsqa,aee,2.5,48.75,75.0
 FR04105,2.4219,48.8728,89.0,urban,aee,aee,,,
 FR04142,2.7503,49.0281,162.0,Rurale régionale,lcsqa,aee,2.75,49.0,171.0
 FR04143,2.351,48.859,37.0,urban,aee,aee,2.25,48.75,47.0
-FR04145,2.1894,48.8464,134.0,urban,aee,aee,,,
+FR04145,2.1894,48.8464,134.0,urban,aee,aee,2.25,48.75,134.0
 FR04146,2.395,48.8175,32.0,urban,aee,aee,2.5,48.75,40.0
 FR04149,2.4572,48.7067,68.0,Urbaine,lcsqa,aee,2.5,48.75,71.0
 FR04150,2.2406,48.8914,58.0,Urbaine,lcsqa,aee,2.25,49.0,60.0
