@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-24T12:15:33Z",
+  "lancement_utc": "2026-12-24T12:30:41Z",
   "heure_utc": "2026-12-24T12:00Z",
   "fenetre": [
    "2026-12-24T12:00Z",
@@ -13,32 +13,12 @@
    {
     "heure_utc": "2026-12-24T12:00Z",
     "echeance_h": 0,
-    "resultat": "remplacée",
-    "fichier": "grille/2026-12-24/12.bin.gz",
-    "octets": 13938,
-    "mailles_valides": {
-     "no2_moy": 12172,
-     "no2_max": 12172,
-     "o3_moy": 12172,
-     "pm10_moy": 12172,
-     "pm25_moy": 12172
-    },
-    "moyennes": {
-     "no2_moy": 7.1,
-     "no2_max": 7.8,
-     "o3_moy": 56.9,
-     "pm10_moy": 12.9,
-     "pm25_moy": 8.4
-    }
+    "resultat": "déjà archivée"
    }
   ],
-  "resultat": "12 h remplacée",
+  "resultat": "12 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 1.4 s",
-   "GetCoverage prev_horair:NO2 200 5751236 o 3.0 s",
-   "GetCoverage prev_horair:O3 200 5751236 o 2.2 s",
-   "GetCoverage prev_horair:PM10 200 5751236 o 4.4 s",
-   "GetCoverage prev_horair:PM25 200 5751236 o 2.9 s"
+   "GetCapabilities  200 200165 o 1.0 s"
   ]
  },
  "passages": [
@@ -668,6 +648,26 @@
     "GetCoverage prev_horair:O3 200 5751236 o 2.2 s",
     "GetCoverage prev_horair:PM10 200 5751236 o 4.4 s",
     "GetCoverage prev_horair:PM25 200 5751236 o 2.9 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-24T12:30:41Z",
+   "heure_utc": "2026-12-24T12:00Z",
+   "fenetre": [
+    "2026-12-24T12:00Z",
+    "2026-12-24T18:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-24T12:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "12 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.0 s"
    ]
   }
  ],
