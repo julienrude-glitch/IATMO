@@ -147,7 +147,7 @@
   #panHide{position:absolute;top:12px;right:12px;padding:2px 9px;font-size:12px;line-height:1.4}
   #panShow{display:none;top:14px;left:14px;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--txt)}
   body.nopan #side{display:none} body.nopan #panShow{display:block}
-  #optBox{margin:4px 0 10px} #optBox>h2{margin-bottom:9px} #optCorps>label.row:last-child{margin-bottom:4px}   /* titre « Options » comme « Affichage » */
+  #optBox{margin:4px 0 10px} #optBox>h2{margin-bottom:9px} #optCorps>label.row{margin-bottom:0} #optCorps>label.row:last-child{margin-bottom:4px}   /* cases d'options espacées de 6 px, comme les boutons d'« Aller à » (24/12) */   /* titre « Options » comme « Affichage » */
   /* Rubriques repliables du panneau (Options, Aller à, Outre-mer ; 14/12) : le titre est le bouton, l'état est gardé par le navigateur */
   h2.pli button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
   h2.pli button::after{content:"";width:6px;height:6px;margin:0 2px 2px 0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
@@ -169,9 +169,9 @@
   #integrerBox textarea{width:100%;box-sizing:border-box;min-height:84px;font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:6px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);resize:vertical}
   h2{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
   .legend{list-style:none;margin:0 0 14px;padding:0}
-  .legend li{display:flex;align-items:center;gap:9px;padding:2.5px 0;font-size:13px}
+  .legend li{display:flex;align-items:center;gap:9px;padding:0;line-height:19px;font-size:13px}   /* pastilles de couleur espacées de 6 px (24/12) */
   /* Légende cliquable (22/12/2026) : un clic sur une classe ne laisse colorées sur la carte que les zones de cette classe */
-  #legend li[data-q]{cursor:pointer;border-radius:5px;margin:0 -5px;padding:2.5px 5px;user-select:none;-webkit-user-select:none}
+  #legend li[data-q]{cursor:pointer;border-radius:5px;margin:0 -5px;padding:0 5px;user-select:none;-webkit-user-select:none}
   #legend li[data-q]:hover{background:rgba(255,255,255,.07)} #legend li[data-q]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   #legend li[data-q][aria-pressed="true"]{background:rgba(114,172,219,.16)} #legend li.off{opacity:.45}
   #legend li.legTout{font-size:12px;color:var(--muted);padding-top:4px} #legend li.legTout button{all:unset;cursor:pointer;color:var(--accent);margin-left:4px}
