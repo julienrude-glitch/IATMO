@@ -14,6 +14,7 @@
 #                             stations fictives, dérive externe Prev'air archivé, population, relief et vent AROME, krigeage des résidus) ;
 #                             le krigeage ordinaire seul reste la référence (clés habituelles) ; le MQI suit la méthode de la carte ;
 #                             depuis le 24/12/2026, stations trafic dans le krigeage des particules, comme la page (« carte » = 2 : 30 derniers jours recalculés) ;
+#                             puis distance allongée par l'altitude pour l'O3 et les PM10 (« carte » = 3 : 30 derniers jours recalculés) ;
 #   suivi/mqi_jours.json    : sommes quotidiennes par station et par polluant pour le MQI (30 jours) ;
 #   suivi/mqi_fenetres.json : MQI par station et MQI du 90e centile sur les 7 et 30 derniers jours (diagramme cible de la page).
 #   suivi/calage_jours.json : progression du calage, jour après jour (400 jours) : paramètres calés sur les 30 jours précédant
@@ -132,11 +133,11 @@ def type_st(c):                                                                 
 TRAFIC = [c for c, s in ST.items() if "trafic" in norm(s["influence"]) and "urbain" in norm(s["implantation"]) and coord(c)]
 
 # ---------- Krigeage ordinaire et validation croisée (formule de Dubrule), comme dans la page ----------
-def variogramme(x, y, z):
+def variogramme(x, y, z, zc=None):                                       # zc : troisième coordonnée facultative (altitude × λ, km)
     n = len(z); v = float(np.var(z, ddof=1)) if n > 1 else 0.0
     defaut = [{"nug": 0.1 * v, "sill": 0.9 * v, "range": 100.0}]
     if n < 12 or v <= 0: return defaut
-    dx = x[:, None] - x[None, :]; dy = y[:, None] - y[None, :]; h = np.sqrt(dx * dx + dy * dy)
+    dx = x[:, None] - x[None, :]; dy = y[:, None] - y[None, :]; h = np.sqrt(dx * dx + dy * dy + (0 if zc is None else (zc[:, None] - zc[None, :]) ** 2))
     iu = np.triu_indices(n, 1); hh = h[iu]; gg = 0.5 * (z[:, None] - z[None, :])[iu] ** 2
     b = np.floor(hh / 15).astype(int); m = b < 20
     g = np.bincount(b[m], weights=gg[m], minlength=20); c = np.bincount(b[m], minlength=20).astype(float)
@@ -174,7 +175,7 @@ faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ        
          and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())          # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
          and all("types" in (q or {}) for q in (d.get("pol") or {}).values() if q and q.get("n"))   # ou sans la répartition par type de station (22/12/2026)
          and d.get("atyp") == 1                                                                       # ou sans le retrait des valeurs atypiques (22/12/2026)
-         and d.get("carte") == 2}                                                                     # ou sans la méthode de la carte (22/12/2026), ou sans les stations trafic des particules (24/12/2026)
+         and d.get("carte") == 3}                                                                     # ou sans la méthode de la carte (22/12/2026), ou sans les stations trafic des particules ou l'altitude (24/12/2026)
 journal = lire_json(os.path.join(OUT, "suivi/journal.json"), [])
 DOM0 = (2.5, 46.5); KX = 111.32 * math.cos(math.radians(DOM0[1]))
 FM = [c for c in FONDS if metro(coord(c))]
@@ -290,7 +291,7 @@ def st_u(c):
 def st_r(c):
     if c not in RST: RST[c] = relief_val(*coord(c))
     return RST[c]
-def krige_valide(x, y, z, reel=None, vg=None, pep=None, cands=None):
+def krige_valide(x, y, z, reel=None, vg=None, pep=None, cands=None, zc=None):
     """krigeModel0 de la page avec validation : variogrammes candidats départagés par la validation croisée de Dubrule sur les points
     réels (vg impose un variogramme ; cands : candidats ajustés sur une partie des points ; pep : pépite propre à chaque point, ajoutée à
     celle du variogramme). Renvoie un modèle {e, w, mu, vg, x, y} ; {simple} sous 4 points ; {constant} si la variance est nulle."""
@@ -298,9 +299,10 @@ def krige_valide(x, y, z, reel=None, vg=None, pep=None, cands=None):
     if n == 0: return None
     if n < 4: return {"simple": True, "x": x, "y": y, "z": z}
     if vg is None and cands is None and (n < 2 or float(np.var(z, ddof=1)) <= 0): return {"constant": True, "moy": float(np.mean(z))}
-    dx = x[:, None] - x[None, :]; dy = y[:, None] - y[None, :]; h = np.sqrt(dx * dx + dy * dy); best = None
+    dx = x[:, None] - x[None, :]; dy = y[:, None] - y[None, :]; best = None
+    h = np.sqrt(dx * dx + dy * dy + (0 if zc is None else (zc[:, None] - zc[None, :]) ** 2))
     rr = np.ones(n, bool) if reel is None else np.asarray(reel, bool)
-    for v in ([vg] if vg else cands if cands is not None else variogramme(x, y, z)):
+    for v in ([vg] if vg else cands if cands is not None else variogramme(x, y, z, zc)):
         A = np.ones((n + 1, n + 1)); A[n, n] = 0; A[:n, :n] = v["sill"] * np.exp(-3 * h / v["range"]) + np.eye(n) * v["nug"]
         if pep is not None: A[:n, :n] += np.diag(pep)
         try: Q = np.linalg.inv(A)
@@ -372,6 +374,16 @@ def derive_ajuster(p, pts, hk):                                                #
 # les PM10, facteur borné à 0,3-2,5 ; vent et pluie AROME archivés à la station), variables de la dérive à leur position, pépite supplémentaire
 # (k·σ)², σ = 5 (PM10) et 2 µg/m³ (PM2,5), k = 2 ; hors du score ; variogrammes candidats ajustés sur les seuls points de fond.
 TR_SIG = {"PM10": 5.0, "PM25": 2.0}; TR_K = 2
+# Distance allongée par l'altitude (depuis le 24/12/2026), comme la page (KRIG_ALT) : d = √(dx² + dy² + (λ·Δz)²), Δz en km (altitude moyenne de la
+# maille de 0,01°), λ = 100 pour l'O3 et 50 pour les PM10, dans le krigeage des résidus de la dérive seulement.
+KRIG_ALT = {"O3": 100.0, "PM10": 50.0}
+def alt_z(cs, lam):                                                            # λ · altitude (km) ; None si un point est hors de la grille du relief
+    z = []
+    for c in cs:
+        r = st_r(c)
+        if not r: return None
+        z.append(lam * r[0] / 1000.0)
+    return np.array(z)
 CPREV = lire_json(os.path.join(OUT, "calage/calage.json"), None)
 TRM = [t for t in TRAFIC if metro(coord(t))]
 def meteo_st(hk, lon, lat):                                                    # vent (m/s) et pluie (mm) AROME archivés en un point, comme aromeAt
@@ -394,7 +406,7 @@ def inc_trafic(p, t, hk):                                                      #
     if u is not None and C.get("nj", 0) >= 7 and vt.get("a") is not None: f *= max(0.6, min(1.6, ((vt.get("u0") or 3.0) / max(u, 0.3)) ** vt["a"]))
     if p == "PM10" and P is not None: f *= 1 - min(0.5, ((C.get("pluie") or {}).get("k") or 0.5) * P)
     return C["D"][p] * max(0.3, min(2.5, f))
-def trafic_pts(p, hk, dv, ex):                                                 # traficKrig de la page : (x, y, résidu) des stations trafic
+def trafic_pts(p, hk, dv, ex):                                                 # traficKrig de la page : (x, y, résidu, code) des stations trafic
     out = []
     if p not in TR_SIG: return out
     PG = prev_jour(hk[:10]).get(p) if dv["b"] else None
@@ -412,7 +424,7 @@ def trafic_pts(p, hk, dv, ex):                                                 #
             a["A"], a["R"], a["W"] = r[0], r[1], w
         inc = inc_trafic(p, t, hk)
         if inc is None: continue
-        out.append((*xy(t), v - inc - (dv["a"] + dv["b"] * a["P"] + dv["c"] * a["U"] + ex(a))))
+        out.append((*xy(t), v - inc - (dv["a"] + dv["b"] * a["P"] + dv["c"] * a["U"] + ex(a)), t))
     return out
 def derive_nom(d): return ("Prev'air et population" if d["b"] and d["c"] else "Prev'air" if d["b"] else "population") + (", relief et vent" if d.get("e") else "")
 def xy(c): return ((coord(c)[0] - DOM0[0]) * KX, (coord(c)[1] - DOM0[1]) * 110.57)
@@ -440,11 +452,14 @@ def carte_paires(p, hk, propres):
         q = dv["q"]; ex = lambda a: (dv["e"][0] * a["A"] + dv["e"][1] * a["R"] + dv["e"][2] * a["W"]) if dv.get("e") else 0.0
         D = np.array([dv["a"] + dv["b"] * a["P"] + dv["c"] * a["U"] + ex(a) for a in q]); Zq = np.array([a["z"] for a in q])
         xq = np.array([xy(a["code"])[0] for a in q]); yq = np.array([xy(a["code"])[1] for a in q]); rq = Zq - D; rl = [a["reel"] for a in q]
-        tr = trafic_pts(p, hk, dv, ex)
+        tr = trafic_pts(p, hk, dv, ex); lam = KRIG_ALT.get(p, 0) if RELIEF is not None else 0
+        zq = alt_z([a["code"] for a in q], lam) if lam else None; zt = alt_z([a[3] for a in tr], lam) if zq is not None and tr else None
+        if zq is not None and tr and zt is None: zq = None
         if tr:
             mr = krige_valide(np.r_[xq, [a[0] for a in tr]], np.r_[yq, [a[1] for a in tr]], np.r_[rq, [a[2] for a in tr]], reel=rl + [False] * len(tr),
-                              pep=np.r_[np.zeros(len(q)), np.full(len(tr), (TR_K * TR_SIG[p]) ** 2)], cands=variogramme(xq, yq, rq))
-        else: mr = krige_valide(xq, yq, rq, reel=rl)
+                              pep=np.r_[np.zeros(len(q)), np.full(len(tr), (TR_K * TR_SIG[p]) ** 2)], cands=variogramme(xq, yq, rq, zq),
+                              zc=None if zq is None else np.r_[zq, zt])
+        else: mr = krige_valide(xq, yq, rq, reel=rl, zc=zq)
         if mr and "e" in mr: return [(a["code"], a["z"], a["z"] - mr["e"][k]) for k, a in enumerate(q) if a["reel"]], derive_nom(dv)
     if m1 and "e" in m1: return [(c, float(z), float(z - e)) for c, z, e in zip(mes, Z1, m1["e"])], None
     return [], None
@@ -504,7 +519,7 @@ for jour in [j for j in complets[-30:] if j not in faits]:                      
                 "classe": round(cs_["ok"] / k, 3) if k else None, "classe20": round(cs_["ok20"] / k, 3) if k else None, "derive": cs_["der"],
                 "types": {t: {"rmse": round(math.sqrt(T[0] / T[2]), 2), "biais": round(T[1] / T[2], 2), "n": T[2], "nst": len(T[5]),
                               "classe": round(T[3] / T[2], 3), "classe20": round(T[4] / T[2], 3)} for t, T in cs_["ty"].items() if T[2]}}
-    if carte_ok: res["carte"] = 2; res["mqi_carte"] = 1                                # 2 : avec les stations trafic des particules (24/12/2026)
+    if carte_ok: res["carte"] = 3; res["mqi_carte"] = 1                                # 2 : stations trafic des particules ; 3 : et altitude (24/12/2026)
     jj = [x for x in journal if str(x.get("t", "")).startswith(jour)]
     res["copies"] = {"n": len(jj), "complets": sum(1 for x in jj if x.get("lcsqa") == x.get("trafic") == x.get("arome") == "success"),
                      "lcsqa": sum(1 for x in jj if x.get("lcsqa") == "success")} if jj else None
