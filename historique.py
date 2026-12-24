@@ -174,7 +174,7 @@ fmj = os.path.join(OUT, "suivi/mqi_jours.json"); MQJ = lire_json(fmj, {})
 faits = {d["jour"] for d in PERF if d.get("v") == 4 and d["jour"] in MQJ                 # jours à refaire : antérieurs au format FAIRMODE 4 (v = 4)
          and all("classe20" in (q or {}) for q in (d.get("pol") or {}).values())          # ou sans bonne classe sur la grille 2020 (depuis le 2 décembre 2026)
          and all("types" in (q or {}) for q in (d.get("pol") or {}).values() if q and q.get("n"))   # ou sans la répartition par type de station (22/12/2026)
-         and d.get("atyp") == 1                                                                       # ou sans le retrait des valeurs atypiques (22/12/2026)
+         and d.get("atyp") == 2                                                                       # ou sans le retrait des valeurs atypiques (22/12/2026) ni des pics isolés (24/12/2026)
          and d.get("carte") == 4}                                                                     # ou sans la méthode de la carte (22/12/2026), ou sans les stations trafic des particules, l'altitude ou la racine carrée (24/12/2026)
 journal = lire_json(os.path.join(OUT, "suivi/journal.json"), [])
 DOM0 = (2.5, 46.5); KX = 111.32 * math.cos(math.radians(DOM0[1]))
@@ -185,10 +185,21 @@ FM = [c for c in FONDS if metro(coord(c))]
 ATYP_D = {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100}; ATYP_F = {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5}; ATYP_PLAF = {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600}
 ECART_KRIG = {"FR26014": ("NO2",), "FR09003": ("NO2",), "FR42010": ("NO2",)}
 VOIS = {c: [k for d, k in sorted((km(coord(c), coord(k)), k) for k in FM if k != c) if d <= 150][:20] for c in FM}
+# Pic isolé d'une heure (depuis le 24/12/2026), comme la page (picTest) : au moins 3 fois l'heure d'avant et l'heure d'après (les deux connues)
+# et 2 fois la médiane des voisines, avec un écart d'au moins PIC_T µg/m³ aux deux.
+PIC_T = {"NO2": 40, "O3": 40, "PM10": 40, "PM25": 25}
+def hk_dec(hk, d): return (dt.datetime.strptime(hk, "%Y-%m-%d %H") + dt.timedelta(hours=d)).strftime("%Y-%m-%d %H")
+def pic_isole(p, c, hk, v, med):
+    T = PIC_T.get(p)
+    if not T: return False
+    vp = V.get((c, hk_dec(hk, -1)), {}).get(p); vn = V.get((c, hk_dec(hk, 1)), {}).get(p)
+    if vp is None or vn is None: return False
+    b = max(vp, vn); return v - b > T and v > 3 * b and v - med > T and v > 2 * med
 def atypique(p, c, hk, v):
     vals = [V[(k, hk)][p] for k in VOIS[c] if p in V.get((k, hk), {})]
     if len(vals) >= 3:
-        med = float(np.median(vals)); return v - med > ATYP_D[p] and (v + 5) / (med + 5) > ATYP_F[p]
+        med = float(np.median(vals))
+        return (v - med > ATYP_D[p] and (v + 5) / (med + 5) > ATYP_F[p]) or pic_isole(p, c, hk, v, med)
     return v > ATYP_PLAF[p]
 # ---------- Méthode de la carte (depuis le 22/12/2026) ----------
 # Validation croisée station retirée avec le calcul de la carte (geoModel et deriveAjuster de la page) : les stations de fond actives qui ne
@@ -480,7 +491,7 @@ for jour in [j for j in complets[-30:] if j not in faits]:                      
     t1 = time.time(); heures = ["%s %02d" % (jour, h) for h in range(24)]
     cnt = {hk: sum(1 for c in FM if V.get((c, hk))) for hk in heures}; mx = max(cnt.values()) if cnt else 0
     hs = [hk for hk in heures if cnt[hk] >= max(20, 0.4 * mx)]
-    res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4, "atyp": 1}; MQJ[jour] = {}; nat = {}
+    res = {"jour": jour, "heures": len(hs), "pol": {}, "v": 4, "atyp": 2}; MQJ[jour] = {}; nat = {}
     carte_ok = time.time() - T0 < CARTE_BUDGET                                          # au-delà du budget : jour repris au passage suivant
     PROP = {}                                                                           # heure -> station -> valeurs sans les valeurs atypiques (5 polluants)
     if carte_ok:
