@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "DEBUT=$(date +%s)" >> "$GITHUB_ENV"                          # pour le journal des passages (suivi/journal.json)
+          D0=$(date +%s); echo "DEBUT=$D0" >> "$GITHUB_ENV"                   # pour le journal des passages (suivi/journal.json)
           DEST="${DEST:-https://x-access-token:${TOKEN}@github.com/${REPO}.git}"
           git init -q out
           cd out
@@ -75,7 +75,21 @@ jobs:
           # mais ne peut être lue, la tâche s'arrête sans rien publier (sinon la poussée forcée effacerait l'archive).
           set +e; git ls-remote --exit-code --heads origin donnees >/dev/null 2>&1; rc=$?; set -e
           if [ "$rc" -eq 0 ]; then
-            ok=0; for k in 1 2 3; do if git fetch -q --depth 1 origin donnees; then ok=1; break; fi; echo "Lecture de la branche donnees impossible (essai $k)"; sleep 20; done
+            # Lecture (environ 140 Mo) : d'ordinaire 7 à 10 s, mais parfois plus de 10 min (25/12/2026). Premier essai limité à 2 min
+            # et coupé si le débit reste sous 100 ko/s pendant 45 s ; essais suivants sans limite, comme avant. Durée et nombre d'essais
+            # notés dans le journal (« reprise », « essais »), pour savoir si un second essai rattrape une lecture bloquée.
+            ok=0; k=0
+            for k in 1 2 3; do
+              t=$(date +%s); rm -f .git/shallow.lock .git/index.lock     # verrous laissés par un essai coupé
+              if [ "$k" -eq 1 ]; then
+                if timeout 120 git -c http.lowSpeedLimit=100000 -c http.lowSpeedTime=45 fetch -q --depth 1 --no-tags origin donnees; then ok=1; fi
+              else
+                if git fetch -q --depth 1 --no-tags origin donnees; then ok=1; fi
+              fi
+              echo "Essai $k de lecture de la branche donnees : $(( $(date +%s) - t )) s ($([ "$ok" -eq 1 ] && echo réussi || echo échec))"
+              [ "$ok" -eq 1 ] && break; sleep 10
+            done
+            echo "REPRISE=$(( $(date +%s) - D0 ))" >> "$GITHUB_ENV"; echo "ESSAIS=$k" >> "$GITHUB_ENV"
             if [ "$ok" -ne 1 ]; then echo "::error::Branche donnees existante mais illisible : arrêt sans publier"; exit 1; fi
             git checkout -q -B donnees FETCH_HEAD; echo "Branche donnees reprise"
             n=$(git ls-tree -r --name-only HEAD | wc -l); echo "Fichiers repris : $n"
@@ -1264,7 +1278,8 @@ jobs:
           except Exception: j = []
           deb = int(os.environ.get("DEBUT") or time.time()); P = ZoneInfo("Europe/Paris")
           j.append({"t": dt.datetime.fromtimestamp(deb, P).isoformat(timespec="seconds"), "duree": int(time.time()) - deb, "evt": os.environ["EVT"],
-                    "lcsqa": os.environ["LCSQA"], "trafic": os.environ["TRAFIC"], "arome": os.environ["AROME"], "historique": os.environ.get("HIST", ""), "paris": os.environ.get("PARIS_T", ""), "prevision": os.environ.get("PREV", "")})
+                    "lcsqa": os.environ["LCSQA"], "trafic": os.environ["TRAFIC"], "arome": os.environ["AROME"], "historique": os.environ.get("HIST", ""), "paris": os.environ.get("PARIS_T", ""), "prevision": os.environ.get("PREV", ""),
+                    "reprise": int(os.environ.get("REPRISE") or 0), "essais": int(os.environ.get("ESSAIS") or 0)})
           json.dump(j[-432:], open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           print("journal :", len(j[-432:]), "passages")
           PY
