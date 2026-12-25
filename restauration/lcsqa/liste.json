@@ -1,5 +1,5 @@
 {
-"source": "exports Geod'air (moyennes horaires validées, valeurs brutes valides pour les derniers jours), réduits par IATMO ; lignes invalides écartées ; version 2 (24/11/2026) : PM10 ajoutées",
+"source": "exports Geod'air (moyennes horaires validées, valeurs brutes valides pour les derniers jours), réduits par IATMO ; lignes invalides écartées ; version 3 (24/11/2026) : PM10 et PM2,5 ajoutées",
 "jours": [
 "2026-10-21",
 "2026-10-22",
@@ -123,6 +123,20 @@
 "nom": "Port de Bouc Leque",
 "organisme": "ATMO SUD",
 "implantation": "Urbaine",
+"influence": "Industrielle",
+"zas": "ZAG MARSEILLE-AIX"
+},
+"FR02013": {
+"nom": "Fos Les Carabins",
+"organisme": "ATMO SUD",
+"implantation": "Périurbaine",
+"influence": "Industrielle",
+"zas": "ZAG MARSEILLE-AIX"
+},
+"FR02020": {
+"nom": "Rognac les Brets",
+"organisme": "ATMO SUD",
+"implantation": "Périurbaine",
 "influence": "Industrielle",
 "zas": "ZAG MARSEILLE-AIX"
 },
@@ -1455,6 +1469,13 @@
 "implantation": "Rurale régionale",
 "influence": "Fond",
 "zas": "ZR HAUTS-DE-FRANCE"
+},
+"FR18079": {
+"nom": "TRAFIC AMIENS",
+"organisme": "ATMO HAUTS DE FRANCE",
+"implantation": "Urbaine",
+"influence": "Trafic",
+"zas": "ZAR AMIENS"
 },
 "FR18080": {
 "nom": "TRAF Saint Quent 14",
@@ -3284,7 +3305,7 @@
 "zas": "ZR BOURGOGNE-FRANCHE-COMTE"
 }
 },
-"version": 2,
+"version": 3,
 "remplacer": [
 "2026-10-21",
 "2026-10-22",
@@ -3324,6 +3345,7 @@
 "NO2",
 "NOX",
 "O3",
-"PM10"
+"PM10",
+"PM25"
 ]
 }
