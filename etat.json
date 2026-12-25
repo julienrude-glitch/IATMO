@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-25T02:45:28Z",
+  "lancement_utc": "2026-12-25T03:00:47Z",
   "heure_utc": "2026-12-25T02:00Z",
   "fenetre": [
    "2026-12-25T02:00Z",
@@ -14,34 +14,39 @@
     "heure_utc": "2026-12-25T02:00Z",
     "echeance_h": 0,
     "resultat": "déjà archivée"
+   },
+   {
+    "heure_utc": "2026-12-25T03:00Z",
+    "echeance_h": 1,
+    "resultat": "archivée",
+    "fichier": "grille/2026-12-25/03.bin.gz",
+    "octets": 12002,
+    "mailles_valides": {
+     "no2_moy": 12172,
+     "no2_max": 12172,
+     "o3_moy": 12172,
+     "pm10_moy": 12172,
+     "pm25_moy": 12172
+    },
+    "moyennes": {
+     "no2_moy": 6.3,
+     "no2_max": 6.8,
+     "o3_moy": 42.6,
+     "pm10_moy": 10.7,
+     "pm25_moy": 6.8
+    }
    }
   ],
-  "resultat": "02 h déjà archivée",
+  "resultat": "02 h déjà archivée, 03 h archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 0.9 s"
+   "GetCapabilities  200 200165 o 1.2 s",
+   "GetCoverage prev_horair:NO2 200 5751236 o 2.5 s",
+   "GetCoverage prev_horair:O3 200 5751236 o 2.4 s",
+   "GetCoverage prev_horair:PM10 200 5751236 o 2.6 s",
+   "GetCoverage prev_horair:PM25 200 5751236 o 2.5 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-24T15:30:39Z",
-   "heure_utc": "2026-12-24T15:00Z",
-   "fenetre": [
-    "2026-12-24T15:00Z",
-    "2026-12-24T21:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-24T15:00Z",
-     "echeance_h": 0,
-     "resultat": "déjà archivée"
-    }
-   ],
-   "resultat": "15 h déjà archivée",
-   "requetes": [
-    "GetCapabilities  200 200165 o 1.0 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-24T15:45:59Z",
    "heure_utc": "2026-12-24T15:00Z",
@@ -1476,12 +1481,57 @@
    "requetes": [
     "GetCapabilities  200 200165 o 0.9 s"
    ]
+  },
+  {
+   "lancement_utc": "2026-12-25T03:00:47Z",
+   "heure_utc": "2026-12-25T02:00Z",
+   "fenetre": [
+    "2026-12-25T02:00Z",
+    "2026-12-25T08:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-25T02:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    },
+    {
+     "heure_utc": "2026-12-25T03:00Z",
+     "echeance_h": 1,
+     "resultat": "archivée",
+     "fichier": "grille/2026-12-25/03.bin.gz",
+     "octets": 12002,
+     "mailles_valides": {
+      "no2_moy": 12172,
+      "no2_max": 12172,
+      "o3_moy": 12172,
+      "pm10_moy": 12172,
+      "pm25_moy": 12172
+     },
+     "moyennes": {
+      "no2_moy": 6.3,
+      "no2_max": 6.8,
+      "o3_moy": 42.6,
+      "pm10_moy": 10.7,
+      "pm25_moy": 6.8
+     }
+    }
+   ],
+   "resultat": "02 h déjà archivée, 03 h archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.2 s",
+    "GetCoverage prev_horair:NO2 200 5751236 o 2.5 s",
+    "GetCoverage prev_horair:O3 200 5751236 o 2.4 s",
+    "GetCoverage prev_horair:PM10 200 5751236 o 2.6 s",
+    "GetCoverage prev_horair:PM25 200 5751236 o 2.5 s"
+   ]
   }
  ],
- "heures_archivees": 23,
+ "heures_archivees": 24,
  "premiere_heure": "2026-12-23T09",
- "derniere_heure": "2026-12-25T02",
- "heures_7_jours": 23,
+ "derniere_heure": "2026-12-25T03",
+ "heures_7_jours": 24,
  "attendues_7_jours": 168,
  "manquantes_7_jours": [
   "2026-12-23T11",
