@@ -1,0 +1,81 @@
+# Quel Air : archive quotidienne des prévisions CAMS (Copernicus) de poussières désertiques et de PM₁₀ aux stations, France et outre-mer.
+# Trois passages par jour, planifiés par GitHub. Inutile de l'ajouter à cron-job.org : si GitHub saute un passage, le suivant reprend
+# tous les calculs manquants (la source les garde environ trois mois). Le premier passage remonte jusqu'au 22/09/2026.
+# On peut la lancer à la main : onglet Actions, « Archive CAMS », bouton « Run workflow ».
+# Le script cams_archive.py (racine de la branche principale) publie sur la branche « cams », qui ne garde qu'un seul état.
+# Rien n'est affiché sur la carte. Aucune clé n'est nécessaire. La tâche échoue (courriel de GitHub) après 3 jours sans nouveau calcul.
+# À enregistrer dans le dépôt sous le nom .github/workflows/cams_archive.yml
+name: Archive CAMS
+
+on:
+  schedule:
+    - cron: "17 4,12,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cams-branche
+  cancel-in-progress: false
+
+jobs:
+  cams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REPO: ${{ github.repository }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Script de la branche principale
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: cams_archive.py
+          sparse-checkout-cone-mode: false
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lecture des fichiers CAMS (omfiles)
+        run: pip install --quiet omfiles==1.2.0 numpy
+
+      - name: Reprise de la branche cams
+        shell: bash
+        run: |
+          set -euo pipefail
+          rc=0; git ls-remote --exit-code --heads "https://github.com/${REPO}.git" cams >/dev/null 2>&1 || rc=$?
+          if [ "$rc" = 0 ]; then
+            git clone -q --depth 1 --branch cams "https://x-access-token:${TOKEN}@github.com/${REPO}.git" /tmp/cams
+          elif [ "$rc" = 2 ]; then     # 2 : la branche n'existe pas encore ; toute autre erreur arrête la tâche, pour ne pas écraser l'archive
+            mkdir -p /tmp/cams && cd /tmp/cams && git init -q && git checkout -q --orphan cams
+          else
+            echo "::error::Dépôt injoignable (code $rc)"; exit 1
+          fi
+
+      - name: Archivage
+        run: python cams_archive.py /tmp/cams
+
+      - name: Publier sur la branche cams (un seul état)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/cams
+          [ -f cams/etat.json ] || { echo "Aucun résultat à publier"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan etat_courant
+          git add -A cams
+          git commit -qm "Prévisions CAMS $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/cams && exit 0
+            sleep 10
+          done
+          echo "::error::Envoi sur la branche cams impossible"; exit 1
+
+      - name: Contrôle de fraîcheur
+        shell: bash
+        run: |
+          r=$(cat /tmp/cams/.retard)
+          [ -z "$r" ] || { echo "::error::Aucun calcul CAMS récent : $r"; exit 1; }
