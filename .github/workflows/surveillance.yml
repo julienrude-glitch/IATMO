@@ -1,0 +1,37 @@
+# Quel Air : surveillance des sources de la carte, chaque heure (script surveillance.py, à la racine du dépôt).
+# Copie des données, mesures du LCSQA, Prev'air, AROME, prévision Quel Air et calage quotidien : une source en défaut ouvre une issue
+# « Surveillance : … » (étiquette « surveillance ») ; l'issue se met à jour tant que dure le défaut et se ferme quand la source revient.
+# GitHub prévient le propriétaire du dépôt de chaque nouvelle issue (et de sa fermeture), selon ses réglages de notification.
+# Aucun secret : seul le jeton automatique de la tâche, limité à la lecture du dépôt et à l'écriture des issues.
+# GitHub saute une partie des passages planifiés : pour une surveillance régulière, la même tâche peut aussi être lancée chaque heure
+# par cron-job.org, comme la copie (même jeton, limité au dépôt et aux Actions).
+# À enregistrer dans le dépôt sous le nom .github/workflows/surveillance.yml
+name: Surveillance des sources
+
+on:
+  schedule:
+    - cron: "25 * * * *"
+  workflow_dispatch:                # bouton « Run workflow » de l'onglet Actions, et appels de cron-job.org
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: false
+
+jobs:
+  surveillance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: surveillance.py
+          sparse-checkout-cone-mode: false
+      - name: Contrôle des sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 surveillance.py

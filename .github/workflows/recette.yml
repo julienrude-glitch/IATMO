@@ -1,0 +1,50 @@
+# Quel Air : recette automatique de la page à chaque dépôt de index.html sur la branche principale (script recette.py, à la racine).
+# Charge la page sans fenêtre (Chromium, Playwright) avec les données du jour, vérifie l'absence d'erreurs JavaScript, le calcul de la
+# carte, les vues Demain et Après-demain, la fiche au clic et l'affichage smartphone, puis compare la carte à la version précédente
+# de index.html (mêmes données, même heure). Résumé dans l'onglet Actions, captures d'écran en pièce jointe « recette » ;
+# la tâche échoue, et GitHub prévient par courriel l'auteur du dépôt, si un contrôle bloquant échoue.
+# Elle ne bloque pas la publication : GitHub Pages publie la page en parallèle ; la recette dit, quelques minutes après, si tout va bien.
+# Aucun secret : seul le jeton automatique de la tâche, en lecture.
+# À enregistrer dans le dépôt sous le nom .github/workflows/recette.yml
+name: Recette de la page
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "recette.py", ".github/workflows/recette.yml"]
+  workflow_dispatch:                # bouton « Run workflow » de l'onglet Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recette
+  cancel-in-progress: true          # deux dépôts rapprochés : seule la dernière version est vérifiée
+
+jobs:
+  recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # tout l'historique, sans le contenu des fichiers (lu à la demande) : retrouve la version précédente
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Playwright et Chromium
+        run: |
+          pip install --quiet playwright==1.63.0
+          python -m playwright install --with-deps chromium
+      - name: Recette
+        env:
+          RECETTE_SORTIE: ${{ runner.temp }}/recette_sortie
+        run: python3 recette.py
+      - name: Captures d'écran et résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette
+          path: ${{ runner.temp }}/recette_sortie
+          retention-days: 14
