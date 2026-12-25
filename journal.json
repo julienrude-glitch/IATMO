@@ -7,7 +7,7 @@
   "2026-12-22": 5195,
   "2026-12-23": 7995,
   "2026-12-24": 5685,
-  "2026-12-25": 7380
+  "2026-12-25": 7996
  },
  "passages": [
   {
@@ -344,6 +344,39 @@
    "parallele": 6,
    "duree_passage_min": 314.1,
    "restants": 1077
+  },
+  {
+   "fin": "2026-12-25T14:07:04+00:00",
+   "mode": "complet",
+   "modele": "era5",
+   "pays": "FR",
+   "points": 487,
+   "fichiers": 244,
+   "echecs": [],
+   "arret": "budget du jour atteint (7996 appels décomptés)",
+   "variables": [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "wind_speed_100m",
+    "wind_direction_100m",
+    "shortwave_radiation",
+    "cloud_cover",
+    "boundary_layer_height"
+   ],
+   "appels_du_jour": 7996,
+   "requetes": 245,
+   "duree_moyenne_s": 4.8,
+   "duree_max_s": 85.6,
+   "reprises": 33,
+   "erreurs": {
+    "URLError : <urlopen error _ssl.c:1063: The handshake operation timed out>": 33
+   },
+   "parallele": 6,
+   "duree_passage_min": 65.5,
+   "restants": 833
   }
  ]
 }
