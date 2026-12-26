@@ -1,6 +1,6 @@
 station,lon,lat,alt,implantation,source,coord,grille_lon,grille_lat,alt_open_meteo
 FR01001,5.8045,49.535,265.0,suburban,aee,aee,5.75,49.5,268.0
-FR01004,6.2717,49.3325,223.0,rural,aee,aee,,,
+FR01004,6.2717,49.3325,223.0,rural,aee,aee,6.25,49.25,223.0
 FR01006,6.14,49.3208,158.0,Périurbaine,geodair,aee_metadonnees,6.25,49.25,160.0
 FR01011,6.1808,49.1194,192.0,Urbaine,lcsqa,aee,6.25,49.0,194.0
 FR01012,6.2233,49.1103,204.0,Urbaine,lcsqa,aee,6.25,49.0,203.0
@@ -15,7 +15,7 @@ FR02001,5.1719,43.4862,6.0,Périurbaine,lcsqa,aee,5.25,43.5,7.0
 FR02004,5.0427,43.4167,107.0,Urbaine,lcsqa,aee,5.0,43.5,104.0
 FR02005,5.0516,43.4053,1.0,urban,aee,aee,5.0,43.5,0.0
 FR02009,4.801,43.3938,1.0,Périurbaine,geodair,aee_metadonnees,4.75,43.5,1.0
-FR02010,4.8538,43.5008,5.0,Rurale,geodair,aee_metadonnees,,,
+FR02010,4.8538,43.5008,5.0,Rurale,geodair,aee_metadonnees,4.75,43.5,4.0
 FR02012,4.9829,43.5061,10.0,urban,aee,aee,5.0,43.5,21.0
 FR02019,5.2541,43.446,110.0,urban,aee,aee,5.25,43.5,86.0
 FR02021,5.1177,43.33125,,Périurbaine,lcsqa,quel_air,5.0,43.5,16.0
