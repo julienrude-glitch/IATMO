@@ -1,0 +1,47 @@
+# Quel Air : tient le dossier src/ (index.html en morceaux) à jour à chaque dépôt de la page.
+# Il suffit donc de déposer index.html : cette tâche refait src/ et l'enregistre sur main, sous le nom github-actions[bot].
+# Elle ne modifie jamais index.html et ne publie rien. Si src/ a été modifié à la main sans que la page suive, elle s'arrête
+# sans rien changer et GitHub prévient par courriel. Le travail est fait par assembler.py, à la racine.
+# Aucun secret : seul le jeton automatique de la tâche. À enregistrer sous le nom .github/workflows/decoupage.yml
+name: Découpage de la page
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "src/**", "assembler.py", ".github/workflows/decoupage.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decoupage
+  cancel-in-progress: false
+
+jobs:
+  decoupage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0            # tout l'historique, sans le contenu des fichiers (lu à la demande)
+          filter: blob:none
+      - name: Refaire src/ d'après index.html
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3; do
+            python3 assembler.py --synchroniser | tee -a "$GITHUB_STEP_SUMMARY"
+            git add -A src
+            if git diff --cached --quiet; then exit 0; fi
+            git commit --quiet -m "src/ : morceaux refaits d'après index.html"
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            echo "Un autre dépôt est arrivé entre-temps : nouvel essai."
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+          done
+          echo "::error::src/ n'a pas pu être enregistré après trois essais."
+          exit 1
