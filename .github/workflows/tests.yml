@@ -1,0 +1,85 @@
+# Quel Air : tests automatiques à chaque dépôt sur la branche principale, puis mise en ligne seulement s'ils réussissent.
+# Tests : dossier tests/ (voir tests/LISEZ-MOI.md). Données fictives, heure simulée : ni le réseau ni l'état des sources ne peuvent les faire échouer.
+# Mise en ligne : cette tâche ne publie que si, dans Settings > Pages, « Source » vaut « GitHub Actions ». Tant que « Source » vaut
+# « Deploy from a branch », elle ne fait que tester, et GitHub publie comme avant, sans attendre les tests.
+# Tests en échec : le site garde sa version précédente, et GitHub prévient par courriel l'auteur du dépôt.
+# Secours : onglet Actions, « Tests et mise en ligne », « Run workflow », case « Publier sans attendre les tests ».
+# Aucun secret : seul le jeton automatique de la tâche. À enregistrer sous le nom .github/workflows/tests.yml
+name: Tests et mise en ligne
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sans_tests:
+        description: "Publier sans attendre les tests (secours)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-et-mise-en-ligne
+  cancel-in-progress: false         # deux dépôts rapprochés passent l'un après l'autre : une version ancienne ne remplace jamais une récente
+
+jobs:
+  tests:
+    if: ${{ !inputs.sans_tests }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Outils de test
+        run: |
+          pip install --quiet -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Tests
+        run: |
+          set -o pipefail
+          python -m pytest tests -q --tb=short -p no:cacheprovider 2>&1 | tee "$RUNNER_TEMP/tests.txt"
+      - name: Résumé
+        if: always()
+        run: |
+          { echo "## Tests de Quel Air"; echo '```'; tail -n 60 "$RUNNER_TEMP/tests.txt" 2>/dev/null || echo "Tests non lancés."; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  reglage:                          # qui publie le site ? lu dans les réglages du dépôt, jamais modifié
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      source: ${{ steps.lire.outputs.source }}
+    steps:
+      - id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          S="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)"
+          echo "source=$S" >> "$GITHUB_OUTPUT"
+          if [ "$S" = "workflow" ]; then echo "Mise en ligne par cette tâche, après les tests." >> "$GITHUB_STEP_SUMMARY"
+          else echo "Mise en ligne directe par GitHub (branche main), sans attendre les tests. Pour qu'elle les attende : Settings > Pages > Source > GitHub Actions." >> "$GITHUB_STEP_SUMMARY"; fi
+
+  mise_en_ligne:
+    needs: [tests, reglage]
+    if: ${{ !cancelled() && needs.reglage.outputs.source == 'workflow' && (needs.tests.result == 'success' || (inputs.sans_tests && needs.tests.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publier.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4   # copie neuve : exactement les fichiers déposés
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: publier
+        uses: actions/deploy-pages@v5
