@@ -1,0 +1,112 @@
+# Plan de découpage de index.html
+
+`index.html` réunit dans un seul fichier de 9 431 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
+
+**Condition de départ :** les tests de `tests/` sont sur `main` et réussissent.
+
+## Le principe : découper les sources, garder une page unique
+
+Les sources sont rangées dans un dossier `src/`. Un petit script, `assembler.py`, les réunit pour produire `index.html`, qui reste le fichier publié.
+
+Ce choix évite trois risques : un visiteur qui recevrait une nouvelle page avec d'anciens morceaux gardés en cache, un cache hors ligne à réécrire, et des scripts qui ne retrouvent plus leurs données dans `index.html`. L'adresse, l'hébergement et la façon de déposer ne changent pas.
+
+Passer tout de suite aux modules JavaScript est déconseillé, pour trois raisons mesurées dans le code :
+
+- Le script compte 590 fonctions et 223 variables dans une seule fonction englobante. L'état `GEO` est utilisé directement par 136 fonctions.
+- Les grandes parties dépendent les unes des autres dans les deux sens : les données appellent le rendu, qui appelle les données.
+- Neuf fonctions sont remplacées après leur définition pour être chronométrées (`krigeModel = chronoF(…)`), et 16 sont recopiées sous forme de texte dans les fils de calcul. Un module importé ne se remplace pas, et un outil d'assemblage peut renommer des fonctions.
+
+## Étape 1 : couper sans rien changer
+
+Couper `index.html` en 36 morceaux, dans l'ordre du fichier, et écrire `assembler.py`, qui les remet bout à bout.
+
+**C'est fini quand** la page assemblée est identique à l'originale, octet pour octet. Un test vérifie ensuite à chaque dépôt que `index.html` correspond bien à `src/`.
+
+Ce découpage a été essayé sur la version actuelle : aucune coupe ne tombe au milieu d'une fonction, et la page réassemblée est identique.
+
+| Première ligne | Lignes | Morceau | Contenu |
+|---:|---:|---|---|
+| 1 | 39 | `entete.html` | Métadonnées, mesure d'audience |
+| 40 | 43 | `styles/assistant.css` | Styles de l'assistant (balise comprise) |
+| 83 | 447 | `styles/page.css` | Autres styles (balise comprise) |
+| 530 | 108 | `page.html` | Panneau, présentation |
+| 638 | 495 | `textes/methodologie.html` | Méthodologie |
+| 1133 | 69 | `textes/volets.html` | Évaluation, population, sources |
+| 1202 | 8 | `textes/assistant.html` | Fenêtre de l'assistant |
+| 1210 | 125 | `js/socle.js` | Téléchargements, classes, bornes, utilitaires |
+| 1335 | 96 | `js/adresse.js` | Liens partagés |
+| 1431 | 506 | `js/lieux_trajet_grille.js` | Fonctions désactivées |
+| 1937 | 52 | `js/panneau.js` | Rubriques, carte intégrée |
+| 1989 | 183 | `js/carte.js` | MapLibre, vignettes des DROM |
+| 2172 | 592 | `js/mesures.js` | Lecture des mesures et de la prévision, stations |
+| 2764 | 340 | `js/krigeage.js` | Krigeage, incertitude, dérives |
+| 3104 | 120 | `js/fils.js` | Web Workers |
+| 3224 | 241 | `js/modeles.js` | Modèle par polluant, heure et territoire |
+| 3465 | 222 | `js/prevair.js` | Grilles Prev'air |
+| 3687 | 38 | `js/chargement.js` | Barre de chargement |
+| 3725 | 673 | `js/effet_routier.js` | Bâti, calage, vent, assimilation |
+| 4398 | 492 | `js/rendu.js` | Dessin de la carte, vue journée |
+| 4890 | 230 | `js/fiches.js` | Fiche au clic, courbe du jour |
+| 5120 | 274 | `js/routes_trafic.js` | Trafic réel et moyen annuel |
+| 5394 | 291 | `js/comparaison_legende.js` | Classe en un point, deux heures côte à côte, légende |
+| 5685 | 147 | `js/recherche_volets.js` | Recherche, accessibilité, volets |
+| 5832 | 91 | `js/sources.js` | Onglet Sources |
+| 5923 | 1 065 | `js/evaluation.js` | Onglet Évaluation, export Excel |
+| 6988 | 74 | `js/commandes.js` | Smartphone, boutons |
+| 7062 | 462 | `js/animation.js` | Animation et vidéo |
+| 7524 | 179 | `js/stations.js` | Stations affichées et leur fiche |
+| 7703 | 288 | `js/rejeu.js` | Fonction désactivée |
+| 7991 | 168 | `js/fiche_export.js` | Fiche redimensionnable, export Excel |
+| 8159 | 347 | `js/population.js` | Population exposée |
+| 8506 | 36 | `js/raccourcis.js` | Légende du trafic, boutons « Aller à » |
+| 8542 | 521 | `js/faq.js` | Questions et réponses de l'assistant |
+| 9063 | 361 | `js/assistant.js` | Assistant |
+| 9424 | 8 | `fin.html` | Démarrage, fermeture de la page |
+
+Les numéros de ligne valent pour la version du 26 décembre 2026. Si la page a changé depuis, se repérer aux commentaires de titre.
+
+## Étape 2 : une seule source pour chaque donnée
+
+Aujourd'hui, plusieurs données et réglages existent en deux exemplaires. Les réunir dans `src/donnees/` :
+
+| Donnée | Situation actuelle | Cible |
+|---|---|---|
+| `STATIONS_REF`, `FICHES` | Dans la page, et en double dans deux fichiers JSON | Les fichiers JSON seuls, insérés par `assembler.py` |
+| `POPU`, `DROM_CLIM` | Dans la page seulement ; `historique.py` lit `POPU` dans la page | Un fichier JSON chacun, lu aussi par `historique.py` |
+| Bornes des classes, `ECART_KRIG`, `ATYP`, `KRIG_ALT`, dérives | Recopiés à la main dans `historique.py` | Un fichier `reglages.json`, lu des deux côtés |
+
+`airparif_points.py` lira `stations_ref.json` au lieu de chercher `STATIONS_REF` dans la page.
+
+**C'est fini quand** la page assemblée donne les mêmes valeurs qu'avant et que `historique.py` et `airparif_points.py` ne lisent plus `index.html`. Déposer la page et ces deux scripts dans un même dépôt : la tâche de copie lit `main` toutes les 10 minutes.
+
+## Étape 3 : isoler le calcul
+
+Sortir les calculs qui ne touchent ni à l'écran ni au réseau : indice et classes, dates, valeurs atypiques, krigeage, dérives. Ces fonctions reçoivent leurs données en paramètres au lieu de lire `GEO`, `PREV` ou `RELIEF`.
+
+`assembler.py` insère alors le même fichier de calcul dans la page et dans les fils, ce qui supprime la recopie par `String(fonction)`.
+
+**C'est fini quand** les tests de calcul tournent sans ouvrir la page, et que la carte est identique avant et après, à la même heure et avec les mêmes données (tableau de comparaison de la recette).
+
+C'est l'étape la plus utile pour un repreneur, et la plus délicate. Avancer fonction par fonction, avec un dépôt pour chaque groupe.
+
+## Étape 4 : clarifier les états partagés
+
+Décrire en tête de fichier les champs de `GEO` et de `state`. Réserver leur modification à quelques fonctions nommées, puis remettre les dépendances dans un seul sens : données, calcul, rendu, interface.
+
+**C'est fini quand** aucun fichier de données ou de calcul n'appelle le rendu ou l'interface.
+
+## Étape 5 : passer aux modules, si besoin
+
+Remplacer l'assemblage par des modules JavaScript et un outil courant comme esbuild, toujours pour produire une page unique. Elle n'apporte quelque chose que si plusieurs personnes développent le projet. Elle demande d'adapter `tests/conftest.py` et `recette.py`, qui accèdent aujourd'hui aux fonctions par la fonction englobante.
+
+## À part : le Python de la tâche de copie
+
+`copie_lcsqa.yml` contient environ 960 lignes de Python dans le fichier YAML, et `meteo_historique.yml` environ 480. Les sortir en scripts `.py` à la racine permettrait de les tester. Ce chantier est indépendant du découpage de la page. Il demande plus de prudence, car cette tâche alimente la carte toutes les 10 minutes : l'essayer d'abord dans une copie du dépôt.
+
+## Règles pour chaque étape
+
+1. Un dépôt par changement, sans modification de méthode dans le même dépôt.
+2. Tests et recette réussis avant de passer à la suite.
+3. En cas de problème, redéposer la version précédente de `index.html`.
+4. Garder `window.__iatmo = {` une seule fois dans la page, tant que les tests et la recette s'en servent.
+5. Ne pas supprimer les fonctions désactivées sans décision de l'auteur.
