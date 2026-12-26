@@ -98,6 +98,7 @@ La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `don
 | `airparif_archive.py`, `airparif_points.py`, `capteurs.py`, `cams_archive.py` | Archives d'évaluation, non lues par la page |
 | `aee_mesures.py`, `era5_stations.py` | Étude sur l'ozone, sans effet sur la page |
 | `recette.py`, `surveillance.py`, `tests/` | Contrôles |
+| `src/`, `assembler.py` | `index.html` en morceaux, et le script qui passe de l'un à l'autre |
 | `stations_ref.json` | Coordonnées de 512 stations |
 | `fiches_stations.json` | Description de 77 stations trafic |
 | `geodair_presence.json` | Années de mesure par station, pour `era5_stations.py` |
@@ -116,6 +117,7 @@ Elles sont dans `.github/workflows/`.
 | `surveillance.yml` | Chaque heure | Plus d'alerte quand une source manque |
 | `tests.yml` | À chaque dépôt | Plus de tests automatiques |
 | `recette.yml` | À chaque dépôt de `index.html` | Plus de contrôle après dépôt |
+| `decoupage.yml` | À chaque dépôt de `index.html` | `src/` n'est plus à jour ; la page n'est pas touchée |
 | `meteo_historique.yml` | Chaque matin | L'archive météo prend du retard, sans effet sur la page |
 | `airparif_archive.yml`, `airparif_points.yml`, `capteurs.yml` | Chaque heure | Les heures manquées sont perdues, sans effet sur la page |
 | `cams_archive.yml` | Trois fois par jour | Rattrapé au passage suivant |
@@ -131,6 +133,8 @@ Elles sont dans `.github/workflows/`.
 ## Se repérer dans index.html
 
 Le fichier compte environ 9 400 lignes : les styles d'abord, puis la page et ses volets, puis un seul script. Les grandes parties du script sont annoncées par des commentaires de la forme `/* ===== Titre ===== */`, faciles à rechercher. Le code est en français, dans une seule fonction englobante, sans module.
+
+Le dossier `src/` contient la même page en 36 morceaux, à lire de préférence : styles, textes, et un fichier par partie du script (`src/js/krigeage.js`, `src/js/rendu.js`…). Dans `index.html`, un repère comme `/* src/js/krigeage.js */` marque le début de chaque morceau. **Ne pas retirer ces repères.** Tous les morceaux du script partagent la même fonction englobante : ce ne sont pas des modules.
 
 Le chemin d'une carte :
 
@@ -162,9 +166,18 @@ Options d'adresse utiles : `?vue=mobile` ou `?vue=ordinateur` force l'affichage 
 - **Entre minuit et 2 h 30 à 3 h 30, il n'y a pas encore de mesures du jour en métropole.** La page part alors de la soirée de la veille (`GEO.nuit`).
 - **Quatre fonctions sont désactivées, pas supprimées** : Mes lieux et Mon trajet (`LIEUX_TRAJET`), le téléchargement de la grille (`GRILLE_TELE`) et le rejeu d'une journée (`REJEU_ON`).
 
-Un découpage de ce fichier est prévu : [PLAN_DECOUPAGE.md](PLAN_DECOUPAGE.md).
+La suite du découpage est décrite dans [PLAN_DECOUPAGE.md](PLAN_DECOUPAGE.md).
 
 ## Modifier et publier
+
+La page se modifie de deux façons, au choix, mais pas les deux à la fois :
+
+- **Dans `index.html`** : déposer ce seul fichier. La tâche `decoupage.yml` refait `src/` toute seule et l'enregistre sur `main`.
+- **Dans `src/`** : lancer `python assembler.py`, qui refait `index.html`, puis déposer les deux ensemble. Si la page n'est pas refaite, la tâche s'arrête sans rien changer et GitHub prévient par courriel.
+
+Après un dépôt, récupérer la dernière version (`git pull`) avant de continuer, car `src/` a pu être refait.
+
+Les étapes d'un changement :
 
 1. Pour un bug, écrire d'abord un test qui échoue, puis corriger. Garder le test.
 2. Lancer les tests, puis `recette.py`.

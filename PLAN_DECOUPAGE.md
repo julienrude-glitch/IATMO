@@ -1,12 +1,14 @@
 # Plan de découpage de index.html
 
-`index.html` réunit dans un seul fichier de 9 431 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
+**Avancement :** étape 1 faite le 26 décembre 2026. Les étapes 2 à 5 restent à faire.
+
+`index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
 **Condition de départ :** les tests de `tests/` sont sur `main` et réussissent.
 
 ## Le principe : découper les sources, garder une page unique
 
-Les sources sont rangées dans un dossier `src/`. Un petit script, `assembler.py`, les réunit pour produire `index.html`, qui reste le fichier publié.
+Les sources sont rangées dans un dossier `src/`. Un petit script, `assembler.py`, les réunit pour produire `index.html`, qui reste le fichier publié. Il fait aussi l'inverse : une tâche GitHub refait `src/` quand `index.html` est déposé seul.
 
 Ce choix évite trois risques : un visiteur qui recevrait une nouvelle page avec d'anciens morceaux gardés en cache, un cache hors ligne à réécrire, et des scripts qui ne retrouvent plus leurs données dans `index.html`. L'adresse, l'hébergement et la façon de déposer ne changent pas.
 
@@ -16,13 +18,11 @@ Passer tout de suite aux modules JavaScript est déconseillé, pour trois raison
 - Les grandes parties dépendent les unes des autres dans les deux sens : les données appellent le rendu, qui appelle les données.
 - Neuf fonctions sont remplacées après leur définition pour être chronométrées (`krigeModel = chronoF(…)`), et 16 sont recopiées sous forme de texte dans les fils de calcul. Un module importé ne se remplace pas, et un outil d'assemblage peut renommer des fonctions.
 
-## Étape 1 : couper sans rien changer
+## Étape 1 : couper sans rien changer (faite)
 
-Couper `index.html` en 36 morceaux, dans l'ordre du fichier, et écrire `assembler.py`, qui les remet bout à bout.
+`index.html` est coupé en 36 morceaux, dans l'ordre du fichier. Chaque coupe est marquée dans la page par un commentaire, par exemple `/* src/js/krigeage.js */` : c'est ce qui permet de la recouper après n'importe quelle modification. `assembler.py` remet les morceaux bout à bout, octet pour octet, et `decoupage.yml` garde `src/` et `index.html` d'accord à chaque dépôt.
 
-**C'est fini quand** la page assemblée est identique à l'originale, octet pour octet. Un test vérifie ensuite à chaque dépôt que `index.html` correspond bien à `src/`.
-
-Ce découpage a été essayé sur la version actuelle : aucune coupe ne tombe au milieu d'une fonction, et la page réassemblée est identique.
+Seuls ces 35 commentaires ont été ajoutés (le premier morceau n'en a pas besoin), et une réponse de l'assistant corrigée. La carte calculée est la même avant et après, à la même heure et avec les mêmes données.
 
 | Première ligne | Lignes | Morceau | Contenu |
 |---:|---:|---|---|
@@ -63,7 +63,7 @@ Ce découpage a été essayé sur la version actuelle : aucune coupe ne tombe au
 | 9063 | 361 | `js/assistant.js` | Assistant |
 | 9424 | 8 | `fin.html` | Démarrage, fermeture de la page |
 
-Les numéros de ligne valent pour la version du 26 décembre 2026. Si la page a changé depuis, se repérer aux commentaires de titre.
+Les numéros de ligne sont ceux de la page juste avant le découpage. Depuis, se repérer aux commentaires `src/…`.
 
 ## Étape 2 : une seule source pour chaque donnée
 
