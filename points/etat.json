@@ -4,13 +4,13 @@
  "points": 1696,
  "version_points": "f1bd5eabfa62",
  "dernier_passage": {
-  "lancement_utc": "2026-12-26T07:45:27Z",
+  "lancement_utc": "2026-12-26T08:45:48Z",
   "points": 1696,
   "version_points": "f1bd5eabfa62",
   "heures": [
    {
-    "heure_utc": "2026-12-26T06:00Z",
-    "heure_paris": "2026-12-26T07:00",
+    "heure_utc": "2026-12-26T07:00Z",
+    "heure_paris": "2026-12-26T08:00",
     "valeurs": {
      "no2": 1693,
      "o3": 1693,
@@ -19,119 +19,22 @@
      "indice": 1693
     },
     "dates_rendues": [
-     "2026-12-26T07:00:00+01:00"
+     "2026-12-26T08:00:00+01:00"
     ],
     "resultat": "archivée",
-    "octets": 6346,
+    "octets": 6893,
     "no2_min_mediane_max": [
      0.0,
-     8.8,
-     32.5
+     9.5,
+     44.5
     ]
    }
   ],
   "requetes": [
-   "itineraire 2026-12-26T07:00:00 1696 points 200 2.4 s"
+   "itineraire 2026-12-26T08:00:00 1696 points 200 1.9 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-24T03:42:33Z",
-   "points": 1696,
-   "version_points": "f1bd5eabfa62",
-   "heures": [
-    {
-     "heure_utc": "2026-12-23T23:00Z",
-     "heure_paris": "2026-12-24T00:00",
-     "valeurs": {
-      "no2": 1693,
-      "o3": 1693,
-      "pm10": 1693,
-      "pm25": 1693,
-      "indice": 1693
-     },
-     "dates_rendues": [
-      "2026-12-24T00:00:00+01:00"
-     ],
-     "resultat": "archivée",
-     "octets": 6020,
-     "no2_min_mediane_max": [
-      1.6,
-      8.6,
-      39.1
-     ]
-    },
-    {
-     "heure_utc": "2026-12-24T00:00Z",
-     "heure_paris": "2026-12-24T01:00",
-     "valeurs": {
-      "no2": 1693,
-      "o3": 1693,
-      "pm10": 1693,
-      "pm25": 1693,
-      "indice": 1693
-     },
-     "dates_rendues": [
-      "2026-12-24T01:00:00+01:00"
-     ],
-     "resultat": "archivée",
-     "octets": 6014,
-     "no2_min_mediane_max": [
-      0.0,
-      7.2,
-      34.9
-     ]
-    },
-    {
-     "heure_utc": "2026-12-24T01:00Z",
-     "heure_paris": "2026-12-24T02:00",
-     "valeurs": {
-      "no2": 1693,
-      "o3": 1693,
-      "pm10": 1693,
-      "pm25": 1693,
-      "indice": 1693
-     },
-     "dates_rendues": [
-      "2026-12-24T02:00:00+01:00"
-     ],
-     "resultat": "archivée",
-     "octets": 5985,
-     "no2_min_mediane_max": [
-      0.4,
-      7.3,
-      26.9
-     ]
-    },
-    {
-     "heure_utc": "2026-12-24T02:00Z",
-     "heure_paris": "2026-12-24T03:00",
-     "valeurs": {
-      "no2": 1693,
-      "o3": 1693,
-      "pm10": 1693,
-      "pm25": 1693,
-      "indice": 1693
-     },
-     "dates_rendues": [
-      "2026-12-24T03:00:00+01:00"
-     ],
-     "resultat": "archivée",
-     "octets": 5943,
-     "no2_min_mediane_max": [
-      0.0,
-      7.0,
-      29.7
-     ]
-    }
-   ],
-   "requetes": [
-    "itineraire 2026-12-24T00:00:00 1696 points 200 2.3 s",
-    "itineraire 2026-12-24T01:00:00 1696 points 200 2.4 s",
-    "itineraire 2026-12-24T02:00:00 1696 points 200 2.1 s",
-    "itineraire 2026-12-24T03:00:00 1696 points 200 2.0 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-24T09:25:54Z",
    "points": 1696,
@@ -1754,9 +1657,40 @@
    "requetes": [
     "itineraire 2026-12-26T07:00:00 1696 points 200 2.4 s"
    ]
+  },
+  {
+   "lancement_utc": "2026-12-26T08:45:48Z",
+   "points": 1696,
+   "version_points": "f1bd5eabfa62",
+   "heures": [
+    {
+     "heure_utc": "2026-12-26T07:00Z",
+     "heure_paris": "2026-12-26T08:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-26T08:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 6893,
+     "no2_min_mediane_max": [
+      0.0,
+      9.5,
+      44.5
+     ]
+    }
+   ],
+   "requetes": [
+    "itineraire 2026-12-26T08:00:00 1696 points 200 1.9 s"
+   ]
   }
  ],
- "heures_archivees": 77,
+ "heures_archivees": 78,
  "premiere_heure": "2026-12-23T02",
- "derniere_heure": "2026-12-26T06"
+ "derniere_heure": "2026-12-26T07"
 }
