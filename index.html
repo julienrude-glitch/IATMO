@@ -637,7 +637,7 @@
 </article></div>
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1>Quel <span class="ia">Air</span> – Méthodologie</h1>
-<p class="by">Mise à jour : <span id="methMaj">25 décembre 2026</span></p>
+<p class="by">Mise à jour : <span id="methMaj">26 décembre 2026</span></p>
 <div class="enbref"><b>En bref.</b> Quel Air cartographie, heure par heure, les concentrations de fond krigées à partir des mesures temps réel des stations de fond, en métropole et dans les DROM, et les classe en six classes, de « Bon » à « Extrêmement mauvais ». Après la dernière heure mesurée, une prévision prend le relais jusqu'à minuit, puis pour le lendemain. Au niveau quartier, il simule l'effet des axes routiers par des règles explicites dont les paramètres sont appris chaque jour des mesures aux stations trafic. Les prévisions viennent de modèles d'apprentissage automatique (gradient boosting) appris sur les mesures et la météo de 2023 à 2026 ; deux autres (gradient boosting et perceptron) sont mis à l'épreuve pour corriger l'effet routier, sans être encore appliqués. L'onglet Évaluation mesure la justesse de ces calculs. Toutes les sources sont ouvertes (onglet Sources) ; Quel Air est expérimental.</div>
 <nav class="sommaire"><a href="#" data-cible="partieCdc">I. Cahier des charges</a><a href="#" data-cible="partieNote">II. Note méthodologique</a></nav>
 <h2 class="partie" id="partieCdc">I. Cahier des charges</h2>
@@ -700,7 +700,7 @@
 <li><b>Lecture principale.</b> Fichiers « temps réel » du LCSQA (<code>files.data.gouv.fr/ineris/lcsqa/…/temps-reel/AAAA/</code>), actualisés toutes les heures, sans clé ni quota, lus par leur copie sur le dépôt GitHub de Quel Air, dans sa version allégée (§ 3.1), relue toutes les 10 minutes tant que la page est affichée : sans nouvelle mesure, rien n'est recalculé ; si l'heure affichée était la dernière, elle avance avec les nouvelles mesures, sinon elle est gardée. Les fichiers réels ne contiennent pas de coordonnées (voir « Coordonnées ») et datent les mesures au format AAAA/MM/JJ.</li>
 <li><b>Fichiers exportés (secours).</b> Les exports « moyenne horaire » de Geod'air (page de l'API, <code>www.geodair.fr</code>, sur inscription) se chargent à la main par « Autres sources », puis « Charger des fichiers… ». Une ligne par station et par heure : organisme, station, implantation, influence, valeur, validité, latitude et longitude ; les coordonnées étant dans le fichier, l'export des stations n'est pas nécessaire.</li>
 <li><b>Statut.</b> Mesures horaires brutes, non validées ; les lignes de validité négative sont écartées.</li>
-<li><b>Heures.</b> Temps universel en métropole, heure locale dans les DROM, sans heure d'été, comme l'a confirmé le LCSQA. La carte convertit toutes les heures en heure de Paris à la lecture, ce qui aligne les territoires ; le fichier du jour est limité au jour de Paris, et 0 h de Paris (23 h en temps universel la veille) est reprise du fichier de la veille : le curseur et l'animation couvrent ainsi 0 h à 23 h. Les heures trop peu renseignées en tête de journée restent écartées par précaution, si bien que la carte de la métropole n'a pas d'heure vide. Cela aligne aussi les territoires et rapproche à la bonne heure le profil horaire de l'incrément routier, le vent AROME et le trafic. Outre-mer, la fiche au clic donne aussi l'heure locale (« 13 h à Paris, 8 h heure locale »).</li>
+<li><b>Heures.</b> Temps universel en métropole, heure locale dans les DROM, sans heure d'été, comme l'a confirmé le LCSQA. La carte convertit toutes les heures en heure de Paris à la lecture, ce qui aligne les territoires ; le fichier du jour est limité au jour de Paris, et 0 h de Paris (23 h en temps universel la veille) est reprise du fichier de la veille : le curseur et l'animation couvrent ainsi 0 h à 23 h. Les heures trop peu renseignées en tête de journée restent écartées par précaution, si bien que la carte de la métropole n'a pas d'heure vide. La nuit, tant qu'aucune heure du jour ne compte au moins 100 stations de fond mesurées en métropole, la page garde les mesures de la soirée de la veille et affiche le jour en cours en heures prévues (§ 5.9). Cela aligne aussi les territoires et rapproche à la bonne heure le profil horaire de l'incrément routier, le vent AROME et le trafic. Outre-mer, la fiche au clic donne aussi l'heure locale (« 13 h à Paris, 8 h heure locale »).</li>
 
 
 <li><b>Archive des mesures du LCSQA.</b> À chaque passage, la tâche extrait des fichiers du jour et de la veille une ligne par station et par heure (NO, NO₂, NOₓ, O₃, PM₁₀, PM₂,₅, SO₂ ; validités positives seulement, valeurs brutes) dans un fichier compressé par jour (environ 110 Ko pour une journée complète), gardé 180 jours, avec la table des stations (nom, organisme, implantation, influence, zone). Le fichier de la veille est réécrit tant qu'il change, de sorte que chaque jour converge vers sa version complète. Croisée avec les archives du trafic et de la météo, elle sert au calage sur l'historique (§ 4.9) et aux performances quotidiennes (§ 6) ; la fiche d'une station de fond y lit la veille et l'avant-veille (« Principe d'affichage »).</li>
@@ -1037,7 +1037,7 @@ e_i = z_i − ẑ₋ᵢ(x_i) = w_i / Q_ii                 erreur de prévision, 
 </ul>
 <h3>5.9 Prévision jusqu'à minuit</h3>
 <figure><svg viewBox="0 0 760 446" role="img" aria-label="Une journée dans Quel Air : heures mesurées, heures prévues, copies" font-size="13" font-family="inherit"><defs><marker id="sch3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,255,255,.38)"/></marker><marker id="sch3-arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb469"/></marker><pattern id="sch3-hach" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(255,180,105,.14)"/><rect width="3" height="6" fill="#ffb469" fill-opacity=".75"/></pattern></defs><text x="24.0" y="30.0" font-size="15" font-weight="600" fill="#eef4f6">Une journée dans Quel Air</text><text x="24.0" y="50.0" font-size="11.5" fill="#9db2bc">Exemple : consultation à 10 h 20, heure de Paris (heure d'hiver)</text><text x="40.0" y="84.0" font-size="12" font-weight="600" fill="#eef4f6">Métropole</text><rect x="41.0" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="62.5" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="84.0" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="105.5" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="127.0" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="148.5" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="170.0" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="191.5" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="213.0" y="118.0" width="19.5" height="26.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="234.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="256.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="277.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="299.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="320.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="342.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="363.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="385.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="406.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="428.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="449.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="471.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="492.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="514.0" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="535.5" y="118.0" width="19.5" height="26.0" rx="2" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><path d="M40.0 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="40.0" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">0 h</text><path d="M104.5 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="104.5" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">3 h</text><path d="M169.0 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="169.0" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">6 h</text><path d="M233.5 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="233.5" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">9 h</text><path d="M298.0 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="298.0" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">12 h</text><path d="M362.5 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="362.5" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">15 h</text><path d="M427.0 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="427.0" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">18 h</text><path d="M491.5 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="491.5" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">21 h</text><path d="M556.0 146V150" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="556.0" y="163.0" font-size="11" text-anchor="middle" fill="#9db2bc">24 h</text><path d="M262.2 102V152" fill="none" stroke="#eef4f6" stroke-width="1.25" stroke-dasharray="4 3"/><text x="267.2" y="112.0" font-size="11" fill="#eef4f6">maintenant</text><text x="208.0" y="92.0" font-size="11" text-anchor="end" fill="#72acdb">dernière heure</text><text x="208.0" y="105.0" font-size="11" text-anchor="end" fill="#72acdb">bien renseignée</text><path d="M210.0 101H222.8V116" fill="none" stroke="#72acdb" stroke-width="1"/><path d="M42.0 186H231.5" fill="none" stroke="#72acdb" stroke-width="1.5"/><text x="136.8" y="202.0" font-size="11.5" text-anchor="middle" fill="#72acdb">mesures, krigées heure par heure</text><path d="M235.5 186H554.0" fill="none" stroke="#ffb469" stroke-width="1.5"/><text x="394.8" y="202.0" font-size="11.5" text-anchor="middle" fill="#ffb469">prévision de Quel Air aux stations, krigée : « prév. »</text><text x="394.8" y="217.0" font-size="11" text-anchor="middle" fill="#9db2bc">climatologie, persistance, correction apprise, AROME</text><text x="40.0" y="250.0" font-size="12" font-weight="600" fill="#eef4f6">Fichiers du LCSQA (temps universel en métropole)</text><rect x="41.0" y="260.0" width="19.5" height="18.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="62.5" y="260.0" width="492.5" height="18.0" rx="2" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.38)" stroke-width="1"/><text x="69.5" y="273.0" font-size="11" fill="#9db2bc">fichier du jour : 0 h à 22 h TU = 1 h à 23 h de Paris</text><path d="M50.8 278V292H62.8" fill="none" stroke="#9db2bc" stroke-width="1"/><text x="66.8" y="296.0" font-size="11" fill="#9db2bc">0 h de Paris = 23 h TU la veille : reprise du fichier de la veille</text><text x="40.0" y="326.0" font-size="12" font-weight="600" fill="#eef4f6">Copies</text><path d="M233.5 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M237.1 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M240.7 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M244.2 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M247.8 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M251.4 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M255.0 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M258.6 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><path d="M262.2 312V328" fill="none" stroke="#72acdb" stroke-width="1.25"/><text x="271.9" y="322.0" font-size="11" fill="#9db2bc">copie toutes les 10 min (tâche GitHub), relue par</text><text x="271.9" y="336.0" font-size="11" fill="#9db2bc">la page ; fichiers actualisés chaque heure par le LCSQA</text><text x="40.0" y="366.0" font-size="12" font-weight="600" fill="#eef4f6">Outre-mer</text><rect x="41.0" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="62.5" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="84.0" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="105.5" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="127.0" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="148.5" y="376.0" width="19.5" height="14.0" rx="2" fill="#72acdb" stroke="none" stroke-width="0" fill-opacity=".85"/><rect x="170.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="191.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="213.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="234.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="256.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="277.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="299.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="320.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="342.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="363.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="385.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="406.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="428.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="449.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="471.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="492.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="514.0" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><rect x="535.5" y="376.0" width="19.5" height="14.0" rx="2" fill="rgba(255,255,255,.16)" stroke="none" stroke-width="0"/><text x="40.0" y="408.0" font-size="11" fill="#9db2bc">Pas de prévision : la carte garde la dernière heure mesurée. Mesures à l'heure locale, converties</text><text x="40.0" y="423.0" font-size="11" fill="#9db2bc">en heure de Paris ; elles arrivent avec plusieurs heures de décalage.</text><rect x="584.0" y="74.0" width="152.0" height="278.0" rx="8" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25"/><text x="596.0" y="96.0" font-weight="600" fill="#eef4f6">Demain</text><rect x="596.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="601.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="607.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="612.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="617.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="623.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="628.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="633.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="639.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="644.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="649.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="655.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="660.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="665.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="671.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="676.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="681.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="687.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="692.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="697.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="703.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="708.5" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="713.8" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><rect x="719.2" y="108.0" width="4.3" height="14.0" rx="1" fill="url(#sch3-hach)" stroke="none" stroke-width="0"/><text x="596.0" y="144.0" font-size="11.5" fill="#9db2bc">24 heures prévues par</text><text x="596.0" y="160.0" font-size="11.5" fill="#9db2bc">Quel Air, de 0 h à 23 h</text><text x="596.0" y="176.0" font-size="11.5" fill="#9db2bc">(expérimental, correction</text><text x="596.0" y="192.0" font-size="11.5" fill="#9db2bc">apprise jusqu'à 48 h)</text><text x="596.0" y="224.0" font-size="11.5" fill="#9db2bc">Pas de prévision</text><text x="596.0" y="240.0" font-size="11.5" fill="#9db2bc">outre-mer</text><text x="596.0" y="272.0" font-size="11.5" fill="#9db2bc">Prev'air : prévision émise</text><text x="596.0" y="288.0" font-size="11.5" fill="#9db2bc">le plus récemment pour</text><text x="596.0" y="304.0" font-size="11.5" fill="#9db2bc">ce jour (dérive externe)</text><text x="726.0" y="342.0" font-size="11" text-anchor="end" fill="#9db2bc">§ 2.1, 5.9</text></svg><figcaption>Exemple à 10 h 20 : la dernière heure bien renseignée (au moins 40 % des stations de l'heure la plus fournie) est 8 h ; de 9 h à 23 h, la carte montre la prévision de Quel Air, remplacée par les mesures à mesure qu'elles arrivent. Les délais réels varient d'un jour à l'autre.</figcaption></figure>
-<p>Après la dernière heure bien mesurée, le curseur continue jusqu'à 23 h : les heures prévues sont signalées par « prév. » à côté de l'heure, dans le bandeau, l'info-bulle et la ligne d'état de la page Présentation. Outre-mer, une prévision plus simple prend le relais de la dernière heure mesurée (dernier point ci-dessous).</p>
+<p>Après la dernière heure bien mesurée, le curseur continue jusqu'à 23 h : les heures prévues sont signalées par « prév. » à côté de l'heure, dans le bandeau, l'info-bulle et la ligne d'état de la page Présentation. Entre 0 h et l'arrivée des premières mesures du jour, le plus souvent vers 2 h 30, toutes les heures affichées sont prévues, à partir des mesures de la soirée de la veille ; le curseur s'ouvre sur l'heure en cours et peut s'arrêter à 22 h, la prévision portant sur 24 heures après la dernière heure mesurée. Outre-mer, une prévision plus simple prend le relais de la dernière heure mesurée (dernier point ci-dessous).</p>
 <ul>
 <li><b>Valeurs prévues aux stations.</b> À chaque passage de la tâche de copie, le script <code>prevision.py</code> (racine du dépôt) applique les modèles de <code>prevision_modeles.npz</code> aux mesures de l'archive (33 derniers jours) et à la météo AROME copiée : Ĉ(t+k) = max(0, Clim(t+k) + α(k)·[C(t) − Clim(t)] + correction apprise), t étant la dernière heure mesurée à la station (3 h au plus avant la dernière heure bien renseignée) et k ≤ 24 h. Clim : profil de la station par mois, type de jour (ouvré ou non) et heure de Paris ; α(k) : persistance de l'écart à ce profil ; correction : gradient boosting à 23 entrées (échéance, calendrier, climatologie, écarts des dernières heures et de la veille, niveau des 30 derniers jours, température, vent, composantes u et v, pluie et humidité AROME à l'heure visée et à l'heure de base, température maximale des 24 heures suivantes). Stations : NO₂ 231, O₃ 268, PM₁₀ 212, PM₂,₅ 179 (stations de fond de métropole avec un an de mesures au moins). Résultat : <code>prevision/derniere.json</code> sur la branche de données, lu par la carte ; les prévisions telles qu'émises sont archivées une fois par heure (60 jours).</li>
 <li><b>Apprentissage.</b> Moyennes horaires Geod'air de janvier 2023 à novembre 2026 (lignes invalides écartées) et météo AROME HD d'Open-Meteo aux stations (archive des prévisions, depuis 2023 aux stations trafic et depuis 2024 aux stations de fond) ; 1,2 million d'exemples par polluant (<code>histo/analyses/prevision_production.py</code>). En exploitation, la météo vient de la grille de 0,1° de la copie : le 23/11, vent moyen 3,21 contre 3,12 m/s aux points (corrélation 0,90), température 0,5 °C plus basse (corrélation 0,96).</li>
@@ -2131,6 +2131,12 @@ function statutVue(){                     // pastille du haut : mesures du jour,
     return;
   }
   var d = frDate(parisDate(0)), dh = GEO.hoursUse && GEO.hoursUse.length ? GEO.hoursUse.filter(function(h){ return !estPrev(h); }).pop() : null;
+  if(nuitActive() && GEO.stations){                                              // premières mesures du jour attendues
+    var hv = GEO.nuit.fin, pn = GEO.hoursUse && estPrev(GEO.hoursUse[0]);
+    setStatus("ok",pn ? "Prévision du "+d+", en attendant les premières mesures du jour" : "Mesures horaires du "+frDate(hv.slice(0,10).replace(/\//g,"-"))+" jusqu'à "+(+hv.slice(11,13))+" h, en attendant celles du jour","");
+    document.getElementById("mstatus").textContent = pn ? "Prévision du "+d.slice(0,5) : "Mesures d'hier, "+(+hv.slice(11,13))+" h";
+    return;
+  }
   if(GEO.sim) setStatus("sim","Stations fictives","Mesures horaires non lues : la carte montre des valeurs de démonstration.");
   else setStatus(GEO.stations ? "ok" : "loading",GEO.stations ? "Mesures horaires du "+d+(dh ? " jusqu'à "+(+dh.slice(11,13))+" h" : "") : "Lecture des mesures horaires…","");
   if(GEO.stations && !GEO.sim) document.getElementById("mstatus").textContent = "Mesures du "+d.slice(0,5)+(dh ? ", "+(+dh.slice(11,13))+" h" : "");
@@ -2234,10 +2240,19 @@ function parseE2(text,fusion,garder){                                         //
     if(iLat>=0 && iLon>=0){ var la = parseFloat(cell(c,iLat)), lo = parseFloat(cell(c,iLon)); if(isFinite(la) && isFinite(lo)){ if(!GEO.coords[code]) nc++; GEO.coords[code] = [lo,la]; } }
   }
   if(!n) throw new Error("aucune mesure de fond exploitable");
-  GEO.meas = meas; GEO.hours = Object.keys(hours).sort(); GEO.counts = hours; GEO.exclus = exclus; GEO.traf = traf; GEO.sim = false;
+  GEO.meas = meas; GEO.hours = Object.keys(hours).sort(); GEO.counts = hours; GEO.exclus = exclus; GEO.traf = traf; GEO.sim = false; GEO.nuit = null;
   if(nc) GEO.ncoords = Object.keys(GEO.coords).length;
   geoReset(); return n;
 }
+/* Nuit : entre 0 h et l'arrivée des premières mesures du jour en métropole (délai du LCSQA), le fichier du jour ne contient au mieux que l'outre-mer.
+   La page garde alors les mesures de la soirée de la veille, d'où partent les prévisions, et montre le jour en cours en heures prévues (GEO.nuit). */
+var NUIT = {MIN:100, H0:18};                                                     // stations de fond de métropole à une même heure pour ouvrir le jour ; première heure de la veille gardée
+function metroHeures(meas,jour){                                                 // stations de fond de métropole ayant une mesure, par heure du jour donné (AAAA/MM/JJ)
+  var n = {};
+  Object.keys(meas||{}).forEach(function(c){ var s = meas[c]; if(decalageOrg(s.org)) return; Object.keys(s.h).forEach(function(h){ if(h.slice(0,10)===jour) n[h] = (n[h]||0)+1; }); });
+  return n;
+}
+function maxVal(o){ var m = 0; Object.keys(o).forEach(function(k){ if(o[k]>m) m = o[k]; }); return m; }
 // Coordonnées : tableau quelconque contenant un code station (FRxxxxx), une latitude et une longitude
 function parseCoordRows(rows){
   var n = 0;
@@ -2273,10 +2288,12 @@ function lcsqaLire(silencieux){
   GEO.busy = true; if(!silencieux) geoInfo("Lecture des mesures horaires sur data.gouv.fr…");
   var journal = [], an = parisDate(0).slice(0,4), jours = [parisDate(0),parisDate(-1)];
   function court(u){ return u.indexOf(E2_COPIE)===0 ? "copie GitHub, "+u.slice(E2_COPIE.length) : u.replace(/^https:\/\//,"").replace(/\/lcsqa\/concentrations-de-polluants-atmospheriques-reglementes\/temps-reel/,"/…"); }
+  var textes = {};                                                         // fichiers de la copie déjà lus à ce passage
   function lire(u){
+    if(textes[u]!=null) return Promise.resolve(textes[u]);
     var ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); },45000);
     return fetchPre(u,{cache:"no-store",signal:ctl.signal}).then(function(r){ clearTimeout(t);
-      if(!r.ok){ journal.push(court(u)+" : code "+r.status); throw 0; } return r.text(); },
+      if(!r.ok){ journal.push(court(u)+" : code "+r.status); throw 0; } return r.text().then(function(x){ if(u.indexOf(E2_COPIE)===0) textes[u] = x; return x; }); },
       function(){ clearTimeout(t); journal.push(court(u)+" : refusé par le navigateur ou injoignable"); throw 0; });
   }
   var copie = null, luDu = "";                                             // état de la copie GitHub : {maj, fichiers:{date: nom}} ; fichier lu
@@ -2289,6 +2306,27 @@ function lcsqaLire(silencieux){
     if(!luDu || luDu.indexOf(d)>=0 || !GEO.meas || !us.length) return Promise.resolve();
     return us.reduce(function(ch,u){ return ch.then(function(fait){ if(fait) return true;          // version allégée d'abord, fichier brut en secours
       return lire(u).then(function(txt){ try{ parseE2(txt,true,jourParis); }catch(e){} return true; }).catch(function(){ return false; }); }); },Promise.resolve(false));
+  }
+  // Premières mesures du jour pas encore publiées en métropole : mesures de la soirée de la veille (et celles du jour déjà arrivées outre-mer).
+  // Échoue seulement si aucune mesure n'est lisible : la page montre alors les stations de démonstration.
+  function nuit(){
+    var auj = jours[0].replace(/-/g,"/"), hier = jours[1].replace(/-/g,"/"), nj = luDu ? maxVal(metroHeures(GEO.meas,auj)) : 0;
+    if(nj>=NUIT.MIN) return Promise.resolve();
+    var S = {meas:GEO.meas, hours:GEO.hours, counts:GEO.counts, exclus:GEO.exclus, traf:GEO.traf, sim:GEO.sim, nuit:GEO.nuit}, lus = 0;
+    var garder = function(hk){ return hk.slice(0,10)===auj || (hk.slice(0,10)===hier && +hk.slice(11,13)>=NUIT.H0); };
+    return [jours[1],jours[0]].reduce(function(ch,d){ return ch.then(function(){
+      var us = [copie && copie.compacts && copie.compacts[d], copie && copie.fichiers && copie.fichiers[d]].filter(Boolean).map(function(x){ return E2_COPIE+x; });
+      return us.reduce(function(c2,u){ return c2.then(function(fait){ if(fait) return true;
+        return lire(u).then(function(txt){ parseE2(txt,lus>0,garder); lus++; return true; }).catch(function(){ return false; }); }); },Promise.resolve(false));
+    }); },Promise.resolve()).then(function(){
+      var nh = lus ? metroHeures(GEO.meas,hier) : {}, mx = maxVal(nh);
+      if(mx<NUIT.MIN || mx<=nj){                                             // veille illisible ou moins fournie : on garde ce qui avait été lu
+        Object.keys(S).forEach(function(k){ GEO[k] = S[k]; }); geoReset();
+        if(!luDu) throw 0; return;
+      }
+      GEO.nuit = {jour:auj, fin:Object.keys(nh).filter(function(h){ return nh[h]>=0.4*mx; }).sort().pop()};
+      GEO.copieMaj = copie && copie.maj || null; GEO.origine = "data.gouv.fr (mesures de la veille), par la copie GitHub";
+    });
   }
   var depuisCopie = lire(E2_COPIE+"etat.json").then(function(txt){
     var j = JSON.parse(txt), out = []; copie = j;
@@ -2318,7 +2356,7 @@ function lcsqaLire(silencieux){
       }).catch(function(){ return suivant(i+1); });
     }
     return suivant(0);
-  }).then(function(){ return veille(); }).then(function(){ return prevhLire(); }).then(function(){
+  }).then(function(){ return veille(); },function(){}).then(function(){ return nuit(); }).then(function(){ return prevhLire(); }).then(function(){
     GEO.busy = false; GEO.msg = ""; GEO.msgDetail = null; GEO.ajout = false; geoLireMontrer(false); geoCache(); geoPrepare(); refresh(); return true;
   },function(){
     GEO.busy = false; GEO.lcsqaJournal = journal; geoLireMontrer(true);
@@ -2373,7 +2411,7 @@ function readFiles(files){
 
 function geoInfo(t){ var el = document.getElementById("geoStatus"); if(el) el.innerHTML = t; }
 function geoCache(){
-  try{ localStorage.setItem("iatmo-geodair-v2",JSON.stringify({jour:parisDate(0),a:Date.now(),origine:GEO.origine,meas:GEO.meas,counts:GEO.counts,exclus:GEO.exclus,traf:GEO.traf,coords:GEO.coords})); }catch(e){}
+  try{ localStorage.setItem("iatmo-geodair-v2",JSON.stringify({jour:parisDate(0),nuit:GEO.nuit||null,a:Date.now(),origine:GEO.origine,meas:GEO.meas,counts:GEO.counts,exclus:GEO.exclus,traf:GEO.traf,coords:GEO.coords})); }catch(e){}
 }
 
 /* ---------- Stations de fond ---------- */
@@ -2425,6 +2463,8 @@ var PREVH = null, PREVH_URL = "https://raw.githubusercontent.com/julienrude-glit
 var PREVH_ERR = {NO2:6, O3:13, PM10:10, PM25:5};             // écart quadratique jusqu'à minuit aux stations (test 2026, ZAS écartées, affichage 8 h)
 function prevhLire(){
   return fetch(PREVH_URL,{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    var L = j && j.lendemain;                                                    // juste après minuit, prévision du nouveau jour pas encore calculée : celle émise la veille pour ce jour
+    if(j && j.jour===parisDate(-1) && L && L.jour===parisDate(0)) j = {jour:L.jour, emis:j.emis, base:j.base, heures:L.heures, stations:L.stations};
     PREVH = j && j.jour===parisDate(0) && j.heures && j.heures.length && j.stations ? j : null;
   }).catch(function(){});
 }
@@ -2460,7 +2500,8 @@ function geoPrevAjout(src,list){
     if(ok1.length){ ok1.forEach(function(h){ GEO.prevSet[h] = 1; }); GEO.prevSt = st1; GEO.prevFin = fin; GEO.prevDemain = true; return {hours:ok1}; }
   }
   var ix = {}, hs = [];
-  PREVH.heures.forEach(function(h,i){ if(h>fin && h.slice(0,10)===fin.slice(0,10)){ ix[h] = i; hs.push(h); } });
+  var jourP = nuitActive() ? GEO.nuit.jour : fin.slice(0,10);                     // nuit : dernière mesure la veille, heures prévues du jour en cours
+  PREVH.heures.forEach(function(h,i){ if(h>fin && h.slice(0,10)===jourP){ ix[h] = i; hs.push(h); } });
   if(!hs.length) return null;
   var st = [];
   list.forEach(function(s){
@@ -2476,8 +2517,9 @@ function geoPrevAjout(src,list){
   var ok = hs.filter(function(hk){ return st.filter(function(s){ return s.h[hk]; }).length>=10; });
   if(!ok.length) return null;
   ok.forEach(function(h){ GEO.prevSet[h] = 1; }); GEO.prevSt = st; GEO.prevFin = fin;
-  return {hours:src.hours.filter(function(h){ return !GEO.prevSet[h]; }).concat(ok).sort()};
+  return {hours:src.hours.filter(function(h){ return !GEO.prevSet[h] && h.slice(0,10)===jourP; }).concat(ok).sort()};
 }
+function nuitActive(){ return !!(GEO.nuit && !GEO.sim && !GEO.rejeu); }
 var PREVH_ERR1 = {NO2:6, O3:15, PM10:10, PM25:5.5};          // lendemain : écart quadratique sur les 24 heures aux stations (test 2026, ZAS écartées, météo de l'archive)
 var PREVH_ERR2 = {NO2:11, O3:14, PM10:6, PM25:3};           // après-demain : écart quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue 2 à 3 jours avant)
 function prevhErrTxt(){ var e = GEO.prevApres ? PREVH_ERR2 : GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
@@ -2508,7 +2550,9 @@ function domClim(code,p,t,dom){                    // climatologie de la station
 function geoDomPrev(list){
   GEO.domPrev = {};
   if(!DROM_PREV.on || GEO.sim || GEO.prevDemain || GEO.prevApres || GEO.rejeu) return;
-  var hs = GEO.hoursUse||[]; if(hs.length<2) return;
+  var hs = GEO.hoursUse||[];
+  if(nuitActive()) hs = (GEO.hoursHier||[]).concat(hs).filter(function(h,i,a){ return a.indexOf(h)===i; }).sort();   // nuit : la dernière mesure du territoire peut être de la veille
+  if(hs.length<2) return;
   var T = hs.map(cleTU), KM = DROM_PREV.K*36e5;
   DROM.forEach(function(d){
     var dom = d[0], st = list.filter(function(s){ return s.dom===dom; }); if(!st.length) return;
@@ -2631,7 +2675,7 @@ function atypMarquer(list,hours){
 function atypDe(s,hk,p){ var a = s && s.at && s.at[hk]; return a && a[p] || null; }
 function atypListe(hk){                            // valeurs écartées du jour (ou de l'heure hk), dans l'ordre des heures
   var out = [];
-  (GEO.stations||[]).forEach(function(s){ if(!s.at) return; Object.keys(s.at).forEach(function(h){ if(hk && h!==hk) return; s.at[h].forEach(function(a,p){ if(a) out.push({s:s,hk:h,p:p,a:a}); }); }); });
+  (GEO.stations||[]).forEach(function(s){ if(!s.at) return; Object.keys(s.at).forEach(function(h){ if(hk ? h!==hk : nuitActive() && h.slice(0,10)!==GEO.nuit.jour) return; s.at[h].forEach(function(a,p){ if(a) out.push({s:s,hk:h,p:p,a:a}); }); }); });
   return out.sort(function(x,y){ return x.hk<y.hk ? -1 : x.hk>y.hk ? 1 : x.s.nom<y.s.nom ? -1 : 1; });
 }
 function atypTxt(a,p){ return POL[p][1]+" : "+fr0(a.v)+" µg/m³"+(a.pic!=null ? " pendant une heure, contre "+fr0(a.pic)+" au plus l'heure d'avant et l'heure d'après, et "+fr0(a.med)+" en médiane pour les "+a.n+" stations voisines" : a.med!=null ? ", contre "+fr0(a.med)+" en médiane pour les "+a.n+" stations voisines" : ", au-delà du plafond de vraisemblance ("+fr0(ATYP.PLAF[p])+"), sans assez de stations voisines pour comparer"); }
@@ -2680,7 +2724,9 @@ function geoPrepare(){
   if(!GEO.sim) atypMarquer(list,src.hours);                                         // valeurs atypiques (test des voisins) retirées avant tout calcul
   var pv = geoPrevAjout(src,list);                                                  // prévision jusqu'à minuit, après la dernière heure bien mesurée
   if(!GEO.sim && GEO.prevSt) atypMarquer(GEO.prevSt,Object.keys(GEO.prevSet));     // même test sur les valeurs prévues aux stations
-  GEO.stations = list; GEO.sans = sans; GEO.ecart = ecart; GEO.hoursUse = pv ? pv.hours : src.hours; GEO.countsUse = src.counts; GEO.hoursMes = src.hours;
+  var nuit = nuitActive(), hMes = nuit ? src.hours.filter(function(h){ return h<=GEO.nuit.fin; }) : src.hours;   // nuit sans prévision : dernières heures mesurées, la veille
+  GEO.stations = list; GEO.sans = sans; GEO.ecart = ecart; GEO.hoursUse = pv ? pv.hours : hMes; GEO.countsUse = src.counts;
+  GEO.hoursMes = nuit ? [] : src.hours; GEO.hoursHier = nuit ? src.hours : null;    // hoursMes : heures mesurées du jour ; hoursHier : soirée de la veille, la nuit
   geoDomPrev(list);                                                                 // outre-mer : valeurs prévues après la dernière heure mesurée du territoire
   GEO.models = {}; GEO.domH = {}; GEO.version++; GEO.key = "";
   if(typeof perfOuvert==="function" && perfOuvert() && !GEO.sim) setTimeout(perfOuvrir,50);
@@ -2691,6 +2737,7 @@ function geoPrepare(){
     var mx0 = 0, k; for(k in src.counts) if(src.counts[k]>mx0) mx0 = src.counts[k];
     state.geoI = HS.length-1;
     for(var j=HS.length-1;j>=0;j--) if(!estPrev(HS[j]) && src.counts[HS[j]]>=0.4*mx0){ state.geoI = j; break; }   // dernière heure suffisamment renseignée
+    if(nuit && pv && !GEO.prevDemain && !GEO.prevApres) state.geoI = Math.max(0,HS.indexOf(GEO.nuit.jour+" "+("0"+heureParis()).slice(-2)));   // nuit : heure en cours, prévue
     if(GEO.prevDemain) state.geoI = Math.max(0,HS.findIndex(function(h){ return h.slice(11,13)==="00"; }));   // lendemain : à partir de 0 h
     if(R && R.hk && !R.derniere){ var qk = HS.indexOf(R.hk); if(qk>=0) state.geoI = qk; }        // relecture : l'heure choisie est gardée
     if(ADR_GEOH!=null && !GEO.sim && !ADR_JOUR && !ADR_REJEU){ for(var q=0;q<HS.length;q++) if(HS[q]===ADR_GEOH.j+" "+(ADR_GEOH.h<10?"0":"")+ADR_GEOH.h){ state.geoI = q; break; } ADR_GEOH = null; }   // heure et date demandées par le lien
@@ -2701,10 +2748,14 @@ function geoPrepare(){
 function geoHour(){ return GEO.hoursUse ? GEO.hoursUse[state.geoI] : null; }
 var GEO_RELU = Date.now();
 function geoRelire(){
-  if(document.visibilityState!=="visible" || GEO.busy || GEO.sim || GEO.rejeu || REJEU.busy || !GEO.copieMaj || Date.now()-GEO_RELU<9.5*60e3) return;
+  if(document.visibilityState!=="visible" || GEO.busy || !GEO.lu1 || GEO.rejeu || REJEU.busy || (!GEO.copieMaj && !GEO.sim) || Date.now()-GEO_RELU<9.5*60e3) return;
   GEO_RELU = Date.now();
+  if(state.dates[0]!==parisDate(0)){                                              // page restée ouverte après minuit : météo et Prev'air du nouveau jour
+    state.dates = [parisDate(0),parisDate(1)]; aromeLire();
+    PREVJ[0] = {}; PREVJ[1] = {}; PREVJ[2] = {}; PREV_TJ = {1:0, 2:0}; PREV = PREVJ[0]; prevAuto(null,0);
+  }
   var cle = GEO.hoursKey, sig = JSON.stringify(GEO.countsUse||{}), hk = geoHour(), surDerniere = hk && hk===mesuresFin();
-  GEO.relecture = {cle:cle, sig:sig, hk:hk, derniere:surDerniere};
+  GEO.relecture = {cle:cle, sig:sig, hk:GEO.sim ? null : hk, derniere:surDerniere};
   lcsqaLire(true).then(function(ok){ if(ok) GEO.relu = new Date(); GEO.relecture = null; geoStatus(); });
 }
 setInterval(geoRelire,60e3);
@@ -4819,7 +4870,7 @@ function geoStatus0(){
     var alerte = !vieux ? "" : ech && !ech.ok && ech.debut ? "LCSQA en échec depuis "+hm(new Date(ech.debut))
       : ech && Date.now()-new Date(ech.dern) > 36e5 ? "copie arrêtée depuis "+hm(new Date(ech.dern)) : "plus de 3 h";
     var fx = pr ? (GEO.prevFin || fin) : fin;                                      // prévision : dernière heure mesurée dont elle part
-    t = (GEO.rejeu ? "<b style='color:var(--accent)'>Rejeu du "+frDate(GEO.rejeu.jour)+"</b> · " : "")+(jourActif() ? jourStatut() : (pr ? "<b style='color:var(--accent)'>Prévision"+(GEO.prevApres ? " pour après-demain</b> (indice journalier, expérimental)" : GEO.prevDemain ? " pour demain</b> (expérimentale)" : "</b>")+" · " : "")+"<b>"+n+" stations"+(pr ? " prévues" : "")+"</b>"+(fx ? (pr ? " · à partir des mesures jusqu'à " : " · mesures jusqu'à ")+fx.slice(11,13)+" h" : "")+(cm && !isNaN(cm) ? " · copie de "+hm(cm)+(alerte ? " <b style='color:#ffb469'>("+alerte+")</b>" : "") : ""));
+    t = (GEO.rejeu ? "<b style='color:var(--accent)'>Rejeu du "+frDate(GEO.rejeu.jour)+"</b> · " : "")+(jourActif() ? jourStatut() : (pr ? "<b style='color:var(--accent)'>Prévision"+(GEO.prevApres ? " pour après-demain</b> (indice journalier, expérimental)" : GEO.prevDemain ? " pour demain</b> (expérimentale)" : "</b>")+" · " : "")+"<b>"+n+" stations"+(pr ? " prévues" : "")+"</b>"+(fx ? (pr ? " · à partir des mesures jusqu'à " : " · mesures jusqu'à ")+(nuitActive() ? "hier " : "")+fx.slice(11,13)+" h" : "")+(cm && !isNaN(cm) ? " · copie de "+hm(cm)+(alerte ? " <b style='color:#ffb469'>("+alerte+")</b>" : "") : ""));
     var ax = pr || jourActif() ? [] : atypListe(hk);                                                // valeurs atypiques écartées à l'heure affichée
     if(ax.length) t += "<br>⚠ "+(ax.length===1 ? "Valeur atypique écartée de la carte : "+POL[ax[0].p][1]+" à "+esc(ax[0].s.nom)
       : ax.length+" valeurs atypiques écartées de la carte : "+ax.slice(0,3).map(function(x){ return POL[x.p][1]+" à "+esc(x.s.nom); }).join(", ")+(ax.length>3 ? "…" : ""))+" (détail dans la fiche de la station)";
@@ -5040,7 +5091,7 @@ function initGeo(){
   try{
     var m = JSON.parse(localStorage.getItem("iatmo-geodair-v2")||"null"); try{ localStorage.removeItem("iatmo-geodair-v1"); }catch(e){}
     if(m && m.meas && m.jour===parisDate(0)){
-      GEO.meas = m.meas; GEO.counts = m.counts||{}; GEO.hours = Object.keys(GEO.counts).sort(); GEO.exclus = m.exclus||{}; GEO.traf = m.traf||{};
+      GEO.meas = m.meas; GEO.counts = m.counts||{}; GEO.hours = Object.keys(GEO.counts).sort(); GEO.exclus = m.exclus||{}; GEO.traf = m.traf||{}; GEO.nuit = m.nuit||null;
       GEO.coords = m.coords||GEO.coords; GEO.ncoords = Object.keys(GEO.coords).length; GEO.origine = (m.origine||"mesures")+" (mémoire du navigateur, relecture en cours)"; GEO.ajout = true;
       geoPrepare(); refresh(); memoire = true;
     }
@@ -5617,7 +5668,7 @@ function updateScale(){
   if(STA.on && STA.vu!==staVisible()) staAffichage();
   document.body.classList.toggle("insOn",z<7); friseMaj(); ventMaj();
   document.getElementById("viewHint").textContent = vj ? jourHint() : geoHour() && GEO.prevApres && estPrev(geoHour()) ? "Prévision expérimentale Quel Air de l'indice journalier du "+frDate(geoHour().slice(0,10).replace(/\//g,"-"))+" (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), calculée à "+prevhEmisTxt()+" à partir des mesures et de la météo ARPEGE de Météo-France prévue."+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
-    : geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
+    : geoHour() ? (estPrev(geoHour()) ? "Prévision "+(GEO.prevDemain ? "expérimentale " : "")+"Quel Air pour le "+geoHeureTxt()+" (heure de Paris), calculée à "+prevhEmisTxt()+" à partir des mesures jusqu'à "+(nuitActive() ? "hier " : "")+(GEO.prevFin||"").slice(11,13)+" h et de la météo AROME"+(GEO.prevDemain ? " du lendemain." : ".")
     : "Mesures horaires du "+geoHeureTxt()+" (heure de Paris).")+(state.g25 ? " Indice calculé avec la grille européenne révisée en 2025 (option)." : " Indice calculé avec la grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.") : "";
 }
 /* Le bandeau tient sur une ligne : la police descend par demi-points (jusqu'à 10,5 px) si le texte dépasse la largeur disponible */
@@ -7496,7 +7547,7 @@ function staMesure(s,hk,p){ var v = s.h[hk]; return v && v[p]!=null ? v[p] : nul
 function staPolsMesures(s){                                                      // polluants mesurés au moins une heure
   if(s.__pm && s.__pmv===GEO.version) return s.__pm;
   var pm = [false,false,false,false,false];
-  (GEO.hoursMes||[]).forEach(function(h){ var v = s.h[h]; if(v) for(var p=0;p<5;p++) if(v[p]!=null) pm[p] = true; });
+  (GEO.hoursHier||GEO.hoursMes||[]).forEach(function(h){ var v = s.h[h]; if(v) for(var p=0;p<5;p++) if(v[p]!=null) pm[p] = true; });
   s.__pm = pm; s.__pmv = GEO.version; return pm;
 }
 // Vue journée : pire classe mesurée de la journée à la station ; étiquette : maximum horaire mesuré (ou classe en mode Indice) et son heure
@@ -7626,7 +7677,7 @@ STA.nj = 1;
 function jourDecale(j,k){ return new Date(Date.UTC(+j.slice(0,4),+j.slice(5,7)-1,+j.slice(8,10)+k)).toISOString().slice(0,10); }
 function jourCourt(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}); }
 function staJourAff(){ var h = GEO.hoursUse && GEO.hoursUse[0]; return h ? h.slice(0,10).replace(/\//g,"-") : parisDate(0); }
-function staPasseDispo(){ return !GEO.sim && !!(GEO.hoursMes && GEO.hoursMes.length) && !(GEO.prevDemain && state.day===1); }
+function staPasseDispo(){ return !GEO.sim && !!((GEO.hoursMes && GEO.hoursMes.length) || nuitActive()) && !(GEO.prevDemain && state.day===1); }
 function staTitreCourbe(p){ return (STA.nj===3 ? "Depuis avant-hier" : STA.nj===2 ? "Depuis hier" : "La journée")+" en ce point de mesure · "+POL[p][1]+" (µg/m³)"; }
 function archJour(j){                                       // promesse : Map code → [[heure du fichier, [NO, NO₂, NOₓ, O₃, PM₁₀, PM₂,₅, SO₂]], …]
   if(ARCH[j]) return ARCH[j];
@@ -8846,7 +8897,7 @@ var BOT_FAQ = [
   r:"En image, par une capture d'écran (touche Impr. écran, ou outil Capture d'écran de Windows) ; en vidéo, le bouton ● de la ligne « Heure » enregistre l'animation complète des heures (MP4 ou WebM selon le navigateur). L'adresse de la page rouvre le même lieu, le même zoom, le polluant, l'heure et les options. L'onglet Évaluation s'exporte en PDF ou en classeur Excel."},
  {q:"Quelle est la dernière heure mesurée ?",k:"derniere heure mesuree manquantes retard decalage",s:"2.2",
   re:/\bderniere heure\b|\bheures? manquantes?\b|\bpas a jour\b|\bheures? de retard\b|\bmesures? en retard\b/,
-  r:"Elle est indiquée dans la pastille du haut du panneau et sous la légende. Les mesures arrivent avec une à deux heures de décalage : le LCSQA publie ses fichiers chaque heure, la tâche GitHub les copie toutes les 10 minutes, et certaines AASQA publient plus tard (délai par AASQA dans l'onglet Évaluation). Les heures suivantes, jusqu'à 23 h, sont prévues (« prév. »)."},
+  r:"Elle est indiquée dans la pastille du haut du panneau et sous la légende. Les mesures arrivent avec une à deux heures de décalage : le LCSQA publie ses fichiers chaque heure, la tâche GitHub les copie toutes les 10 minutes, et certaines AASQA publient plus tard (délai par AASQA dans l'onglet Évaluation). Les heures suivantes, jusqu'à 23 h, sont prévues (« prév. »). Entre 0 h et l'arrivée des premières mesures du jour, le plus souvent vers 2 h 30, toutes les heures affichées sont prévues, à partir des mesures de la veille au soir."},
  {q:"Comment actualiser les données ?",k:"actualiser rafraichir recharger mettre jour page",s:"2.2",
   re:/\b(actualiser|rafraichir|recharger|mettre a jour la page|mise a jour de la page|f5)\b/,
   r:"Rechargez la page : elle relit à chaque ouverture la copie GitHub des mesures, mise à jour toutes les 10 minutes, et remplace ce que le navigateur gardait en mémoire. Un simple rechargement revient à la dernière heure mesurée."},
