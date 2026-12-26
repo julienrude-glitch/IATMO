@@ -1,0 +1,70 @@
+<!-- src/textes/volets.html -->
+<div id="perf" class="sheet" role="dialog" aria-modal="true" aria-label="Évaluation"><article><button type="button" class="sheetClose">Fermer ✕</button>
+<h1>Évaluation</h1>
+<p id="perfImpr" class="imprSeul"></p>
+<p class="by">Justesse des estimations de Quel Air et fonctionnement de la chaîne de données, calculés dans le navigateur sur les mesures du jour en métropole. Méthode : onglet Méthodologie, note, § 6.</p>
+<div class="seg" id="perfPer"><button type="button" data-per="0">Aujourd'hui</button><button type="button" data-per="7">7 jours</button><button type="button" data-per="30">30 jours</button></div>
+<div class="seg" id="perfPol"><button type="button" data-p="0">NO₂</button><button type="button" data-p="1">O₃</button><button type="button" data-p="2">PM₁₀</button><button type="button" data-p="3">PM₂,₅</button></div>
+<p id="perfEtat" class="muted" style="display:none"></p>
+<p id="perfSynth" aria-live="polite"></p>
+<div id="perfKpi" class="kpis"></div>
+<p class="perfPlis"><span class="muted">Le détail, rubrique par rubrique :</span> <button type="button" id="perfTout" class="mini">Tout déplier</button></p>
+<section data-per="jour"><details class="bloc" data-bloc="cible"><summary><h2>Diagramme cible (FAIRMODE)</h2></summary>
+<div id="perfCible"></div></details>
+<details class="bloc" data-bloc="heures"><summary><h2>Erreur de validation croisée, heure par heure</h2></summary>
+<div id="perfHeuresG"></div></details>
+</section>
+<section><details class="bloc" data-bloc="types"><summary><h2>Erreur par type de station</h2></summary>
+<div id="perfTypes"></div></details></section>
+<section data-per="histo"><details class="bloc" data-bloc="cibleH"><summary><h2>Diagramme cible (FAIRMODE)</h2></summary>
+<div id="perfCibleH"></div></details>
+<details class="bloc" data-bloc="jours"><summary><h2>Erreur et MQI jour par jour</h2></summary>
+<div id="perfJours"></div></details></section>
+<details class="bloc" data-bloc="prev"><summary><h2>Prévision : justesse des prévisions émises</h2></summary>
+<div id="perfPrev"></div></details>
+<details class="bloc" data-bloc="route"><summary><h2>Effet routier aux stations trafic documentées (NO₂)</h2></summary>
+<div id="perfRoute"></div></details>
+<details class="bloc" data-bloc="calage"><summary><h2>Progression du calage de la descente d'échelle</h2></summary>
+<div id="perfCalage"></div></details>
+<details class="bloc" data-bloc="retards"><summary><h2>Délai de publication des mesures par AASQA</h2></summary>
+<div id="perfRetards"></div></details>
+<details class="bloc" data-bloc="atyp"><summary><h2>Valeurs atypiques écartées aujourd'hui</h2></summary>
+<div id="perfAtyp"></div></details>
+<details class="bloc diag" data-bloc="diag" id="perfDiag"><summary><h2>Diagnostic technique : copies des données, chargement de la page, bâti livré par le Plan IGN</h2></summary>
+<h3>Copies des données, dernières 24 heures</h3>
+<div id="perfCopies"></div>
+<h3>Chargement et calculs de la page</h3>
+<div id="perfTemps"></div>
+<h3>Bâti livré par le Plan IGN selon le zoom</h3>
+<div id="perfBati"></div>
+</details>
+<p class="perfExport"><button type="button" id="perfPdf">Exporter en PDF</button> <span class="muted">La fenêtre d'impression du navigateur s'ouvre sur la page telle qu'affichée (polluant et période choisis) : choisir « Enregistrer au format PDF » comme imprimante.</span></p>
+<p class="perfExport" style="margin-top:10px;border-top:0;padding-top:0"><button type="button" id="perfXlsx">Télécharger les données (Excel)</button> <span class="muted">Classeur .xlsx pour le polluant et la période choisis en haut de l'onglet (<b id="perfXlsxChoix">NO₂, aujourd'hui</b>) : une feuille par rubrique, avec ses données et ses graphiques, et une feuille de résumé.</span></p>
+</article><div id="perfTip"></div></div>
+<div id="expo" class="sheet" role="dialog" aria-modal="true" aria-label="Population exposée"><article><button type="button" class="sheetClose">Fermer ✕</button>
+<h1>Population exposée</h1>
+<p class="by" id="expoSous"></p>
+<div id="expoKpi"></div>
+<h2 id="expoHeuresT">Heure par heure</h2>
+<div id="expoHeures"></div>
+<h2>Par région</h2>
+<div id="expoReg"></div>
+<p class="perfExport"><button type="button" id="expoXlsx">Exporter en Excel</button></p>
+<h2>Méthode</h2>
+<p>La population légale de chaque commune (INSEE, populations en vigueur au 1<sup>er</sup> janvier 2026 ; Mayotte : recensement de 2017) est rattachée au centroïde de la commune, puis agrégée en mailles de 0,1° par région (6 917 mailles, 68,4 millions d'habitants en métropole et dans les DROM). Chaque maille prend la classe de la carte au centre de gravité de sa population : fond krigé, avec la dérive Prev'air quand elle est chargée, pour l'indice ou le polluant affiché, à l'heure affichée, sur la grille choisie. Outre-mer, c'est la dernière heure disponible du territoire. Aux heures prévues, la classe est celle de la prévision Quel Air.</p>
+<p>C'est une exposition au fond, à l'adresse de résidence : elle ne tient compte ni des déplacements, ni de la proximité des grands axes, où le NO₂ est plus élevé (§ 4 de la méthodologie). Les communes étendues, en Guyane notamment, sont réduites à un point. Ce n'est pas un indicateur réglementaire d'exposition.</p>
+</article></div>
+<div id="sources" class="sheet" role="dialog" aria-modal="true" aria-label="Sources"><article><button type="button" class="sheetClose">Fermer ✕</button>
+<h1>Sources</h1>
+<p class="by">Toutes les données utilisées par la carte, leur producteur et leur licence, la façon dont elles arrivent dans la page et leur fréquence d'actualisation. La dernière colonne dit ce qui a été lu depuis l'ouverture de la page.</p>
+<p><b>Avertissement.</b> Les mesures horaires sont des données temps réel non validées ; au niveau quartier, l'effet routier est une estimation <b>simulée</b> ; les heures prévues sont une prévision expérimentale.</p>
+<h2>Chaîne de données</h2>
+<p>Le navigateur lit directement les services qui l'autorisent (IGN, Open-Meteo, et Prev'air sur data.gouv.fr en secours). Les autres sources, illisibles depuis une page web ou trop volumineuses, passent par une tâche GitHub Actions du dépôt de Quel Air, qui les télécharge, les convertit et les publie sur la branche <code>donnees</code>, d'où la page les lit (<code>raw.githubusercontent.com</code>).</p>
+<div id="srcTab"></div>
+<p class="muted" id="srcEditeur">Éditeur : Julien Rude (<a href="https://www.linkedin.com/in/julien-rude-17196563/" target="_blank" rel="noopener">LinkedIn</a>).</p>
+</article></div>
+
+<div id="ia-banner" class="panel"></div>
+
+<div id="bot" hidden>
+  <div id="botBulle" role="status" hidden><button type="button" class="x" id="botBulleX" aria-label="Fermer l'invitation">×</button><span id="botBulleTexte"><b>Une question sur Quel Air ?</b><br>Je connais la méthodologie et l'interface : demandez-moi.</span></div>

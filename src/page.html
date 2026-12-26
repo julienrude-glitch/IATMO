@@ -1,0 +1,109 @@
+<!-- src/page.html -->
+</head>
+<body>
+<div id="annonce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<script>/* Affichage smartphone : écran tactile étroit (téléphone, en vertical comme en horizontal), ou ?vue=mobile ; ?vue=ordinateur l'annule */
+(function(){ try{ var q = (location.search.match(/[?&]vue=([a-z]+)/)||[])[1], tactile = matchMedia("(pointer:coarse)").matches, etroit = Math.min(screen.width,screen.height)<=600 || matchMedia("(max-width:700px)").matches;
+  if(q==="mobile" || (q!=="ordinateur" && tactile && etroit)) document.body.classList.add("m");
+  if(/[?&]integre=1(&|$)/.test(location.search)) document.body.classList.add("integre","nopan"); }catch(e){} })();   /* carte intégrable (?integre=1) */</script>
+<div id="map"></div>
+<div id="chargeur" role="status" aria-live="polite"><div class="ch-titre">Chargement…</div><div class="ch-barre"><i></i></div><div class="ch-etapes"></div></div>
+<div id="mbar" class="panel"><div class="l1"><span class="brand">Quel <span>Air</span></span><span id="mstatus">Chargement…</span><button type="button" id="mopen">Menu</button></div><div id="msearch"></div></div>
+<div id="mleg" class="panel"></div><div id="mpts" class="panel"></div>
+<div id="mheure" class="panel"></div>
+
+<button type="button" id="panShow" class="panel" title="Afficher le panneau">☰ Panneau</button>
+<div id="sideGrip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Largeur du panneau" title="Glisser pour régler la largeur du panneau (flèches gauche et droite au clavier ; double-clic : largeur d'origine)"></div>
+<aside id="side" class="panel">
+  <button type="button" id="mclose">Fermer ✕</button>
+  <button type="button" id="panHide" title="Masquer le panneau, pour voir la carte en plein écran">◀</button>
+  <h1>Quel <span>Air</span></h1>
+  <p class="tag">Indice de qualité de l'air, métropole et DROM</p>
+
+  <div class="go" id="topBtns"><button type="button" id="accBtn">Présentation</button><button type="button" id="methBtn">Méthodologie</button><button type="button" id="perfBtn">Évaluation</button><button type="button" id="srcBtn">Sources</button></div>
+
+  <div id="status" class="status"><span class="dot"></span><div><b>Chargement…</b><span id="statusTxt">Lecture des mesures horaires</span></div></div>
+
+  <div id="searchRow"><input id="search" type="search" placeholder="Rechercher une commune ou une adresse" autocomplete="off" aria-label="Rechercher une commune ou une adresse"><button type="button" id="maPos" title="Ma position : centrer la carte et ouvrir la fiche du point" aria-label="Ma position"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="1.9" fill="currentColor"/><path d="M10 1.5v3.2M10 15.3v3.2M1.5 10h3.2M15.3 10h3.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+  <ul id="results"></ul>
+
+  <h2>Affichage</h2>
+  <div class="seg" id="segDay"><button type="button" data-v="0">Aujourd'hui</button><button type="button" data-v="1">Demain</button><button type="button" data-v="2" id="segDay2" hidden>Après-demain</button></div>
+  <div id="geoBox" style="display:none"><p class="hint" id="geoStatus">Recherche des mesures horaires…</p>
+    <div class="go" id="geoLire" style="display:none"><button type="button" id="geoLcsqa">Lire Geod'air</button>
+    <a class="lnk" href="#" id="geoAutresLnk">Autres sources</a></div>
+    <div id="optBox"><h2 class="pli" data-pli="opt"><button type="button" aria-expanded="true" aria-controls="optCorps">Options</button></h2><div id="optCorps">
+    <label class="row" id="geoStaRow" title="Stations de fond qui alimentent le krigeage : pastille de la couleur de la classe mesurée ; à partir du zoom 8, la mesure puis la valeur krigée au même point. Clic sur une pastille : mesures de la station, jour en cours, veille et avant-veille, export Excel."><input type="checkbox" id="geoSta"> Stations de fond</label>
+    <label class="row" id="geoVentRow" title="Vent à 10 m d'AROME (Météo-France), à l'heure affichée. Les filets montrent le vent : ils ne déplacent pas la pollution calculée."><input type="checkbox" id="geoVent" checked> Filets de vent AROME</label>
+    <label class="row" title="Indice Quel Air classé avec la grille européenne révisée en 2025, au lieu de celle de 2020"><input type="checkbox" id="g25Toggle"> Bornes 2025 de l'AEE</label>
+    <label class="row" id="jourRow" title="En chaque point, la classe de la pire heure de la journée affichée (heures mesurées, puis heures prévues) : c'est la logique de l'indice journalier. Le curseur des heures, l'animation et les filets de vent sont alors suspendus."><input type="checkbox" id="jourToggle"> Vue journée (pire heure en chaque point)</label>
+    </div></div>
+    <div id="rejeuBox" hidden><h2 class="pli" data-pli="rejeu"><button type="button" aria-expanded="true" aria-controls="rejeuCorps">Rejouer une journée</button></h2><div id="rejeuCorps">
+    <div class="row" id="rejeuRow" title="Refaire la carte d'une journée passée, heure par heure à partir de 0 h, avec les mesures archivées des stations (archive de Quel Air, commencée le 21 octobre 2026)"><input type="date" id="rejeuDate" min="2026-10-21" aria-label="Journée à rejouer"><button type="button" id="rejeuGo">Rejouer</button></div>
+    <p class="hint" id="rejeuInfo" aria-live="polite"></p>
+    </div></div>
+    <div id="prevAncreGeo"></div>
+    <div id="geoAutres" style="display:none">
+    <div class="go"><button type="button" id="geoLoad">Charger des fichiers…</button></div>
+    <p class="hint">Fichiers de mesures exportés de Geod'air (CSV) ou grilles Prev'air (.nc) téléchargés à la main.</p></div>
+        <input type="file" id="geoFile" multiple accept=".csv,.nc" hidden></div>
+  <div class="row" id="hourRow">Heure <input type="range" id="hour" min="0" max="23" value="8" aria-label="Heure affichée"><span id="hourLbl">8 h</span><button type="button" id="geoAnim" class="mini" title="Animer les heures" aria-pressed="false">▶</button><button type="button" id="geoRec" class="mini" title="Enregistrer une vidéo de l'animation des heures" aria-pressed="false">●</button><button type="button" id="geoCmp" class="mini" title="Comparer deux heures côte à côte (rideau sur la carte)" aria-pressed="false" hidden>⇆</button></div>
+  <div class="row" id="cmpRow" hidden><span>Comparer avec</span><select id="cmpHeure" aria-label="Heure comparée, à droite du rideau"></select><button type="button" id="cmpFin" class="mini" title="Fin de la comparaison">✕</button></div>
+  <p class="hint" id="cmpInfo" hidden>À gauche du rideau, l'heure du curseur ; à droite, la pire heure de la journée ou l'heure choisie ici. Faites glisser le rideau sur la carte ; la fiche au clic donne l'heure du curseur.</p>
+  <div class="seg" id="segPol"><button type="button" data-v="idx">Indice</button><button type="button" data-v="0">NO₂</button><button type="button" data-v="1">O₃</button><button type="button" data-v="2">PM₁₀</button><button type="button" data-v="3">PM₂,₅</button></div>
+
+  <ul class="legend" id="legend"></ul>
+  <ul class="legend" id="legPts"></ul>
+  <div id="expoBox" hidden><h2>Population exposée</h2><div id="expoBar"></div><p class="hint" id="expoTxt">Calcul…</p></div>
+
+  <div id="prevBox" hidden><div class="go"><button type="button" id="prevAuto">Lire Prev'air</button><button type="button" id="prevLoad">Fichiers…</button>
+  <a class="lnk" href="https://www.data.gouv.fr/datasets/prevair-previsions-de-la-qualite-de-lair-pour-la-france-air-quality-forecasts-for-france" target="_blank" rel="noopener">data.gouv.fr</a></div>
+  <p class="hint" id="prevInfo"></p></div>
+
+  <div id="lieuxBox" hidden><h2 class="pli" data-pli="lieux"><button type="button" aria-expanded="true" aria-controls="lieux">Mes lieux</button></h2>
+  <div id="lieux"><ul id="lieuxListe"></ul><p class="hint" id="lieuxInfo"></p></div></div>
+  <div id="trajBox" hidden><h2 class="pli" data-pli="trajet"><button type="button" aria-expanded="true" aria-controls="trajet">Mon trajet</button></h2>
+  <div id="trajet"><div class="go"><button type="button" id="trajTrace">Tracer un trajet</button><button type="button" id="trajRetour" hidden title="Ajouter le même trajet en sens inverse">Trajet retour</button><button type="button" id="trajEff" hidden title="Effacer le trajet affiché">Effacer</button></div>
+  <div class="row" id="trajChoix" hidden><select id="trajSel" aria-label="Trajet affiché"></select><button type="button" class="mini" id="trajRen" title="Renommer ce trajet" aria-label="Renommer ce trajet">✎</button></div>
+  <div class="row" id="trajRow" hidden><select id="trajVit" aria-label="Mode de déplacement"></select><select id="trajSens" aria-label="Heure de départ ou d'arrivée"><option value="dep">Départ à</option><option value="arr">Arrivée à</option></select><input type="text" id="trajH" inputmode="numeric" maxlength="5" placeholder="hh:mm" autocomplete="off" spellcheck="false" aria-label="Heure, à la minute (vide : heure du curseur)" title="Heure de départ ou d'arrivée, à la minute (8:15, 8h15 ou 815). Vide : heure du curseur."></div>
+  <div id="trajRes" aria-live="polite"></div><p class="hint" id="trajInfo"></p></div></div>
+  <div id="ouvBox" hidden><h2 class="pli" data-pli="ouv" data-defaut="ferme"><button type="button" aria-expanded="false" aria-controls="ouv">Télécharger la grille</button></h2>
+  <div id="ouv"><div class="go"><button type="button" id="ouvGo">Grille de la vue (CSV, GeoJSON)</button></div>
+  <p class="hint" id="ouvInfo">Valeurs de fond krigées aux nœuds de la grille affichée (cadre, zoom et heure de la vue), pour les cinq polluants, avec les classes, l'indice et l'écart-type du krigeage ; archive ZIP avec une notice. Licence Ouverte 2.0.</p></div></div>
+  <h2 class="pli" data-pli="go"><button type="button" aria-expanded="true" aria-controls="go">Aller à</button></h2>
+  <div class="go" id="go"></div>
+  <h2 class="pli" data-pli="drom"><button type="button" aria-expanded="true" aria-controls="goDrom">Outre-mer</button></h2>
+  <div class="go" id="goDrom"></div>
+  <div id="integrerBox" hidden><h2>Intégrer cette vue dans un site</h2>
+    <textarea id="integrerCode" readonly aria-label="Code d'intégration"></textarea>
+    <label class="row"><input type="checkbox" id="integrerFixe"> Carte fixe (ni déplacement ni zoom)</label>
+    <div class="go"><button type="button" id="integrerCopier">Copier le code</button><a class="lnk" id="integrerVoir" href="#" target="_blank" rel="noopener">Aperçu</a></div>
+    <p class="hint">Lieu, zoom, polluant et grille de la vue affichée ; l'heure est toujours la dernière disponible.</p></div>
+<p id="vueLien">Affichage pour smartphone. <a href="#" id="vueOrdi">Afficher la version ordinateur</a></p>
+</aside>
+
+<div id="trajBarre" hidden role="toolbar" aria-label="Tracé du trajet"><span id="trajN"></span><button type="button" id="trajAnnul">Retirer <span class="trajLong">le dernier point</span></button><button type="button" id="trajFin">Terminer</button></div>
+<div id="insets" class="off"></div>
+<div id="accueil" class="sheet" role="dialog" aria-modal="true" aria-label="Présentation de Quel Air"><article><button type="button" class="sheetClose">Fermer ✕</button>
+<h1>Quel <span class="ia">Air</span></h1>
+<p class="by">La qualité de l'air sur une seule carte, de la France entière jusqu'à la rue, heure par heure, en métropole et dans les DROM.</p>
+<p class="accEtat" id="viewHint"></p>   <!-- heure affichée et grille de l'indice : quitté le panneau le 7/12 -->
+<div class="accCartes">
+ <div class="accC"><h3>Indice Quel <span class="ia">Air</span></h3><p>Heure par heure, les mesures des stations de fond, copiées toutes les 10 minutes et interpolées sur toute la carte, avec leur incertitude et une animation horaire.</p></div>
+ <div class="accC"><h3>Prévision</h3><p>Après la dernière heure mesurée, la suite de la journée jusqu'à minuit, puis le lendemain heure par heure, à partir des stations et de la météo AROME.</p></div>
+ <div class="accC"><h3>Zoom au quartier</h3><p>Près des axes routiers, l'effet du trafic, du bâti et de la météo ajouté au fond mesuré, jusqu'à la rue. Expérimental.</p></div>
+</div>
+<h2>En quoi Quel Air diffère des outils existants</h2>
+<div class="accTete"><span>Outil</span><span>Ce qu'il offre</span><span>Ce que Quel Air ajoute</span></div>
+<div class="accL"><b>Geod'air (LCSQA)</b><span>La base nationale des mesures, consultables station par station.</span><span class="plus">Une carte continue tirée de ces mesures, heure par heure, avec son incertitude.</span></div>
+<div class="accL"><b>Sites des AASQA</b><span>Les cartes et les prévisions officielles de chaque région, souvent issues de modèles fins à l'échelle de la rue.</span><span class="plus">Toutes les régions et les DROM sur la même carte, avec les mêmes règles partout, mises à jour toutes les 10 minutes.</span></div>
+<div class="accL"><b>Prev'air (Ineris)</b><span>Le modèle national de chimie-transport, qui prévoit la qualité de l'air sur une maille d'environ 2 km.</span><span class="plus">Prev'air sert de guide, corrigé chaque heure par les mesures des stations ; la prévision de Quel Air est horaire.</span></div>
+<h2>À savoir</h2>
+<ul>
+<li>Quel Air est expérimental ; il ne remplace ni les AASQA ni leurs communiqués en cas d'épisode de pollution.</li>
+<li>Sources ouvertes, gratuit, sans compte ni cookie. Quel Air est un projet personnel, qui n'engage aucune administration.</li>
+<li>La justesse des calculs est suivie chaque jour dans l'onglet <b>Évaluation</b>, la méthode est détaillée dans <b>Méthodologie</b>, et l'assistant, en bas à droite, répond aux questions.</li>
+</ul>
+<div class="accBoutons"><button type="button" id="accGo">Découvrir la carte</button><button type="button" id="accMeth">Lire la méthodologie</button></div>
+<div class="accPied"><p>Éditeur : Julien Rude (<a href="https://www.linkedin.com/in/julien-rude-17196563/" target="_blank" rel="noopener">LinkedIn</a>)</p><p>Cette présentation s'affiche à la première visite ; le bouton « Présentation » du panneau la rouvre.</p></div>
+</article></div>

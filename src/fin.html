@@ -1,0 +1,9 @@
+/* src/fin.html */
+})();
+
+/* Cache des tuiles déjà vues, par un service worker : seulement pour la version en ligne (https) */
+if("serviceWorker" in navigator && location.protocol==="https:"){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
+
+</script>
+</body>
+</html>
