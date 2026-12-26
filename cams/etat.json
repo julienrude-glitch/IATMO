@@ -1,0 +1,17 @@
+{
+ "maj": "2026-12-26T21:49Z",
+ "archives_ce_passage": 0,
+ "echecs": [],
+ "europe": {
+  "stations": 470,
+  "calculs": 96,
+  "premier": "2026-09-22-00",
+  "dernier": "2026-12-26-00"
+ },
+ "monde": {
+  "stations": 42,
+  "calculs": 191,
+  "premier": "2026-09-22-00",
+  "dernier": "2026-12-26-00"
+ }
+}

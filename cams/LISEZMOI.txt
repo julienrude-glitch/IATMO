@@ -1,0 +1,9 @@
+Quel Air : archive des prévisions CAMS telles qu'émises, aux stations de mesure (poussières désertiques et PM10 au sol).
+Source : CAMS (Copernicus Atmosphere Monitoring Service), par les fichiers ouverts d'Open-Meteo (CC BY 4.0).
+Contient des informations modifiées du service Copernicus Atmosphere Monitoring ; ni la Commission européenne ni l'ECMWF ne sont responsables de l'usage qui en est fait.
+
+europe/AAAA-MM-JJ-00.json.gz : ensemble européen, 0,1°, stations de métropole, pas de 1 h, échéances 0 à 96 h.
+monde/AAAA-MM-JJ-HH.json.gz : modèle mondial, 0,4°, stations d'outre-mer, pas de 3 h (poussières) ou de 1 h (PM10), échéances 0 à 120 h.
+Champs : calcul (heure TU de départ), publie (mise à disposition), pas_h et echeances (par variable), valeurs[poussiere | pm10][code station] = liste en µg/m³.
+La valeur de rang k vaut pour calcul + k × pas_h[variable] heures (TU). Maille la plus proche de la station, sans correction.
+stations.json : code -> [latitude, longitude]. etat.json : dernier passage. Rétention : 1100 jours.
