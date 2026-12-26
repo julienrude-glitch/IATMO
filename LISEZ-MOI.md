@@ -1,0 +1,33 @@
+# Tests de Quel Air
+
+Ils vérifient la page (`index.html`) et la prévision (`prevision.py`) sur des données fictives, à une heure simulée : ils donnent le même résultat à toute heure, même si une source est en panne.
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `test_minuit.py` | Passage de minuit : pas de stations fictives, journée prévue, Demain et Après-demain (panne du 26/12/2026) |
+| `test_calculs.py` | Indice, dates et heures, données manquantes, valeurs aberrantes, krigeage |
+| `test_prevision.py` | Calendrier et données manquantes de `prevision.py`, mêmes seuils que la page |
+| `donnees_fictives.py` | Fabrique les mesures et la prévision fictives d'une heure choisie |
+| `conftest.py` | Ouvre la page dans Chromium et donne accès à ses fonctions internes |
+
+## Règle : un bug, un test
+
+1. Écrire d'abord un test qui refait le bug, et vérifier qu'il échoue.
+2. Corriger, et vérifier que ce test et tous les autres passent.
+3. Garder le test, avec la date et la description du bug en commentaire.
+
+## Lancer les tests
+
+Sur GitHub : automatiquement à chaque dépôt sur `main` (onglet Actions, « Tests et mise en ligne »). Sur un ordinateur, depuis la racine du dépôt :
+
+    pip install -r tests/requirements.txt
+    python -m playwright install chromium
+    python -m pytest tests
+
+`CHROME=/chemin/vers/chrome` utilise un Chrome déjà installé. `QUELAIR_PAGE=/chemin/index.html` teste une autre version de la page, par exemple celle d'avant une correction.
+
+## Écrire un test
+
+`p = ouvrir(heure, fichiers)` ouvre la page à l'heure voulue ; `p.js("classeG(0, 41)")` appelle une fonction de la page. Écrire le résultat attendu à la main ou le recalculer autrement, sans le recopier depuis la page. Si un changement de méthode est voulu (bornes, seuils, portée), modifier le test dans le même dépôt.
+
+`recette.py` reste complémentaire : elle contrôle la page avec les vraies données du jour, après le dépôt.
