@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-26T21:15:29Z",
+  "lancement_utc": "2026-12-26T21:31:02Z",
   "heure_utc": "2026-12-26T21:00Z",
   "fenetre": [
    "2026-12-26T21:00Z",
@@ -13,60 +13,15 @@
    {
     "heure_utc": "2026-12-26T21:00Z",
     "echeance_h": 0,
-    "resultat": "remplacée",
-    "fichier": "grille/2026-12-26/21.bin.gz",
-    "octets": 11175,
-    "mailles_valides": {
-     "no2_moy": 12172,
-     "no2_max": 12172,
-     "o3_moy": 12172,
-     "pm10_moy": 12172,
-     "pm25_moy": 12172
-    },
-    "moyennes": {
-     "no2_moy": 5.0,
-     "no2_max": 5.5,
-     "o3_moy": 60.1,
-     "pm10_moy": 5.1,
-     "pm25_moy": 3.9
-    }
+    "resultat": "déjà archivée"
    }
   ],
-  "resultat": "21 h remplacée",
+  "resultat": "21 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 0.8 s",
-   "GetCoverage prev_horair:NO2 200 5751236 o 2.4 s",
-   "GetCoverage prev_horair:O3 200 5751236 o 1.1 s",
-   "GetCoverage prev_horair:PM10 200 5751236 o 2.2 s",
-   "GetCoverage prev_horair:PM25 200 5751236 o 1.2 s"
+   "GetCapabilities  200 200165 o 1.4 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-26T10:03:05Z",
-   "heure_utc": "2026-12-26T09:00Z",
-   "fenetre": [
-    "2026-12-26T09:00Z",
-    "2026-12-26T15:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-26T09:00Z",
-     "echeance_h": 0,
-     "resultat": "déjà archivée"
-    },
-    {
-     "heure_utc": "2026-12-26T10:00Z",
-     "echeance_h": 1,
-     "resultat": "déjà archivée"
-    }
-   ],
-   "resultat": "09 h déjà archivée, 10 h déjà archivée",
-   "requetes": [
-    "GetCapabilities  200 200165 o 0.9 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-26T10:15:29Z",
    "heure_utc": "2026-12-26T10:00Z",
@@ -1520,6 +1475,26 @@
     "GetCoverage prev_horair:O3 200 5751236 o 1.1 s",
     "GetCoverage prev_horair:PM10 200 5751236 o 2.2 s",
     "GetCoverage prev_horair:PM25 200 5751236 o 1.2 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-26T21:31:02Z",
+   "heure_utc": "2026-12-26T21:00Z",
+   "fenetre": [
+    "2026-12-26T21:00Z",
+    "2026-12-27T03:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-26T21:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "21 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.4 s"
    ]
   }
  ],
