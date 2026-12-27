@@ -258,7 +258,7 @@ function racSig2(mod,pep,x,y,z){                                                
    rurales ; sans Prev'air, 21/10-15/12/2026 : −7 % (O₃) et −3 % (PM₁₀), −15 et −19 % aux stations rurales.
    NO₂ et PM₂,₅ : population seule quand Prev'air manque ou ne convient pas (même test : −9 % et −2 % sur l'ensemble, −46 et −20 %
    aux stations rurales) ; avec Prev'air, l'ajout n'apportait rien (+1 % et 0 %) : Prev'air seul. */
-var URB_POL = {1:true, 2:true}, URB_SEC = {0:true, 1:true, 2:true, 3:true}, URB_SIG = 5, URB_PTS = null, URB_IX = null, URB_MEMO = new Map();
+var URB_POL = regVrai(REGLAGES.derive.population), URB_SEC = regVrai(REGLAGES.derive.population_sans_prevair), URB_SIG = 5, URB_PTS = null, URB_IX = null, URB_MEMO = new Map();
 function urbPts(){
   if(!URB_PTS){ URB_PTS = []; POPU.m.forEach(function(m){ URB_PTS.push(m[0]/100, m[1]/100, m[2]); }); }
   return URB_PTS;

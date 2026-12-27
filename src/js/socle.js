@@ -47,10 +47,16 @@ var CLASSES = {
   6:{lib:"Extrêmement mauvais", col:"#872181"}
 };
 var POL = [["code_no2","NO₂"],["code_o3","O₃"],["code_pm10","PM₁₀"],["code_pm25","PM₂,₅"],["code_so2","SO₂"]];
+// Réglages de la méthode, communs à la page et à historique.py : une seule source, src/donnees/reglages.json (inséré ici par assembler.py)
+var REGLAGES = DONNEE("src/donnees/reglages.json");
+var REG_POL = ["NO2","O3","PM10","PM25","SO2"];                                  // même ordre que POL
+function regListe(o){ return REG_POL.map(function(p){ return o[p]; }); }         // {NO2:…} → liste dans l'ordre de POL
+function regNumeros(l){ return l.map(function(p){ return REG_POL.indexOf(p); }); }   // ["O3"] → [1]
+function regVrai(l){ var r = {}; regNumeros(l).forEach(function(i){ r[i] = true; }); return r; }   // ["O3"] → {1:true}
 // Bornes hautes des classes 1 à 5, en µg/m³ (ordre : NO2, O3, PM10, PM2,5, SO2)
-var GRILLE_2020 = [[40,90,120,230,340],[50,100,130,240,380],[20,40,50,100,150],[10,20,25,50,75],[100,200,350,500,750]];
+var GRILLE_2020 = regListe(REGLAGES.grille_2020);
 // Indice européen de l'AEE, grille révisée en 2025 (valeurs horaires)
-var GRILLE_AEE  = [[10,25,60,100,150],[60,100,120,160,180],[15,45,120,195,270],[5,15,50,90,140],[20,40,125,190,275]];
+var GRILLE_AEE  = regListe(REGLAGES.grille_aee);
 // Effet du trafic sur chaque polluant dans la simulation (signe et intensité)
 // (les rapports trafic / fond appliqués près des axes sont définis plus bas : RATIO_TRAFIC)
 

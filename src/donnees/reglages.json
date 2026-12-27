@@ -1,0 +1,22 @@
+{
+  "lisez_moi": "Réglages de la méthode, lus par la page et par historique.py. Concentrations en µg/m³. Après une modification : python assembler.py, puis les tests.",
+  "grille_2020": {"NO2": [40, 90, 120, 230, 340], "O3": [50, 100, 130, 240, 380], "PM10": [20, 40, 50, 100, 150], "PM25": [10, 20, 25, 50, 75], "SO2": [100, 200, 350, 500, 750]},
+  "grille_aee": {"NO2": [10, 25, 60, 100, 150], "O3": [60, 100, 120, 160, 180], "PM10": [15, 45, 120, 195, 270], "PM25": [5, 15, 50, 90, 140], "SO2": [20, 40, 125, 190, 275]},
+  "ecart_krigeage": {
+    "FR26014": {"polluants": ["NO2"], "motif": "boulevard à une dizaine de mètres"},
+    "FR09003": {"polluants": ["NO2"], "motif": "au milieu d'une place occupée par un parking"},
+    "FR42010": {"polluants": ["NO2"], "motif": "chaussées proches dans un quartier dense (cas limite)"}
+  },
+  "atypiques": {
+    "rayon_km": 150, "voisines_max": 20, "voisines_min": 3, "constante": 5,
+    "ecart": {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100, "SO2": 100},
+    "rapport": {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5, "SO2": 5},
+    "plafond": {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600, "SO2": 1000}
+  },
+  "pic_isole": {"ecart": {"NO2": 40, "O3": 40, "PM10": 40, "PM25": 25, "SO2": 0}, "rapport_heures": 3, "rapport_voisines": 2},
+  "derive": {"population": ["O3", "PM10"], "population_sans_prevair": ["NO2", "O3", "PM10", "PM25"], "relief_vent": ["O3", "PM10", "PM25"]},
+  "krigeage_altitude": {"O3": 100, "PM10": 50},
+  "krigeage_racine": ["NO2", "PM10", "PM25"],
+  "krigeage_trafic": {"polluants": ["PM10", "PM25"], "k": 2},
+  "sigma_increment": {"NO2": 7, "O3": 7, "PM10": 5, "PM25": 2, "SO2": 0}
+}

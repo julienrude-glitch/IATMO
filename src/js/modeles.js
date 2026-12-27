@@ -154,8 +154,8 @@ function geoModel(p,hk0,dom){
    par heure en médiane) : erreur aux stations de fond − 1,9 % (PM₁₀) et − 1,8 % (PM₂,₅), − 5 % à moins de 5 km d'une station trafic,
    neutre au-delà de 5 km ; les 5 semaines gagnantes ; k = 1 : − 2,6 % et − 1,4 %, mais + 2,4 % en PM₁₀ de 5 à 15 km.
    ?trkrig=0 dans l'adresse : sans les stations trafic (comparaison). */
-var TR_KRIG = {pol:{2:true, 3:true}, k:2, on:!/[?&]trkrig=0(&|$)/.test(location.search)};
-var KRIG_RAC = {pol:{0:true, 2:true, 3:true}, on:!/[?&]racine=0(&|$)/.test(location.search)};   // krigeage sur la racine carrée (voir racT)
+var TR_KRIG = {pol:regVrai(REGLAGES.krigeage_trafic.polluants), k:REGLAGES.krigeage_trafic.k, on:!/[?&]trkrig=0(&|$)/.test(location.search)};
+var KRIG_RAC = {pol:regVrai(REGLAGES.krigeage_racine), on:!/[?&]racine=0(&|$)/.test(location.search)};   // krigeage sur la racine carrée (voir racT)
 /* Distance allongée par l'altitude dans le krigeage des résidus (depuis le 24/12/2026), métropole : d = √(dx² + dy² + (λ · Δz)²), Δz en km
    (altitude moyenne de la maille de 0,01°, Copernicus DEM, aux stations comme aux nœuds de la carte ; 0 en mer) ; λ = 100 pour l'O₃ et 50 pour
    les PM₁₀ : 1 000 m de dénivelé comptent comme 100 et 50 km. Distance euclidienne en trois dimensions : la covariance reste définie positive.
@@ -164,7 +164,7 @@ var KRIG_RAC = {pol:{0:true, 2:true, 3:true}, on:!/[?&]racine=0(&|$)/.test(locat
    semaine sur cinq + 0,3 %) ; NO₂ et PM₂,₅ sans gain (0 à + 0,3 % ; PM₂,₅ − 2 % dans les Alpes mais deux semaines dégradées) : non retenus.
    Distance majorée par la crête entre deux points (h + μ · hauteur de la crête au-dessus du plus haut des deux) : moins bonne pour l'O₃ et
    le NO₂ (+ 0,7 à + 2,8 %), et covariance parfois non définie positive : non retenue. ?kalt=0 dans l'adresse : sans l'altitude (comparaison). */
-var KRIG_ALT = {lam:{1:100, 2:50}, on:!/[?&]kalt=0(&|$)/.test(location.search)};
+var KRIG_ALT = {lam:regListe(REGLAGES.krigeage_altitude), on:!/[?&]kalt=0(&|$)/.test(location.search)};
 function krigeAltLam(p){ return KRIG_ALT.on && RELIEF.ok && KRIG_ALT.lam[p] ? KRIG_ALT.lam[p] : 0; }
 function krigeAltZ(L,lam){                                                       // λ · altitude (km) des points ; null si l'un est hors de la grille du relief
   var z = []; for(var i=0;i<L.length;i++){ if(!reliefVal(L[i].lon,L[i].lat)) return null; z.push(lam*REL_V[0]/1000); } return z; }
@@ -205,7 +205,7 @@ function deriveMco(q,avecP,nx,sansU){                                           
   return r;
 }
 // Relief et vent de l'heure aux points de la régression (O₃, métropole) ; null si les grilles ou le vent de l'heure manquent
-var REL_POL = {1:true, 2:true, 3:true};                                          // O₃ (22/12 matin), PM₁₀ et PM₂,₅ (22/12 après-midi) ; NO₂ : gain faible et irrégulier, non retenu
+var REL_POL = regVrai(REGLAGES.derive.relief_vent);                                          // O₃ (22/12 matin), PM₁₀ et PM₂,₅ (22/12 après-midi) ; NO₂ : gain faible et irrégulier, non retenu
 function deriveRelief(p,q,hk){
   if(!REL_POL[p] || !RELIEF.ok) return null;
   var V = ventHeure(hk); if(!V) return null;
