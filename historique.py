@@ -1,6 +1,8 @@
 # IATMO : calage sur l'historique et performances quotidiennes, à partir de l'archive de la branche « donnees ».
 # Lancé une fois par jour par la tâche GitHub (.github/workflows/copie_lcsqa.yml), après la copie.
 #   python3 historique.py <dossier de la branche donnees> <dossier contenant stations_ref.json et fiches_stations.json>
+# Réglages communs avec la page (bornes, seuils, dérives, krigeage) et population : src/donnees/reglages.json et src/donnees/population.json,
+# cherchés dans le second dossier, sinon sur la branche principale. Ne pas les recopier ici : ils n'ont qu'une source.
 # Écrit :
 #   calage/calage.json      : incrément trafic − fond, profil horaire (jours ouvrés, week-end), exposant du vent, effet de la pluie,
 #                             exposant du trafic et confinement calés sur les stations documentées, sur les 30 derniers jours complets ;
@@ -33,9 +35,23 @@ OUT, REF = sys.argv[1], sys.argv[2]
 PARIS = ZoneInfo("Europe/Paris"); UTC = dt.timezone.utc
 AUJ = dt.date.fromisoformat(os.environ["IATMO_JOUR"]) if os.environ.get("IATMO_JOUR") else dt.datetime.now(PARIS).date()   # IATMO_JOUR : essais
 POLS = ["NO2", "O3", "PM10", "PM25"]
-GRILLE_AEE = {"NO2": [10, 25, 60, 100, 150], "O3": [60, 100, 120, 160, 180], "PM10": [15, 45, 120, 195, 270], "PM25": [5, 15, 50, 90, 140]}
+DEPOT = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/"
+def lire_octets(chemins, url):
+    for c in chemins:
+        if c and os.path.isfile(c): return open(c, "rb").read()
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r: return r.read()
+    except Exception as e:
+        print("lecture impossible :", url, ":", e); return None
+def lire_donnee(nom):                                                          # fichier de src/donnees/ (branche principale) ; None s'il est illisible
+    b = lire_octets([os.path.join(REF, "src/donnees", nom)], DEPOT + "main/src/donnees/" + nom)
+    try: return json.loads(b) if b else None
+    except ValueError as e: print("illisible :", nom, ":", e); return None
+REG = lire_donnee("reglages.json")
+if not REG: sys.exit("src/donnees/reglages.json illisible : rien n'est calculé, le calage précédent reste en place.")
+GRILLE_AEE = REG["grille_aee"]
 # Grille de l'indice ATMO (arrêté du 10 juillet 2020), grille par défaut de l'onglet Indice IATMO depuis le 2 décembre 2026
-GRILLE_2020 = {"NO2": [40, 90, 120, 230, 340], "O3": [50, 100, 130, 240, 380], "PM10": [20, 40, 50, 100, 150], "PM25": [10, 20, 25, 50, 75]}
+GRILLE_2020 = REG["grille_2020"]
 # FAIRMODE 4.1, tableau 1 : valeur limite LV (µg/m³), U_r,fix, β court terme, plancher U∅ (µg/m³), période d'évaluation
 FM4 = {"NO2": (200, 0.15, 3.2, 3, "h"), "O3": (120, 0.15, 2.2, 10, "8h"), "PM10": (45, 0.25, 2.2, 4, "j"), "PM25": (25, 0.25, 2.5, 3, "j")}
 def u_obs(p, O):
@@ -182,24 +198,24 @@ FM = [c for c in FONDS if metro(coord(c))]
 # Valeurs atypiques (depuis le 22/12/2026), même test que la page (atypTest) : au moins 3 voisines de fond ayant une valeur à cette heure,
 # parmi les 20 plus proches à moins de 150 km, écart à leur médiane supérieur à D et rapport (valeur + 5) / (médiane + 5) supérieur à F ;
 # sinon plafond de vraisemblance. Stations écartées du krigeage d'un polluant (ECART_KRIG de la page) retirées aussi.
-ATYP_D = {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100}; ATYP_F = {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5}; ATYP_PLAF = {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600}
-ECART_KRIG = {"FR26014": ("NO2",), "FR09003": ("NO2",), "FR42010": ("NO2",)}
-VOIS = {c: [k for d, k in sorted((km(coord(c), coord(k)), k) for k in FM if k != c) if d <= 150][:20] for c in FM}
+ATYP = REG["atypiques"]; ATYP_D = ATYP["ecart"]; ATYP_F = ATYP["rapport"]; ATYP_PLAF = ATYP["plafond"]; ATYP_C = ATYP["constante"]
+ECART_KRIG = {c: tuple(e["polluants"]) for c, e in REG["ecart_krigeage"].items()}
+VOIS = {c: [k for d, k in sorted((km(coord(c), coord(k)), k) for k in FM if k != c) if d <= ATYP["rayon_km"]][:ATYP["voisines_max"]] for c in FM}
 # Pic isolé d'une heure (depuis le 24/12/2026), comme la page (picTest) : au moins 3 fois l'heure d'avant et l'heure d'après (les deux connues)
 # et 2 fois la médiane des voisines, avec un écart d'au moins PIC_T µg/m³ aux deux.
-PIC_T = {"NO2": 40, "O3": 40, "PM10": 40, "PM25": 25}
+PIC_T = REG["pic_isole"]["ecart"]; PIC_F = REG["pic_isole"]["rapport_heures"]; PIC_FV = REG["pic_isole"]["rapport_voisines"]
 def hk_dec(hk, d): return (dt.datetime.strptime(hk, "%Y-%m-%d %H") + dt.timedelta(hours=d)).strftime("%Y-%m-%d %H")
 def pic_isole(p, c, hk, v, med):
     T = PIC_T.get(p)
     if not T: return False
     vp = V.get((c, hk_dec(hk, -1)), {}).get(p); vn = V.get((c, hk_dec(hk, 1)), {}).get(p)
     if vp is None or vn is None: return False
-    b = max(vp, vn); return v - b > T and v > 3 * b and v - med > T and v > 2 * med
+    b = max(vp, vn); return v - b > T and v > PIC_F * b and v - med > T and v > PIC_FV * med
 def atypique(p, c, hk, v):
     vals = [V[(k, hk)][p] for k in VOIS[c] if p in V.get((k, hk), {})]
-    if len(vals) >= 3:
+    if len(vals) >= ATYP["voisines_min"]:
         med = float(np.median(vals))
-        return (v - med > ATYP_D[p] and (v + 5) / (med + 5) > ATYP_F[p]) or pic_isole(p, c, hk, v, med)
+        return (v - med > ATYP_D[p] and (v + ATYP_C) / (med + ATYP_C) > ATYP_F[p]) or pic_isole(p, c, hk, v, med)
     return v > ATYP_PLAF[p]
 # ---------- Méthode de la carte (depuis le 22/12/2026) ----------
 # Validation croisée station retirée avec le calcul de la carte (geoModel et deriveAjuster de la page) : les stations de fond actives qui ne
@@ -207,25 +223,12 @@ def atypique(p, c, hk, v):
 # externe ajustée sur toutes les valeurs (Prev'air du jour s'il est archivé, population, et pour O3, PM10 et PM2,5 relief et vent AROME de
 # l'heure), puis krigeage ordinaire des résidus, dont la validation croisée de Dubrule (dérive fixée) donne l'erreur aux seules stations qui
 # mesurent, comme l'onglet Évaluation de la page pour la journée en cours. Sans dérive possible : krigeage ordinaire, comme la carte.
-DEPOT = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/"
 P5N = ["NO2", "O3", "PM10", "PM25", "SO2"]; PIX = {p: i for i, p in enumerate(P5N)}
-ATYP_D["SO2"] = 100; ATYP_F["SO2"] = 5; ATYP_PLAF["SO2"] = 1000                    # comme la page (ATYP), pour les stations actives
-URB_POL = {"O3", "PM10"}; URB_SEC = {"NO2", "O3", "PM10", "PM25"}; REL_POL = {"O3", "PM10", "PM25"}
+URB_POL, URB_SEC, REL_POL = (set(REG["derive"][k]) for k in ("population", "population_sans_prevair", "relief_vent"))
 CARTE_BUDGET = float(os.environ.get("IATMO_CARTE_BUDGET", 240))                    # secondes par passage ; les jours restants au passage suivant
-def lire_octets(chemins, url):
-    for c in chemins:
-        if c and os.path.isfile(c): return open(c, "rb").read()
-    try:
-        with urllib.request.urlopen(url, timeout=60) as r: return r.read()
-    except Exception as e:
-        print("lecture impossible :", url, ":", e); return None
-def lire_popu():                                                               # grille de population intégrée à la page (POPU) : lon, lat, population
-    b = lire_octets([os.environ.get("IATMO_PAGE"), os.path.join(REF, "index.html")], DEPOT + "main/index.html")
-    if not b: return None
-    t = b.decode("utf-8", "replace"); i = t.find("var POPU = ")
-    if i < 0: return None
-    try: o, _ = json.JSONDecoder().raw_decode(t, i + len("var POPU = "))
-    except ValueError: return None
+def lire_popu():                                                               # grille de population de la page : lon, lat, population
+    o = lire_donnee("population.json")
+    if not o: return None
     m = np.array([r[:3] for r in o["m"]], float); return m[:, 0] / 100, m[:, 1] / 100, m[:, 2]
 def lire_relief():                                                             # Copernicus DEM, grilles de 0,01° et 0,05° (branche analyses, relief.yml)
     out = []
@@ -384,10 +387,10 @@ def derive_ajuster(p, pts, hk, rac=False):                                     #
 # mesure moins l'incrément routier calé à la station (calage.json du passage précédent : D aux stations × profil horaire g × vent × pluie pour
 # les PM10, facteur borné à 0,3-2,5 ; vent et pluie AROME archivés à la station), variables de la dérive à leur position, pépite supplémentaire
 # (k·σ)², σ = 5 (PM10) et 2 µg/m³ (PM2,5), k = 2 ; hors du score ; variogrammes candidats ajustés sur les seuls points de fond.
-TR_SIG = {"PM10": 5.0, "PM25": 2.0}; TR_K = 2
+TR_SIG = {p: float(REG["sigma_increment"][p]) for p in REG["krigeage_trafic"]["polluants"]}; TR_K = REG["krigeage_trafic"]["k"]
 # Distance allongée par l'altitude (depuis le 24/12/2026), comme la page (KRIG_ALT) : d = √(dx² + dy² + (λ·Δz)²), Δz en km (altitude moyenne de la
 # maille de 0,01°), λ = 100 pour l'O3 et 50 pour les PM10, dans le krigeage des résidus de la dérive seulement.
-KRIG_ALT = {"O3": 100.0, "PM10": 50.0}
+KRIG_ALT = {p: float(v) for p, v in REG["krigeage_altitude"].items()}
 def alt_z(cs, lam):                                                            # λ · altitude (km) ; None si un point est hors de la grille du relief
     z = []
     for c in cs:
@@ -441,7 +444,7 @@ def trafic_pts(p, hk, dv, ex, rac=False):                                      #
 # Krigeage sur la racine carrée (depuis le 24/12/2026), comme la page (KRIG_RAC, racT) : NO₂, PM₁₀ et PM₂,₅ ; y = √(z + 0,5) pour les mesures, les
 # valeurs complétées et Prev'air ; estimation station retirée ramenée aux concentrations par y² + σ² − 0,5 (σ² : variance de Dubrule, 1/Q_ii) ;
 # pépite des stations trafic convertie par la méthode delta. Test du 24/12 (24/11 au 23/12, station retirée) : erreur −1,3 % (NO₂), −1,0 % (PM₁₀ et PM₂,₅).
-RAC_POL = {"NO2", "PM10", "PM25"}
+RAC_POL = set(REG["krigeage_racine"])
 def rac_t(v): return math.sqrt(max(0.0, v) + 0.5)
 def rac_d2(v): return 1.0 / (4 * (max(0.0, v) + 0.5))
 def rac_inv(y, s2): y = max(0.0, y); return max(0.0, y * y + max(0.0, s2) - 0.5)

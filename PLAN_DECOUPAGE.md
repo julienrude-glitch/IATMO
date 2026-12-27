@@ -1,6 +1,6 @@
 # Plan de découpage de index.html
 
-**Avancement :** étape 1 faite le 26 décembre 2026. Les étapes 2 à 5 restent à faire.
+**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Les étapes 3 à 5 restent à faire.
 
 `index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
@@ -65,19 +65,23 @@ Seuls ces 35 commentaires ont été ajoutés (le premier morceau n'en a pas beso
 
 Les numéros de ligne sont ceux de la page juste avant le découpage. Depuis, se repérer aux commentaires `src/…`.
 
-## Étape 2 : une seule source pour chaque donnée
+## Étape 2 : une seule source pour chaque donnée (faite)
 
-Aujourd'hui, plusieurs données et réglages existent en deux exemplaires. Les réunir dans `src/donnees/` :
+Plusieurs données et réglages existaient en deux exemplaires. Chacun n'a plus qu'un fichier, que `assembler.py` insère dans la page :
 
-| Donnée | Situation actuelle | Cible |
+| Nom dans la page | Fichier | Aussi lu par |
 |---|---|---|
-| `STATIONS_REF`, `FICHES` | Dans la page, et en double dans deux fichiers JSON | Les fichiers JSON seuls, insérés par `assembler.py` |
-| `POPU`, `DROM_CLIM` | Dans la page seulement ; `historique.py` lit `POPU` dans la page | Un fichier JSON chacun, lu aussi par `historique.py` |
-| Bornes des classes, `ECART_KRIG`, `ATYP`, `KRIG_ALT`, dérives | Recopiés à la main dans `historique.py` | Un fichier `reglages.json`, lu des deux côtés |
+| `STATIONS_REF` | `stations_ref.json` | `historique.py`, `airparif_points.py` et d'autres scripts |
+| `FICHES` | `fiches_stations.json` | `historique.py` et d'autres scripts |
+| `REGLAGES` | `src/donnees/reglages.json` | `historique.py` |
+| `POPU` | `src/donnees/population.json` | `historique.py` |
+| `DROM_CLIM` | `src/donnees/climatologie_drom.json` | |
 
-`airparif_points.py` lira `stations_ref.json` au lieu de chercher `STATIONS_REF` dans la page.
+`reglages.json` contient les bornes des classes, les seuils des valeurs atypiques, les stations écartées du krigeage et les choix de krigeage par polluant. Dans la page, `GRILLE_2020`, `ATYP`, `ECART_KRIG`, `KRIG_ALT` et les autres gardent leur nom et leur forme, mais s'en déduisent.
 
-**C'est fini quand** la page assemblée donne les mêmes valeurs qu'avant et que `historique.py` et `airparif_points.py` ne lisent plus `index.html`. Déposer la page et ces deux scripts dans un même dépôt : la tâche de copie lit `main` toutes les 10 minutes.
+`historique.py` et `airparif_points.py` ne lisent plus `index.html`. Les données de la page, la carte, le calage et les performances d'une journée sont identiques avant et après.
+
+Reste en double : les seuils et les bornes recopiés dans `prevision.py`, surveillés par un test. Les y supprimer demande de revoir la copie de ce script par la tâche GitHub.
 
 ## Étape 3 : isoler le calcul
 

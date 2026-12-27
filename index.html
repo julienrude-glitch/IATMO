@@ -1262,10 +1262,37 @@ var CLASSES = {
   6:{lib:"Extrêmement mauvais", col:"#872181"}
 };
 var POL = [["code_no2","NO₂"],["code_o3","O₃"],["code_pm10","PM₁₀"],["code_pm25","PM₂,₅"],["code_so2","SO₂"]];
+// Réglages de la méthode, communs à la page et à historique.py : une seule source, src/donnees/reglages.json (inséré ici par assembler.py)
+var REGLAGES = {
+  "lisez_moi": "Réglages de la méthode, lus par la page et par historique.py. Concentrations en µg/m³. Après une modification : python assembler.py, puis les tests.",
+  "grille_2020": {"NO2": [40, 90, 120, 230, 340], "O3": [50, 100, 130, 240, 380], "PM10": [20, 40, 50, 100, 150], "PM25": [10, 20, 25, 50, 75], "SO2": [100, 200, 350, 500, 750]},
+  "grille_aee": {"NO2": [10, 25, 60, 100, 150], "O3": [60, 100, 120, 160, 180], "PM10": [15, 45, 120, 195, 270], "PM25": [5, 15, 50, 90, 140], "SO2": [20, 40, 125, 190, 275]},
+  "ecart_krigeage": {
+    "FR26014": {"polluants": ["NO2"], "motif": "boulevard à une dizaine de mètres"},
+    "FR09003": {"polluants": ["NO2"], "motif": "au milieu d'une place occupée par un parking"},
+    "FR42010": {"polluants": ["NO2"], "motif": "chaussées proches dans un quartier dense (cas limite)"}
+  },
+  "atypiques": {
+    "rayon_km": 150, "voisines_max": 20, "voisines_min": 3, "constante": 5,
+    "ecart": {"NO2": 100, "O3": 150, "PM10": 150, "PM25": 100, "SO2": 100},
+    "rapport": {"NO2": 4, "O3": 3, "PM10": 5, "PM25": 5, "SO2": 5},
+    "plafond": {"NO2": 400, "O3": 360, "PM10": 1000, "PM25": 600, "SO2": 1000}
+  },
+  "pic_isole": {"ecart": {"NO2": 40, "O3": 40, "PM10": 40, "PM25": 25, "SO2": 0}, "rapport_heures": 3, "rapport_voisines": 2},
+  "derive": {"population": ["O3", "PM10"], "population_sans_prevair": ["NO2", "O3", "PM10", "PM25"], "relief_vent": ["O3", "PM10", "PM25"]},
+  "krigeage_altitude": {"O3": 100, "PM10": 50},
+  "krigeage_racine": ["NO2", "PM10", "PM25"],
+  "krigeage_trafic": {"polluants": ["PM10", "PM25"], "k": 2},
+  "sigma_increment": {"NO2": 7, "O3": 7, "PM10": 5, "PM25": 2, "SO2": 0}
+};
+var REG_POL = ["NO2","O3","PM10","PM25","SO2"];                                  // même ordre que POL
+function regListe(o){ return REG_POL.map(function(p){ return o[p]; }); }         // {NO2:…} → liste dans l'ordre de POL
+function regNumeros(l){ return l.map(function(p){ return REG_POL.indexOf(p); }); }   // ["O3"] → [1]
+function regVrai(l){ var r = {}; regNumeros(l).forEach(function(i){ r[i] = true; }); return r; }   // ["O3"] → {1:true}
 // Bornes hautes des classes 1 à 5, en µg/m³ (ordre : NO2, O3, PM10, PM2,5, SO2)
-var GRILLE_2020 = [[40,90,120,230,340],[50,100,130,240,380],[20,40,50,100,150],[10,20,25,50,75],[100,200,350,500,750]];
+var GRILLE_2020 = regListe(REGLAGES.grille_2020);
 // Indice européen de l'AEE, grille révisée en 2025 (valeurs horaires)
-var GRILLE_AEE  = [[10,25,60,100,150],[60,100,120,160,180],[15,45,120,195,270],[5,15,50,90,140],[20,40,125,190,275]];
+var GRILLE_AEE  = regListe(REGLAGES.grille_aee);
 // Effet du trafic sur chaque polluant dans la simulation (signe et intensité)
 // (les rapports trafic / fond appliqués près des axes sont définis plus bas : RATIO_TRAFIC)
 
@@ -2632,13 +2659,10 @@ function relanceCarte(modeles,complet){
    Mesures horaires 2023-2026 au comportement de station trafic (deux méthodes de classement), niveau de NO₂ au-dessus de 90 % des
    stations urbaines de fond à la pointe du matin et environnement routier (BD TOPO et orthophotographie de l'IGN). La mesure reste
    affichée (fiche, étiquette, courbe, export) ; seule la carte krigée, et ce qui en dépend, s'en passe. */
-var ECART_KRIG = {
-  FR26014:{p:[0], motif:"boulevard à une dizaine de mètres"},
-  FR09003:{p:[0], motif:"au milieu d'une place occupée par un parking"},
-  FR42010:{p:[0], motif:"chaussées proches dans un quartier dense (cas limite)"}
-};
+var ECART_KRIG = {};
+Object.keys(REGLAGES.ecart_krigeage).forEach(function(c){ var e = REGLAGES.ecart_krigeage[c]; ECART_KRIG[c] = {p:regNumeros(e.polluants), motif:e.motif}; });
 function ecarteKrig(s,p){ var e = s && ECART_KRIG[s.code]; return !!(e && e.p.indexOf(p)>=0); }
-var ATYP = {R:150, K:20, NMIN:3, C:5, D:[100,150,150,100,100], F:[4,3,5,5,5], PLAF:[400,360,1000,600,1000]};   // NO₂, O₃, PM₁₀, PM₂,₅, SO₂
+var ATYP = (function(a){ return {R:a.rayon_km, K:a.voisines_max, NMIN:a.voisines_min, C:a.constante, D:regListe(a.ecart), F:regListe(a.rapport), PLAF:regListe(a.plafond)}; })(REGLAGES.atypiques);   // NO₂, O₃, PM₁₀, PM₂,₅, SO₂
 function atypMed(a){ a.sort(function(x,y){ return x-y; }); var n = a.length, m = n>>1; return n%2 ? a[m] : (a[m-1]+a[m])/2; }
 function atypTest(p,v,vals){                       // {med, n} si la valeur est atypique, sinon null
   if(vals.length>=ATYP.NMIN){ var med = atypMed(vals); return v-med>ATYP.D[p] && (v+ATYP.C)/(med+ATYP.C)>ATYP.F[p] ? {v:v,med:med,n:vals.length} : null; }
@@ -2650,7 +2674,7 @@ function atypTest(p,v,vals){                       // {med, n} si la valeur est 
    passer ; à moins de 50 km, elles relevaient la carte de 7 µg/m³ en moyenne (41 au plus) pendant l'heure du pic, et leur retrait divise
    par deux l'erreur aux stations voisines à cette heure (14 → 7 µg/m³). La dernière heure n'est pas testée, faute d'heure suivante : sans
    elle, deux valeurs signalées sur trois ne sont pas des pics d'une heure. */
-var PIC = {T:[40,40,40,25,0], F:3, FV:2};
+var PIC = {T:regListe(REGLAGES.pic_isole.ecart), F:REGLAGES.pic_isole.rapport_heures, FV:REGLAGES.pic_isole.rapport_voisines};
 function picTest(p,v,vp,vn,vals){                  // {v, med, n, pic} si la valeur est un pic isolé, sinon null
   if(!PIC.T[p] || vp==null || vn==null || vals.length<ATYP.NMIN) return null;
   var b = Math.max(vp,vn); if(!(v-b>PIC.T[p] && v>PIC.F*b)) return null;
@@ -3033,7 +3057,7 @@ function racSig2(mod,pep,x,y,z){                                                
    rurales ; sans Prev'air, 21/10-15/12/2026 : −7 % (O₃) et −3 % (PM₁₀), −15 et −19 % aux stations rurales.
    NO₂ et PM₂,₅ : population seule quand Prev'air manque ou ne convient pas (même test : −9 % et −2 % sur l'ensemble, −46 et −20 %
    aux stations rurales) ; avec Prev'air, l'ajout n'apportait rien (+1 % et 0 %) : Prev'air seul. */
-var URB_POL = {1:true, 2:true}, URB_SEC = {0:true, 1:true, 2:true, 3:true}, URB_SIG = 5, URB_PTS = null, URB_IX = null, URB_MEMO = new Map();
+var URB_POL = regVrai(REGLAGES.derive.population), URB_SEC = regVrai(REGLAGES.derive.population_sans_prevair), URB_SIG = 5, URB_PTS = null, URB_IX = null, URB_MEMO = new Map();
 function urbPts(){
   if(!URB_PTS){ URB_PTS = []; POPU.m.forEach(function(m){ URB_PTS.push(m[0]/100, m[1]/100, m[2]); }); }
   return URB_PTS;
@@ -3391,8 +3415,8 @@ function geoModel(p,hk0,dom){
    par heure en médiane) : erreur aux stations de fond − 1,9 % (PM₁₀) et − 1,8 % (PM₂,₅), − 5 % à moins de 5 km d'une station trafic,
    neutre au-delà de 5 km ; les 5 semaines gagnantes ; k = 1 : − 2,6 % et − 1,4 %, mais + 2,4 % en PM₁₀ de 5 à 15 km.
    ?trkrig=0 dans l'adresse : sans les stations trafic (comparaison). */
-var TR_KRIG = {pol:{2:true, 3:true}, k:2, on:!/[?&]trkrig=0(&|$)/.test(location.search)};
-var KRIG_RAC = {pol:{0:true, 2:true, 3:true}, on:!/[?&]racine=0(&|$)/.test(location.search)};   // krigeage sur la racine carrée (voir racT)
+var TR_KRIG = {pol:regVrai(REGLAGES.krigeage_trafic.polluants), k:REGLAGES.krigeage_trafic.k, on:!/[?&]trkrig=0(&|$)/.test(location.search)};
+var KRIG_RAC = {pol:regVrai(REGLAGES.krigeage_racine), on:!/[?&]racine=0(&|$)/.test(location.search)};   // krigeage sur la racine carrée (voir racT)
 /* Distance allongée par l'altitude dans le krigeage des résidus (depuis le 24/12/2026), métropole : d = √(dx² + dy² + (λ · Δz)²), Δz en km
    (altitude moyenne de la maille de 0,01°, Copernicus DEM, aux stations comme aux nœuds de la carte ; 0 en mer) ; λ = 100 pour l'O₃ et 50 pour
    les PM₁₀ : 1 000 m de dénivelé comptent comme 100 et 50 km. Distance euclidienne en trois dimensions : la covariance reste définie positive.
@@ -3401,7 +3425,7 @@ var KRIG_RAC = {pol:{0:true, 2:true, 3:true}, on:!/[?&]racine=0(&|$)/.test(locat
    semaine sur cinq + 0,3 %) ; NO₂ et PM₂,₅ sans gain (0 à + 0,3 % ; PM₂,₅ − 2 % dans les Alpes mais deux semaines dégradées) : non retenus.
    Distance majorée par la crête entre deux points (h + μ · hauteur de la crête au-dessus du plus haut des deux) : moins bonne pour l'O₃ et
    le NO₂ (+ 0,7 à + 2,8 %), et covariance parfois non définie positive : non retenue. ?kalt=0 dans l'adresse : sans l'altitude (comparaison). */
-var KRIG_ALT = {lam:{1:100, 2:50}, on:!/[?&]kalt=0(&|$)/.test(location.search)};
+var KRIG_ALT = {lam:regListe(REGLAGES.krigeage_altitude), on:!/[?&]kalt=0(&|$)/.test(location.search)};
 function krigeAltLam(p){ return KRIG_ALT.on && RELIEF.ok && KRIG_ALT.lam[p] ? KRIG_ALT.lam[p] : 0; }
 function krigeAltZ(L,lam){                                                       // λ · altitude (km) des points ; null si l'un est hors de la grille du relief
   var z = []; for(var i=0;i<L.length;i++){ if(!reliefVal(L[i].lon,L[i].lat)) return null; z.push(lam*REL_V[0]/1000); } return z; }
@@ -3442,7 +3466,7 @@ function deriveMco(q,avecP,nx,sansU){                                           
   return r;
 }
 // Relief et vent de l'heure aux points de la régression (O₃, métropole) ; null si les grilles ou le vent de l'heure manquent
-var REL_POL = {1:true, 2:true, 3:true};                                          // O₃ (22/12 matin), PM₁₀ et PM₂,₅ (22/12 après-midi) ; NO₂ : gain faible et irrégulier, non retenu
+var REL_POL = regVrai(REGLAGES.derive.relief_vent);                                          // O₃ (22/12 matin), PM₁₀ et PM₂,₅ (22/12 après-midi) ; NO₂ : gain faible et irrégulier, non retenu
 function deriveRelief(p,q,hk){
   if(!REL_POL[p] || !RELIEF.ok) return null;
   var V = ventHeure(hk); if(!V) return null;
@@ -4270,7 +4294,7 @@ function facteurNOx(loc){ return Math.max(0.3,Math.min(2,(loc ? loc.fb : 1)*(DYN
    de métropole, fond = moyenne des fonds à 10 km au plus, incrément recalé chaque jour sur les 30 jours précédents) : erreur horaire
    NO₂ 10,1, PM₁₀ 8,8, PM₂,₅ 5,1 µg/m³, dont l'écart dû à l'appariement du fond (fond contre fonds voisins : 7,5 ; 7,1 ; 5,4) est retiré :
    NO₂ 7, PM₁₀ 5, PM₂,₅ 2 (écart robuste : 2,5). L'erreur de la titration de l'ozone suit celle du NO₂. */
-var SIG_INC = [7,7,5,2,0];
+var SIG_INC = regListe(REGLAGES.sigma_increment);
 /* Portée de la proximité routière et passage de l'incrément « aux stations » à l'incrément « au droit de l'axe » (depuis le 23/12/2026).
    Profils annuels du NO₂ en travers des autoroutes et routes nationales (cartes annuelles d'Atmo Auvergne-Rhône-Alpes, 10 m, et
    d'AtmoSud, 25 m ; 2022 à 2025 ; environ 150 sites par région) : avec les poids w de T̂ (autoroute 1,5, route principale 1,1), portée

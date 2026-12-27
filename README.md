@@ -99,8 +99,9 @@ La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `don
 | `aee_mesures.py`, `era5_stations.py` | Étude sur l'ozone, sans effet sur la page |
 | `recette.py`, `surveillance.py`, `tests/` | Contrôles |
 | `src/`, `assembler.py` | `index.html` en morceaux, et le script qui passe de l'un à l'autre |
-| `stations_ref.json` | Coordonnées de 512 stations |
-| `fiches_stations.json` | Description de 77 stations trafic |
+| `src/donnees/` | Réglages de la méthode, population, climatologie des DROM : insérés dans la page, lus aussi par `historique.py` pour les deux premiers |
+| `stations_ref.json` | Coordonnées de 512 stations, insérées dans la page (`STATIONS_REF`) |
+| `fiches_stations.json` | Description de 77 stations trafic, insérée dans la page (`FICHES`) |
 | `geodair_presence.json` | Années de mesure par station, pour `era5_stations.py` |
 | `restauration/` | Jours passés remis dans l'archive après une perte |
 | `note_methodologique.pdf`, `Quel_Air_note_de_presentation.pdf` | Documents |
@@ -117,7 +118,7 @@ Elles sont dans `.github/workflows/`.
 | `surveillance.yml` | Chaque heure | Plus d'alerte quand une source manque |
 | `tests.yml` | À chaque dépôt | Plus de tests automatiques |
 | `recette.yml` | À chaque dépôt de `index.html` | Plus de contrôle après dépôt |
-| `decoupage.yml` | À chaque dépôt de `index.html` | `src/` n'est plus à jour ; la page n'est pas touchée |
+| `decoupage.yml` | À chaque dépôt de `index.html` | `src/` et les données communes ne sont plus à jour ; la page n'est pas touchée |
 | `meteo_historique.yml` | Chaque matin | L'archive météo prend du retard, sans effet sur la page |
 | `airparif_archive.yml`, `airparif_points.yml`, `capteurs.yml` | Chaque heure | Les heures manquées sont perdues, sans effet sur la page |
 | `cams_archive.yml` | Trois fois par jour | Rattrapé au passage suivant |
@@ -158,9 +159,10 @@ Options d'adresse utiles : `?vue=mobile` ou `?vue=ordinateur` force l'affichage 
 ### Les pièges
 
 - **Les fils de calcul reçoivent le texte des fonctions.** `kwDispo` recopie 16 fonctions, dont `krigeModel0` et `geoVal`, dans le Web Worker. Si l'une d'elles utilise une nouvelle variable de la page, le calcul en arrière-plan échoue : la page se rabat sur le calcul direct, sans erreur visible. L'ajouter aussi dans `kwDispo`.
-- **Deux scripts lisent des données dans `index.html`.** `historique.py` y cherche `var POPU = ` et `airparif_points.py` y cherche `STATIONS_REF`. Garder ces noms et ce format.
-- **Des données sont en double.** `STATIONS_REF` et `FICHES` dans la page doivent rester identiques à `stations_ref.json` et `fiches_stations.json`.
-- **La méthode est écrite deux fois.** `historique.py` reproduit en Python le krigeage de la page. Un réglage changé dans la page (`ECART_KRIG`, `ATYP`, `KRIG_ALT`…) doit l'être aussi dans ce script.
+- **Cinq données de la page viennent de fichiers JSON.** Dans `src/`, elles s'écrivent `DONNEE("stations_ref.json")` ; `assembler.py` les remplace par le contenu du fichier. Dans `index.html`, garder leurs noms (`STATIONS_REF`, `FICHES`, `REGLAGES`, `DROM_CLIM`, `POPU`) et un JSON strict : guillemets autour des noms, pas de virgule finale.
+- **Le krigeage est écrit deux fois.** `historique.py` le reproduit en Python. Les réglages sont communs (`src/donnees/reglages.json`), mais une formule changée dans la page doit l'être aussi dans ce script.
+- **`historique.py` s'arrête s'il ne peut pas lire `reglages.json`.** Le calage de la veille reste alors en place, et la tâche de copie réessaie dix minutes plus tard.
+- **`prevision.py` garde ses propres copies** des valeurs atypiques et des bornes. Un test vérifie qu'elles sont égales à celles de la page.
 - **La recette et les tests s'accrochent à `window.__iatmo = {`.** Ce texte doit rester dans la page, une seule fois.
 - **Les heures changent de référence selon la source.** Les fichiers du LCSQA sont en temps universel pour la métropole et en heure locale pour les DROM. La page et la prévision travaillent en heure de Paris.
 - **Entre minuit et 2 h 30 à 3 h 30, il n'y a pas encore de mesures du jour en métropole.** La page part alors de la soirée de la veille (`GEO.nuit`).
@@ -172,10 +174,10 @@ La suite du découpage est décrite dans [PLAN_DECOUPAGE.md](PLAN_DECOUPAGE.md).
 
 La page se modifie de deux façons, au choix, mais pas les deux à la fois :
 
-- **Dans `index.html`** : déposer ce seul fichier. La tâche `decoupage.yml` refait `src/` toute seule et l'enregistre sur `main`.
-- **Dans `src/`** : lancer `python assembler.py`, qui refait `index.html`, puis déposer les deux ensemble. Si la page n'est pas refaite, la tâche s'arrête sans rien changer et GitHub prévient par courriel.
+- **Dans `index.html`** : déposer ce seul fichier. La tâche `decoupage.yml` refait toute seule `src/`, `stations_ref.json` et `fiches_stations.json`, puis les enregistre sur `main`.
+- **Dans `src/`, `stations_ref.json` ou `fiches_stations.json`** : lancer `python assembler.py`, qui refait `index.html`, puis déposer la page et les fichiers modifiés ensemble. C'est la façon la plus simple de changer un réglage ou une station. Si la page n'est pas refaite, la tâche s'arrête sans rien changer et GitHub prévient par courriel.
 
-Après un dépôt, récupérer la dernière version (`git pull`) avant de continuer, car `src/` a pu être refait.
+Après un dépôt, récupérer la dernière version (`git pull`) avant de continuer, car ces fichiers ont pu être refaits.
 
 Les étapes d'un changement :
 

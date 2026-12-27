@@ -8,7 +8,7 @@ heures en heure de Paris (dates rendues avec « +01:00 »), environ dix heures e
 itinéraire. Chaque passage reprend les heures terminées des neuf dernières heures qui ne sont pas encore archivées.
 
 Points (points/points.json, construit au premier passage puis gardé tel quel pour que les numéros restent stables) :
-  - les stations de mesure où horAIR rend une valeur (coordonnées STATIONS_REF de index.html) ;
+  - les stations de mesure où horAIR rend une valeur (coordonnées de stations_ref.json) ;
   - 150 sites sur les autoroutes et routes nationales d'Île-de-France (sections du TMJA, trafic/tmja.json de la branche
     analyses) où horAIR rend une valeur, 30 par quintile de trafic, distants d'au moins 3 km ; en chaque site, un profil
     de 11 points en travers de l'axe : 0, ±15, ±30, ±60, ±100 et ±200 m.
@@ -17,7 +17,7 @@ Points (points/points.json, construit au premier passage puis gardé tel quel po
 Sortie (branche « airparif », sous ODbL) : points/AAAA-MM-JJ/HH.bin.gz (heure TU) : une ligne d'en-tête JSON puis, pour
 chaque polluant, les valeurs des points en entiers sur 16 bits (dixièmes de µg/m³ ; 65535 = sans valeur) ; points/etat.json.
 La clé n'est jamais écrite (masquer() et contrôle avant écriture).
-Variables facultatives : AIRPARIF_REST, AIRPARIF_TMJA (adresse ou fichier de tmja.json), AIRPARIF_INDEX (index.html),
+Variables facultatives : AIRPARIF_REST, AIRPARIF_TMJA (adresse ou fichier de tmja.json), AIRPARIF_STATIONS (stations_ref.json),
 AIRPARIF_RECUL (heures reprises, 9), AIRPARIF_POINTS_REFAIRE=1 (reconstruire la liste des points).
 """
 import datetime as dt
@@ -40,7 +40,7 @@ REST = os.environ.get("AIRPARIF_REST", "https://api.airparif.fr").rstrip("/")
 CLE = (os.environ.get("AIRPARIF_CLE") or "").strip()
 REPO = os.environ.get("GITHUB_REPOSITORY", "julienrude-glitch/IATMO")
 TMJA = os.environ.get("AIRPARIF_TMJA", f"https://raw.githubusercontent.com/{REPO}/analyses/trafic/tmja.json")
-INDEX = os.environ.get("AIRPARIF_INDEX", "index.html")
+STATIONS = os.environ.get("AIRPARIF_STATIONS", "stations_ref.json")
 RECUL = int(os.environ.get("AIRPARIF_RECUL", "9"))
 PARIS_TZ = ZoneInfo("Europe/Paris")
 EMPRISE = (1.45, 48.12, 3.56, 49.23)           # lon min, lat min, lon max, lat max (carte horAIR)
@@ -114,11 +114,8 @@ def itineraire(points, date_locale, essais=3):
 
 
 # ---------- Points ----------
-def stations_ref(html):
-    m = re.search(r"var STATIONS_REF\s*=\s*(\{.*?\});", html, re.S)
-    if not m:
-        raise RuntimeError("STATIONS_REF introuvable dans index.html")
-    ref = json.loads(m.group(1))
+def stations_ref(texte):
+    ref = json.loads(texte)
     out = []
     for code, (lon, lat) in sorted(ref.items()):
         if EMPRISE[0] <= lon <= EMPRISE[2] and EMPRISE[1] <= lat <= EMPRISE[3]:
@@ -209,11 +206,10 @@ def couverts(points, date_locale):
 
 
 def construire_points(chemin):
-    html = lire(INDEX).decode("utf-8", "replace")
     tm = json.loads(lire(TMJA).decode("utf-8"))
     h = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0) - dt.timedelta(hours=2)
     loc = h.astimezone(PARIS_TZ).replace(tzinfo=None)
-    st0 = stations_ref(html)
+    st0 = stations_ref(lire(STATIONS))
     st = couverts(st0, loc)
     cand0 = sections_idf(tm)
     cand = couverts(cand0, loc)
@@ -229,7 +225,7 @@ def construire_points(chemin):
            "stations": len(st), "sites": len(sites), "decalages_m": DECALAGES, "n_points": len(pts),
            "couverture": {"heure_paris": loc.strftime("%Y-%m-%dT%H:00"), "stations_emprise": len(st0),
                           "stations_couvertes": len(st), "points_axes_emprise": len(cand0), "points_axes_couverts": len(cand)},
-           "sources": {"stations": "STATIONS_REF de index.html (Quel Air)", "axes": tm.get("jeu"),
+           "sources": {"stations": "stations_ref.json (Quel Air)", "axes": tm.get("jeu"),
                        "licence_axes": tm.get("licence")},
            "note": "Décalage positif : à gauche de l'axe dans le sens de numérisation de la section (axe_deg + 90°).",
            "points": pts}
