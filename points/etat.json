@@ -4,13 +4,13 @@
  "points": 1696,
  "version_points": "f1bd5eabfa62",
  "dernier_passage": {
-  "lancement_utc": "2026-12-26T23:45:49Z",
+  "lancement_utc": "2026-12-27T00:02:13Z",
   "points": 1696,
   "version_points": "f1bd5eabfa62",
   "heures": [
    {
-    "heure_utc": "2026-12-26T22:00Z",
-    "heure_paris": "2026-12-26T23:00",
+    "heure_utc": "2026-12-26T23:00Z",
+    "heure_paris": "2026-12-27T00:00",
     "valeurs": {
      "no2": 1693,
      "o3": 1693,
@@ -19,29 +19,22 @@
      "indice": 1693
     },
     "dates_rendues": [
-     "2026-12-26T23:00:00+01:00"
+     "2026-12-27T00:00:00+01:00"
     ],
     "resultat": "archivée",
-    "octets": 4975,
+    "octets": 5069,
     "no2_min_mediane_max": [
-     2.5,
+     2.2,
      6.4,
-     23.5
+     22.6
     ]
    }
   ],
   "requetes": [
-   "itineraire 2026-12-26T23:00:00 1696 points 200 2.4 s"
+   "itineraire 2026-12-27T00:00:00 1696 points 200 2.1 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-24T23:46:19Z",
-   "points": 1696,
-   "version_points": "f1bd5eabfa62",
-   "heures": [],
-   "requetes": []
-  },
   {
    "lancement_utc": "2026-12-25T00:45:51Z",
    "points": 1696,
@@ -1578,9 +1571,40 @@
    "requetes": [
     "itineraire 2026-12-26T23:00:00 1696 points 200 2.4 s"
    ]
+  },
+  {
+   "lancement_utc": "2026-12-27T00:02:13Z",
+   "points": 1696,
+   "version_points": "f1bd5eabfa62",
+   "heures": [
+    {
+     "heure_utc": "2026-12-26T23:00Z",
+     "heure_paris": "2026-12-27T00:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-27T00:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 5069,
+     "no2_min_mediane_max": [
+      2.2,
+      6.4,
+      22.6
+     ]
+    }
+   ],
+   "requetes": [
+    "itineraire 2026-12-27T00:00:00 1696 points 200 2.1 s"
+   ]
   }
  ],
- "heures_archivees": 93,
+ "heures_archivees": 94,
  "premiere_heure": "2026-12-23T02",
- "derniere_heure": "2026-12-26T22"
+ "derniere_heure": "2026-12-26T23"
 }
