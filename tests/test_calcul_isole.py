@@ -1,4 +1,4 @@
-# Quel Air : tests des calculs isolés (src/js/calcul/ : indice, classes, dates, valeurs atypiques, krigeage), sans ouvrir la page.
+# Quel Air : tests des calculs isolés (src/js/calcul/ : indice, classes, dates, valeurs atypiques, krigeage, dérives), sans ouvrir la page.
 # Résultats attendus écrits ici ou recalculés autrement en Python : ne pas les recopier depuis la page.
 import datetime as dt, json, math, random, re, statistics
 import pytest
@@ -263,3 +263,104 @@ def test_meme_resultat_dans_un_fil(calcul):
       var w = new Worker(URL.createObjectURL(new Blob(['"use strict"; var K = ('+String(calculKrigeage)+')(), krigeModel0 = K.krigeModel0; var m = %s; postMessage([m.cv.rmse,K.krigePredict(m,20,30),K.krigeSigma(m,20,30)]);'])));
       w.onmessage = function(e){ ok(e.data); }; w.onerror = function(e){ rej(new Error(e.message)); }; })""" % code)
     assert seul == calcul.js("(function(){ var m = %s; return [m.cv.rmse,krigePredict(m,20,30),krigeSigma(m,20,30)]; })()" % code)
+
+
+# ---------------------------------------------------------------- dérives : Prev'air, population, relief, vent
+PREVAIR = "{nx:60,ny:60,lon0:0,dlon:0.1,lat0:44,dlat:0.1,data:Float64Array.from({length:3600},function(_,k){ return 10+2*(k%60)+Math.floor(k/60); })}"     # 10 + 20·lon + 10·(lat − 44)
+VENT = "{lon0:-1,lat0:51,pas:0.1,ni:80,nj:80,ev:0.25,u:new Int8Array(6400).fill(12),v:Int8Array.from({length:6400},function(_,k){ return k%80; })}"      # u = 3 m/s, v croît vers l'est
+RELIEF = "{ok:true,a:Int16Array.from({length:1550*1050},function(_,k){ return k%1550; }),b:new Int16Array(310*210).fill(500)}"                          # altitude croissante vers l'est, moyenne large 500 m
+HABITANTS = [v for i in range(400) for v in (round(random.Random(i).uniform(0, 5.9), 2), round(random.Random(1000 + i).uniform(44, 49.9), 2), random.Random(2000 + i).randint(50, 90000))]
+SOURCES = "{prev:%s,urb:urbPrepare(%s,5),relief:%s}" % (PREVAIR, HABITANTS, RELIEF)
+prevair = lambda lon, lat: 10 + 20 * lon + 10 * (lat - 44)
+altitude = lambda lon: (lon + 5.5) / 0.01 - 0.5
+vent = lambda lon: math.log(math.hypot(3, ((lon + 1) / 0.1 - 0.5) * 0.25) + 0.5)
+
+
+def population(lon, lat):
+    """Variable de population recalculée en Python : noyau gaussien de 5 km, sans découpage en cases."""
+    d2 = lambda o: ((HABITANTS[o] - lon) * 111.32 * math.cos(math.radians(lat))) ** 2 + ((HABITANTS[o + 1] - lat) * 110.57) ** 2
+    return math.log10(1 + sum(HABITANTS[o + 2] * math.exp(-d2(o) / 50) for o in range(0, len(HABITANTS), 3)))
+
+
+def test_prevair_au_point(calcul):
+    P = lambda lon, lat, g=PREVAIR: calcul.js("prevairAu(%s,%s,%s)" % (g, lon, lat))
+    assert P(2.345, 46.78) == pytest.approx(prevair(2.345, 46.78)) and P(0, 44) == pytest.approx(10)
+    assert P(-0.01, 45) is None and P(2, 49.95) is None and P(2, 45, "null") is None                       # hors de la grille, ou pas de Prev'air
+    assert P(0.05, 44.05, "Object.assign(%s,{data:new Float64Array(3600).fill(NaN)})" % PREVAIR) is None     # sans donnée : pas de valeur, et non zéro
+
+
+def test_population_au_point(calcul):
+    pts = [(2.35, 48.86), (0.5, 44.5), (HABITANTS[0], HABITANTS[1]), (5.2, 47.13)]
+    r = calcul.js("(function(){ var G = urbPrepare(%s,5); return %s.map(function(a){ return [urbAu(G,a[0],a[1]),urbAu(G,a[0],a[1])]; }); })()" % (HABITANTS, [list(a) for a in pts]))
+    for (lon, lat), (v, memoire) in zip(pts, r): assert v == memoire == pytest.approx(population(lon, lat), abs=0.02)
+    assert calcul.js("urbAu(urbPrepare(%s,5),-4,48)" % HABITANTS) == 0                                       # personne aux alentours
+
+
+def test_relief_et_vent_au_point(calcul):
+    R = lambda lon, lat, g=RELIEF: calcul.js("(function(){ var s = [-1,-1]; return [reliefAu(%s,%s,%s,s),s[0],s[1]]; })()" % (g, lon, lat))
+    ok, a, rel = R(3.217, 46); assert ok and a == pytest.approx(altitude(3.217)) and rel == pytest.approx(altitude(3.217) - 500)
+    assert R(3, 46, "{ok:false}") == [False, -1, -1] and R(3, 46, "Object.assign(%s,{b:new Int16Array(65100).fill(-32768)})" % RELIEF) == [False, -1, -1]
+    assert calcul.js("ventLog(%s,2.5,46)" % VENT) == pytest.approx(vent(2.5))
+    assert calcul.js("ventLog(%s,12,46)" % VENT) is None and calcul.js("ventLog(Object.assign(%s,{u:new Int8Array(6400).fill(-128)}),2.5,46)" % VENT) is None
+
+
+def stations_derive(pente=0.8, n=60):
+    a = random.Random(9); L = []
+    for i in range(n):
+        lon, lat = round(a.uniform(0.2, 5.6), 3), round(a.uniform(44.2, 49.6), 3)
+        z = 5 + pente * prevair(lon, lat) + 3 * population(lon, lat) + 0.01 * altitude(lon) + 4 * vent(lon) + a.gauss(0, 3)
+        L.append({"x": round(lon * 78, 2), "y": round(lat * 111, 2), "z": round(z, 3), "lon": lon, "lat": lat, "reel": True, "code": "S%d" % i})
+    return L
+
+
+def test_regression_de_la_derive(calcul):
+    """Coefficients de la dérive comparés aux moindres carrés de numpy, avec et sans Prev'air."""
+    import numpy as np
+    L = stations_derive(); z = np.array([s["z"] for s in L]); un = np.ones(len(L))
+    P = np.array([prevair(s["lon"], s["lat"]) for s in L]); U = np.array(calcul.js("(function(){ var G = urbPrepare(%s,5); return %s.map(function(s){ return urbAu(G,s.lon,s.lat); }); })()" % (HABITANTS, json.dumps(L))))
+    A = np.array([altitude(s["lon"]) for s in L]); W = np.array([vent(s["lon"]) for s in L])
+    aj = lambda pts, o, s=SOURCES: calcul.js("(function(){ var d = ajusterDerive(%s,%s,%s); return d && {a:d.a,b:d.b,c:d.c,e:d.e||null,r2:d.r2,n:d.q.length}; })()" % (json.dumps(pts), s, o))
+    def compare(d, *cols):
+        M = np.column_stack((un,) + cols); co, *_ = np.linalg.lstsq(M, z, rcond=None); r2 = 1 - ((z - M @ co) ** 2).sum() / ((z - z.mean()) ** 2).sum()
+        assert d["n"] == len(L) and d["r2"] == pytest.approx(r2, abs=1e-6); return co
+    d = aj(L, "{urb:false}"); assert [d["a"], d["b"]] == pytest.approx(list(compare(d, P)), rel=1e-5) and d["c"] == 0                                    # Prev'air seul
+    d = aj(L, "{urb:true}"); assert [d["a"], d["b"], d["c"]] == pytest.approx(list(compare(d, P, U)), rel=1e-5)                                         # Prev'air et population
+    sans = SOURCES.replace("prev:" + PREVAIR, "prev:null")
+    d = aj(L, "{urb:true,sec:true}", sans); assert [d["a"], d["c"]] == pytest.approx(list(compare(d, U)), rel=1e-5) and d["b"] == 0                     # population seule
+    assert aj(L, "{urb:true,sec:false}", sans) is None and aj(L[:9], "{urb:true,sec:true}") is None                                                       # pas de secours, ou trop peu de stations
+    inverse = stations_derive(-0.8); d = aj(inverse, "{urb:true,sec:true}"); assert d["b"] == 0                                                           # pente négative : Prev'air écarté
+
+
+def test_regression_avec_relief_et_vent(calcul):
+    """Relief et vent ajoutés : R² jamais inférieur ; sans vent de l'heure ou sans relief, la dérive habituelle est gardée."""
+    # altitude, relief relatif et vent ne doivent pas être proportionnels ici : grille large variable
+    S = SOURCES.replace("b:new Int16Array(310*210).fill(500)", "b:Int16Array.from({length:310*210},function(_,k){ return (k*7919)%900; })"); L = json.dumps(stations_derive())
+    r = calcul.js("""(function(){ var S = %s, L = %s, V = %s, f = function(v,s){ var d = ajusterDerive(L,s||S,{urb:true,sec:true,V:v}); return {r2:d.r2,e:d.e||null,b:d.b}; };
+      return [f(null),f(V),f(V,Object.assign({},S,{relief:{ok:false}}))]; })()""" % (S, L, VENT))
+    assert r[0]["e"] is None and len(r[1]["e"]) == 3 and r[1]["b"] > 0 and r[1]["r2"] >= r[0]["r2"] and r[2] == r[0]
+
+
+def test_valeur_de_fond_au_point(calcul):
+    """fondAu : dérive + résidu krigé, retour de la racine carrée, bornes du relief et du vent, krigeage ordinaire hors de Prev'air."""
+    F = lambda d, lon=2.5, lat=46.5, mod="{constant:true,moy:33}": calcul.js("fondAu({drift:%s,mod:%s},0,0,%s,%s,%s)" % (d, mod, lon, lat, SOURCES))
+    K = "mod:{constant:true,moy:2}"; P = prevair(2.5, 46.5)                                                 # résidu krigé : 2 partout
+    assert F("null") == 33 and F("{a:1,b:0.5,c:0,%s}" % K, lon=8) == 33                                      # sans dérive, ou hors de Prev'air : krigeage ordinaire
+    assert F("{a:1,b:0.5,c:0,%s}" % K) == pytest.approx(1 + 0.5 * P + 2)
+    assert F("{a:1,b:0,c:3,um:0,uM:1.5,%s}" % K, lon=2.35, lat=48.86) == pytest.approx(1 + 3 * min(1.5, population(2.35, 48.86)) + 2, abs=0.1)     # population bornée aux stations
+    assert F("{a:-500,b:0.5,c:0,%s}" % K) == 0                                                               # jamais négatif
+    assert F("{a:1,b:0.5,c:0,rac:1,pep:null,%s}" % K) == pytest.approx((1 + 0.5 * math.sqrt(P + 0.5) + 2) ** 2 - 0.5)
+    e = "e:[0.01,0,0],V:%s,am:0,aM:600,am0:300,rm:-9,rM:9,rm0:0,wm:0,wM:3,wm0:1,xm:0,xM:6,xb:3" % VENT       # altitude au point : 799,5 m, bornée à 600 m, donc terme 6
+    assert F("{a:1,b:0.5,c:0,dm:0,dM:900,zM:900,%s,%s}" % (e, K)) == pytest.approx(1 + 0.5 * P + 6 + 2)
+    assert F("{a:1,b:0.5,c:0,dm:0,dM:900,zM:5,%s,%s}" % (e, K)) == pytest.approx(1 + 0.5 * P + 3 + 2)         # au-dessus de la station la plus haute : terme moyen des stations
+    assert F("{a:1,b:0.5,c:0,dm:0,dM:10,zM:900,%s,%s}" % (e, K)) == pytest.approx(12)                         # dérive bornée à celle des stations
+
+
+def test_derives_dans_un_fil(calcul):
+    """Les textes de calculKrigeage et de calculDerives suffisent à eux seuls, comme dans un fil de calcul."""
+    code = """var S = %s, V = %s, d = ajusterDerive(%s,S,{urb:true,sec:true,V:V}), m = krigeModel0(d.q.map(function(a){ return a.x; }),d.q.map(function(a){ return a.y; }),d.q.map(function(a){ return a.z; }),{valider:true});
+      return [[1.5,46],[3.3,48.2],[9,46]].map(function(a){ return fondAu({drift:{a:d.a,b:d.b,c:d.c,um:0,uM:5,mod:m},mod:m},a[0]*78,a[1]*111,a[0],a[1],S); });""" % (SOURCES, VENT, json.dumps(stations_derive()))
+    noms = "var krigeModel0 = K.krigeModel0, urbPrepare = D.urbPrepare, ajusterDerive = D.ajusterDerive, fondAu = D.fondAu;"
+    seul = calcul.js("""new Promise(function(ok,rej){
+      var w = new Worker(URL.createObjectURL(new Blob(['"use strict"; var K = ('+String(calculKrigeage)+')(), D = ('+String(calculDerives)+')(K); '+%s+' postMessage((function(){ '+%s+' })());'])));
+      w.onmessage = function(e){ ok(e.data); }; w.onerror = function(e){ rej(new Error(e.message)); }; })""" % (json.dumps(noms), json.dumps(code)))
+    assert seul == calcul.js("(function(){ %s })()" % code) and all(v is not None and v > 0 for v in seul)
