@@ -115,7 +115,9 @@ Remplacer l'assemblage par des modules JavaScript et un outil courant comme esbu
 
 ## À part : le Python de la tâche de copie
 
-`copie_lcsqa.yml` contient environ 960 lignes de Python dans le fichier YAML, et `meteo_historique.yml` environ 480. Les sortir en scripts `.py` à la racine permettrait de les tester. Ce chantier est indépendant du découpage de la page. Il demande plus de prudence, car cette tâche alimente la carte toutes les 10 minutes : l'essayer d'abord dans une copie du dépôt.
+Le Python de `copie_lcsqa.yml` est dans huit scripts à la racine, `copie_*.py`, testés sans réseau par `tests/test_copie.py`. La tâche ne garde que les téléchargements, l'ordre des étapes et la publication. Elle alimente la carte toutes les 10 minutes : essayer tout changement dans une copie du dépôt.
+
+Reste `meteo_historique.yml`, qui contient environ 480 lignes de Python dans le fichier YAML.
 
 ## Règles pour chaque étape
 

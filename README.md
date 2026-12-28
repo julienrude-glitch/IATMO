@@ -92,6 +92,11 @@ La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `don
 | `prevision.py` | Prévision aux stations : jusqu'à minuit, demain, après-demain (PM₁₀ avec CAMS Europe) ; PM₁₀ de demain et d'après-demain en Guadeloupe, Martinique et Guyane (clé `outremer`) |
 | `prevision_modeles.npz` | Modèles appris, lus par `prevision.py` |
 | `apprentissage.py`, `compacter_geodair.py` | Apprentissage de ces modèles pour la métropole, lancé à la main (voir [Réapprendre les modèles](#réapprendre-les-modèles-de-prévision)) |
+| `copie_mesures.py`, `copie_compact.py` | Tâche de copie : archive des mesures du LCSQA, versions allégées pour la carte |
+| `copie_trafic.py`, `copie_paris.py` | Tâche de copie : trafic Bison Futé, trafic de la Ville de Paris |
+| `copie_arome.py` | Tâche de copie : vent, pluie, température et humidité d'AROME |
+| `copie_prevair_grilles.py`, `copie_prevair_stations.py` | Tâche de copie : prévisions Prev'air pour la carte, et aux stations |
+| `copie_journal.py` | Tâche de copie : journal des passages |
 | `historique.py` | Calage de l'effet des routes et performances quotidiennes |
 | `arome025.py` | Hauteur de couche limite et rayonnement d'AROME |
 | `morpho_stations.py`, `stations_fond_ign.py` | Bâti et voirie autour des stations |
@@ -131,7 +136,7 @@ Elles sont dans `.github/workflows/`.
 
 **Secret.** Un seul : `AIRPARIF_CLE`, la clé de l'API d'Airparif, dans les secrets du dépôt. Elle ne sert qu'aux archives d'évaluation. Aucune clé ne doit figurer dans le code, la page ou un journal.
 
-`copie_lcsqa.yml` contient environ 960 lignes de Python écrites dans le fichier YAML lui-même ; les modifier avec précaution, car elles ne sont pas testées à part.
+**Tâche de copie.** `copie_lcsqa.yml` télécharge les mesures et le trafic, lance les scripts `copie_*.py` dans l'ordre, puis publie, une première fois avant AROME. Elle lit ces scripts dans le même commit qu'elle. `tests/test_copie.py` les essaie sans réseau. Déposer un nouveau script avant la version de la tâche qui s'en sert.
 
 ## Se repérer dans index.html
 
