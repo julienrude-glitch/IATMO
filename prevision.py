@@ -11,6 +11,8 @@
 # Après-demain (expérimental, depuis le 08/12/2026) : indice journalier (maximum horaire pour NO2 et O3, moyenne pour les particules) prévu pour J+2,
 # Î = climatologie journalière + correction apprise <POL>_gbj2 (écarts de l'indice de la veille et de l'avant-veille, écart du matin, niveau des 30 jours,
 # calendrier, météo ARPEGE Europe de Météo-France lue sur l'API d'Open-Meteo, gardée dans prevision/arpege.json) ; clé « apres » de la sortie.
+# Outre-mer (expérimental) : moyenne journalière des PM10 de demain et d'après-demain en Guadeloupe, en Martinique et en Guyane, avec les poussières
+# désertiques de CAMS mondial (branche cams), voir prevoir_outremer ; clé « outremer » de la sortie.
 # Sortie : prevision/derniere.json (lu par la carte) et prevision/archive/AAAA-MM-JJ-HH.json.gz (prévisions telles qu'émises, 60 jours) ;
 # une fois par jour, suivi/prevision_jours.json (justesse des prévisions émises, lue par l'onglet Évaluation).
 # Seul numpy est nécessaire : les arbres sont parcourus ici, sans scikit-learn.
@@ -448,6 +450,97 @@ def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
         out["stations_par_polluant"][p] = int(ok.sum())
     return out if out["stations"] else None
 
+# ---------------------------------------------------------------- outre-mer : PM10 de demain et d'après-demain
+# Moyenne journalière des PM10 (jour local) aux stations de Guadeloupe, de Martinique et de Guyane : moyenne de la station + écart prévu par une
+# forêt (om_gb1 : demain ; om_gb2 : après-demain) à partir de 10 entrées : écarts de la veille et de l'avant-veille de l'émission, niveau des
+# 30 derniers jours, saison, moyenne de la station, territoire, et poussières désertiques au sol du modèle CAMS mondial (jour visé, sa veille,
+# dernier jour écoulé). Apprise sur 2023 - novembre 2026 (Geod'air 2025-2026 ; OpenAQ 2023-2024, sans la Guadeloupe). Mesures absentes : la forêt
+# prévoit quand même, avec les seules poussières. Poussières : branche « cams » du dépôt (cams_archive.py), sans clé ; moyennes journalières gardées dans
+# prevision/cams_outremer.json, relues au plus une fois par heure. Heures des mesures d'outre-mer dans l'archive : heure locale.
+CAMS_URL = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/cams/cams/"
+OM_TERRITOIRES = (("971", -4), ("972", -4), ("973", -3))                     # ordre des codes om_ter ; décalage de l'heure locale sur le temps universel
+
+def cams_jours(calcul, dec):
+    """Poussières d'un calcul CAMS mondial en moyennes par jour local : {date : {station : µg/m³}}, jours entièrement couverts seulement ;
+    dec : décalage horaire de chaque station voulue."""
+    t0 = dt.datetime.fromisoformat(calcul["calcul"].replace("Z", "+00:00")); t0 = t0 if t0.tzinfo else t0.replace(tzinfo=UTC)
+    pas = calcul["pas_h"]["poussiere"]; out = {}
+    for c, v in calcul["valeurs"]["poussiere"].items():
+        if c not in dec: continue
+        par = {}
+        for i, x in enumerate(v): par.setdefault((t0 + dt.timedelta(hours=i * pas + dec[c])).date().isoformat(), []).append(x)
+        for d, l in par.items():
+            if len(l) == 24 // pas and None not in l: out.setdefault(d, {})[c] = round(sum(l) / len(l), 3)
+    return out
+
+def cams_poussieres(dec, J0, fichier="prevision/cams_outremer.json"):
+    """({date : {station : poussières}}, nom du dernier calcul) : pour chaque jour, le calcul le plus récent qui le couvre en entier."""
+    import urllib.request
+    maint = dt.datetime.now(UTC)
+    try: c = json.load(open(fichier, encoding="utf-8"))
+    except (OSError, ValueError): c = {}
+    C = c.get("calculs") or {}; veille = (J0 - dt.timedelta(days=1)).isoformat() + "-00"
+    try: age = (maint - dt.datetime.fromisoformat(c["essai"])).total_seconds() / 3600
+    except (KeyError, TypeError, ValueError): age = 1e9
+    if age >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
+        base = os.environ.get("IATMO_CAMS_URL") or CAMS_URL
+        def lire(nom):
+            with urllib.request.urlopen(urllib.request.Request(base + nom, headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"}), timeout=15) as r: return r.read()
+        try:
+            dernier = json.loads(lire("etat.json"))["monde"]["dernier"]
+            for n in (dernier, dernier[:10] + "-00", veille):
+                if n in C or n > dernier: continue
+                try: C[n] = cams_jours(json.loads(gzip.decompress(lire("monde/%s.json.gz" % n))), dec)
+                except Exception as e: print("CAMS", n, ": échec", repr(e)[:120])
+        except Exception as e: print("CAMS outre-mer : échec de la lecture", repr(e)[:150])
+        lim = (J0 - dt.timedelta(days=4)).isoformat(); C = {n: v for n, v in C.items() if n[:10] >= lim}
+        os.makedirs(os.path.dirname(fichier) or ".", exist_ok=True)
+        with open(fichier, "w", encoding="utf-8") as g:
+            json.dump({"version": 1, "source": "poussières désertiques au sol, CAMS mondial (Copernicus), par Open-Meteo et la branche cams ; moyenne du jour local, µg/m³",
+                       "essai": maint.isoformat(timespec="seconds"), "calculs": C}, g, ensure_ascii=False, separators=(",", ":"))
+    out = {}
+    for n in sorted(C):
+        for d, v in C[n].items(): out.setdefault(d, {}).update(v)            # le plus récent l'emporte
+    return out, max(C, default="")
+
+def mesures_outremer(codes, J0, nj=33):
+    """Moyenne journalière des PM10 (jour local, 18 heures valides au moins) des nj jours avant J0 : station × jour, le dernier étant la veille."""
+    ix = {c: i for i, c in enumerate(codes)}; S = np.zeros((len(codes), nj)); n = np.zeros((len(codes), nj), int)
+    for k in range(nj):
+        j = (J0 - dt.timedelta(days=nj - k)).isoformat(); f = "archive/lcsqa/%s.csv.gz" % j
+        if not os.path.exists(f): continue
+        with gzip.open(f, "rt", encoding="utf-8") as fi:
+            for r in csv.DictReader(fi, delimiter=";"):
+                i = ix.get(r["code"])
+                if i is None or r["heure"][:10] != j: continue
+                try: v = float(r.get("PM10") or "nan")
+                except ValueError: continue
+                if -5 <= v <= 1000: S[i, k] += v; n[i, k] += 1
+    return np.where(n >= 18, S / np.maximum(n, 1), np.nan).astype(np.float32)
+
+def prevoir_outremer(z, J0):
+    """PM10 (moyenne du jour local) prévues pour J0 + 1 et J0 + 2 aux stations de Guadeloupe, de Martinique et de Guyane, ou None."""
+    if "om_gb1_f" not in z.files: return None
+    codes = [str(c) for c in z["om_codes"]]; ter = z["om_ter"].astype(int); moy = z["om_moy"].astype(np.float32); S = len(codes)
+    P, calcul = cams_poussieres({c: OM_TERRITOIRES[t][1] for c, t in zip(codes, ter)}, J0)
+    if calcul[:10] < (J0 - dt.timedelta(days=2)).isoformat(): return None    # poussières trop anciennes (copie de CAMS arrêtée) : pas de prévision
+    def pous(d): v = P.get((J0 + dt.timedelta(days=d)).isoformat(), {}); return np.array([v.get(c, np.nan) for c in codes], np.float32)
+    I = mesures_outremer(codes, J0); E = I - moy[:, None]
+    L30 = niveau30_jour(np.column_stack([E, np.full(S, np.nan, np.float32)]))[:, -1]; jours = {}
+    for h in (1, 2):
+        D = J0 + dt.timedelta(days=h); a = 2 * np.pi * D.timetuple().tm_yday / 365.25
+        F = np.column_stack([E[:, -1], E[:, -2], L30, np.full(S, np.sin(a)), np.full(S, np.cos(a)), moy, ter, pous(h), pous(h - 1), pous(-1)])
+        ok = np.isfinite(F[:, 7]) & np.isfinite(F[:, 8])                     # pas de prévision sans les poussières du jour visé et de sa veille
+        if ok.any():
+            v = np.maximum(0, moy[ok] + foret(z, "om_gb%d" % h, F[ok]))
+            jours[D.isoformat()] = {codes[s]: round(float(x), 1) for s, x in zip(np.flatnonzero(ok), v)}
+    if not jours: return None
+    return {"experimental": True, "polluant": "PM10", "cams": calcul, "stations_mesurees_veille": int(np.isfinite(E[:, -1]).sum()),
+            "methode": "moyenne de la station + écart prévu par une forêt (mesures des derniers jours, saison, poussières désertiques de CAMS mondial)",
+            "format": "jours : date → code → moyenne journalière prévue des PM10 (jour local, µg/m³) ; erreur : écart quadratique selon le niveau prévu (bornes)",
+            "erreur": dict({t: [float(x) for x in z["om_sig"][i]] for i, (t, _) in enumerate(OM_TERRITOIRES)}, bornes=[float(x) for x in z["om_bornes"]]),
+            "jours": jours}
+
 def main(fichier):
     z = np.load(fichier, allow_pickle=False)
     maint = dt.datetime.now(PARIS); J0 = maint.date()
@@ -538,6 +631,10 @@ def main(fichier):
         ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix, CB.get("j2"))
         if ap: sortie["apres"] = ap
     except Exception as e: print("après-demain : échec", repr(e)[:200])
+    try:                                                                     # outre-mer : PM10 de demain et d'après-demain (expérimental), idem
+        om = prevoir_outremer(z, J0)
+        if om: sortie["outremer"] = om
+    except Exception as e: print("outre-mer : échec", repr(e)[:200])
     os.makedirs("prevision/archive", exist_ok=True)
     txt = json.dumps(sortie, ensure_ascii=False, separators=(",", ":"))
     open("prevision/derniere.json", "w", encoding="utf-8").write(txt)
@@ -551,6 +648,7 @@ def main(fichier):
           "| ozone > 130 :", len((sortie.get("o3_130") or {}).get("probabilites", {})), "stations",
           "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"),
           "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"),
+          "| outre-mer (PM10) :", {d: len(v) for d, v in (sortie.get("outremer") or {}).get("jours", {}).items()}, (sortie.get("outremer") or {}).get("cams"),
           "| correction :", CB or "aucune", "| valeurs atypiques retirées :", ecart or 0, "| lignes avec / sans AROME 0,025° :", nb_cl)
     try: suivi_prevision(z, maint)                                           # une fois par jour ; un échec n'empêche pas la prévision
     except Exception as e: print("suivi des prévisions : échec", repr(e))

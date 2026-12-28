@@ -74,7 +74,7 @@ Le nom d'origine du projet, IATMO, reste dans le nom du dépôt, des variables e
 | `historique` | Météo horaire passée, pour l'apprentissage | Chaque jour |
 | `airparif` | Archive des cartes horAIR d'Airparif (ODbL) | Chaque heure |
 | `capteurs` | Archive des microcapteurs Sensor.Community (ODbL) | Chaque heure, un seul état gardé |
-| `cams` | Archive des prévisions CAMS aux stations | Trois fois par jour, un seul état gardé |
+| `cams` | Archive des prévisions CAMS aux stations ; ses poussières mondiales servent à `prevision.py` pour les PM₁₀ outre-mer | Trois fois par jour, un seul état gardé |
 | `aee`, `era5` | Mesures européennes et météo ERA5, pour une étude sur l'ozone | À la main et chaque nuit |
 
 La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `donnees` : le passage suivant l'écrase. Un fichier LISEZMOI décrit les formats sur les branches de données.
@@ -89,13 +89,14 @@ La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `don
 | `maplibre-gl-4.7.1.js`, `.css` | Bibliothèque cartographique, seule dépendance de la page |
 | `sw.js` | Cache du navigateur : tuiles, bibliothèque et page hors ligne |
 | `CNAME` | Nom de domaine pour GitHub Pages |
-| `prevision.py` | Prévision aux stations : jusqu'à minuit, demain, après-demain |
+| `prevision.py` | Prévision aux stations : jusqu'à minuit, demain, après-demain ; PM₁₀ de demain et d'après-demain en Guadeloupe, Martinique et Guyane (clé `outremer`) |
 | `prevision_modeles.npz` | Modèles appris, lus par `prevision.py` |
 | `historique.py` | Calage de l'effet des routes et performances quotidiennes |
 | `arome025.py` | Hauteur de couche limite et rayonnement d'AROME |
 | `morpho_stations.py`, `stations_fond_ign.py` | Bâti et voirie autour des stations |
 | `relief.py`, `tmja_rrn.py`, `profils_annuels.py` | Préparation du relief, du trafic moyen et des profils de NO₂ |
-| `airparif_archive.py`, `airparif_points.py`, `capteurs.py`, `cams_archive.py` | Archives d'évaluation, non lues par la page |
+| `airparif_archive.py`, `airparif_points.py`, `capteurs.py` | Archives d'évaluation, non lues par la page |
+| `cams_archive.py` | Archive des prévisions CAMS ; poussières lues par `prevision.py` (outre-mer) |
 | `aee_mesures.py`, `era5_stations.py` | Étude sur l'ozone, sans effet sur la page |
 | `recette.py`, `surveillance.py`, `tests/` | Contrôles |
 | `src/`, `assembler.py` | `index.html` en morceaux, et le script qui passe de l'un à l'autre |
@@ -200,6 +201,7 @@ Après un changement de version de MapLibre, renommer les deux fichiers avec le 
 | Carte en retard de plusieurs heures | Onglet Actions, tâche de copie ; puis cron-job.org et la validité du jeton |
 | « Stations fictives » | Aucune mesure lue : `lcsqa/etat.json` et `suivi/journal.json` sur la branche `donnees` |
 | Pas de Demain ni d'Après-demain | `prevision/derniere.json` sur la branche `donnees`, étape Prévision de la tâche de copie |
+| Pas de PM₁₀ outre-mer dans Demain ou Après-demain | Clé `outremer` de `prevision/derniere.json` ; `cams/etat.json` sur la branche `cams` (sans calcul depuis trois jours, pas de prévision) |
 | Ticket « Surveillance : … » ouvert dans le dépôt | La source nommée est en retard ; le ticket se ferme seul à son retour |
 | Ozone et particules sans relief | `relief/` sur la branche `analyses` |
 
