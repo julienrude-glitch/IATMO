@@ -33,7 +33,7 @@ Pour la page, choisir entre modifier `index.html` et modifier `src/`, comme l'ex
 
 ### Ce qui est demandé
 
-- **Un bug, un test.** Écrire d'abord un test qui échoue, corriger, puis garder le test.
+- **Un bug, un test, deux commits.** Toute « pull request » qui corrige un bug contient un test, en deux commits : le premier ajoute le test, qui doit échouer ; le second corrige le bug, et le test doit réussir. On voit ainsi que le test détecte bien le bug.
 - **Un changement de méthode, des chiffres.** Comparer l'erreur avant et après, sur plusieurs semaines, en retirant chaque station tour à tour. Dire aussi où le résultat est moins bon.
 - **Des données ouvertes.** Donner la source et la licence de toute nouvelle donnée, et compléter l'onglet Sources ou [LICENCES-TIERCES.md](LICENCES-TIERCES.md).
 - **Aucune clé, aucun mot de passe, aucune donnée personnelle**, ni dans le code, ni dans les tests, ni dans les captures.
