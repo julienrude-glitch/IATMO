@@ -73,6 +73,13 @@ def prevision(jour, derniere, emis, st):
             "apres": {"jour": J2.isoformat(), "stations": {c: valeurs(lo, la, heures_paris(J2)[12]) for c, lo, la, d in st if d == "metro"}}}
 
 
+def outremer(jour, st, niveau=30.0, territoires=("971", "972", "973")):
+    """Clé « outremer » de derniere.json : moyenne journalière prévue des PM10, demain et après-demain (niveau + 10 à chaque territoire suivant)."""
+    v = {c: round(niveau + 10 * territoires.index(d), 1) for c, lo, la, d in st if d in territoires}
+    return {"polluant": "PM10", "cams": "2026-12-25-00", "jours": {(jour + dt.timedelta(days=k)).isoformat(): v for k in (1, 2)},
+            "erreur": {**{d: [3, 4, 6, 8, 11, 13, 17, 30] for d in territoires}, "bornes": [10, 15, 20, 25, 30, 40, 50]}}
+
+
 def branche_donnees(maintenant, retard=2, jour_prevision=None, avec_prevision=True, st=None):
     """Fichiers de la branche « donnees » à l'instant « maintenant » (chemin → contenu).
     retard : heures entre la dernière mesure et maintenant ; jour_prevision : jour des prévisions émises (par défaut, le jour courant à Paris)."""
