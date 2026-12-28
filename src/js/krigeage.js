@@ -150,7 +150,7 @@ function probClasse(p,q,v,sg,loi){ return probSelon(grilleIATMO()[p],q,v,sg,loi)
    Probabilité de la classe : loi de Laplace de même écart-type (erreurs à queues épaisses ; Brier − 3 à − 8 % pour l'O₃ et les particules).
    Heures prévues : σ = √(σ_prév² + σ'²), σ_prév selon l'échéance k (heures depuis la dernière mesure) et le niveau prévu, appris sur les
    prévisions émises à 8, 12 et 16 h du 26/11 au 24/12/2026 (tables lissées, croissantes avec k) ; O₃ prévu : loi gaussienne.
-   Outre-mer : σ de krigeage tel quel (krigeage ordinaire), et erreur de la prévision outre-mer à l'échéance (DROM_ERR) ; loi gaussienne. */
+   Outre-mer : σ de krigeage tel quel (krigeage ordinaire), et erreur de la prévision outre-mer à l'échéance (DROM_ERR) ou, pour demain et après-demain, selon le niveau prévu ; loi gaussienne. */
 var SIG_CAL = [{f:0.78,g:0.31,r:12.7}, {f:0.76,g:0,r:0}, {f:0.885,g:0.365,r:12.9}, {f:0.83,g:0.28,r:9.4}];   // NO₂, O₃, PM₁₀, PM₂,₅
 var SIG_PREV = {j0:{b:[1,2,3,4,6,9,12,16,24], P:[{r:14.5,g:0.57,A:[3.6,4.5,5.2,5.7,6,6.4,6.7,7.2,7.2]}, {r:0,g:0,A:[6,8.1,9.4,10.5,11.2,12,12.6,13,13.5]},
     {r:13.2,g:0.53,A:[4.4,6.6,6.6,6.6,7,7.1,7.5,7.9,8.1]}, {r:9.2,g:0.47,A:[3.1,4.5,5.2,5.2,5.2,5.2,5.6,6.3,6.7]}]},
@@ -172,7 +172,7 @@ function sigFiche(p,hk,hd,r,prv,dpv){
   var v = r.fond && r.fond[p]!=null ? r.fond[p] : r.val[p];
   if(s!=null && r.dom==="metro") s = sigCal(p,s,v);
   if(!prv) return s;
-  var sf = dpv ? DROM_ERR[p][domPrevEch(r.dom,hd)-1] : sigPrevMetro(p,hd,v); if(sf==null) return null;
+  var sf = dpv ? domErrPrev(r.dom,hd,p,v) : sigPrevMetro(p,hd,v); if(sf==null) return null;
   return Math.sqrt(sf*sf+(s!=null ? s*s : 0));
 }
 function loiFiche(dom,p,prv){ return dom!=="metro" || (prv && (p===1 || GEO.prevApres)) ? "G" : "L"; }

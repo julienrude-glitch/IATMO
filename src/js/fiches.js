@@ -6,23 +6,28 @@ function geoPopup(e){
   var g = GEO.grid, T = 0;
   if(g && g.trafic){ var gx = mx(e.lngLat.lng)/g.s-g.X0, gy = my(e.lngLat.lat)/g.s-g.Y0; if(gx>=0 && gy>=0 && gx<=g.nx-1 && gy<=g.ny-1) T = bilin(g.T,g.nx,g.ny,gx,gy); }
   var geom = null; if(g && g.trafic && g.G){ var oi = Math.min(g.ny-1,Math.max(0,Math.round(my(e.lngLat.lat)/g.s-g.Y0)))*g.nx+Math.min(g.nx-1,Math.max(0,Math.round(mx(e.lngLat.lng)/g.s-g.X0))); geom = g.G.subarray(4*oi,4*oi+4); geom.tr = g.G.tr ? [g.G.tr[oi]] : null; }
-  if(jourActif()){ jourFiche(e,T,geom); return; }                               // vue journée : pire heure en ce point
+  if(jourActif() && !domJour(domaine(e.lngLat.lng,e.lngLat.lat),geoHour())){ jourFiche(e,T,geom); return; }                               // vue journée : pire heure en ce point
   var r = geoPoint(e.lngLat.lng,e.lngLat.lat,T,geom), fs = map.queryRenderedFeatures(e.point,{layers:["commune-fill"]});
   if(!r || !fs.length) return;
   var hk = geoHour(), hd = domHour(r.dom,hk), det = [];
   var dpv = r.dom!=="metro" && prevDom(r.dom,hd), prv = estPrevD(r.dom,hd);      // dpv : heure prévue outre-mer
-  var h = '<div class="pp"><h3>'+esc(fs[0].properties.nom_officiel||"Commune")+'</h3><div class="src">'+(dpv ? "Quel Air · prévision pour le "+geoHeureTxt(hd) : prv ? "Quel Air · prévision "+(GEO.prevDemain || GEO.prevApres ? "expérimentale " : "")+"pour le "+geoHeureTxt(hd)+", calculée à "+prevhEmisTxt() : 'Geod\'air · mesures du '+geoHeureTxt(hd)+(GEO.rejeu ? " (journée rejouée)" : ""))+(r.dom!=="metro" && hd ? " à Paris, "+heureLocaleTxt(hd,r.dom)+" heure locale" : "")+
-    (hd && hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+(dpv ? ", à partir des mesures de "+(+GEO.domPrev[r.dom].fin.slice(11,13))+" h" : "")+(GEO.sim ? " · stations fictives" : "")+"</div>";
+  var dj = dpv && domJour(r.dom,hd), jj = dj ? frDate(hd.slice(0,10).replace(/\//g,"-")) : "";      // dj : PM₁₀ seuls, moyenne de la journée
+  var h = '<div class="pp"><h3>'+esc(fs[0].properties.nom_officiel||"Commune")+'</h3><div class="src">'+(dj ? "Quel Air · prévision expérimentale pour la journée du "+jj+" (heure locale), calculée à "+prevhEmisTxt() : dpv ? "Quel Air · prévision pour le "+geoHeureTxt(hd) : prv ? "Quel Air · prévision "+(GEO.prevDemain || GEO.prevApres ? "expérimentale " : "")+"pour le "+geoHeureTxt(hd)+", calculée à "+prevhEmisTxt() : 'Geod\'air · mesures du '+geoHeureTxt(hd)+(GEO.rejeu ? " (journée rejouée)" : ""))+(r.dom!=="metro" && hd && !dj ? " à Paris, "+heureLocaleTxt(hd,r.dom)+" heure locale" : "")+
+    (hd && hd!==hk ? " (dernière heure disponible pour ce territoire)" : "")+(dpv && !dj ? ", à partir des mesures de "+(+GEO.domPrev[r.dom].fin.slice(11,13))+" h" : "")+(GEO.sim ? " · stations fictives" : "")+"</div>";
   var qi = Math.max.apply(null,r.subs);
-  h += badge(qi,qi ? (GEO.prevApres && prv ? "Indice journalier prévu : " : "Indice horaire : ")+lib(qi) : "Aucune mesure exploitable");
+  h += badge(qi,qi ? (dj ? "Indice PM₁₀ prévu, journée : " : GEO.prevApres && prv ? "Indice journalier prévu : " : "Indice horaire : ")+lib(qi) : "Aucune mesure exploitable");
   var sig = POL.map(function(a,p){ return sigFiche(p,hk,hd,r,prv,dpv); });   // krigeage recalé (§ 5.6) ; heure prévue : erreur de prévision ajoutée (§ 5.9)
   var sigInc = false;                                                             // près d'un axe : erreur de l'incrément routier ajoutée (en variance), § 4.2
   if(r.th>0.02) sig = sig.map(function(s,p){ if(s==null || !SIG_INC[p] || Math.abs(r.inc[p]||0)<0.05) return s; sigInc = true; var e = Math.min(1,r.th)/T_STATIONS*SIG_INC[p]; return Math.sqrt(s*s+e*e); });   // erreur aux stations, ramenée à l'axe comme l'incrément
   var pc = r.domp>=0 && sig[r.domp]!=null ? Math.round(100*probClasse(r.domp,r.q,r.val[r.domp],sig[r.domp],loiFiche(r.dom,r.domp,prv))) : null;
   if(qi && r.domp>=0) h += '<div class="resp">Polluant déterminant : <b>'+POL[r.domp][1]+"</b>"+(pc!=null ? " · probabilité de la classe : "+pc+" %" : "")+"</div>";
   h += "<table>"+POL.map(function(a,p){ return "<tr><td>"+a[1]+"</td><td>"+(r.val[p]==null ? "non disponible" : sw(r.subs[p])+fr0(r.val[p])+" µg/m³"+(sig[p]!=null ? " <small>± "+frSig(sig[p])+"</small>" : "")+swNom(r.subs[p]))+"</td></tr>"; }).join("")+"</table>";
+  if(dj){
+    var p40 = r.val[2]!=null && sig[2]!=null ? Math.round(100*(1-probSelon([40],1,r.val[2],sig[2],"G"))) : null, aq = AASQA_OM[r.dom];
+    h += '<p class="muted omj">'+(p40!=null ? "Probabilité que la moyenne du jour dépasse 40 µg/m³ : <b>"+(p40<1 ? "moins de 1" : p40)+" %</b>. " : "")+"PM₁₀ seuls. En cas de brume de sable, un pic peut être sous-estimé ou manqué"+(aq ? " : voir aussi la prévision officielle <a href='"+aq[1]+"' target='_blank' rel='noopener'>"+aq[0]+"</a>" : "")+".</p>";
+  }
   var pc24 = state.pol==="idx" ? r.domp : +state.pol, id24 = "c24_"+(++C24.n);
-  if(!(GEO.hoursUse && GEO.hoursUse.length>1)) pc24 = -1;                     // après-demain : un seul indice journalier, pas de courbe
+  if(dj || !(GEO.hoursUse && GEO.hoursUse.length>1)) pc24 = -1;                     // après-demain : un seul indice journalier, pas de courbe
   if(pc24>=0)
     h += '<div class="c24" id="'+id24+'"><div class="lbl">La journée en ce point · '+POL[pc24][1]+' (µg/m³)</div><div class="c24c">Calcul des heures de la journée…</div><div class="c24t"></div></div>';
   if(r.th>0.02) h += '<div class="ia"><div class="lbl">Près d\'un axe routier</div>'+incTxt(r.inc)+"</div>";
@@ -31,7 +36,7 @@ function geoPopup(e){
     det.push("Fond krigé avant effet routier : "+fv.join(", ")+". "+effetTxt(r.K)+" SO₂ inchangé.");
     var tp = trafPres(e.lngLat.lng,e.lngLat.lat); if(tp) det.push(trafTxt(tp));
   }
-  if(pc!=null) det.push("Probabilité de la classe : calculée pour le polluant déterminant"+(loiFiche(r.dom,r.domp,prv)==="L" ? ", avec une loi de Laplace (erreurs à queues plus épaisses que la loi normale, constat sur 30 jours aux stations)" : ", en supposant l'erreur gaussienne")+". ± : écart-type de l'erreur"+(r.dom==="metro" ? ", tiré du krigeage et recalé sur l'erreur réelle de la carte, station retirée (30 jours ; il croît avec la concentration pour le NO₂ et les particules)" : " de krigeage")+(prv ? ", plus l'erreur de la prévision aux stations à cette échéance ("+(dpv ? "test 2026 de la prévision outre-mer" : GEO.prevApres ? "indice journalier, prévisions d'après-demain évaluées" : "prévisions émises du 26 novembre au 24 décembre 2026")+")" : "")+(sigInc ? ", augmenté près de l'axe de l'erreur typique de l'incrément routier (au droit d'un grand axe : NO₂ et O₃ "+SIG_INC[0]+", PM₁₀ "+SIG_INC[2]+", PM₂,₅ "+SIG_INC[3]+" µg/m³, mesurée aux stations trafic)" : "")+".");
+  if(pc!=null) det.push("Probabilité de la classe : calculée pour le polluant déterminant"+(loiFiche(r.dom,r.domp,prv)==="L" ? ", avec une loi de Laplace (erreurs à queues plus épaisses que la loi normale, constat sur 30 jours aux stations)" : ", en supposant l'erreur gaussienne")+". ± : écart-type de l'erreur"+(r.dom==="metro" ? ", tiré du krigeage et recalé sur l'erreur réelle de la carte, station retirée (30 jours ; il croît avec la concentration pour le NO₂ et les particules)" : " de krigeage")+(prv ? ", plus l'erreur de la prévision aux stations à cette échéance ("+(dj ? "selon le niveau prévu, test 2023-2026" : dpv ? "test 2026 de la prévision outre-mer" : GEO.prevApres ? "indice journalier, prévisions d'après-demain évaluées" : "prévisions émises du 26 novembre au 24 décembre 2026")+")" : "")+(sigInc ? ", augmenté près de l'axe de l'erreur typique de l'incrément routier (au droit d'un grand axe : NO₂ et O₃ "+SIG_INC[0]+", PM₁₀ "+SIG_INC[2]+", PM₂,₅ "+SIG_INC[3]+" µg/m³, mesurée aux stations trafic)" : "")+".");
   if(pc24>=0) det.push("Courbe de la journée : même calcul que la carte, refait pour chaque heure au point cliqué (effet routier compris) ; trait plein pour les heures mesurées, tirets et cases hachurées pour les heures prévues ; bandes de couleur : classes du polluant tracé. Heures les plus favorables : plus longue suite d'heures dans la meilleure classe, d'ici minuit (toute la journée pour demain).");
   if(dpv) det.push(domPrevTxt(r.dom,hd));
   else if(prv && GEO.prevApres) det.push("Indice journalier prévu : valeurs aux stations calculées par Quel Air (climatologie de l'indice journalier de la station, correction apprise avec les écarts des derniers jours et la météo ARPEGE de Météo-France prévue pour après-demain ; prévision expérimentale), puis krigées comme une heure ; maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules. Erreur quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue) : "+prevhErrTxt()+".");
@@ -43,15 +48,15 @@ function geoPopup(e){
     var fic = [], abs = [];
     for(pp=0;pp<5;pp++){ var gmp = geoModel(pp,hk,r.dom); if(!gmp){ abs.push(POL[pp][1]); continue; } var f = gmp.fict[best.code]; if(f) fic.push(POL[pp][1]+" : "+fr0(f.z)+" µg/m³, "+f.how); }
     det.push("Station de fond la plus proche : <b>"+esc(best.nom)+"</b> ("+esc(best.type.toLowerCase())+"), à "+Math.round(bd)+" km. "+
-      (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : "Tous les polluants disponibles y sont mesurés."));
-    if(abs.length) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
+      (fic.length ? "Estimation fictive à cette station, faute de mesure — "+fic.join(" ; ")+"." : dj ? "" : "Tous les polluants disponibles y sont mesurés."));
+    if(abs.length && !dj) det.push("Aucune station de fond ne mesure à cette heure : "+abs.join(", ")+".");
   }
-  det.push((r.derive.length ? "Krigeage avec dérive externe : "+r.derive.join(", ")+(r.derive.some(function(t){ return /Prev'air/.test(t); }) ? " ; Prev'air "+prevEchTxt() : "")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+(GEO.prevApres && prv ? " Indice journalier ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
+  det.push((r.derive.length ? "Krigeage avec dérive externe : "+r.derive.join(", ")+(r.derive.some(function(t){ return /Prev'air/.test(t); }) ? " ; Prev'air "+prevEchTxt() : "")+". Autres polluants : krigeage ordinaire." : "Krigeage ordinaire, sans dérive externe.")+((GEO.prevApres || dj) && prv ? " Indice journalier ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020 (celle de l'indice ATMO), appliquée aux valeurs journalières.")
     : " Heure de Paris ; "+(state.g25 ? "grille européenne révisée en 2025 (option)." : "grille européenne de l'AEE de 2020, appliquée aux valeurs horaires.")));
   h += '<div class="maj">'+(GEO.sim ? "Valeurs fictives de démonstration." : prv ? (GEO.prevDemain || GEO.prevApres ? "Prévision expérimentale, " : "Prévision, ")+"à partir de données temps réel non validées." : "Données temps réel, non validées.")+"</div>"+
     (GEO.sim ? "" : ficheBoutonPartage())+details(det)+"</div>";
   ficheMontrer(e.lngLat,h,"340px");
-  ficheBrancherPartage(e.lngLat,{texte:(fs[0].properties.nom_officiel||"Commune")+", "+geoHeureTxt(hd)+" : "+(qi ? "air "+lib(qi).toLowerCase() : "pas d'indice")});
+  ficheBrancherPartage(e.lngLat,{texte:(fs[0].properties.nom_officiel||"Commune")+", "+(dj ? "journée du "+jj+" (PM₁₀)" : geoHeureTxt(hd))+" : "+(qi ? "air "+lib(qi).toLowerCase() : "pas d'indice")});
   if(pc24>=0) courbeLancer(id24,e.lngLat.lng,e.lngLat.lat,T,geom,pc24);
 }
 /* Courbe de la journée dans la fiche au clic (depuis le 5 décembre) : pour chaque heure lue, le même calcul que la carte (krigeage,

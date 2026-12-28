@@ -109,10 +109,10 @@ function staFiche(code,ll){
       if(at){ atyp.push(atypTxt(at,p)); lignes.push('<tr class="atyp"><td>'+POL[p][1]+'</td><td title="Valeur atypique, écartée de la carte">'+sw(-1)+fr0(at.v)+' ⚠</td></tr>'); }
       continue;
     }
-    var sv = prv && p<4 ? (s.dom==="metro" ? sigPrevMetro(p,hd,v) : GEO.domPrev && GEO.domPrev[s.dom] ? DROM_ERR[p][domPrevEch(s.dom,hd)-1] : null) : null;   // heure prévue : erreur de la prévision à la station
+    var sv = prv && p<4 ? (s.dom==="metro" ? sigPrevMetro(p,hd,v) : domErrPrev(s.dom,hd,p,v)) : null;   // heure prévue : erreur de la prévision à la station
     lignes.push("<tr><td>"+POL[p][1]+"</td><td>"+sw(classeG(p,v))+fr0(v)+(sv!=null ? " <small>± "+frSig(sv)+"</small>" : "")+swNom(classeG(p,v))+"</td></tr>");
   }
-  var vjr = jourActif();
+  var dj = domJour(s.dom,hd), vjr = jourActif() && !dj;                           // dj : outre-mer, moyenne prévue des PM₁₀ sur la journée
   if(vjr){                                                                       // vue journée : maximum horaire mesuré de chaque polluant et son heure
     var mx = staJourMax(s); lignes = []; atyp = [];
     for(p=0;p<5;p++) if(mx[p]) lignes.push("<tr><td>"+POL[p][1]+"</td><td>"+sw(mx[p].q)+fr0(mx[p].v)+" <small>à "+(+mx[p].hk.slice(11,13))+" h</small>"+swNom(mx[p].q)+"</td></tr>");
@@ -120,15 +120,15 @@ function staFiche(code,ll){
   var impl = s.type ? s.type.split(" · ")[0].toLowerCase() : "";
   var h = '<div class="pp"><h3>'+esc(s.nom)+'</h3><div class="src">Station de fond'+(impl && impl!=="fond" ? " "+esc(impl) : "")+(s.org ? " · "+esc(s.org) : "")+"<br>"+
     (vjr ? "Geod'air · vue journée du "+jourHeures().jour.slice(0,5)+" : maximum horaire mesuré"+(jourHeures().fin ? " (mesures jusqu'à "+(+jourHeures().fin.slice(11,13))+" h)" : "")
-      : (prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure"+(s.dom!=="metro" && GEO.domPrev[s.dom] ? " ; prévision à partir des mesures de "+(+GEO.domPrev[s.dom].fin.slice(11,13))+" h" : "") : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : ""))+"</div>"+
+      : (dj ? "Prévision expérimentale des PM₁₀, moyenne de la journée du "+frDate(hd.slice(0,10).replace(/\//g,"-"))+" (heure locale)" : prv ? "Heure prévue ("+geoHeureTxt(hd)+") : pas encore de mesure"+(s.dom!=="metro" && GEO.domPrev[s.dom] ? " ; prévision à partir des mesures de "+(+GEO.domPrev[s.dom].fin.slice(11,13))+" h" : "") : "Geod'air · mesure du "+geoHeureTxt(hd))+(hd!==hk ? " (dernière heure disponible pour ce territoire)" : ""))+"</div>"+
     (lignes.length ? '<table class="sta"><tr><th></th><th>'+(vjr ? "Maximum mesuré" : prv ? "Prévu" : "Mesuré")+'</th></tr>'+lignes.join("")+"</table>" : '<p class="muted">'+(vjr ? "Pas de mesure aujourd'hui." : "Pas de mesure à cette heure.")+'</p>')+
     (ECART_KRIG[s.code] ? '<p class="atypNote">⊘ <b>Station écartée du krigeage '+ECART_KRIG[s.code].p.map(function(q){ return POL_ART[q] ? POL_ART[q].replace(/^le |^l'|^les /,function(x){ return x==="le " ? "du " : x==="les " ? "des " : "de l'"; }) : POL[q][1]; }).join(", ")+"</b> – mesures horaires au comportement de station trafic, niveau élevé et environnement routier ("+ECART_KRIG[s.code].motif+") : la mesure reste affichée, la carte s'en passe (méthodologie § 5.1).</p>" : "")+
     (atyp.length ? '<p class="atypNote">⚠ <b>Valeur'+(atyp.length>1 ? "s atypiques, écartées" : " atypique, écartée")+' de la carte</b> – '+atyp.join(" ; ")+". Défaut de mesure ou source très locale : "+(atyp.length>1 ? "elles ne sont pas représentatives" : "elle n'est pas représentative")+" du fond (test des voisins, méthodologie § 5.1).</p>" : "");
   var pj = staPolJour(s,hd,prv);
   var idj = "sta24_"+(++C24.n);
-  h += '<div class="maj">µg/m³ · '+((prv ? "Prévu : prévision Quel Air en ce point (valeur krigée des prévisions aux stations), en attendant la mesure ; ± : erreur typique de la prévision aux stations à cette échéance. Courbe : " : "")+
+  h += '<div class="maj">µg/m³ · '+((prv ? "Prévu : prévision Quel Air en ce point (valeur krigée des prévisions aux stations), en attendant la mesure ; ± : erreur typique de la prévision aux stations "+(dj ? "à ce niveau. Mesures de départ : " : "à cette échéance. Courbe : ") : "")+
     (GEO.sim ? "valeurs fictives de démonstration." : "mesures temps réel de Geod'air, non validées.").replace(/^./,function(c){ return prv ? c : c.toUpperCase(); })+"</div>");
-  var courbe = pj>=0 && GEO.hoursUse && GEO.hoursUse.length>1, passe = courbe && staPasseDispo();
+  var courbe = pj>=0 && !dj && GEO.hoursUse && GEO.hoursUse.length>1, passe = courbe && staPasseDispo();
   if(!passe) STA.nj = 1;
   if(courbe)
     h += '<div class="c24" id="'+idj+'"><div class="c24h"><div class="lbl">'+staTitreCourbe(pj)+'</div>'+
@@ -140,7 +140,7 @@ function staFiche(code,ll){
   if(!GEO.sim) h += ficheBoutonPartage();
   h += "</div>";
   ficheMontrer(ll,h,"360px");
-  ficheBrancherPartage(ll,{s:s.code, texte:s.nom+" (station de mesure), "+(vjr ? "journée du "+jourHeures().jour : geoHeureTxt(hd))});
+  ficheBrancherPartage(ll,{s:s.code, texte:s.nom+" (station de mesure), "+(vjr ? "journée du "+jourHeures().jour : dj ? "journée du "+frDate(hd.slice(0,10).replace(/\//g,"-")) : geoHeureTxt(hd))});
   if(courbe){ staCourbeLancer(idj,s,pj); staFicheOutils(idj,s,pj); }
   return true;
 }

@@ -462,6 +462,7 @@ function ouvFichiers(cad,hk,r,S){
         (gm.drift && gm.drift.ntr ? ", plus "+gm.drift.ntr+" station"+(gm.drift.ntr>1?"s":"")+" trafic (mesure moins l'incrément routier calé, avec une pépite supplémentaire)" : "")+
         (gm.drift && gm.drift.lam ? ", distance allongée par la différence d'altitude (1 000 m comptent comme "+gm.drift.lam+" km)" : "");
       if(gm.hk && gm.hk!==hk) t += ", mesures de "+gm.hk.slice(11,13)+" h (heure de Paris, dernière heure disponible)";
+      else if(domJour(dm,hk)) t += ", moyenne de la journée prévue aux stations (mesures des derniers jours et poussières désertiques de CAMS mondial)";
       else if(dm!=="metro" && prevDom(dm,hk)) t += ", valeurs prévues aux stations (climatologie et persistance de l'écart, mesures jusqu'à "+(+GEO.domPrev[dm].fin.slice(11,13))+" h)";
       return (Object.keys(doms).length>1 ? nomDom(dm)+" : " : "")+t; });
     meth.push("- "+OUV_PN[pp]+" : "+parts.join(" ; ")); methJ[k] = parts.join(" ; ");

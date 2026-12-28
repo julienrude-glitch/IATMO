@@ -357,8 +357,34 @@ function domClim(code,p,t,dom){                    // climatologie de la station
   var c = DROM_CLIM[code], v = c && c[p], dec = DEC_DROM[dom]; if(!v || dec==null) return null;
   var l = new Date(t+dec*36e5), we = l.getUTCDay()===0 || l.getUTCDay()===6 ? 1 : 0; return v[we*24+l.getUTCHours()];
 }
+/* ---------- Demain et Après-demain outre-mer : PM₁₀ seuls, moyenne de la journée (heure locale) ----------
+   Valeurs prévues par prevision.py aux stations de Guadeloupe, de Martinique et de Guyane (clé « outremer » : dernières mesures, saison et poussières
+   désertiques du modèle CAMS mondial), krigées comme les mesures. Une seule valeur par jour : la même à toutes les heures de « Demain ».
+   Erreur : écart quadratique aux stations selon le niveau prévu, car les pics sont plus mal prévus que les jours ordinaires. */
+function geoDomJour(list){
+  var O = PREVH && PREVH.outremer, hs = GEO.hoursUse||[], V = O && O.jours && hs.length ? O.jours[hs[0].slice(0,10).replace(/\//g,"-")] : null;
+  if(!V || !O.erreur || !O.erreur.bornes) return;
+  DROM.forEach(function(d){
+    var err = O.erreur[d[0]], set = {}; if(!err) return;
+    var st = list.filter(function(s){ return s.dom===d[0] && V[s.code]!=null; }).map(function(s){
+      var h = {}; hs.forEach(function(hk){ h[hk] = [null,null,V[s.code],null,null]; }); return Object.assign({},s,{h:h,prev:true,at:null}); });
+    if(!st.length) return;
+    hs.forEach(function(hk){ set[hk] = 1; });
+    GEO.domPrev[d[0]] = {set:set, st:st, jour:true, err:err, bornes:O.erreur.bornes};
+  });
+}
+function omHint(){ return DROM.some(function(d){ return domJour(d[0],geoHour()); }) ? " Guadeloupe, Martinique et Guyane : PM₁₀ seuls, moyenne de la journée, avec les poussières désertiques du modèle CAMS." : ""; }
+function domJour(dom,hk){ return prevDom(dom,hk) && !!GEO.domPrev[dom].jour; }       // territoire dont seule la moyenne journalière des PM₁₀ est prévue
+function domErrPrev(dom,hk,p,v){                   // écart quadratique de la prévision outre-mer aux stations : selon le niveau (jour) ou l'échéance (heure)
+  var d = GEO.domPrev && GEO.domPrev[dom]; if(!d) return null;
+  if(!d.jour) return DROM_ERR[p][domPrevEch(dom,hk)-1];
+  if(p!==2 || v==null) return null;
+  var i = 0; while(i<d.bornes.length && v>=d.bornes[i]) i++; return d.err[i];
+}
+var AASQA_OM = {"971":["de Gwad'Air","https://www.gwadair.fr"], "972":["de Madininair","https://www.madininair.fr"], "973":["d'Atmo Guyane","https://www.atmo-guyane.org"]};
 function geoDomPrev(list){
   GEO.domPrev = {};
+  if((GEO.prevDemain || GEO.prevApres) && DROM_PREV.on && !GEO.sim && !GEO.rejeu) geoDomJour(list);
   if(!DROM_PREV.on || GEO.sim || GEO.prevDemain || GEO.prevApres || GEO.rejeu) return;
   var hs = GEO.hoursUse||[];
   if(nuitActive()) hs = (GEO.hoursHier||[]).concat(hs).filter(function(h,i,a){ return a.indexOf(h)===i; }).sort();   // nuit : la dernière mesure du territoire peut être de la veille
@@ -396,6 +422,7 @@ function geoDomPrev(list){
 function domPrevEch(dom,hk){ var d = GEO.domPrev && GEO.domPrev[dom]; return d ? Math.max(1,Math.min(DROM_PREV.K,Math.round((cleTU(hk)-cleTU(d.fin))/36e5))) : 0; }
 function domPrevTxt(dom,hk){                        // détail de la fiche : méthode et erreur à l'échéance
   var d = GEO.domPrev && GEO.domPrev[dom]; if(!d) return "";
+  if(d.jour) return "Prévision outre-mer : moyenne des PM₁₀ sur la journée (heure locale), calculée par Quel Air à chaque station à partir des mesures des derniers jours, de la saison et des poussières désertiques prévues par le modèle mondial CAMS (Copernicus), puis krigée. Les autres polluants ne sont pas prévus. Test sur 2023-2026 : environ un épisode de poussières sur deux annoncé, et des pics souvent sous-estimés ; l'erreur affichée (±) croît donc avec le niveau prévu."+(dom==="973" ? " En Guyane, les prévisions réelles de l'automne 2026 n'ont presque rien apporté de plus que les seules mesures : prévision à lire avec prudence jusqu'à la saison des poussières." : "")+" Méthodologie § 5.9.";
   var k = domPrevEch(dom,hk), e = function(p){ return frSig(DROM_ERR[p][k-1]); };
   return "Heure prévue outre-mer : valeurs aux stations calculées par Quel Air à partir de la dernière mesure de chaque station (mesures du territoire jusqu'à "+(+d.fin.slice(11,13))+" h, heure de Paris) : climatologie de la station selon le type de jour et l'heure locale, plus l'écart de la dernière mesure à cette climatologie, qui s'atténue avec l'échéance ; puis krigées. SO₂ : dernière mesure gardée. Erreur quadratique aux stations à "+k+" h d'échéance (test 2026) : NO₂ ≈ "+e(0)+", O₃ ≈ "+e(1)+", PM₁₀ ≈ "+e(2)+", PM₂,₅ ≈ "+e(3)+" µg/m³.";
 }

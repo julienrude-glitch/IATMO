@@ -162,7 +162,8 @@ function expoDetail(){
 function expoKpi(r){
   var tot = POPU.total, cl = r.cl, n3 = cl[3]+cl[4]+cl[5]+cl[6], ap = expoApres(r), h = +r.hk.slice(11,13)+" h"+(r.prev ? ", prévision" : ""), a_ = r.jour ? "pire heure" : ap ? "après-demain" : "à "+h;
   var tuile = function(lab,v,s,cls){ return '<div class="kpi"><div class="kl">'+lab+'</div><div class="kv'+(cls ? " "+cls : "")+'">'+v+'</div><div class="ks">'+s+'</div></div>'; };
-  var dh = Object.keys(r.dh).filter(function(d){ return d!=="metro" && r.dh[d]!==r.hk; }), dq = Object.keys(r.dh).filter(function(d){ return d!=="metro" && prevDom(d,r.hk); });
+  var dh = Object.keys(r.dh).filter(function(d){ return d!=="metro" && r.dh[d]!==r.hk; }), dq = Object.keys(r.dh).filter(function(d){ return d!=="metro" && prevDom(d,r.hk) && !domJour(d,r.hk); });
+  var dm = DROM.filter(function(x){ return domJour(x[0],r.hk); }).map(function(x){ return x[1]; });
   var nomD = function(d){ var n = DROM.filter(function(x){ return x[0]===d; })[0]; return n ? n[1] : d; };
   document.getElementById("expoKpi").innerHTML = '<div class="kpis">'+
     tuile("Dégradé ou pire, "+a_, popTxt(n3), pctTxt0(n3,tot)+" des "+popTxt(tot)+habTxt(tot), n3>=50 ? "mauvais" : "bon")+
@@ -172,7 +173,8 @@ function expoKpi(r){
     '<div class="kpi" id="expoPic"><div class="kl">Au plus fort de la journée</div><div class="kv">…</div><div class="ks">calcul des 24 heures</div></div>')+'</div>'+
     expoBarre(cl,tot)+expoLegende(cl,tot)+
     (dh.length ? '<p class="muted">Outre-mer, dernière heure disponible : '+dh.map(function(d){ return nomD(d)+" "+(+r.dh[d].slice(11,13))+" h"; }).join(", ")+".</p>" : "")+
-    (dq.length ? '<p class="muted">Outre-mer, valeurs prévues à partir des dernières mesures : '+dq.map(function(d){ return nomD(d)+" (mesures jusqu'à "+(+GEO.domPrev[d].fin.slice(11,13))+" h)"; }).join(", ")+".</p>" : "");
+    (dq.length ? '<p class="muted">Outre-mer, valeurs prévues à partir des dernières mesures : '+dq.map(function(d){ return nomD(d)+" (mesures jusqu'à "+(+GEO.domPrev[d].fin.slice(11,13))+" h)"; }).join(", ")+".</p>" : "")+
+    (dm.length ? '<p class="muted">Outre-mer, PM₁₀ seuls, moyenne prévue de la journée : '+dm.join(", ")+".</p>" : "");
 }
 // Légende sous la barre : toutes les classes sur une même ligne (une colonne chacune : libellé, puis effectif et part)
 var EXPO_COURT = {1:"Bon",2:"Moyen",3:"Dégradé",4:"Mauvais",5:"Très mauv.",6:"Extr. mauv."};
@@ -326,7 +328,7 @@ function expoExcel(btn){
       Rg.push([{v:"Total", s:7}, somme("B")].concat([1,2,3,4,5,6].map(function(k,i){ return somme("CDEFGH"[i],k); }),[somme("I",0), T.pn>=50 ? {v:Math.round(T.pn), s:8} : null, T.pic && T.pn>=50 ? {v:(+T.pic.hk.slice(11,13))+" h", s:7} : ""]));
     }
     var I = [[{v:"Quel Air – population exposée", s:5}],[],[{v:"Classe",s:7}, "Classe de "+expoCible()+", "+(state.g25 ? "grille européenne révisée en 2025" : "grille européenne de 2020")],
-      [{v:"Jour",s:7}, frDate(r.hk.slice(0,10).replace(/\//g,"-"))+(expoApres(r) ? " : indice journalier prévu par Quel Air (expérimental ; maximum horaire pour le NO₂ et l'ozone, moyenne pour les particules), métropole" : " (heures de Paris ; outre-mer : dernière heure disponible, ou valeurs prévues après la dernière mesure)")],
+      [{v:"Jour",s:7}, frDate(r.hk.slice(0,10).replace(/\//g,"-"))+(expoApres(r) ? " : indice journalier prévu par Quel Air (expérimental ; maximum horaire pour le NO₂ et l'ozone, moyenne pour les particules), métropole ; Guadeloupe, Martinique et Guyane : PM₁₀ seuls" : GEO.prevDemain ? " (heures de Paris ; Guadeloupe, Martinique et Guyane : moyenne prévue des PM₁₀ sur la journée)" : " (heures de Paris ; outre-mer : dernière heure disponible, ou valeurs prévues après la dernière mesure)")],
       [{v:"Population",s:7}, POPU.source+" ; "+popTxt(tot)+" habitants (métropole et DROM)."],
       [{v:"Méthode",s:7}, "Population de chaque commune rattachée à son centroïde, agrégée en mailles de 0,1° par région ; classe de la carte Quel Air (fond krigé, dérive Prev'air quand elle est chargée, sans l'effet routier près des axes) au centre de gravité de la population de chaque maille. Heures prévues : prévision Quel Air."],
       [{v:"Limites",s:7}, "Exposition au fond, à l'adresse de résidence, sans les déplacements ni la proximité des grands axes ; les communes étendues (Guyane notamment) sont réduites à un point."],

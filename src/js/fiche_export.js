@@ -96,7 +96,7 @@ function staExporter(el,s,p,btn){
         var t = performance.now();
         while(i<hs.length && performance.now()-t<12){
           var hk = hs[i];
-          if(estPrevD(s.dom,hk) && domHour(s.dom,hk)===hk){ var o = pv[hk] = []; pols.forEach(function(q){ var gm = geoModel(q,hk,s.dom); if(gm) o[q] = geoVal(gm,q,s.x,s.y,s.lon,s.lat); }); }
+          if(estPrevD(s.dom,hk) && !domJour(s.dom,hk) && domHour(s.dom,hk)===hk){ var o = pv[hk] = []; pols.forEach(function(q){ var gm = geoModel(q,hk,s.dom); if(gm) o[q] = geoVal(gm,q,s.x,s.y,s.lon,s.lat); }); }
           i++;
         }
         if(i<hs.length){ btn.textContent = "Export… "+Math.round(100*i/hs.length)+" %"; setTimeout(pas,0); return; }

@@ -169,7 +169,7 @@ function insetCalc(m,d,hk,hks){
       if(vmax!=null){ C[p][j*nx+i] = vmax; has[p] = true; }
     }
   }
-  var r = {any:has.some(Boolean), prev:!!((GEO.prevDemain || GEO.prevApres) && (hks ? !hks.length : estPrev(hk))), dprev:!hks && prevDom(d[0],hk), url:null, coords:null};
+  var r = {any:has.some(Boolean), prev:!!((GEO.prevDemain || GEO.prevApres) && (hks ? !hks.length : estPrev(hk))), dprev:hks ? domJour(d[0],hks[0]) : prevDom(d[0],hk), url:null, coords:null};
   if(r.any && pieces.length){
     var g = {s:s,X0:X0,Y0:Y0,nx:nx,ny:ny,T:null,C:C,has:has,trafic:false};
     geoPeindre(m.__canvas,g,pieces);
@@ -219,9 +219,9 @@ function updateGeoInsets(){
       return;
     }
     if(!r){ r = insetCalc(m,d,hk); insetGarder(m,key,r); }
-    note.textContent = r.prev ? "Pas de prévision outre-mer" : "Aucune mesure de fond disponible"; note.style.display = r.any ? "none" : "flex";
-    var nm = m.__card.querySelector(".nm"), dp = r.dprev && r.any && GEO.domPrev[d[0]], lb = d[1]+(dp ? " · prév." : "");    // heure prévue sur ce territoire
-    if(nm && nm.textContent!==lb){ nm.textContent = lb; nm.title = dp ? "Prévision Quel Air à partir des mesures de "+(+dp.fin.slice(11,13))+" h (heure de Paris)" : ""; }
+    note.textContent = r.prev ? (domJour(d[0],geoHour()) ? "Prévision : PM₁₀ seuls" : "Pas de prévision") : "Aucune mesure de fond disponible"; note.style.display = r.any ? "none" : "flex";
+    var nm = m.__card.querySelector(".nm"), dp = r.dprev && r.any && GEO.domPrev[d[0]], lb = d[1]+(dp ? (dp.jour ? " · prév. PM₁₀" : " · prév.") : "");    // heure prévue sur ce territoire
+    if(nm && nm.textContent!==lb){ nm.textContent = lb; nm.title = dp && dp.jour ? "Prévision expérimentale Quel Air : PM₁₀ seuls, moyenne de la journée" : dp ? "Prévision Quel Air à partir des mesures de "+(+dp.fin.slice(11,13))+" h (heure de Paris)" : ""; }
     if(!r.url){ insetProp(m,"l","geo","visibility","none"); if(!m.__pieces.length) m.__geoKey = ""; return; }
     m.getSource("geo").updateImage({url:r.url,coordinates:r.coords});
     insetProp(m,"l","geo","visibility","visible");
@@ -249,7 +249,7 @@ function updateGeo(force){
   var mpp = 2*Math.PI*R/(512*Math.pow(2,z)), s = 12*mpp;                    // un nœud de calcul tous les 12 pixels
   var p2 = Math.pow(2,Math.ceil(Math.log(s)/Math.LN2)); s = p2;             // pas arrondi à une puissance de deux, pour une grille stable
   var X0=Math.floor(mx(b.getWest())/s), X1=Math.ceil(mx(b.getEast())/s)+1, Y0=Math.floor(my(b.getSouth())/s), Y1=Math.ceil(my(b.getNorth())/s)+1;
-  var trafic = z>=IA_ZOOM-0.4 && !GEO.prevApres; if(trafic){ batiUpdate(); meteoUpdate(); if(parisProche()) parisLire(); } DYN = dyn();
+  var trafic = z>=IA_ZOOM-0.4 && !GEO.prevApres && !domJour(domaine(map.getCenter().lng,map.getCenter().lat),geoHour()); if(trafic){ batiUpdate(); meteoUpdate(); if(parisProche()) parisLire(); } DYN = dyn();
   var pieces = masque(), bucket = Math.max(300,s), roads = trafic ? roadIndex(bucket) : {idx:new Map(),n:0};
   // Cadre de calcul : tout ce qui ne dépend pas de l'heure (sert aussi au calcul d'avance de l'animation)
   var cle = [s,X0,X1,Y0,Y1,GEO.version,state.pol,trafic,pieces.length,roads.n,BATI.version,TRAF.version].join("|");
@@ -476,7 +476,7 @@ function geoStatus0(){
     if(oz.length) t += "<br><b style='color:#ffb469'>Ozone : dépassement de 130 µg/m³ probable aujourd'hui à "+oz.length+" station"+(oz.length>1?"s":"")+"</b>";
     if(Object.keys(PREV).length){ var dv = PREV[Object.keys(PREV)[0]].date, jr = hk ? hk.slice(0,10).replace(/\//g,"-") : ""; if(dv && jr && dv!==jr) t += " · <b style='color:#ffb469'>Prev'air du "+frDate(dv).slice(0,5)+"</b>"; }
   }
-  if(GEO.vide) t += "<br><b style='color:#ffb469'>"+(estPrev(geoHour()) ? "Pas de prévision outre-mer." : "Aucune mesure de fond disponible sur le territoire affiché.")+"</b>";
+  if(GEO.vide) t += "<br><b style='color:#ffb469'>"+(estPrev(geoHour()) ? (state.pol==="idx" || +state.pol===2 ? "Pas de prévision sur le territoire affiché." : "Pas de prévision de ce polluant outre-mer.") : "Aucune mesure de fond disponible sur le territoire affiché.")+"</b>";
   if(GEO.msg) t += "<br><b style='color:#ffb469'>"+esc(GEO.msg)+"</b>";
   if(GEO.msg && GEO.msgDetail && GEO.msgDetail.length) t += "<br><small class='muted'>"+GEO.msgDetail.map(esc).join("<br>")+"</small>";
   // Depuis le 6 décembre, plus de détails repliés sous la ligne d'état (source, stations écartées, validation croisée,

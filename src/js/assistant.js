@@ -255,7 +255,9 @@ function botLiveRepondre(jour,lieu){
     var att = botMsg("<p>Je calcule la journée à "+esc(nom)+"…</p>");
     botPointJour(c[0],c[1],function(res){
       att.remove();
-      if(!res || !res.length){ fin("<p><b>"+esc(nom)+"</b>, "+quand+" : pas de mesure exploitable à proximité.</p>"); return; }
+      if(jour && res && res.length && domJour(domaine(c[0],c[1]),hk)){             // outre-mer : PM₁₀ seuls, moyenne de la journée
+        fin("<p><b>"+esc(nom)+"</b>, "+botJourTxt(jour)+" : indice PM₁₀ prévu "+botPastille(res[0].q)+(res[0].val[2]!=null ? " ("+fr0(res[0].val[2])+" µg/m³ en moyenne sur la journée)" : "")+".</p><p class='botPlus'>Prévision expérimentale des PM₁₀ seuls, avec les poussières désertiques du modèle CAMS ; un pic de brume de sable peut être sous-estimé ou manqué : voyez aussi la prévision de votre AASQA.</p>"); return; }
+      if(!res || !res.length){ fin("<p><b>"+esc(nom)+"</b>, "+quand+" : "+(jour ? "pas de prévision ici" : "pas de mesure exploitable à proximité")+".</p>"); return; }
       var cur = res.filter(function(r){ return r.i===state.geoI; })[0], html = "";
       if(cur){ var dt = botDeterminant(cur.subs,cur.q);
         html += "<p><b>"+esc(nom)+"</b>, "+quand+" : indice Quel Air "+botPastille(cur.q)+(dt.length ? " ; polluant déterminant : "+dt.join(", ") : "")+".</p>"; }
