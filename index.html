@@ -641,7 +641,7 @@
 <!-- src/textes/methodologie.html -->
 <div id="methodo" class="sheet" role="dialog" aria-modal="true" aria-label="Méthodologie"><article><button type="button" class="sheetClose">Fermer ✕</button>
 <h1>Quel <span class="ia">Air</span> – Méthodologie</h1>
-<p class="by">Mise à jour : <span id="methMaj">26 décembre 2026</span></p>
+<p class="by">Mise à jour : <span id="methMaj">27 décembre 2026</span></p>
 <div class="enbref"><b>En bref.</b> Quel Air cartographie, heure par heure, les concentrations de fond krigées à partir des mesures temps réel des stations de fond, en métropole et dans les DROM, et les classe en six classes, de « Bon » à « Extrêmement mauvais ». Après la dernière heure mesurée, une prévision prend le relais jusqu'à minuit, puis pour le lendemain. Au niveau quartier, il simule l'effet des axes routiers par des règles explicites dont les paramètres sont appris chaque jour des mesures aux stations trafic. Les prévisions viennent de modèles d'apprentissage automatique (gradient boosting) appris sur les mesures et la météo de 2023 à 2026 ; deux autres (gradient boosting et perceptron) sont mis à l'épreuve pour corriger l'effet routier, sans être encore appliqués. L'onglet Évaluation mesure la justesse de ces calculs. Toutes les sources sont ouvertes (onglet Sources) ; Quel Air est expérimental.</div>
 <nav class="sommaire"><a href="#" data-cible="partieCdc">I. Cahier des charges</a><a href="#" data-cible="partieNote">II. Note méthodologique</a></nav>
 <h2 class="partie" id="partieCdc">I. Cahier des charges</h2>
@@ -746,6 +746,7 @@
 <li><b>Morphologie autour des stations trafic.</b> Calcul unique par la tâche GitHub (script morpho_stations.py de la branche principale), sur le service WFS de la Géoplateforme : bâtiments et tronçons de route de la BD TOPO dans un carré de ±250 m autour de chacune des 100 stations trafic, ramenés sur une trame de 1 m ; parts de bâti, de chaussée (axe ± largeur de chaussée / 2, tunnels exclus) et d'espace ouvert dans des carrés de 100 et 200 m, hauteur moyenne du bâti, distance au bord de la chaussée la plus proche, obstacle entre la station et cette chaussée, distance au bâtiment le plus proche (stations/morpho.json, recalculé seulement si le script change ; § 4.8).</li>
 <li><b>Lecture par la page.</b> À l'adresse <code>raw.githubusercontent.com/…/donnees/</code>, qui autorise la lecture depuis toute page (<code>Access-Control-Allow-Origin: *</code>). La ligne d'état du panneau donne l'heure de la copie et la signale si elle a plus de trois heures ; il précise alors, d'après le journal de la tâche (<code>suivi/journal.json</code>), depuis quand la lecture du LCSQA échoue ou depuis quand la tâche ne passe plus. Si <code>files.data.gouv.fr</code> ne répond pas, la tâche essaie le stockage objet de data.gouv.fr (<code>object.infra.data.gouv.fr</code>, adresse indiquée sur la fiche du jeu de données). À défaut, la page tente data.gouv.fr directement (liste du dossier, puis nom <code>FR_E2_AAAA-MM-JJ.csv</code>) et donne la cause de chaque échec (copie absente, code d'erreur, lecture refusée par le navigateur).</li>
 <li><b>Suivi.</b> Journal des passages (<code>suivi/journal.json</code>) et heures d'arrivée des fichiers du LCSQA, présentés dans l'onglet Évaluation (§ 6). Une tâche horaire, <code>surveillance.py</code> (« Surveillance des sources »), contrôle la copie, le retard des mesures du LCSQA (dernière heure renseignée par au moins 40 % des stations de fond plus de 4 h après sa fin, alors que la moitié des AASQA publient une heure 1,5 h après sa fin), les grilles Prev'air du jour et du lendemain (après 10 h 30), la météo AROME, la prévision et le calage quotidien : une source en défaut ouvre une alerte sur le dépôt (issue « Surveillance : … »), qui se ferme d'elle-même au retour de la source.</li>
+<li><b>Tests avant la mise en ligne.</b> À chaque dépôt, une tâche (<code>tests.yml</code>) vérifie sur des données fictives, à une heure simulée, l'indice, les dates, les mesures manquantes ou aberrantes, le krigeage, le passage de minuit et la prévision ; le site n'est mis à jour que si tous les tests réussissent, sinon la version précédente reste en ligne.</li>
 <li><b>Recette de la page.</b> À chaque dépôt de <code>index.html</code>, une tâche (<code>recette.py</code>) charge la page dans un navigateur sans fenêtre, avec les données du jour : aucune erreur JavaScript, carte calculée, valeurs finies, calcul des fils identique à celui de la page, heure prévue, « Demain », « Après-demain », fiche au clic en métropole et outre-mer, affichage smartphone ; elle compare aussi la carte à la version précédente (mêmes données, même heure : part des nœuds qui changent de classe, erreur station retirée). Un contrôle en échec fait échouer la tâche, et GitHub prévient l'auteur du dépôt ; la publication de la page n'attend pas la recette.</li>
 <li><b>Sauvegarde et restauration.</b> La tâche ne recrée la branche de données que si GitHub confirme qu'elle n'existe pas ; si elle existe mais reste illisible après trois essais, ou si GitHub ne répond pas, le passage s'arrête sans rien publier. À chaque passage, les jours absents de l'archive sont repris de dossiers de la branche principale : <code>restauration/lcsqa/</code> (mesures du 21 octobre au 21 novembre 2026, tirées des exports Geod'air, lignes invalides écartées, au format de l'archive, identiques aux copies du LCSQA sur un jour commun) et <code>restauration/arome/</code> (vent, pluie, température et humidité des mêmes jours, tirés de l'archive des prévisions AROME HD d'Open-Meteo aux 79 points des stations trafic de métropole ; seules les quatre cases de la grille voisines de chaque point sont renseignées, à la valeur du point et non à la moyenne du carré de 0,1°). Les délais de publication du 23 novembre 2026, faussés par une recopie, sont écartés.</li>
 <li><b>Archive d'Airparif.</b> Deux tâches à part (<code>airparif_archive.yml</code> et <code>airparif_points.yml</code>), lancées chaque heure, lisent l'API cartographique d'Airparif et publient sur la branche <code>airparif</code> la grille horaire de 1 km et les valeurs aux points de contrôle (§ 2.5) ; la clé reste dans les secrets du dépôt et n'apparaît dans aucun fichier.</li>
@@ -1325,11 +1326,8 @@ function chronoP(nom,f){ return function(){ var t0 = performance.now(), r = f.ap
   if(r && r.then) r.then(function(v){ tLoad(nom,t0,v!==false); },function(){ tLoad(nom,t0,false); }); else tLoad(nom,t0,true); return r; }; }
 function chronoF(nom,f,si){ return function(){ var t0 = performance.now(), r = f.apply(this,arguments), ms = performance.now()-t0; if(!si || si(ms)) tCalc(nom,ms); return r; }; }
 /* ================= Utilitaires ================= */
-function parisDate(offset){
-  var p = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
-  return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+offset)).toISOString().slice(0,10);
-}
-function frDate(iso){ var a = iso.split("-"); return a[2]+"/"+a[1]+"/"+a[0]; }
+function parisDate(offset){ return jourParis(new Date(),offset); }                // jour de Paris, maintenant (js/calcul/dates.js)
+function heureParis(){ return heureDeParis(new Date()); }                        // heure de Paris, maintenant
 function mx(lon){ return R*lon*Math.PI/180; }
 function my(lat){ return R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)); }
 function lonOf(x){ return x/R*180/Math.PI; }
@@ -1353,8 +1351,8 @@ function profil(p,h){
   if(p===4) return 0.85+0.15*gauss(h,11,4);
   return 0.8+0.45*Math.max(gauss(h,8,2.5),gauss(h,20,3));
 }
-/* Décalage horaire des DROM (heure locale des fiches Geod'air) ; dernière heure bien renseignée des mesures du jour */
-var MESFIN = {v:-1, der:null}, DEC_DROM = {"971":-4,"972":-4,"973":-3,"974":4,"976":3};
+/* Dernière heure bien renseignée des mesures du jour */
+var MESFIN = {v:-1, der:null};
 function mesuresFin(){                         // dernière heure suffisamment renseignée des mesures du jour (clé « AAAA/MM/JJ HH », heure de Paris)
   if(MESFIN.v!==GEO.version){
     MESFIN = {v:GEO.version, der:null};
@@ -1366,6 +1364,67 @@ function mesuresFin(){                         // dernière heure suffisamment r
   }
   return MESFIN.der;
 }
+/* src/js/calcul/indice.js */
+/* ================= Calcul : indice et classes =================
+   Les morceaux du dossier js/calcul/ ne lisent ni l'écran, ni le réseau, ni l'état de la page (GEO, state…) : tout arrive en paramètre.
+   Ils se testent donc sans ouvrir la page (tests/test_calcul_isole.py).
+   bornes : bornes hautes des classes 1 à 5 d'un polluant, en µg/m³ ; une valeur égale à la borne reste dans la classe basse. */
+function classeSelon(bornes,v){ var c = 1; while(c<6 && v>bornes[c-1]) c++; return c; }
+// Indice : pire classe des polluants (0 : polluant absent), et premier polluant qui l'atteint, dans l'ordre de POL (-1 : aucun)
+function indicePire(subs){ var q = 0, domp = -1; for(var p=0;p<subs.length;p++) if(subs[p]>q){ q = subs[p]; domp = p; } return {q:q, domp:domp}; }
+// Probabilité que la vraie valeur soit dans la classe q, pour une estimation v d'écart-type σ (erreur supposée gaussienne)
+function phi(x){ var t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2), pr = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return x>0 ? 1-pr : pr; }
+function lapl(x){ return x<0 ? 0.5*Math.exp(Math.SQRT2*x) : 1-0.5*Math.exp(-Math.SQRT2*x); }   // loi de Laplace d'écart-type 1
+function probSelon(bornes,q,v,sg,loi){             // loi : "L" (Laplace, queues plus épaisses) ou gaussienne par défaut
+  if(!(sg>0)) return 1;
+  var lo = q>1 ? bornes[q-2] : null, hi = q<6 ? bornes[q-1] : null, F = loi==="L" ? lapl : phi;
+  return (hi==null ? 1 : F((hi-v)/sg))-(lo==null ? 0 : F((lo-v)/sg));
+}
+
+/* src/js/calcul/dates.js */
+/* ================= Calcul : dates et heures =================
+   Trois écritures : jour « AAAA-MM-JJ », clé d'heure « AAAA/MM/JJ HH » (heure de Paris), instant (millisecondes, temps universel).
+   Même règle que js/calcul/indice.js : rien n'est lu dans la page ; l'heure qu'il est arrive en paramètre. */
+function jourParis(instant,n){                     // jour de Paris à cet instant, décalé de n jours
+  var p = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(instant);
+  return plusJours(p,n);
+}
+function heureDeParis(instant){ var h = parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",hourCycle:"h23"}).format(instant),10); return isNaN(h) ? 0 : h%24; }
+function plusJours(iso,n){ var a = iso.split("-"); return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10); }
+function frDate(iso){ var a = iso.split("-"); return a[2]+"/"+a[1]+"/"+a[0]; }
+function jourCourt(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}); }
+function jourLong(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}); }
+/* Heures des fichiers du LCSQA (confirmé par le LCSQA le 18/11/2026) : temps universel en métropole, heure locale dans les DROM
+   (sans heure d'été). Toutes les heures sont converties à la lecture en heure de Paris, clé « AAAA/MM/JJ HH ». */
+var FMT_PARIS = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}), CLES_PARIS = new Map();
+function decalageOrg(org){
+  var o = String(org||"").toUpperCase();
+  return /MADININAIR|GWAD/.test(o) ? -4 : /GUYANE/.test(o) ? -3 : /R[EÉ]UNION/.test(o) ? 4 : /MAYOTTE|HAWA/.test(o) ? 3 : 0;
+}
+function cleParis(deb,dec){
+  var k = deb.slice(0,13)+"|"+dec, c = CLES_PARIS.get(k); if(c) return c;
+  var m = /^(\d{4})[\/-](\d{2})[\/-](\d{2})[ T](\d{2})/.exec(deb); if(!m) return deb.slice(0,13);
+  var t = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4])-dec*36e5, pa = {};
+  FMT_PARIS.formatToParts(new Date(t)).forEach(function(x){ pa[x.type] = x.value; });
+  c = pa.year+"/"+pa.month+"/"+pa.day+" "+pa.hour; CLES_PARIS.set(k,c); return c;
+}
+function cleTU(hk){                                // clé de Paris « AAAA/MM/JJ HH » → instant TU (ms)
+  var m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2})/.exec(hk||""); if(!m) return NaN;
+  var b = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]), t = b;
+  for(var k=0;k<2;k++){ var c = cleParis(new Date(t).toISOString().slice(0,13).replace("T"," "),0); t -= Date.UTC(+c.slice(0,4),+c.slice(5,7)-1,+c.slice(8,10),+c.slice(11,13))-b; }
+  return t;
+}
+function hkDecale(hk,d){                           // clé d'heure « AAAA/MM/JJ HH » décalée de d heures
+  var x = new Date(Date.UTC(+hk.slice(0,4),+hk.slice(5,7)-1,+hk.slice(8,10),+hk.slice(11,13)+d)), z = function(n){ return (n<10 ? "0" : "")+n; };
+  return x.getUTCFullYear()+hk.charAt(4)+z(x.getUTCMonth()+1)+hk.charAt(4)+z(x.getUTCDate())+" "+z(x.getUTCHours());
+}
+var DEC_DROM = {"971":-4,"972":-4,"973":-3,"974":4,"976":3};                    // décalage de l'heure locale des DROM sur le temps universel
+// Heure locale d'un territoire d'outre-mer pour une clé horaire de Paris : passage par le temps universel
+function heureLocaleTxt(hk,dom){
+  var dec = DEC_DROM[dom], t = cleTU(hk); if(dec==null || isNaN(t)) return "";
+  var l = new Date(t+dec*36e5); return l.getUTCHours()+" h"+(l.getUTCDate()!==+hk.slice(8,10) ? " le "+String(l.getUTCDate()).padStart(2,"0")+"/"+String(l.getUTCMonth()+1).padStart(2,"0") : "");
+}
+
 /* src/js/adresse.js */
 /* Vue inscrite dans l'adresse de la page (après #), pour envoyer un lien qui rouvre la même vue */
 function lireAdresse(){ var o = {}; location.hash.replace(/^#/,"").split("&").forEach(function(kv){ var i = kv.indexOf("="); if(i>0) o[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1)); }); return o; }
@@ -1491,7 +1550,7 @@ function lieuEval(l,hk){                                       // classe et vale
   var dom = domaine(l.lon,l.lat); if(!dom || !hk) return null;
   var x = kmX(dom,l.lon), y = kmY(dom,l.lat), subs = [0,0,0,0,0], val = [null,null,null,null,null], q = 0, domp = -1, p;
   for(p=0;p<5;p++){ if(state.pol!=="idx" && p!==+state.pol) continue; var gm = geoModel(p,hk,dom); if(!gm) continue; val[p] = geoVal(gm,p,x,y,l.lon,l.lat); subs[p] = classeG(p,val[p]); }
-  if(state.pol==="idx"){ for(p=0;p<5;p++) if(subs[p]>q){ q = subs[p]; domp = p; } } else { q = subs[+state.pol]; domp = +state.pol; }
+  var pire = state.pol==="idx" ? indicePire(subs) : {q:subs[+state.pol], domp:+state.pol}; q = pire.q; domp = pire.domp;
   return {q:q, domp:domp, v:domp>=0 ? val[domp] : null, dom:dom};
 }
 function lieuxMaj(vite){ if(!LIEUX_TRAJET) return; clearTimeout(LIEUX.t); LIEUX.t = setTimeout(lieuxRendre,vite ? 0 : 250); }
@@ -2017,11 +2076,11 @@ function integrerCode(){
   document.getElementById("integrerCode").value = '<iframe src="'+url.replace(/&/g,"&amp;")+'" width="100%" height="480" style="border:0;border-radius:8px;max-width:100%" loading="lazy" title="Quel Air : qualité de l\'air" allow="web-share; clipboard-write"></iframe>';
   document.getElementById("integrerVoir").href = url;
 }
-function classe2020(p,v){ var c=1, g=GRILLE_2020[p]; while(c<6 && v>g[c-1]) c++; return c; }
-function classeAEE(p,v){ var c=1, g=GRILLE_AEE[p]; while(c<6 && v>g[c-1]) c++; return c; }
 /* Grille de Quel Air : grille européenne de l'AEE de 2020 par défaut ; grille révisée en 2025 avec l'option « Bornes 2025 de l'AEE » */
 function grilleIATMO(){ return state.g25 ? GRILLE_AEE : GRILLE_2020; }
-function classeG(p,v){ var c=1, g=grilleIATMO()[p]; while(c<6 && v>g[c-1]) c++; return c; }
+function classe2020(p,v){ return classeSelon(GRILLE_2020[p],v); }                 // calcul : js/calcul/indice.js
+function classeAEE(p,v){ return classeSelon(GRILLE_AEE[p],v); }
+function classeG(p,v){ return classeSelon(grilleIATMO()[p],v); }
 
 /* src/js/carte.js */
 /* ================= Carte principale ================= */
@@ -2229,20 +2288,6 @@ function norm(v){ return String(v==null?"":v).toLowerCase().normalize("NFD").rep
 // Fichier de mesures (export « moyenne horaire » de l'API Geod'air, ou fichier temps réel du LCSQA) :
 // une ligne par station, polluant et heure ; séparateur point-virgule ; champs éventuellement entre guillemets.
 // Seules les lignes d'influence « fond » sont retenues. fusion = true : ajoute aux mesures déjà lues (un fichier par polluant).
-/* Heures des fichiers du LCSQA (confirmé par le LCSQA le 18/11/2026) : temps universel en métropole, heure locale dans les DROM
-   (sans heure d'été). Toutes les heures sont converties à la lecture en heure de Paris, clé « AAAA/MM/JJ HH ». */
-var FMT_PARIS = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}), CLES_PARIS = new Map();
-function decalageOrg(org){
-  var o = String(org||"").toUpperCase();
-  return /MADININAIR|GWAD/.test(o) ? -4 : /GUYANE/.test(o) ? -3 : /R[EÉ]UNION/.test(o) ? 4 : /MAYOTTE|HAWA/.test(o) ? 3 : 0;
-}
-function cleParis(deb,dec){
-  var k = deb.slice(0,13)+"|"+dec, c = CLES_PARIS.get(k); if(c) return c;
-  var m = /^(\d{4})[\/-](\d{2})[\/-](\d{2})[ T](\d{2})/.exec(deb); if(!m) return deb.slice(0,13);
-  var t = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4])-dec*36e5, pa = {};
-  FMT_PARIS.formatToParts(new Date(t)).forEach(function(x){ pa[x.type] = x.value; });
-  c = pa.year+"/"+pa.month+"/"+pa.day+" "+pa.hour; CLES_PARIS.set(k,c); return c;
-}
 function parseE2(text,fusion,garder){                                         // garder(hk) : filtre facultatif sur l'heure de Paris
   var lines = text.split(/\r?\n/), head = lines[0].replace(/^﻿/,"").split(";").map(function(c){ return norm(c.replace(/"/g,"")); });
   function col(test){ for(var i=0;i<head.length;i++) if(test(head[i])) return i; return -1; }
@@ -2574,12 +2619,6 @@ var DROM_PREV = {on:!/[?&]prevom=0(&|$)/.test(location.search), K:24};
 var DROM_CLIM = {"FR37001":[[3.8,3.1,2.9,2.5,2.9,4.6,8.9,8.1,5,3.9,3.4,3.7,3.6,3.5,3.7,3.8,5.1,6.1,7.3,9.2,8.8,7.8,6.9,5.1,5,4.4,3.9,3.8,3.1,3.2,4.4,3.7,2.8,2.7,2.3,2.5,2.6,2.2,2.2,2.4,2.6,3.5,5.3,7.3,8.1,7.7,6.9,5.8],[16.5,16.9,17.1,16.4,15.6,13.4,11.5,18.6,28.4,33.7,35.8,35.5,35.2,34.4,33.7,32.4,30.5,28.2,24.3,20.2,19.1,18,16.6,16.7,15.3,16.2,16.1,15.4,15.5,14.8,13.9,21.9,29,33.5,34.6,35.1,35.1,34.6,33.6,32.5,30.4,29.5,25.6,20.3,16.8,16.9,16.3,16.3],[17.5,16.7,15.6,15.4,15.3,15,16.7,21.3,22.3,20.5,18.9,19.1,18.9,19,18.8,18.9,19.1,19.6,20.5,21.1,21.7,21.3,20,18.9,18.9,18.1,16.8,16.4,15.2,15.5,14.8,16.6,17.6,17.6,17.9,17.9,16.7,17.2,17.6,16.9,16.5,17.4,18.2,19.9,20.6,20.8,19.4,17.9],null],"FR37006":[[5.9,4.8,4.2,4,4.5,6.8,12.4,16.9,15.2,13.8,13.1,12.4,12.6,12.7,12.9,12.8,12.8,12.4,11.1,10.6,10.5,9.6,8.2,7.2,7,6,5.8,5.6,5.2,5.7,8.6,12.3,12.3,12.6,12,11.8,12.4,12.2,12.7,12.5,12.4,11.1,9.9,10.8,10.4,9.9,9.3,8.4],[24,24.3,24.7,24.2,23.5,22.6,17.9,13.8,17.2,19.4,20.9,21.8,20.6,19.4,18.7,18.2,17.8,19.1,21.4,21.9,21.4,22.3,22.4,23.6,22.1,23.6,23.7,23.2,23,22.6,20.8,18.1,19.1,20.8,21.3,20.9,20.4,19.7,18.6,18.3,17.9,18.7,22.4,22.6,22.5,22.7,22.8,22.6],[15.9,15.1,14.4,14.1,14.1,15.2,18.1,21.2,19.4,16.3,15,15.6,15.6,15,13.3,12.9,13.7,15.4,18.4,20.6,19.8,18.7,17.6,16.8,16.4,16.3,16.2,15.4,14.6,14.9,16,16.1,14.5,13.8,13,12.4,12.1,12.1,11.9,12.2,12.8,14.6,17.7,20.1,20,19.1,17.6,17.3],[6.8,6.2,5.9,5.8,5.8,6.1,6.7,7.5,6.9,6.2,6,6,6,5.8,5.7,5.6,6.1,6.8,8.3,9.5,9,8.2,7.9,7.4,7.7,7.4,7.2,6.8,6.7,6.4,6.6,7.1,6.7,6.1,6.1,6.1,5.9,6.2,6.3,6.2,6.6,7.2,8.5,9.3,9.3,8.6,8,7.5]],"FR37010":[[9.5,9.2,9,10,11.1,12.9,17.8,21.9,19.1,17.9,16.9,15.9,14.6,13.3,11.8,10,9.2,9.1,10.2,10.9,10.3,10.6,10.2,9.3,10.7,10.4,10.4,11,10.9,12.2,14.9,17.9,16.7,15.9,16.1,14.7,12.8,11.3,9.4,8.5,7.1,6.7,8.5,9.9,11.5,11.2,11.2,10.7],[30.4,29.7,29.9,29.4,29.9,28,24.5,21,22.9,24.5,24.9,25.6,25.4,25.3,25.3,25.3,25.4,25.7,26.3,26.4,27.5,27.6,28.3,28.9,27.9,28.3,28.4,30,29.3,28.5,26.6,23.8,24.6,25.2,25.8,25,25.7,25.8,26.3,26.2,27.1,27.5,28.6,27.5,27.6,27.7,28.4,28.7],[11.5,11,11,11,11,11.3,12.7,15.2,15.8,14.6,15.2,15.7,15.2,14.4,13.3,13,13,13.1,13.8,13.6,13.1,12.8,12.2,12,12.4,12.2,11.7,11,10.9,11.5,11.5,12.1,12.8,12.4,12.9,12.6,12.5,12,11.9,12.1,12.6,12.5,13.2,13.8,13.3,12.7,12.6,11.8],[5.1,4.9,4.8,4.7,4.8,4.9,5.2,5.8,6,5.8,6.1,6.2,5.8,5.7,5.7,5.6,5.8,6.1,6.5,6.2,5.9,5.7,5.6,5.4,5.9,5.7,5.4,5.2,5.2,5.2,5.5,5.5,5.8,5.8,5.8,5.6,5.7,5.4,5.4,5.4,5.8,6,6.1,6.1,5.8,5.7,5.7,5.3]],"FR37041":[[0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3],null,[17.5,17.9,17.7,18,16.9,17.8,18.2,18.2,18.9,17.7,18.6,18.9,18.2,18.4,18.8,18.8,19,19.5,18.9,18.4,18.4,18,18.8,18.4,19.2,19,19,18.9,18.4,18.3,17,18.4,19.3,19.8,18.2,18.9,19.2,18.5,19,18.6,18.7,18.7,19.4,18.6,18.7,18.7,18.5,18.5],null],"FR37095":[[0.4,0.2,0.1,0.1,0.1,0.3,1,1.5,1.3,1.1,1,1,0.8,0.8,0.7,0.8,0.9,1.1,1.2,1.2,0.8,0.6,0.4,0.4,0.6,0.3,0.3,0.2,0.2,0.3,0.5,0.7,0.8,0.7,0.6,0.5,0.6,0.5,0.5,0.5,0.6,0.7,0.9,1,0.8,0.6,0.5,0.5],[29.1,30.2,30,29.9,30.5,30.7,30.4,29.9,30.7,31.7,31.8,31.8,31.9,31.4,30.9,30,29.3,29,28.1,28.7,28.2,28.3,28.8,28.8,28.2,28.6,29,28.7,28.8,30.6,29.9,29.9,30.4,32,32.4,32.5,32,31.6,31.1,30.6,29.1,28.8,28.6,27.2,26.9,27.4,28.4,29],[10.8,10.9,10.7,10.7,10.9,11,11.3,11.7,12.6,13,14,13.6,12.2,12.4,12.9,13.9,15.4,15.2,14.8,13.1,11.8,11.4,11.6,11.5,12.6,11.6,11.6,11.4,11.6,10.9,11.4,11.8,12.1,13.2,13.4,13.6,12.8,13.2,11.9,13,13.5,14.5,14.4,12.9,13.2,12.6,11.5,12.1],[4.9,4.7,4.7,4.7,4.6,4.7,4.7,4.8,5.1,5.4,5.4,5.6,5.3,5.3,5.3,5.5,5.4,5.5,5.4,5.3,5.1,4.9,5,5,5.4,5.2,5.1,5.2,5.3,5.1,5.3,5.2,5.5,5.7,5.7,5.8,5.5,5.5,5.3,5.3,5.4,5.5,5.7,5.5,5.4,5.3,5.1,5.3]],"FR38001":[[4.4,3.7,3.4,3.5,5,10.4,18.2,14.9,8.2,5.6,4.7,4.5,4,3.6,3.8,4.3,5.5,6.6,8,9,9.3,7.9,6.8,5.9,8.8,6.6,6.5,5.6,6,7.1,10.6,8.4,4.6,3.8,3.3,3.4,3,2.4,2.4,2.7,3.2,4.4,6.5,8.4,10.5,9.3,8.2,7.8],[32.7,33.6,33.9,34,31.8,26.1,18.5,25.5,37.9,46,50.3,52.2,52.5,51.3,50.2,49.1,47.7,45.1,39.8,35,30.9,30,30.4,31.5,26.8,28.9,28.9,30.2,30,29.9,25.1,31.4,40.9,50,53.2,54.3,53.8,54.6,54,52.9,51.2,47.5,39.5,33,29.7,28.8,28.8,28.8],[7.6,7.5,7.2,7,7,7.3,8.8,10.8,10.4,9.9,10,9.6,9.5,9.4,9.3,9.2,9.3,10,10.7,10.8,10,9.2,8.6,8.2,8.2,7.8,7.3,6.8,6.6,6.5,7.1,7.7,8,8.4,8.6,8.9,8.6,8.4,8.5,8.4,8.5,8.8,9.4,9.3,9.4,9.1,8.6,8.2],[3.3,3.1,2.9,2.9,2.8,2.9,3.5,4.2,4,3.8,3.8,3.8,3.8,3.7,3.7,3.7,3.8,4,4.1,4.3,4.1,3.8,3.6,3.5,3.4,3.2,3,2.7,2.6,2.6,2.7,3.2,3.5,3.6,3.5,3.8,3.8,3.8,3.7,3.6,3.7,3.8,4.1,4.3,4.2,3.9,3.6,3.6]],"FR38002":[null,[38.9,38.9,39.3,40,40,39.4,38,38,41.8,46.5,49.7,51.6,51.8,51,50.4,48.7,47.9,45.6,40.4,36,34.8,36,36.8,37.8,37.2,37.5,36.8,38.3,39.6,39.2,37.7,39.1,43.1,49.2,52.4,52.7,53.1,52.6,51.7,51,48.1,46,40.3,37.1,34.7,34,35.3,36.6],null,null],"FR38011":[[8.1,6.8,6.1,6.5,8.3,12.5,17.1,16.1,7.8,4.6,3.9,3.6,3.4,3,3.1,3.4,3.8,4.1,5.3,6.7,10.2,12.1,11.2,10.2,10.5,9.6,8.5,7.4,7.6,8.1,9.1,8.2,4.8,3.6,3.4,3.3,3.2,2.8,2.6,2.8,2.9,3.9,5.6,7.5,10.8,12.7,11.7,11.1],[23.2,24.3,24.5,23.9,23.2,18.7,14.8,18.3,28.4,40.6,43.7,44.2,44.3,44.5,44.1,42.9,42.6,40.5,36.2,28.6,25,21.5,20.8,21.2,20.9,21.4,23.2,23.7,24.6,23.9,23.2,25.7,32.2,40,43.1,45.2,45,44.7,43.9,44.6,44.3,40.8,36.5,28.3,22.8,20.9,19.9,20.6],[11.8,11.8,10.5,10.6,10,10,14.5,14.5,15.6,15.6,15.5,15.4,13.6,13.6,12.8,12.8,13.2,13.2,14.4,14.4,14.3,14.3,12.4,12.4,12.5,12.5,10.9,10.9,10.4,10.4,13,13,14.4,14.4,13.8,13.8,12.2,12.2,11.5,11.6,12.2,12.2,14.1,14.1,13.9,13.9,12.5,12.5],[3.6,3.6,3.4,3.4,3.1,3.1,5,5,6.4,6.4,5.8,5.8,4.9,4.9,4.3,4.3,3.8,3.8,4,4,4,4,4.2,4.2,4.1,4.1,3.5,3.5,3.4,3.4,5.1,5.1,6.2,6.2,6.2,6.2,5.3,5.3,4.6,4.7,4.4,4.4,4.4,4.4,3.9,3.9,4,4]],"FR38014":[[8.6,7.8,7.1,7.2,8.2,11.5,18.8,19,13.6,9.5,8.6,7.9,7.2,6.7,7,7.8,9.1,10.8,14.4,16.4,16.1,13.9,12.2,10.2,10.8,10.1,9.1,8.4,8.1,9.1,12.2,11.4,9.4,7.3,7.2,7.2,6.3,6,6,6.2,6.5,9.3,13,17.5,16.2,14.4,12.7,10.8],[27.1,28.8,29.4,29.4,27.1,24.4,18.1,23.2,33.2,44.7,49.5,50.5,51.1,50.8,49.5,47.8,45.8,41.6,32,23.6,20.8,20.4,22.3,23.9,24,26.5,26.1,28.1,29.2,27.9,23.9,26.8,35.8,44.9,51.1,52.9,52,51.5,52.5,51.8,49.4,43,33.2,24.7,21.6,19.9,21.6,24.4],[9.4,9.4,8.4,8.4,8.2,8.2,14.8,14.8,16.2,16.2,14.2,14.2,12.2,12.2,10,10,9.7,9.7,12.2,12.2,12.2,12.1,10.8,10.8,9.8,9.8,8.7,8.7,8.7,8.7,15,15,16.1,16.1,14,14,11.8,11.8,9.4,9.4,8.8,8.9,11.1,11.1,11.8,11.8,10.5,10.5],null],"FR38016":[[0.6,1.8,1.7,1.7,1.8,2.2,2.5,2.5,2.4,2.1,2.2,2.4,2.5,2.3,2.4,2.8,3.3,3.3,3.9,3.7,3.3,2.8,2.2,2,1.1,2.1,1.8,1.9,1.9,2,2.1,2,2,2,2.2,2.3,2.3,2.1,2.2,2.5,2.8,3.5,4.5,4,3.2,2.7,2.5,2.1],[42.2,42.4,41.8,42.2,41.7,41.7,42.4,47.5,51.8,56.2,56.2,59.5,60.7,60.3,59.3,57.6,55.2,50.1,42.8,38.5,36.7,37.5,40.2,40.2,35.4,36.8,37.2,37.6,38.7,37,38.2,45.3,51.8,56.6,58.6,60.5,60.2,59.8,60.6,59.3,56.5,52,42.6,35.8,35.4,37.1,38.2,38.6],[3,3,2.8,2.8,2.6,2.6,2.7,2.7,3.1,3.1,3.5,3.5,3.7,3.7,4,4,3.9,4,3.8,3.8,3.6,3.6,3.4,3.4,3,3,2.9,2.9,2.6,2.6,2.7,2.7,2.9,2.9,3.2,3.1,3.4,3.5,3.6,3.6,3.5,3.5,3.5,3.5,3.2,3.2,3.2,3.2],null],"FR38017":[null,null,[4.8,4.8,4.5,4.5,4.4,4.3,5.6,5.6,6.8,6.8,6.4,6.4,5.5,5.5,4.8,4.8,4.4,4.4,4.3,4.3,4.3,4.3,3.9,3.9,4.7,4.7,4.4,4.4,4.2,4.2,5.5,5.5,6.7,6.7,5.9,5.9,5.4,5.4,4.8,4.8,4.6,4.6,4.6,4.6,4.7,4.7,4.1,4.1],[2.1,2.1,1.9,1.9,1.8,1.8,1.8,1.8,2.3,2.3,2.3,2.3,2,2,1.8,1.8,1.8,1.8,2.1,2.1,2.2,2.3,2.1,2.1,2.1,2.1,1.9,1.9,1.7,1.7,1.9,1.9,2.1,2.1,2.3,2.3,1.9,1.9,1.8,1.8,1.6,1.6,1.9,1.9,2.2,2.2,2.2,2.2]],"FR38020":[[4.9,4.5,4.1,4,4.3,6,9.9,10.6,8.2,6.5,5.7,5.5,5.1,4.7,5.1,6.1,6.7,8,11.2,12.1,9.9,8,6.4,5.7,5.5,5.2,4.7,4.2,4.3,5,5.6,5.7,4.8,4.6,4.3,4.4,4,3.3,3.4,3.3,4,5.8,9.2,10.4,8.9,7.6,6.3,5.6],[33.5,34.1,33.5,34.4,34.5,32.2,28.6,30.8,38.5,45.3,51.8,53.5,53.8,53.6,52.5,50.4,48.8,46.2,39.8,34.4,33.1,33.1,32.8,32.7,32.9,33,33.6,34.7,35,34.2,32.2,34.8,42,47.7,51.9,54.2,54.5,55.3,53.9,52.5,49.8,47.2,41.3,34.2,32.5,33,33,33.8],[5.9,5.9,4.6,4.6,3.8,3.8,7.2,7.2,10.6,10.6,12,12,11.9,11.9,11.3,11.3,10.1,10.1,9.9,9.9,8.8,8.7,7.7,7.8,6.1,6.1,4.8,4.8,4,4,5.3,5.3,8.5,8.5,9.7,9.7,9.5,9.5,9.6,9.6,8.5,8.5,8.7,8.6,8,8.1,7.3,7.3],[2,2,2.2,2.2,2.1,2.1,3.5,3.5,3.7,3.7,4.3,4.4,4,4,2.8,2.8,1.8,1.9,1.7,1.7,1.8,1.8,1.7,1.7,2.4,2.4,2.3,2.3,2.2,2.2,3.5,3.5,3.5,3.5,3.8,3.8,3.9,3.9,3,3,2.2,2.3,2.2,2.2,2.4,2.4,2.2,2.2]],"FR38021":[[5.4,4.2,3.9,3.9,4.1,6.5,13.3,14.6,6.3,3.5,2.8,2.5,2.2,2.2,2.2,2.3,2.3,2.8,4.7,8.5,9.4,8.8,8,7.2,7.6,5.9,5.2,4.9,4.7,5.2,6.1,5.7,3.7,2.7,2.1,1.9,2,1.9,1.9,2,2.2,2.6,4.4,7.8,9.6,9,8.7,7.9],[36.3,37.8,37.8,38.3,37.5,35.6,28.1,28.7,38.7,46.3,50.7,53.5,54.1,53.8,53.1,52.4,51.5,49.1,43.2,35.9,34.2,34.2,33.7,34.5,34.2,35.1,36.6,36.5,38.1,36.3,36,36.7,42.7,47.3,51.4,53.3,54.1,54,54,52.7,51.3,49.6,42,37,33.1,34.3,35.6,35.6],[11.9,11.9,10.3,10.3,10.1,10.1,14.4,14.4,16.1,16.1,15.6,15.8,14.7,14.7,13.6,13.6,14.6,14.6,17.6,17.6,16.6,16.5,14.2,14.2,12.1,12.1,10.1,10.2,9.5,9.5,10.9,10.9,12.7,12.7,12.9,12.9,12.8,12.8,12.4,12.4,13,13.1,16.5,16.5,15.4,15.4,13.4,13.4],null],"FR39008":[null,null,[14.6,14.4,13.9,14,14.1,14.1,14.9,15.6,16.6,16.4,15.9,15.7,15.1,14.8,14.5,14.3,14.6,15.3,15.6,15.3,15,14.9,14.7,14.9,14.9,14.9,15.2,14.7,14.7,14.4,14.5,14.6,15,14.9,14.4,13.8,13.9,13.8,13.8,13.6,14.1,15.2,15.4,15.9,15,14.8,14.5,14.1],[6.4,6.2,6,6,6,5.9,6,6.6,7.3,7.2,7.3,6.9,6.6,6.6,6.7,6.7,6.9,7.4,7.6,7.4,7,6.8,6.5,6.6,6.7,6.7,6.7,6.6,6.6,6.2,6.4,6.5,7.2,7.1,6.8,6.8,6.4,6.5,6.5,6.5,6.8,7.2,7.2,7,6.7,6.5,6.4,6.4]],"FR39009":[[2.7,2.4,2.4,2.4,3.3,7.1,12.8,12.4,10.8,9.7,9.4,9.6,9.6,9,8.6,9,9.5,10.6,10.9,9.9,7.7,6.1,4.7,3.7,3.7,3.2,3,2.5,3,3.7,5.4,5.3,5.4,5.5,6,6.2,5.2,4.4,3.8,3.6,4.1,5.3,6.8,7.7,6.3,5,3.9,3.2],[32.7,32.3,32.1,31.7,31.1,28.6,27.1,29,32.6,34,34.5,34.5,34.7,33.9,33.7,33.2,33,30.7,29.4,28.8,30.1,30.4,31.8,31.1,32,30.9,30.1,30.1,29.5,29.6,28.9,32,34.5,35.8,36.8,36.4,35.7,35.5,35.9,36.4,36.3,33.8,30.4,29.9,31.3,31,32.7,32.1],[16.5,16.2,16.4,16.1,16.5,17.1,18.4,19.9,19.5,18.2,17.5,17.2,16.8,16.5,15.8,15.6,15.7,16.2,16.6,17.1,17,17.2,16.8,17.1,17.1,16.7,17.1,16.6,16.5,16.9,17.2,16.8,16.6,17.6,16.9,16.7,15.6,15.8,14.6,14.7,14.8,15.9,16.7,16.7,17.2,17.1,16.6,16.4],[6.5,6.2,6.1,6.2,6,6,6.3,6.9,6.9,7.1,7.2,7,6.9,6.7,6.6,6.7,6.7,6.7,7,7.2,7.2,7,6.7,6.7,7.2,7,7.1,7,6.8,6.8,7.1,7.1,7.2,8.1,8.2,7.7,7,6.8,6.2,6.3,6.3,6.3,7.2,7,7.2,7.3,7,6.6]],"FR39014":[[0.5,0.5,0.5,0.4,0.5,0.6,1,1.6,1.9,2,2.3,2.2,2.2,2.1,1.9,1.7,1.9,1.7,1.8,1.6,1.2,1,0.8,0.6,0.7,0.6,0.6,0.5,0.5,0.5,0.7,0.9,1.2,1.5,1.7,1.7,1.9,1.5,1.5,1.3,1.2,1,1.3,1.2,1.1,0.9,0.8,0.7],[38.7,38.9,39.2,39.5,39,39,39.5,39.4,41.6,42.7,43.3,42.7,43,41.3,40.3,39.5,39,38.5,36.8,36.6,36.9,36.5,36.9,37.8,38,37.7,37.9,38.4,39.1,39.7,39.7,40.1,41.4,42.5,42.5,42.4,41.3,40.3,40.2,40.1,38.5,37.9,36.8,36.3,37.6,38.4,39.3,38.4],[13.6,13.3,13.5,13.2,13.2,12.8,13.2,14.7,15.7,16.2,16.3,15.7,15.1,14.6,14.1,14.2,16.1,16.8,16.7,16.1,14.8,14.6,14.4,14.2,14.4,14.1,13.9,14.4,14,14.1,14.4,15.4,15.9,16,16.2,15.6,15.2,15,15.4,15.4,15.5,15.5,16.3,15.3,14.8,14.7,14.3,14.1],[6.7,6.5,6.6,6.6,6.4,6.4,6.3,6.6,7.1,7.1,7.2,7.1,7,6.7,6.8,6.8,7,7.4,7.5,7.1,7.2,7,6.9,6.8,7.1,6.8,6.8,7,7,6.8,6.8,7.1,7.1,6.7,7.1,6.5,6.4,6.6,6.8,7,7,7.2,7.2,6.9,6.9,6.9,6.7,6.7]],"FR39015":[null,null,[14.4,14.3,14.4,13.9,13.8,14.1,15.4,15.5,15.7,15.7,15.2,14.8,14.2,14.2,14.2,13.8,14.4,14.8,15.4,15.3,15.2,15.1,15,15,15.4,15.2,15.4,14.8,14.8,14.7,15.8,15.2,14.1,14.8,14.2,13.9,13.9,13.6,13.6,13.2,13.4,14,14.9,15.3,15.1,14.3,14.4,14],[6.2,6,5.9,5.7,5.7,5.9,6.1,6.3,6.4,6.5,6.7,6.6,6.4,6.2,6.2,6.1,6.5,6.7,6.8,7,6.8,6.5,6.5,6.4,6.8,6.5,6.6,6.6,6.5,6.4,7.1,6.9,6.5,6.6,6.7,6.3,6.1,6.1,6.3,6,6.2,6.6,6.7,6.9,6.9,6.7,6.4,6.3]],"FR39016":[[0.2,0.1,0.2,0.2,0.3,0.6,1.3,2.1,2.8,2.8,2.7,2.7,2.6,2.5,2.3,2.1,2.5,2.2,1.8,1.5,1.2,0.8,0.5,0.3,0.3,0.2,0.2,0.2,0.2,0.3,0.7,1.3,1.7,2.4,1.7,2,1.6,1.2,1,0.9,1.2,1.2,1.4,1.3,1,0.7,0.4,0.3],[40.7,40.2,40.6,40.8,40.7,40.7,40.4,40.4,38.2,38,37.1,37.2,37.5,38,36.7,36.8,36.7,37,36.7,37.1,37.3,38.1,38.3,38.5,40.9,40.8,41.9,41.3,41.5,39.9,41.4,42.1,41.3,40,40.2,39.1,39.2,38.7,38.8,37.6,37.2,38,38,38.3,39.4,38.8,39.3,40.3],[13.5,13.4,13.3,13.3,13.4,13.4,13.8,13.9,14.3,14.4,14.4,14.2,14.4,14.1,13.8,13.5,13.6,13.4,13.3,13.8,13.7,13.8,13.7,13.8,13.6,13.7,14.1,14.2,14.1,13.8,13.8,13.6,13.8,14.3,13.8,13.8,13.9,14.2,13.9,13.7,13.6,14.1,13.8,14.7,14.4,14.2,14.1,13.7],[5.6,5.6,5.5,5.5,5.6,5.4,5.7,5.6,6,6.2,6.2,6,6,6.1,6,5.7,5.7,5.6,5.5,5.7,5.6,5.5,5.7,5.7,5.9,5.7,6,6,6,5.8,5.8,5.8,5.8,5.9,5.9,5.8,5.7,5.8,5.7,5.5,5.8,6,6.1,6,5.9,5.8,5.9,5.8]],"FR39017":[[1.9,1.5,1.3,1.3,1.4,2.3,5.7,6.9,4.8,3.5,3,2.8,3,2.7,2.6,2.7,3.3,4.8,6,6.2,5.4,4.3,3.3,2.6,2.7,2.2,1.9,1.8,1.7,1.9,2.6,3,3,2.3,2.2,2.2,2.3,2,1.9,1.8,2.1,2.9,4.3,5.2,5,4.3,3.3,2.7],[39.7,39.5,39.7,40.5,40.2,39.7,36.9,37.3,41.1,43.8,44.9,44.9,44.5,44.1,43.3,42.8,41.1,39,36.9,35.5,36.4,37.2,38.5,38,38.9,38.5,40.8,39.4,39.8,39.3,39.2,40.2,43.7,45,46.2,44.9,44.7,44.9,44.9,44,44.1,42,38.8,39.1,38,36.7,39.7,38.1],null,null],"FR40006":[null,[38.9,37.7,37,35.9,34.2,30.8,27.1,27.4,34.1,40.2,41.9,42.4,41.7,41.2,40.5,39.8,39.7,39.4,39.1,39.2,39,39.4,39.5,39.8,38.9,39.2,37.1,36.3,32.6,31,28.6,29.4,34.9,40.6,42.9,42.5,42.2,41.5,41,40.2,39.9,39.3,39.5,39.5,39.5,39.4,40.4,39.3],[11.9,12.2,12.6,12.8,12.7,13.4,14,14.4,14.2,12.8,12.9,12.2,12.1,12.4,12.3,11.9,11.6,11.8,12.1,12,11.8,11.7,11.9,11.9,12.8,13.1,13.1,13.1,13.1,13.4,13.9,13.9,13.5,12.6,12.5,12.4,12.4,12.3,12,11.9,11.8,12.3,12.3,11.9,11.9,11.6,11.7,11.8],[5.8,5.8,5.9,6,6,6.1,6.2,6.4,6.5,6.2,6,6.1,6.1,6.3,6.2,5.9,5.7,5.9,5.8,6.1,6,6.1,6,5.9,6.3,6.5,6.3,6.4,6.2,6.2,6.5,6.9,7,6.6,6.9,6.9,6.9,6.6,6.3,6.5,6.3,6.5,6.6,6.5,6.7,6.6,6.4,6.5]],"FR40007":[[1.8,1.6,1.5,1.4,1.5,1.9,3.4,3.6,1.9,1,0.9,1,1.1,1.1,1.2,1.4,1.7,1.8,2.5,3,3,2.5,2.1,2,2,1.6,1.7,1.6,1.6,1.8,1.9,1.7,1.1,0.8,0.7,0.8,0.9,0.9,0.9,0.9,0.9,1.1,2,2.8,3.2,2.7,2.6,2.3],[19.4,16.7,15.1,13.6,12.3,11,8.6,14.1,26.3,34.7,38.5,39.9,40,39.8,38.2,37.3,36.1,34.9,31.2,29.5,28.6,27.4,25.4,22.6,18.6,17.1,16.5,14.7,12.9,11.1,10.1,17,28.1,35.2,38.1,39,39.8,39.4,38.7,38.8,37.8,36,32.7,29.7,27.7,25.7,23.9,22.3],[12.8,12.2,12,11.2,11.1,11.7,12.1,13.7,15.1,15.6,16.2,16.7,17.6,17,18.2,17.9,17.5,16,14.6,14.6,13.9,14.3,14.6,14.1,14.9,13.5,12.9,13.2,12.8,13.3,12.8,13.5,14.5,14.9,15.7,16.4,15.4,17.2,17.3,17.3,16.2,15.1,14.9,14.4,14.1,14.9,13.9,12.6],null],"FR40008":[null,null,[14.5,14.1,13.8,13.4,13,13.1,14.4,18.5,20.4,19.4,19.8,19.5,20.2,20.3,20.2,17.9,17.2,16.5,15.9,15.6,15.6,14.9,14.8,14.5,15.6,14.9,15.4,14.8,13.3,13.5,14.1,15,16.1,16.6,16.1,16.4,16.8,16.3,16.9,16.1,15.6,15.6,15.3,15.1,14.8,15.4,15.2,15.4],[6.5,5.9,5.8,5.8,5.9,5.8,6,6.9,7.8,8.1,8.4,8.7,8.6,9.1,8.8,8.5,8.1,7.7,7.3,7.4,7.1,7,6.8,6.6,7.1,7.3,7.1,6.7,6.9,5.8,6.7,6.7,6.6,8.1,8.6,8.8,8.5,8.9,8.7,8.6,8.2,7.8,7.4,6.8,6.3,7.2,6.8,7.1]],"FR40010":[[0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.4,0.3,0.3,0.2,0.2,0.2,0.3,0.2,0.3,0.4,0.4,0.3,0.3,0.4,0.3,0.3,0.4,0.4,0.4,0.5,0.5,0.5,0.4,0.3,0.3,0.2,0.2,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.3,0.3,0.3,0.3,0.3],[24.8,21.2,16.5,14.2,12.5,11.2,10.4,15.1,27.1,37,41,42.3,42.2,40.9,40,39,38.3,37.7,34.8,32,31.6,31.3,30.1,28.2,25,20.6,17.1,13.8,11.1,9.8,8.8,14.1,27.3,37.2,41.8,44,43.3,42.5,42,40.9,40.5,39.1,35.8,32.9,32.2,32.7,30,29.1],null,null],"FR43002":[[1.5,2,1.7,1.9,1.9,2.1,3.1,3.9,3.6,3.2,2.9,2.9,2.8,2.9,3.1,3.2,4.2,5,5.2,4.4,3.6,2.8,2.3,1.9,1.4,1.5,1.6,1.8,1.6,1.8,2.3,3.1,2.9,2.6,2.4,2.7,2.6,2.3,2.6,3,3.5,4.5,5.1,4,3.6,2.4,1.9,1.7],[51,50.6,50.6,51.2,51.2,50.8,48.7,47.5,49.5,50.9,51.8,52.5,52.3,51.3,49.9,50.2,48.8,47.2,46.2,47.2,48.8,50.6,51.8,51.8,53,51,51.9,51,50.7,50.8,50.2,48.1,49.9,51.8,52.4,51.8,51.5,50.7,50.3,49.8,47.4,46.6,44.1,45.7,47,50.1,49.8,50.6],[9.5,9.2,9.2,9.2,9.5,10.5,15.1,19.4,21.1,20.5,21.1,20.8,20.3,20.1,20.9,21.1,22.6,26.7,26.3,19.9,16.1,13.3,11.5,10.4,9.4,9.4,9.2,9.1,9.5,10,14.6,17.8,19.4,19.2,20.1,21.1,20.2,19.3,20.6,21.8,23.2,27.3,27.8,20,16.4,13.3,11.6,10.4],[4.9,4.8,4.8,4.7,4.7,5.1,6.2,7.5,8.1,8.2,8.2,7.9,7.4,7.3,7.3,7.4,8.6,10.3,12.1,9.4,7.6,6.3,5.6,5.3,5,4.9,4.6,4.7,4.7,5.1,6.2,7.8,7.8,8.6,8.6,8.8,8.4,8.1,8.4,9.1,9.5,12.1,13.2,10.2,8.3,6.8,6.4,5.8]]};   // station → NO₂, O₃, PM₁₀, PM₂,₅ : 48 médianes (semaine 0 à 23 h, puis week-end 0 à 23 h, heure locale), null si non mesuré
 var DROM_ALPHA = [[0.81,0.66,0.58,0.52,0.48,0.45,0.43,0.42,0.42,0.42,0.42,0.42,0.41,0.4,0.39,0.39,0.4,0.4,0.41,0.43,0.46,0.49,0.54,0.56],[0.94,0.9,0.85,0.82,0.79,0.76,0.74,0.72,0.71,0.7,0.69,0.69,0.68,0.68,0.68,0.68,0.69,0.69,0.7,0.71,0.72,0.73,0.74,0.75],[0.95,0.91,0.88,0.85,0.83,0.8,0.78,0.76,0.74,0.72,0.7,0.69,0.68,0.66,0.65,0.64,0.63,0.62,0.61,0.6,0.59,0.58,0.57,0.56],[0.92,0.86,0.83,0.8,0.78,0.75,0.73,0.71,0.69,0.67,0.66,0.64,0.62,0.61,0.59,0.58,0.57,0.56,0.54,0.53,0.52,0.52,0.51,0.5]];   // α(k), k = 1 à 24 h
 var DROM_ERR = [[2.6,3.3,3.6,3.8,3.9,4.0,4.0,4.0,4.1,4.0,4.0,4.0,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.0,4.0,3.9,3.7,3.6],[5.1,6.8,7.9,8.6,9.1,9.6,9.9,10.2,10.4,10.5,10.6,10.7,10.7,10.8,10.8,10.7,10.6,10.6,10.5,10.3,10.1,10.0,9.8,9.7],[5.3,7.0,8.2,9.1,9.8,10.4,10.9,11.4,11.7,12.1,12.4,12.6,12.9,13.2,13.4,13.6,13.8,13.9,14.1,14.2,14.3,14.4,14.6,14.7],[2.5,3.1,3.5,3.8,4.0,4.2,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.3,5.4,5.4,5.5,5.5,5.6,5.6,5.7]];   // écart quadratique aux stations à k h d'échéance (appris sur 2025, test 2026, µg/m³)
-function cleTU(hk){                                // clé de Paris « AAAA/MM/JJ HH » → instant TU (ms)
-  var m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2})/.exec(hk||""); if(!m) return NaN;
-  var b = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]), t = b;
-  for(var k=0;k<2;k++){ var c = cleParis(new Date(t).toISOString().slice(0,13).replace("T"," "),0); t -= Date.UTC(+c.slice(0,4),+c.slice(5,7)-1,+c.slice(8,10),+c.slice(11,13))-b; }
-  return t;
-}
 function prevDom(dom,hk){ var d = GEO.domPrev && GEO.domPrev[dom]; return !!(d && hk && d.set[hk]); }
 function estPrevD(dom,hk){ return !dom || dom==="metro" ? estPrev(hk) : prevDom(dom,hk); }   // heure prévue sur ce territoire
 function domClim(code,p,t,dom){                    // climatologie de la station à l'instant t (TU), en heure locale
@@ -2679,10 +2718,6 @@ function picTest(p,v,vp,vn,vals){                  // {v, med, n, pic} si la val
   if(!PIC.T[p] || vp==null || vn==null || vals.length<ATYP.NMIN) return null;
   var b = Math.max(vp,vn); if(!(v-b>PIC.T[p] && v>PIC.F*b)) return null;
   var med = atypMed(vals); return v-med>PIC.T[p] && v>PIC.FV*med ? {v:v,med:med,n:vals.length,pic:b} : null;
-}
-function hkDecale(hk,d){                           // clé d'heure « AAAA/MM/JJ HH » décalée de d heures
-  var x = new Date(Date.UTC(+hk.slice(0,4),+hk.slice(5,7)-1,+hk.slice(8,10),+hk.slice(11,13)+d)), z = function(n){ return (n<10 ? "0" : "")+n; };
-  return x.getUTCFullYear()+hk.charAt(4)+z(x.getUTCMonth()+1)+hk.charAt(4)+z(x.getUTCDate())+" "+z(x.getUTCHours());
 }
 function atypVoisins(list,s){                      // indices des voisines de s dans list (même territoire, 150 km, 20 au plus)
   var d = [];
@@ -2941,14 +2976,7 @@ function cholSolve(L,n,b){                  // résout L·Lᵀ·x = b (b = 1 si 
   for(i=n-1;i>=0;i--){ var t2 = y[i]; for(k=i+1;k<n;k++) t2 -= L[k*n+i]*x[k]; x[i] = t2/L[i*n+i]; }
   return x;
 }
-// Probabilité que la vraie valeur soit dans la classe q, pour une estimation v d'écart-type σ (erreur supposée gaussienne)
-function phi(x){ var t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2), pr = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return x>0 ? 1-pr : pr; }
-function lapl(x){ return x<0 ? 0.5*Math.exp(Math.SQRT2*x) : 1-0.5*Math.exp(-Math.SQRT2*x); }   // loi de Laplace d'écart-type 1
-function probClasse(p,q,v,sg,loi){                 // loi : "L" (Laplace, queues plus épaisses) ou gaussienne par défaut
-  if(!(sg>0)) return 1;
-  var g = grilleIATMO()[p], lo = q>1 ? g[q-2] : null, hi = q<6 ? g[q-1] : null, F = loi==="L" ? lapl : phi;
-  return (hi==null ? 1 : F((hi-v)/sg))-(lo==null ? 0 : F((lo-v)/sg));
-}
+function probClasse(p,q,v,sg,loi){ return probSelon(grilleIATMO()[p],q,v,sg,loi); }   // calcul : js/calcul/indice.js
 /* ---------- Incertitude recalée (méthodologie § 5.6 et § 5.9) ----------
    σ de krigeage ordinaire des stations qui mesurent : juste pour ce krigeage (NO₂ : erreur 7,4 contre σ 7,8 µg/m³ sur 30 jours, station retirée),
    trop large pour la carte, que la dérive et la racine carrée rendent plus juste. Métropole, heures mesurées :
@@ -3606,7 +3634,6 @@ function prevEchTxt(P){                                  // « J+1 émis le 02/1
   var g = P[k[0]], n = g.date && g.emis ? Math.round((Date.parse(g.date)-Date.parse(g.emis))/864e5) : 0;
   return "J"+(n>0 ? "+"+n : "0")+(g.emis ? " émis le "+frDate(g.emis) : "");
 }
-function plusJours(iso,n){ var a = iso.split("-"); return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10); }
 function prevTxt(){
   var k = prevCles(); if(!k.length) return "";
   var g = PREV[k[0]], d = g.date||parisDate(0);
@@ -4432,9 +4459,8 @@ function geoPoint(lon,lat,T,geom){
   }
   var rt = routier(fond,th,K), inc = rt.inc;
   for(p=0;p<5;p++){ if(fond[p]==null) continue; val[p] = rt.val[p]; subs[p] = classeG(p,val[p]); }
-  var q = 0, domp = -1;
-  if(state.pol==="idx"){ for(p=0;p<5;p++) if(subs[p]>q){ q = subs[p]; domp = p; } } else { q = subs[+state.pol]; domp = +state.pol; }
-  return {dom:dom,x:x,y:y,fond:fond,val:val,subs:subs,q:q,domp:domp,th:th,inc:inc,K:K,derive:derive};
+  var pire = state.pol==="idx" ? indicePire(subs) : {q:subs[+state.pol], domp:+state.pol};
+  return {dom:dom,x:x,y:y,fond:fond,val:val,subs:subs,q:pire.q,domp:pire.domp,th:th,inc:inc,K:K,derive:derive};
 }
 
 /* src/js/rendu.js */
@@ -4879,12 +4905,6 @@ function geoPoser(g){                                                           
   map.setLayoutProperty("geo","visibility",ANIM.canvas || CMP.vis ? "none" : "visible");      // pendant la lecture ou la comparaison, c'est le canevas « geoA » qui s'affiche
   if(CMP.on && !g.jour) cmpApres();
 }
-// Heure locale d'un territoire d'outre-mer pour une clé horaire de Paris (« AAAA/MM/JJ HH ») : passage par le temps universel
-function heureLocaleTxt(hk,dom){
-  var dec = DEC_DROM[dom], m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2})/.exec(hk||""); if(dec==null || !m) return "";
-  var t = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]); for(var k=0;k<2;k++){ var c = cleParis(new Date(t).toISOString().slice(0,13).replace("T"," "),0); var d = Date.UTC(+c.slice(0,4),+c.slice(5,7)-1,+c.slice(8,10),+c.slice(11,13))-Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]); t -= d; }
-  var l = new Date(t+dec*36e5); return l.getUTCHours()+" h"+(l.getUTCDate()!==+m[3] ? " le "+String(l.getUTCDate()).padStart(2,"0")+"/"+String(l.getUTCMonth()+1).padStart(2,"0") : "");
-}
 /* Journal de la tâche GitHub (suivi/journal.json) : lu au plus toutes les 10 minutes, seulement quand la copie des mesures a plus de 3 h */
 var JOURNAL_COPIE = null, JOURNAL_LU = 0;
 function journalCopie(){
@@ -4989,7 +5009,6 @@ function geoPopup(e){
 /* Courbe de la journée dans la fiche au clic (depuis le 5 décembre) : pour chaque heure lue, le même calcul que la carte (krigeage,
    effet routier avec les facteurs de l'heure) au point cliqué, par tranches de 12 ms ; puis les heures les plus favorables. */
 var C24 = {n:0, tok:0};
-function heureParis(){ var h = parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10); return isNaN(h) ? 0 : h%24; }
 function courbeLancer(id,lon,lat,T,geom,p){
   var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, pol = state.pol, g25 = state.g25, dm = domaine(lon,lat), l = [];
   if(dm) hs.forEach(function(hk){ for(var q=0;q<5;q++) l.push([q,hk,dm]); });
@@ -7726,8 +7745,6 @@ function staFiche(code,ll){
 var ARCH_URL = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/donnees/archive/lcsqa/", ARCH = {};
 var ARCH_COLS = ["NO","NO2","NOX","O3","PM10","PM25","SO2"], ARCH_POL = [1,3,4,5,6];     // colonne de l'archive pour NO₂, O₃, PM₁₀, PM₂,₅, SO₂
 STA.nj = 1;
-function jourDecale(j,k){ return new Date(Date.UTC(+j.slice(0,4),+j.slice(5,7)-1,+j.slice(8,10)+k)).toISOString().slice(0,10); }
-function jourCourt(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}); }
 function staJourAff(){ var h = GEO.hoursUse && GEO.hoursUse[0]; return h ? h.slice(0,10).replace(/\//g,"-") : parisDate(0); }
 function staPasseDispo(){ return !GEO.sim && !!((GEO.hoursMes && GEO.hoursMes.length) || nuitActive()) && !(GEO.prevDemain && state.day===1); }
 function staTitreCourbe(p){ return (STA.nj===3 ? "Depuis avant-hier" : STA.nj===2 ? "Depuis hier" : "La journée")+" en ce point de mesure · "+POL[p][1]+" (µg/m³)"; }
@@ -7764,7 +7781,6 @@ var REJEU_DEBUT = "2026-10-21", ARCH_STA = null;                 // REJEU : déc
 // Première journée rejouable : début de l'archive (21/10/2026), ou 178 jours en arrière, l'archive du LCSQA ne gardant que 180 jours
 // (la veille de la journée doit encore y être, pour 0 h)
 function rejeuMin(){ var j = parisDate(-178); return j>REJEU_DEBUT ? j : REJEU_DEBUT; }
-function jourLong(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}); }
 function archStations(){                                     // promesse : Map code → {nom, org, impl, infl} (archive/lcsqa/stations.csv)
   if(ARCH_STA) return ARCH_STA;
   ARCH_STA = fetch(ARCH_URL+"stations.csv").then(function(r){ if(!r.ok) throw new Error("liste des stations : HTTP "+r.status); return r.text(); }).then(function(t){
@@ -7820,7 +7836,7 @@ function rejeuLire(jour){
   REJEU.busy = true; GEO.busy = true; if(dI) dI.value = jour;
   if(typeof animActif==="function" && animActif()) animStop(false);
   rejeuInfo("Lecture de l'archive du "+frDate(jour)+"…");
-  var cle = jour.replace(/-/g,"/"), fichiers = [jourDecale(jour,-1),jour,jourDecale(jour,1)].filter(function(f){ return f<=parisDate(0); });
+  var cle = jour.replace(/-/g,"/"), fichiers = [plusJours(jour,-1),jour,plusJours(jour,1)].filter(function(f){ return f<=parisDate(0); });
   return Promise.all([archStations()].concat(fichiers.map(function(f){ return archJour(f).catch(function(e){ return {err:e}; }); }))).then(function(r){
     var meta = r[0], ms = r.slice(1);
     if(!ms[1] || ms[1].err) throw new Error("archive du "+frDate(jour)+" introuvable");
@@ -7912,7 +7928,7 @@ function rejeuInfo(msg){
 })();
 function staArchive(s,jours){                               // promesse : Map clé de Paris « AAAA/MM/JJ HH » → mesures des jours de Paris demandés
   var fs = {}, garde = {}, dec = decalageOrg(s.org);
-  jours.forEach(function(j){ garde[j.replace(/-/g,"/")] = 1; [-1,0,1].forEach(function(k){ fs[jourDecale(j,k)] = 1; }); });
+  jours.forEach(function(j){ garde[j.replace(/-/g,"/")] = 1; [-1,0,1].forEach(function(k){ fs[plusJours(j,k)] = 1; }); });
   var noms = Object.keys(fs).filter(function(f){ return f<=parisDate(0); });
   return Promise.all(noms.map(function(f){ return archJour(f).then(function(m){ return m; },function(e){ return {err:e}; }); })).then(function(ms){
     var out = new Map(), lus = 0, err = null;
@@ -7954,7 +7970,7 @@ function staCourbeLancer(id,s,p){
 }
 function staDessiner(el){                                   // courbe sur 1 à 3 jours, à la largeur de la fiche
   var D = el && el.__sta; if(!D) return;
-  var nj = STA.nj||1, jour = staJourAff(), jours = []; for(var k=nj-1;k>=0;k--) jours.push(jourDecale(jour,-k));
+  var nj = STA.nj||1, jour = staJourAff(), jours = []; for(var k=nj-1;k>=0;k--) jours.push(plusJours(jour,-k));
   var c = el.querySelector(".c24c"), fin = function(passe){
     if(!el.isConnected || el.__sta!==D) return;
     c.innerHTML = staCourbeSvg(D.res,D.p,D.tok,{jours:jours, passe:passe, W:Math.max(260,Math.round(c.clientWidth||300)), Hc:el.__hc||0});
@@ -8129,7 +8145,7 @@ function telechargerBlob(blob,nom){
 function staExporter(el,s,p,btn){
   var D = el.__sta; if(!D || btn.disabled) return;
   var t0 = btn.textContent, nj = STA.nj||1, jour = staJourAff(), jours = [], pm = staPolsMesures(s), hs = GEO.hoursUse||[];
-  for(var k=nj-1;k>=0;k--) jours.push(jourDecale(jour,-k));
+  for(var k=nj-1;k>=0;k--) jours.push(plusJours(jour,-k));
   btn.disabled = true; btn.textContent = "Export…";
   (GEO.sim ? Promise.resolve(new Map()) : staArchive(s,jours).catch(function(){ return new Map(); })).then(function(arch){
     var pv = {}, i = 0, pols = [0,1,2,3,4].filter(function(q){ return pm[q]; });
@@ -8684,7 +8700,7 @@ var BOT_FAQ = [
   r:"L'adresse de la page suit la vue affichée (lieu, zoom, polluant, jour, heure et options) : copiez-la depuis la barre du navigateur, elle rouvre la même vue. Pour un lieu précis, le bouton « Partager » de la fiche (point ou station) ouvre le partage du téléphone, ou copie le lien sur ordinateur : le lien rouvre la fiche, à la même heure et au même jour."},
  {q:"Quoi de neuf dans Quel Air ?",k:"nouveautes nouveau neuf recentes dernieres ameliorations evolutions changements fonctionnalites",s:"Principe d'affichage",
   re:/\bquoi de neuf\b|\bnouveautes?\b|\b(dernieres?|nouvelles?|recentes?) (ameliorations?|evolutions?|fonctionnalites?)\b|\bqu est ce qui a change\b/,
-  r:"Dernières améliorations (décembre 2026) : recette automatique de la page à chaque dépôt et alerte sur le dépôt quand une source manque (LCSQA, Prev'air, AROME) ; incertitude de la fiche recalée sur l'erreur réelle de la carte (± plus juste, qui croît avec la concentration ; probabilité de la classe plus fiable) et donnée aussi aux heures prévues, avec l'erreur de la prévision selon l'échéance ; outre-mer, prévision simple aux stations après la dernière heure mesurée, au lieu de garder cette heure (erreur réduite de 2 à 34 % selon le polluant et l'échéance) ; pics isolés d'une heure écartés de la carte (moins d'un par jour, surtout des PM₁₀) ; archive horaire des microcapteurs Sensor.Community, pour un test à venir ; correction krigée de la dérive appliquée à la hausse comme à la baisse (aux stations, la carte retrouve la mesure, qu'elle dépassait de 2 à 4 µg/m³) ; NO₂ et particules krigés sur la racine carrée des concentrations (erreur réduite d'environ 1 %) ; ouverture plus rapide (données demandées dès l'ouverture, calculs du démarrage regroupés, Méthodologie qui s'ouvre plus vite) ; distance du krigeage allongée par la différence d'altitude pour l'ozone et les PM₁₀ (en montagne, la carte suit mieux la station de même altitude) ; stations trafic ajoutées au krigeage des particules, ramenées au fond et avec un poids réduit (erreur réduite de 5 % près d'elles) ; effet des routes resserré autour des axes (portée de 35 m au lieu de 80, d'après les cartes annuelles d'Atmo Auvergne-Rhône-Alpes et d'AtmoSud) et plus fort au droit de l'axe, de sorte qu'aux stations trafic la carte retrouve en moyenne l'incrément mesuré ; archive horaire des cartes horAIR d'Airparif, pour vérifier l'effet routier ; carte de la métropole abaissée à l'ouverture, sous le bandeau ; historique de l'onglet Évaluation calculé avec la méthode de la carte ; légende cliquable, pour n'afficher qu'une ou quelques classes ; deux heures côte à côte, avec un rideau (bouton ⇆), par défaut la dernière heure mesurée et la pire heure du jour ; sur ordinateur, fiche agrandissable et déplaçable ; bouton « Partager » en bas des fiches, qui rouvre le point ou la station au même jour et à la même heure ; rubriques du panneau repliables ; phrase de synthèse et tuile « Prévision du lendemain » en tête de l'onglet Évaluation, rubriques détaillées repliées ; carte intégrable dans le site d'un partenaire ; krigeages calculés en arrière-plan (Web Workers) et données allégées, pour une page plus fluide ; « Après-demain » réduit à l'indice journalier, sans stations ni filets de vent ; dans Population exposée, régions par ordre alphabétique."},
+  r:"Dernières améliorations (décembre 2026) : tests automatiques avant chaque mise en ligne, recette de la page à chaque dépôt et alerte sur le dépôt quand une source manque (LCSQA, Prev'air, AROME) ; incertitude de la fiche recalée sur l'erreur réelle de la carte (± plus juste, qui croît avec la concentration ; probabilité de la classe plus fiable) et donnée aussi aux heures prévues, avec l'erreur de la prévision selon l'échéance ; outre-mer, prévision simple aux stations après la dernière heure mesurée, au lieu de garder cette heure (erreur réduite de 2 à 34 % selon le polluant et l'échéance) ; pics isolés d'une heure écartés de la carte (moins d'un par jour, surtout des PM₁₀) ; archive horaire des microcapteurs Sensor.Community, pour un test à venir ; correction krigée de la dérive appliquée à la hausse comme à la baisse (aux stations, la carte retrouve la mesure, qu'elle dépassait de 2 à 4 µg/m³) ; NO₂ et particules krigés sur la racine carrée des concentrations (erreur réduite d'environ 1 %) ; ouverture plus rapide (données demandées dès l'ouverture, calculs du démarrage regroupés, Méthodologie qui s'ouvre plus vite) ; distance du krigeage allongée par la différence d'altitude pour l'ozone et les PM₁₀ (en montagne, la carte suit mieux la station de même altitude) ; stations trafic ajoutées au krigeage des particules, ramenées au fond et avec un poids réduit (erreur réduite de 5 % près d'elles) ; effet des routes resserré autour des axes (portée de 35 m au lieu de 80, d'après les cartes annuelles d'Atmo Auvergne-Rhône-Alpes et d'AtmoSud) et plus fort au droit de l'axe, de sorte qu'aux stations trafic la carte retrouve en moyenne l'incrément mesuré ; archive horaire des cartes horAIR d'Airparif, pour vérifier l'effet routier ; carte de la métropole abaissée à l'ouverture, sous le bandeau ; historique de l'onglet Évaluation calculé avec la méthode de la carte ; légende cliquable, pour n'afficher qu'une ou quelques classes ; deux heures côte à côte, avec un rideau (bouton ⇆), par défaut la dernière heure mesurée et la pire heure du jour ; sur ordinateur, fiche agrandissable et déplaçable ; bouton « Partager » en bas des fiches, qui rouvre le point ou la station au même jour et à la même heure ; rubriques du panneau repliables ; phrase de synthèse et tuile « Prévision du lendemain » en tête de l'onglet Évaluation, rubriques détaillées repliées ; carte intégrable dans le site d'un partenaire ; krigeages calculés en arrière-plan (Web Workers) et données allégées, pour une page plus fluide ; « Après-demain » réduit à l'indice journalier, sans stations ni filets de vent ; dans Population exposée, régions par ordre alphabétique."},
  {q:"Peut-on intégrer la carte dans un autre site ?",k:"integrer integration iframe embed widget site partenaire collectivite intranet embarquer inserer",s:"Principe d'affichage",
   re:/\b(iframe|embed|widget)\b|\b(integr|inser|embarqu)\w*\b.{0,40}\b(site|page web|blog|intranet)\b/,
   r:"Oui, pour des partenaires : avec ?integre=1 dans l'adresse, la page n'affiche que la carte et un cartouche (heure, légende, sources, lien vers la carte complète), au lieu, au zoom et pour le polluant choisis ; l'heure est toujours la dernière disponible. Dans la page qui l'accueille, la carte se déplace avec Ctrl + molette ou deux doigts, et peut aussi être figée. Le code d'intégration est fourni sur demande ; sinon, le lien de la vue se partage."},

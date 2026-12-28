@@ -1,6 +1,6 @@
 # Plan de découpage de index.html
 
-**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Les étapes 3 à 5 restent à faire.
+**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : le premier groupe est fait. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
 
 `index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
@@ -83,7 +83,7 @@ Plusieurs données et réglages existaient en deux exemplaires. Chacun n'a plus 
 
 Reste en double : les seuils et les bornes recopiés dans `prevision.py`, surveillés par un test. Les y supprimer demande de revoir la copie de ce script par la tâche GitHub.
 
-## Étape 3 : isoler le calcul
+## Étape 3 : isoler le calcul (commencée)
 
 Sortir les calculs qui ne touchent ni à l'écran ni au réseau : indice et classes, dates, valeurs atypiques, krigeage, dérives. Ces fonctions reçoivent leurs données en paramètres au lieu de lire `GEO`, `PREV` ou `RELIEF`.
 
@@ -92,6 +92,16 @@ Sortir les calculs qui ne touchent ni à l'écran ni au réseau : indice et clas
 **C'est fini quand** les tests de calcul tournent sans ouvrir la page, et que la carte est identique avant et après, à la même heure et avec les mêmes données (tableau de comparaison de la recette).
 
 C'est l'étape la plus utile pour un repreneur, et la plus délicate. Avancer fonction par fonction, avec un dépôt pour chaque groupe.
+
+| Groupe | Morceau | État |
+|---|---|---|
+| Indice, classes, probabilités | `js/calcul/indice.js` | Fait |
+| Dates et heures | `js/calcul/dates.js` | Fait |
+| Valeurs atypiques et pics isolés | | À faire |
+| Krigeage et variogramme, avec les fils | | À faire |
+| Dérives | | À faire |
+
+Les fonctions d'origine qui lisent l'état de la page (`classeG`, `probClasse`, `parisDate`…) restent : elles passent cet état au calcul isolé. Un test refuse tout calcul isolé qui lirait la page.
 
 ## Étape 4 : clarifier les états partagés
 
