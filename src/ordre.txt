@@ -9,6 +9,7 @@ js/socle.js
 js/calcul/indice.js
 js/calcul/dates.js
 js/calcul/atypiques.js
+js/calcul/krigeage.js
 js/adresse.js
 js/lieux_trajet_grille.js
 js/panneau.js

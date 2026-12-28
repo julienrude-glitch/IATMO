@@ -2,7 +2,7 @@
 /* ================= Calcul en arrière-plan (Web Workers, depuis le 14 décembre 2026) =================
    Les deux calculs lourds du krigeage partent dans des fils d'exécution séparés, pour que la page ne se fige pas : l'ajustement des
    modèles (variogramme et validation croisée de Dubrule) et les valeurs aux nœuds de la grille ou aux mailles de population. Les fils
-   reçoivent le code même des fonctions de la page (krigeModel0, variogramme, cholesky, krigePredict, geoVal…) : les résultats sont
+   reçoivent le code même de la page (js/calcul/krigeage.js en entier, puis les fonctions de dérive et geoVal) : les résultats sont
    identiques au bit près. geoModel reste le chef d'orchestre : appelé en mode « collecte », il note l'ajustement qui lui manque au lieu
    de le faire ; les ajustements notés sont calculés en parallèle et gardés, puis geoModel est rejoué (trois tours au plus : stations qui
    mesurent, stations fictives ajoutées, dérive Prev'air). Sans Web Worker (ou avec ?fils=0 dans l'adresse), ou en cas d'erreur d'un
@@ -70,7 +70,8 @@ function kwDispo(){
   KW.ok = false;
   try{
     if(typeof Worker==="undefined" || typeof Blob==="undefined" || typeof URL==="undefined" || /[?&]fils=0(&|$)/.test(location.search)) return false;
-    var src = '"use strict";\n'+[krigeModel0,variogramme,cholesky,cholSolve,solve,inverse,krigePredict,prevVal,urbVal,reliefVal,ventLog,driftExt,geoVal,racT,racInv,racSig2].map(String).join("\n")+
+    var src = '"use strict";\nvar KRIG = ('+String(calculKrigeage)+")(), "+Object.keys(KRIG).map(function(k){ return k+" = KRIG."+k; }).join(", ")+";\n"+   // krigeage : le même texte que la page
+      [prevVal,urbVal,reliefVal,ventLog,driftExt,geoVal].map(String).join("\n")+                                                                      // dérives
       "\nvar RES = {cad:new Map(), spec:new Map(), prev:new Map()}, PREV = {}, URB_SIG = "+URB_SIG+", URB_IX = null, URB_MEMO = new Map(), URB_PTS = "+JSON.stringify(urbPts())+", RELIEF = {ok:false}, REL_V = [0,0];\n("+String(kwFil)+")();\n";
     var url = URL.createObjectURL(new Blob([src],{type:"text/javascript"})), n = Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
     for(var i=0;i<n;i++){
