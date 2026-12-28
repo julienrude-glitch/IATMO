@@ -23,6 +23,8 @@
 #    est gardée 60 jours (prevair/grilles/archive/), pour le rejeu d'une journée passée.
 # 7. Morphologie autour des stations trafic (depuis le 30/11/2026) : script morpho_stations.py de la branche principale, BD TOPO de l'IGN
 #    (service WFS de la Géoplateforme), calcul unique gardé dans stations/morpho.json.
+# Ordre d'un passage : mesures, trafic et prévision, première publication ; puis Paris, AROME, Prev'air, prévision refaite si la météo a changé,
+#    historique et morphologie, seconde publication. Les mesures n'attendent donc pas AROME.
 # À enregistrer dans le dépôt sous le nom .github/workflows/copie_lcsqa.yml
 # La branche « donnees » ne garde qu'un seul état (poussée forcée) : l'historique du dépôt ne grossit pas.
 name: Copie des mesures LCSQA et du trafic
@@ -492,6 +494,64 @@ jobs:
           print("référentiel :", len(ref), "points localisés ;", len(pts), "sections avec mesures et coordonnées (deux sens regroupés)")
           if not sites: raise SystemExit("Aucun point de mesure lu dans les fichiers XML (voir etat.json et le dossier brut)")
           PY
+
+      - name: Prévision jusqu'à minuit aux stations de fond (modèles appris, prévision AROME)
+        id: prevision
+        continue-on-error: true
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Prévision calculée avant AROME, avec la météo du passage précédent, pour être publiée en même temps que les mesures ; refaite après AROME
+          # si la météo a changé (étape « Prévision refaite »). Script gardé dans /tmp/prevision.sh pour servir aux deux étapes.
+          cat > /tmp/prevision.sh <<'FIN_PREVISION'
+          set -euo pipefail
+          # Script et modèles de la branche principale (racine du dépôt) : prevision.py et prevision_modeles.npz (quelques Mo, gardés dans
+          # prevision/modeles.npz et retéléchargés seulement s'ils ont changé). Absents de la branche principale : étape sans effet.
+          # Entrées : archive/lcsqa/ (mesures des 33 derniers jours) et arome/ (météo du jour et du lendemain) ; sortie : prevision/derniere.json,
+          # lu par la carte, et prevision/archive/ (prévisions telles qu'émises, une par heure, 60 jours).
+          mkdir -p out/prevision
+          B="https://raw.githubusercontent.com/${REPO}/main"
+          if ! curl -fsSL --retry 2 --max-time 60 -o /tmp/prevision.py "$B/prevision.py"; then echo "prevision.py absent de la branche principale : pas de prévision"; exit 0; fi
+          M=out/prevision/modeles.npz; E=out/prevision/modeles.etag
+          [ -s "$M" ] || rm -f "$E"
+          if [ -s "$E" ]; then OPT=(--etag-compare "$E" --etag-save "$E"); else OPT=(--etag-save "$E"); fi
+          rm -f /tmp/modeles.npz
+          if curl -fsSL --retry 2 --max-time 180 "${OPT[@]}" -o /tmp/modeles.npz "$B/prevision_modeles.npz"; then
+            if [ -s /tmp/modeles.npz ]; then mv /tmp/modeles.npz "$M"; echo "modèles mis à jour ($(wc -c < "$M") octets)"; else echo "modèles inchangés"; fi
+          else echo "modèles illisibles sur la branche principale"; fi
+          if [ ! -s "$M" ]; then echo "modèles absents : pas de prévision"; exit 0; fi
+          python3 -c "import numpy" 2>/dev/null || python3 -m pip install -q --user --break-system-packages numpy >/dev/null 2>&1 || python3 -m pip install -q --user numpy >/dev/null
+          cd out && python3 /tmp/prevision.py prevision/modeles.npz
+          FIN_PREVISION
+          # Empreinte de la météo AROME du jour et du lendemain, seuls fichiers d'arome/ lus par prevision.py avec meteo.json (grille fixe)
+          cat > /tmp/empreinte_meteo.sh <<'FIN_EMPREINTE'
+          J0="$(TZ=Europe/Paris date +%F)"; J1="$(TZ=Europe/Paris date -d "$J0 12:00 +1 day" +%F)"; cd out/arome 2>/dev/null || exit 0
+          for f in "$J0.bin" "ta-$J0.bin" "$J1.bin" "ta-$J1.bin"; do if [ -s "$f" ]; then sha1sum "$f"; else echo "absent $f"; fi; done
+          FIN_EMPREINTE
+          bash /tmp/empreinte_meteo.sh > /tmp/meteo_avant.txt
+          # Juste après minuit, la météo du lendemain n'est pas encore copiée : la prévision attend alors la fin d'AROME
+          if [ ! -s /tmp/meteo_avant.txt ] || grep -q '^absent' /tmp/meteo_avant.txt; then echo "Météo du jour ou du lendemain pas encore copiée : prévision remise après AROME"; exit 0; fi
+          bash /tmp/prevision.sh
+          echo "faite=oui" >> "$GITHUB_OUTPUT"
+
+      - name: Publier les mesures sans attendre AROME
+        id: publication1
+        if: steps.lcsqa.outcome == 'success' || steps.trafic.outcome == 'success'
+        continue-on-error: true         # en cas d'échec, tout est publié à la fin du passage
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Première publication : mesures, trafic et prévision. AROME (jusqu'à 11 minutes quand un nouveau calcul arrive) et le reste suivent,
+          # puis la branche est publiée une seconde fois, avec le journal du passage.
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          COMMIT="$(git commit-tree "$(git write-tree)" -m "Mesures du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M') (LCSQA : ${{ steps.lcsqa.outcome }}, trafic : ${{ steps.trafic.outcome }}, prévision : ${{ steps.prevision.outcome }})")"
+          git push -qf origin "$COMMIT:refs/heads/donnees"
+          S=$(( $(date +%s) - DEBUT )); echo "MESURES=$S" >> "$GITHUB_ENV"; echo "Mesures publiées $S s après le début du passage"
 
       - name: Trafic Ville de Paris (capteurs permanents, archive et profil type, une fois par jour)
         id: paris
@@ -1173,30 +1233,16 @@ jobs:
           print("Grilles Prev'air :", fait, "écrite(s) ;", len(gr), "disponible(s) :", ", ".join(sorted(gr)), "; archive :", len(arc), "jour(s)")
           PY
 
-      - name: Prévision jusqu'à minuit aux stations de fond (modèles appris, prévision AROME)
-        id: prevision
+      - name: Prévision refaite avec la nouvelle météo AROME
+        id: prevision2
         continue-on-error: true
         timeout-minutes: 4
         shell: bash
         run: |
           set -euo pipefail
-          # Script et modèles de la branche principale (racine du dépôt) : prevision.py et prevision_modeles.npz (quelques Mo, gardés dans
-          # prevision/modeles.npz et retéléchargés seulement s'ils ont changé). Absents de la branche principale : étape sans effet.
-          # Entrées : archive/lcsqa/ (mesures des 33 derniers jours) et arome/ (météo du jour et du lendemain) ; sortie : prevision/derniere.json,
-          # lu par la carte, et prevision/archive/ (prévisions telles qu'émises, une par heure, 60 jours).
-          mkdir -p out/prevision
-          B="https://raw.githubusercontent.com/${REPO}/main"
-          if ! curl -fsSL --retry 2 --max-time 60 -o /tmp/prevision.py "$B/prevision.py"; then echo "prevision.py absent de la branche principale : pas de prévision"; exit 0; fi
-          M=out/prevision/modeles.npz; E=out/prevision/modeles.etag
-          [ -s "$M" ] || rm -f "$E"
-          if [ -s "$E" ]; then OPT=(--etag-compare "$E" --etag-save "$E"); else OPT=(--etag-save "$E"); fi
-          rm -f /tmp/modeles.npz
-          if curl -fsSL --retry 2 --max-time 180 "${OPT[@]}" -o /tmp/modeles.npz "$B/prevision_modeles.npz"; then
-            if [ -s /tmp/modeles.npz ]; then mv /tmp/modeles.npz "$M"; echo "modèles mis à jour ($(wc -c < "$M") octets)"; else echo "modèles inchangés"; fi
-          else echo "modèles illisibles sur la branche principale"; fi
-          if [ ! -s "$M" ]; then echo "modèles absents : pas de prévision"; exit 0; fi
-          python3 -c "import numpy" 2>/dev/null || python3 -m pip install -q --user --break-system-packages numpy >/dev/null 2>&1 || python3 -m pip install -q --user numpy >/dev/null
-          cd out && python3 /tmp/prevision.py prevision/modeles.npz
+          bash /tmp/empreinte_meteo.sh > /tmp/meteo_apres.txt
+          if [ "${{ steps.prevision.outputs.faite }}" = "oui" ] && cmp -s /tmp/meteo_avant.txt /tmp/meteo_apres.txt; then echo "Météo inchangée : prévision gardée"; exit 0; fi
+          bash /tmp/prevision.sh
 
       - name: Historique (calage et performances, une fois par jour après 4 h)
         id: historique
@@ -1267,10 +1313,10 @@ jobs:
             "- suivi/ : journal des passages (3 jours), première apparition de chaque heure du LCSQA (30 jours) et performances quotidiennes du krigeage (90 jours), progression du calage (calage_jours.json, 400 jours), lus par l'onglet Évaluation ;" \
             "- calage/ : calage de l'effet routier sur les 30 derniers jours (incrément, profil horaire, vent, pluie, trafic et confinement), lu par la carte ;" \
             "- stations/morpho.json : morphologie dans un carré de 100 m et de 200 m autour de chaque station trafic (parts de bâti, de chaussée et d'espace ouvert, hauteur du bâti, distance à la chaussée, obstacle), d'après la BD TOPO de l'IGN (Licence Ouverte)." \
-            "Branche réécrite à chaque passage par la tâche .github/workflows/copie_lcsqa.yml : ne pas y travailler." > LISEZMOI.txt
+            "Branche réécrite une à deux fois à chaque passage (mesures d'abord, puis AROME et le reste) par la tâche .github/workflows/copie_lcsqa.yml : ne pas y travailler." > LISEZMOI.txt
           # Journal des passages (3 jours) : heure, durée, déclencheur et résultat de chaque partie, lu par l'onglet Évaluation
           mkdir -p suivi
-          LCSQA="${{ steps.lcsqa.outcome }}" TRAFIC="${{ steps.trafic.outcome }}" AROME="${{ steps.arome.outcome }}" HIST="${{ steps.historique.outcome }}" PARIS_T="${{ steps.paris.outcome }}" PREV="${{ steps.prevision.outcome }}" EVT="${EVENEMENT}" python3 - <<'PY'
+          LCSQA="${{ steps.lcsqa.outcome }}" TRAFIC="${{ steps.trafic.outcome }}" AROME="${{ steps.arome.outcome }}" HIST="${{ steps.historique.outcome }}" PARIS_T="${{ steps.paris.outcome }}" PREV="${{ (steps.prevision.outcome == 'success' && steps.prevision2.outcome == 'success') && 'success' || 'failure' }}" EVT="${EVENEMENT}" python3 - <<'PY'
           import json, os, time, datetime as dt
           from zoneinfo import ZoneInfo
           f = "suivi/journal.json"
@@ -1279,7 +1325,8 @@ jobs:
           deb = int(os.environ.get("DEBUT") or time.time()); P = ZoneInfo("Europe/Paris")
           j.append({"t": dt.datetime.fromtimestamp(deb, P).isoformat(timespec="seconds"), "duree": int(time.time()) - deb, "evt": os.environ["EVT"],
                     "lcsqa": os.environ["LCSQA"], "trafic": os.environ["TRAFIC"], "arome": os.environ["AROME"], "historique": os.environ.get("HIST", ""), "paris": os.environ.get("PARIS_T", ""), "prevision": os.environ.get("PREV", ""),
-                    "reprise": int(os.environ.get("REPRISE") or 0), "essais": int(os.environ.get("ESSAIS") or 0)})
+                    "reprise": int(os.environ.get("REPRISE") or 0), "essais": int(os.environ.get("ESSAIS") or 0),
+                    "mesures": int(os.environ.get("MESURES") or 0)})   # secondes entre le début du passage et la première publication (0 : pas faite)
           json.dump(j[-432:], open(f, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
           print("journal :", len(j[-432:]), "passages")
           PY
