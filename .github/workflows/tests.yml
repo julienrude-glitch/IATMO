@@ -75,11 +75,19 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.publier.outputs.page_url }}
+      url: ${{ steps.publier.outputs.page_url || steps.publier2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4   # copie neuve : exactement les fichiers déposés
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+      # GitHub ne retrouve pas toujours tout de suite l'archive qui vient d'être envoyée (« No artifacts named "github-pages" ») : une pause, puis un second essai
+      - run: sleep 10
       - id: publier
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - if: ${{ steps.publier.outcome == 'failure' }}
+        run: sleep 60
+      - id: publier2
+        if: ${{ steps.publier.outcome == 'failure' }}
         uses: actions/deploy-pages@v5
