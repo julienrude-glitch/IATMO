@@ -11,6 +11,8 @@
 # Après-demain (expérimental, depuis le 08/12/2026) : indice journalier (maximum horaire pour NO2 et O3, moyenne pour les particules) prévu pour J+2,
 # Î = climatologie journalière + correction apprise <POL>_gbj2 (écarts de l'indice de la veille et de l'avant-veille, écart du matin, niveau des 30 jours,
 # calendrier, météo ARPEGE Europe de Météo-France lue sur l'API d'Open-Meteo, gardée dans prevision/arpege.json) ; clé « apres » de la sortie.
+# PM10 de demain et d'après-demain en métropole : forêts <POL>_gbd48k et <POL>_gbj2k, qui ajoutent les PM10 et les poussières désertiques prévus par
+# CAMS Europe (branche cams), voir cams_metropole ; sans calcul CAMS récent, les forêts précédentes servent.
 # Outre-mer (expérimental) : moyenne journalière des PM10 de demain et d'après-demain en Guadeloupe, en Martinique et en Guyane, avec les poussières
 # désertiques de CAMS mondial (branche cams), voir prevoir_outremer ; clé « outremer » de la sortie.
 # Sortie : prevision/derniere.json (lu par la carte) et prevision/archive/AAAA-MM-JJ-HH.json.gz (prévisions telles qu'émises, 60 jours) ;
@@ -140,6 +142,26 @@ def entrees_j2(e1, e2, am, l30, doy_t, ty_t, c_t, c_d1, wk, wt, wt1):
     météo du jour d'avant l'émission (wk), du jour visé (wt) et de sa veille (wt1), 9 grandeurs chacune (NOMS_MJ)."""
     return np.column_stack([e1, e2, am, l30, np.sin(2 * np.pi * doy_t / 365.25), np.cos(2 * np.pi * doy_t / 365.25), ty_t, c_t, c_d1,
                             wk, wt, wt1]).astype(np.float32)
+
+
+# ---------------------------------------------------------------- CAMS Europe : entrées des PM10 de métropole (les mêmes fonctions servent à l'apprentissage)
+def moyenne_glissante(A, a, b):
+    """Moyenne de A (station × heure) de l'heure t + a à l'heure t + b comprises, trois quarts des heures au moins."""
+    S, N = A.shape; i = np.arange(N); lo, hi = np.clip(i + a, 0, N), np.clip(i + b + 1, 0, N)
+    cs = np.concatenate([np.zeros((S, 1)), np.cumsum(np.nan_to_num(A), 1, dtype=np.float64)], 1); cn = np.concatenate([np.zeros((S, 1)), np.cumsum(np.isfinite(A), 1)], 1)
+    n = cn[:, hi] - cn[:, lo]
+    return np.where(n >= (b - a + 1) * .75, (cs[:, hi] - cs[:, lo]) / np.maximum(n, 1), np.nan).astype(np.float32)
+
+def entrees_cams_h(s, t, k, P, D):
+    """5 entrées de la prévision horaire de demain : PM10 de CAMS à l'heure visée et en moyenne sur les 24 heures qui l'entourent, poussières à l'heure
+    visée, PM10 de CAMS à l'heure de base et en moyenne sur les 24 heures qui y mènent (P, D : PM10 et poussières, station × heure)."""
+    tt = t + k; M, V = moyenne_glissante(P, -12, 11), moyenne_glissante(P, -23, 0)
+    return np.column_stack([P[s, tt], M[s, tt], D[s, tt], P[s, t], V[s, t]]).astype(np.float32)
+
+def entrees_cams_j(d_t, d_t1, p_t, p_t1, p_k):
+    """5 entrées de l'indice d'après-demain, en moyennes par jour de Paris : poussières du jour visé et de sa veille, PM10 du jour visé, de sa veille et du
+    dernier jour écoulé avant l'émission."""
+    return np.column_stack([d_t, d_t1, p_t, p_t1, p_k]).astype(np.float32)
 
 
 # ---------------------------------------------------------------- forêts d'arbres (export de HistGradientBoosting, parcours numpy)
@@ -419,9 +441,60 @@ def arome025(z, t0, N, fichier="prevision/arome025.json.gz"):
     if b > a: Q[:, :, a:b] = D[:, :, a - off:b - off]
     return Q, c.get("lu", "")
 
-def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
+# ---------------------------------------------------------------- CAMS Europe (PM10 de demain et d'après-demain en métropole)
+# PM10 et poussières désertiques au sol prévus par l'ensemble CAMS Europe (0,1°, calcul de 0 h TU, 96 heures), copiés aux stations sur la branche
+# « cams » du dépôt (cams_archive.py), sans clé. À chaque heure, le calcul le plus récent l'emporte ; quatre calculs gardés dans
+# prevision/cams_metropole.json.gz, relus au plus une fois par heure. Le calcul du jour n'arrive qu'en début d'après-midi : le matin, celui de la veille sert.
+CAMS_URL = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/cams/cams/"
+
+def cams_lire(nom):
+    """Contenu d'un fichier de la branche cams."""
+    import urllib.request
+    base = os.environ.get("IATMO_CAMS_URL") or CAMS_URL
+    with urllib.request.urlopen(urllib.request.Request(base + nom, headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"}), timeout=15) as r: return r.read()
+
+def cams_metropole(codes, J0, t0, N, fichier="prevision/cams_metropole.json.gz"):
+    """(PM10, poussières, dernier calcul) de CAMS Europe aux stations, heure par heure depuis t0 (TU) : deux tableaux station × N, NaN si absent ;
+    None si le dernier calcul date d'avant la veille de J0 (après-demain n'y serait pas couvert)."""
+    maint = dt.datetime.now(UTC); veille = (J0 - dt.timedelta(days=1)).isoformat() + "-00"
+    try:
+        with gzip.open(fichier, "rt", encoding="utf-8") as g: c = json.load(g)
+    except (OSError, ValueError, EOFError): c = {}
+    C = c.get("calculs") or {}
+    try: age = (maint - dt.datetime.fromisoformat(c["essai"])).total_seconds() / 3600
+    except (KeyError, TypeError, ValueError): age = 1e9
+    if age >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
+        try:
+            dernier = json.loads(cams_lire("etat.json"))["europe"]["dernier"]; voulus = set(codes)
+            for d in range(4):
+                n = (J0 - dt.timedelta(days=d)).isoformat() + "-00"
+                if n in C or n > dernier: continue
+                try:
+                    j = json.loads(gzip.decompress(cams_lire("europe/%s.json.gz" % n)))
+                    C[n] = {v: {k: x for k, x in j["valeurs"][v].items() if k in voulus} for v in ("pm10", "poussiere")}
+                except Exception as e: print("CAMS Europe", n, ": échec", repr(e)[:120])
+        except Exception as e: print("CAMS Europe : échec de la lecture", repr(e)[:150])
+        lim = (J0 - dt.timedelta(days=4)).isoformat(); C = {n: v for n, v in C.items() if n[:10] >= lim}
+        os.makedirs(os.path.dirname(fichier) or ".", exist_ok=True)
+        with gzip.open(fichier, "wt", encoding="utf-8") as g:
+            json.dump({"version": 1, "source": "PM10 et poussières désertiques au sol, CAMS Europe (Copernicus), par Open-Meteo et la branche cams ; heure par heure depuis "
+                       "0 h TU du jour du calcul, µg/m³", "essai": maint.isoformat(timespec="seconds"), "calculs": C}, g, ensure_ascii=False, separators=(",", ":"))
+    C = {n: v for n, v in C.items() if n[:10] <= J0.isoformat()}
+    if max(C, default="") < veille: return None
+    R = {v: np.full((len(codes), N), np.nan, np.float32) for v in ("pm10", "poussiere")}
+    for n in sorted(C):                                                      # du plus ancien au plus récent
+        h0 = int((dt.datetime.fromisoformat(n[:10]).replace(tzinfo=UTC) - t0).total_seconds() // 3600)
+        for v, T in R.items():
+            for i, code in enumerate(codes):
+                x = C[n][v].get(code)
+                if not x: continue
+                x = np.array([np.nan if u is None else u for u in x], np.float32); a, b = max(0, h0), min(N, h0 + len(x))
+                if a < b: y = x[a - h0:b - h0]; T[i, a:b] = np.where(np.isfinite(y), y, T[i, a:b])
+    return R["pm10"], R["poussiere"], max(C)
+
+def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None, cams=None):
     """Indice journalier prévu pour après-demain (J0 + 2) aux stations de fond de métropole : {code : [NO2, O3, PM10, PM2,5]} ;
-    corr : correction de biais retirée par polluant."""
+    corr : correction de biais retirée par polluant ; cams : résultat de cams_metropole aux stations des PM10, depuis la première heure de loc."""
     corr = corr or {}
     if "j2_pts_lon" not in z.files: return None
     r = arpege(z, J0)
@@ -445,7 +518,15 @@ def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
                        CD[:, kt], CD[:, dkey[iD - 1]], wk, wt, wt1)
         ok = np.isfinite(E[:, iD - 1]) & np.isfinite(E[:, iD - 2]) & np.isfinite(wk).all(1) & np.isfinite(wt).all(1) & np.isfinite(wt1).all(1)
         if ok.sum() < 10: continue
-        pred = np.maximum(0, CD[ok, kt] + foret(z, p + "_gbj2", F[ok]) - corr.get(p, 0))
+        brut = np.full(S, np.nan)
+        if cams and p == "PM10" and p + "_gbj2k_f" in z.files:               # PM10 : forêt avec CAMS Europe, là où ses entrées existent
+            t0 = loc[0].astimezone(UTC); hc = [(t0 + dt.timedelta(hours=k)).astimezone(PARIS) for k in range(cams[0].shape[1])]
+            jc, dc, fc = jours_paris(hc); PJ, DJ = (indice_jour(a, "PM10", dc, fc) for a in cams[:2]); a, b, c = (jc.index(d) for d in (D2, D1, Dm1))
+            Fk = entrees_cams_j(DJ[:, a], DJ[:, b], PJ[:, a], PJ[:, b], PJ[:, c]); k = ok & np.isfinite(Fk).all(1)
+            if k.any(): brut[k] = foret(z, p + "_gbj2k", np.hstack([F[k], Fk[k]])); out["cams"] = {"calcul": cams[2], "stations": int(k.sum())}
+        reste = ok & ~np.isfinite(brut)
+        if reste.any(): brut[reste] = foret(z, p + "_gbj2", F[reste])
+        pred = np.maximum(0, CD[ok, kt] + brut[ok] - corr.get(p, 0))
         for s, v in zip(np.flatnonzero(ok), pred): out["stations"].setdefault(codes[s], [None] * 4)[pi] = round(float(v), 1)
         out["stations_par_polluant"][p] = int(ok.sum())
     return out if out["stations"] else None
@@ -457,7 +538,6 @@ def prevoir_j2(z, J0, loc, HL, KEY, X, ix, corr=None):
 # dernier jour écoulé). Apprise sur 2023 - novembre 2026 (Geod'air 2025-2026 ; OpenAQ 2023-2024, sans la Guadeloupe). Mesures absentes : la forêt
 # prévoit quand même, avec les seules poussières. Poussières : branche « cams » du dépôt (cams_archive.py), sans clé ; moyennes journalières gardées dans
 # prevision/cams_outremer.json, relues au plus une fois par heure. Heures des mesures d'outre-mer dans l'archive : heure locale.
-CAMS_URL = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/cams/cams/"
 OM_TERRITOIRES = (("971", -4), ("972", -4), ("973", -3))                     # ordre des codes om_ter ; décalage de l'heure locale sur le temps universel
 
 def cams_jours(calcul, dec):
@@ -475,7 +555,6 @@ def cams_jours(calcul, dec):
 
 def cams_poussieres(dec, J0, fichier="prevision/cams_outremer.json"):
     """({date : {station : poussières}}, nom du dernier calcul) : pour chaque jour, le calcul le plus récent qui le couvre en entier."""
-    import urllib.request
     maint = dt.datetime.now(UTC)
     try: c = json.load(open(fichier, encoding="utf-8"))
     except (OSError, ValueError): c = {}
@@ -483,14 +562,11 @@ def cams_poussieres(dec, J0, fichier="prevision/cams_outremer.json"):
     try: age = (maint - dt.datetime.fromisoformat(c["essai"])).total_seconds() / 3600
     except (KeyError, TypeError, ValueError): age = 1e9
     if age >= 1 and not os.environ.get("IATMO_SANS_RESEAU"):
-        base = os.environ.get("IATMO_CAMS_URL") or CAMS_URL
-        def lire(nom):
-            with urllib.request.urlopen(urllib.request.Request(base + nom, headers={"User-Agent": "IATMO (prévision de la qualité de l'air)"}), timeout=15) as r: return r.read()
         try:
-            dernier = json.loads(lire("etat.json"))["monde"]["dernier"]
+            dernier = json.loads(cams_lire("etat.json"))["monde"]["dernier"]
             for n in (dernier, dernier[:10] + "-00", veille):
                 if n in C or n > dernier: continue
-                try: C[n] = cams_jours(json.loads(gzip.decompress(lire("monde/%s.json.gz" % n))), dec)
+                try: C[n] = cams_jours(json.loads(gzip.decompress(cams_lire("monde/%s.json.gz" % n))), dec)
                 except Exception as e: print("CAMS", n, ": échec", repr(e)[:120])
         except Exception as e: print("CAMS outre-mer : échec de la lecture", repr(e)[:150])
         lim = (J0 - dt.timedelta(days=4)).isoformat(); C = {n: v for n, v in C.items() if n[:10] >= lim}
@@ -564,6 +640,9 @@ def main(fichier):
     Mt = lire_arome(loc, [co[c][0] for c in tous], [co[c][1] for c in tous])
     try: RCL = arome025(z, t0, N)
     except Exception as e: RCL = None; print("AROME 0,025° : entrées indisponibles", repr(e)[:150])
+    try: CAM = cams_metropole([str(c) for c in z["PM10_codes"]], J0, t0, N + 48) if "PM10_gbd48k_f" in z.files else None
+    except Exception as e: CAM = None; print("CAMS Europe : entrées indisponibles", repr(e)[:150])
+    nb_cams = [0, 0]                                                         # lignes de PM10 de demain prévues avec / sans CAMS Europe
     nb_cl = [0, 0]                                                           # lignes prévues avec / sans les entrées AROME 0,025°
     sortie = {"version": 1, "modele": str(z["version"]), "emis": maint.isoformat(timespec="seconds"), "jour": J0.isoformat(),
               "heures": [], "base": {}, "stations_par_polluant": {}, "stations": {},
@@ -602,6 +681,12 @@ def main(fichier):
                 Fc = entrees_cl(S, T, Kk, Qs); okc = np.isfinite(Fc).all(1)
                 if okc.any(): brut[okc] = foret(z, nom_gbd + "c", np.hstack([F[okc], Fc[okc]]))
             if (~okc).any(): brut[~okc] = foret(z, nom_gbd, F[~okc])
+            if nom_gbd == "PM10_gbd48":                                      # PM10 de demain : forêt avec CAMS Europe en plus, là où ses entrées existent
+                okk = np.zeros(len(S), bool)
+                if CAM is not None and Qs is not None:
+                    Fk = entrees_cams_h(S, T, Kk, CAM[0], CAM[1]); okk = okc & np.isfinite(Fk).all(1)
+                    if okk.any(): brut[okk] = foret(z, nom_gbd + "k", np.hstack([F[okk], Fc[okk], Fk[okk]]))
+                nb_cams[0] += int(okk.sum()); nb_cams[1] += int((~okk).sum())
             nb_cl[0] += int(okc.sum()); nb_cl[1] += int((~okc).sum())
             pred = np.maximum(0, CL[S, T + Kk] + alpha[Kk] * A[S, T] + brut - corr)
             for s, tt, v in zip(S, T + Kk, pred):
@@ -627,8 +712,9 @@ def main(fichier):
     if val1:                                                                 # lendemain, 0 h à 23 h de Paris : même format que le jour même
         h1 = list(range(deb1_i, fin1_i + 1)); L = sortie["lendemain"]
         L["heures"] = [cle_paris(t0 + dt.timedelta(hours=i)) for i in h1]; L["stations"] = {c: [r.get(i) for i in h1] for c, r in val1.items()}
+        if nb_cams[0]: L["cams"] = {"calcul": CAM[2], "lignes_avec_sans": nb_cams}
     try:                                                                     # après-demain : indice journalier (expérimental), un échec n'empêche pas le reste
-        ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix, CB.get("j2"))
+        ap = prevoir_j2(z, J0, loc, HL, KEY, X, ix, CB.get("j2"), CAM)
         if ap: sortie["apres"] = ap
     except Exception as e: print("après-demain : échec", repr(e)[:200])
     try:                                                                     # outre-mer : PM10 de demain et d'après-demain (expérimental), idem
@@ -648,6 +734,7 @@ def main(fichier):
           "| ozone > 130 :", len((sortie.get("o3_130") or {}).get("probabilites", {})), "stations",
           "| lendemain :", (sortie.get("lendemain") or {}).get("stations_par_polluant"),
           "| après-demain :", (sortie.get("apres") or {}).get("jour"), (sortie.get("apres") or {}).get("stations_par_polluant"),
+          "| PM10 avec CAMS Europe :", (sortie.get("lendemain") or {}).get("cams"), (sortie.get("apres") or {}).get("cams"),
           "| outre-mer (PM10) :", {d: len(v) for d, v in (sortie.get("outremer") or {}).get("jours", {}).items()}, (sortie.get("outremer") or {}).get("cams"),
           "| correction :", CB or "aucune", "| valeurs atypiques retirées :", ecart or 0, "| lignes avec / sans AROME 0,025° :", nb_cl)
     try: suivi_prevision(z, maint)                                           # une fois par jour ; un échec n'empêche pas la prévision
