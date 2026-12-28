@@ -336,8 +336,8 @@ function geoPrevAjout(src,list){
   return {hours:src.hours.filter(function(h){ return !GEO.prevSet[h] && h.slice(0,10)===jourP; }).concat(ok).sort()};
 }
 function nuitActive(){ return !!(GEO.nuit && !GEO.sim && !GEO.rejeu); }
-var PREVH_ERR1 = {NO2:6, O3:15, PM10:10, PM25:5.5};          // lendemain : écart quadratique sur les 24 heures aux stations (test 2026, ZAS écartées, météo de l'archive)
-var PREVH_ERR2 = {NO2:11, O3:14, PM10:6, PM25:3};           // après-demain : écart quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue 2 à 3 jours avant)
+var PREVH_ERR1 = {NO2:6, O3:15, PM10:8, PM25:5.5};           // lendemain : écart quadratique sur les 24 heures aux stations (test 2026, ZAS écartées, météo de l'archive ; PM10 avec CAMS : 7,4 sur 2026 tenue à l'écart, majoré pour l'échéance réelle)
+var PREVH_ERR2 = {NO2:11, O3:14, PM10:5, PM25:3};           // après-demain : écart quadratique de l'indice journalier aux stations (9 août-23 novembre 2026, météo ARPEGE prévue 2 à 3 jours avant ; PM10 avec CAMS : 2025-2026 et automne 2026, calculs émis la veille)
 function prevhErrTxt(){ var e = GEO.prevApres ? PREVH_ERR2 : GEO.prevDemain ? PREVH_ERR1 : PREVH_ERR; return "NO₂ ≈ "+frSig(e.NO2)+", O₃ ≈ "+frSig(e.O3)+", PM₁₀ ≈ "+frSig(e.PM10)+", PM₂,₅ ≈ "+frSig(e.PM25)+" µg/m³"; }
 function prevhEmisTxt(){ var d = PREVH && new Date(PREVH.emis); return d && !isNaN(d) ? d.toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}).replace(":"," h ") : "—"; }
 /* ---------- Prévision outre-mer : de la dernière heure mesurée d'un territoire jusqu'à 24 h plus tard ----------

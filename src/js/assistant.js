@@ -263,7 +263,7 @@ function botLiveRepondre(jour,lieu){
         html += "<p><b>"+esc(nom)+"</b>, "+quand+" : indice Quel Air "+botPastille(cur.q)+(dt.length ? " ; polluant déterminant : "+dt.join(", ") : "")+".</p>"; }
       else html += "<p><b>"+esc(nom)+"</b>, "+botJourTxt(jour)+" : pas de valeur à l'heure affichée.</p>";
       var pire = res.reduce(function(a,b){ return b.q>a.q ? b : a; }), mn = Math.min.apply(null,res.map(function(r){ return r.q; }));
-      if(ap){ html += "<p class='botPlus'>Indice journalier (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), krigé à partir des valeurs prévues aux stations de fond avec la météo ARPEGE ; prévision expérimentale, hors effet des axes routiers.</p>"; fin(html); return; }
+      if(ap){ html += "<p class='botPlus'>Indice journalier (maximum horaire pour le NO₂ et l'ozone, moyenne de la journée pour les particules), krigé à partir des valeurs prévues aux stations de fond avec la météo ARPEGE et, pour les PM₁₀, CAMS Europe ; prévision expérimentale, hors effet des axes routiers.</p>"; fin(html); return; }
       html += "<p>Sur la journée : "+(mn===pire.q ? botPastille(mn)+" à toutes les heures calculées" : "de "+botPastille(mn)+" à "+botPastille(pire.q)+" ; plus mauvaise heure : "+pire.h+" h"+(pire.prev ? " (prévision)" : "")+(botDeterminant(pire.subs,pire.q).length ? ", "+botDeterminant(pire.subs,pire.q).join(", ") : ""))+".</p>";
       var cons = courbeConseil(res.map(function(r){ return {h:r.h, q:r.q, prev:r.prev, v:1}; }),-1); if(cons) html += "<p>"+cons+"</p>";
       html += "<p class='botPlus'>Fond krigé à partir des stations, hors effet des axes routiers ; un clic sur la carte donne le détail et la courbe de la journée.</p>";
