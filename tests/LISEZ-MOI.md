@@ -5,8 +5,8 @@ Ils vérifient la page (`index.html`) et la prévision (`prevision.py`) sur des 
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `test_minuit.py` | Passage de minuit : pas de stations fictives, journée prévue, Demain et Après-demain (panne du 26/12/2026) |
-| `test_calcul_isole.py` | Calculs isolés (`src/js/calcul/`), sans ouvrir la page : indice, classes, dates et heures |
-| `test_calculs.py` | Dans la page : indice au point, jour affiché, données manquantes, valeurs aberrantes, krigeage |
+| `test_calcul_isole.py` | Calculs isolés (`src/js/calcul/`), sans ouvrir la page : indice, classes, dates et heures, valeurs atypiques |
+| `test_calculs.py` | Dans la page : indice au point, jour affiché, données manquantes, réglages des valeurs aberrantes, krigeage |
 | `test_prevision.py` | Calendrier et données manquantes de `prevision.py`, mêmes seuils que la page |
 | `test_apprentissage.py` | Apprentissage des modèles de prévision : choix des stations, heures, entrées, fichier produit |
 | `test_outremer.py` | PM₁₀ de Demain et d'Après-demain outre-mer : calcul, heures locales, affichage et absence de prévision |
