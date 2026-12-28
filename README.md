@@ -6,7 +6,7 @@ Quel Air lit les mesures des stations, les interpole par krigeage et affiche l'i
 
 Quel Air est un projet personnel, qui n'engage aucune administration ni aucun des organismes dont il utilise les données. En cas d'épisode de pollution, la référence est l'association agréée de surveillance de la qualité de l'air (AASQA) de la région.
 
-Ce guide s'adresse à un développeur qui découvre le dépôt. La méthode scientifique est décrite dans l'onglet Méthodologie de la page et dans `note_methodologique.pdf`.
+Ce guide s'adresse à un développeur qui découvre le dépôt. La méthode scientifique est décrite dans l'onglet Méthodologie de la page et dans `note_methodologique.pdf`. Les nouveautés sont dans [CHANGELOG.md](CHANGELOG.md), et la façon de proposer un changement dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Sommaire** : [Démarrer](#démarrer-en-dix-minutes) · [Fonctionnement](#comment-ça-marche) · [Fichiers](#les-fichiers) · [Tâches GitHub](#les-tâches-github) · [Se repérer dans index.html](#se-repérer-dans-indexhtml) · [Modifier et publier](#modifier-et-publier) · [Réapprendre les modèles](#réapprendre-les-modèles-de-prévision) · [Pannes](#en-cas-de-panne) · [Reprendre le projet ailleurs](#reprendre-le-projet-dans-un-autre-dépôt) · [Ce qui manque](#ce-que-le-dépôt-ne-contient-pas) · [Licences](#licences)
 
@@ -194,7 +194,8 @@ Les étapes d'un changement :
 2. Lancer les tests, puis `recette.py`.
 3. Ouvrir la page en local, sur ordinateur et avec `?vue=mobile`.
 4. Mettre à jour les textes touchés : Méthodologie, Sources, questions de l'assistant (`BOT_FAQ`).
-5. Déposer sur `main`. Les tests et la recette donnent leur résultat en quelques minutes dans l'onglet Actions.
+5. Ajouter une ligne à [CHANGELOG.md](CHANGELOG.md).
+6. Déposer sur `main`. Les tests et la recette donnent leur résultat en quelques minutes dans l'onglet Actions.
 
 Pour revenir en arrière, redéposer la version précédente de `index.html` (`git revert`, ou bouton History sur GitHub).
 
