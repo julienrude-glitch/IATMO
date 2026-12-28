@@ -5,7 +5,8 @@ Ils vérifient la page (`index.html`) et la prévision (`prevision.py`) sur des 
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `test_minuit.py` | Passage de minuit : pas de stations fictives, journée prévue, Demain et Après-demain (panne du 26/12/2026) |
-| `test_calculs.py` | Indice, dates et heures, données manquantes, valeurs aberrantes, krigeage |
+| `test_calcul_isole.py` | Calculs isolés (`src/js/calcul/`), sans ouvrir la page : indice, classes, dates et heures |
+| `test_calculs.py` | Dans la page : indice au point, jour affiché, données manquantes, valeurs aberrantes, krigeage |
 | `test_prevision.py` | Calendrier et données manquantes de `prevision.py`, mêmes seuils que la page |
 | `donnees_fictives.py` | Fabrique les mesures et la prévision fictives d'une heure choisie |
 | `conftest.py` | Ouvre la page dans Chromium et donne accès à ses fonctions internes |
@@ -28,6 +29,6 @@ Sur GitHub : automatiquement à chaque dépôt sur `main` (onglet Actions, « Te
 
 ## Écrire un test
 
-`p = ouvrir(heure, fichiers)` ouvre la page à l'heure voulue ; `p.js("classeG(0, 41)")` appelle une fonction de la page. Écrire le résultat attendu à la main ou le recalculer autrement, sans le recopier depuis la page. Si un changement de méthode est voulu (bornes, seuils, portée), modifier le test dans le même dépôt.
+`p = ouvrir(heure, fichiers)` ouvre la page à l'heure voulue ; `p.js("classeG(0, 41)")` appelle une fonction de la page. Pour un calcul isolé, `calcul.js("plusJours('2026-12-31', 1)")` suffit, sans page. Écrire le résultat attendu à la main ou le recalculer autrement, sans le recopier depuis la page. Si un changement de méthode est voulu (bornes, seuils, portée), modifier le test dans le même dépôt.
 
 `recette.py` reste complémentaire : elle contrôle la page avec les vraies données du jour, après le dépôt.

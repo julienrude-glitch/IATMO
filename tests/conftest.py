@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 ICI = pathlib.Path(__file__).resolve().parent; RACINE = ICI.parent
 sys.path[:0] = [str(ICI), str(RACINE)]
 import donnees_fictives as DF
+import assembler
 
 PAGE = pathlib.Path(os.environ.get("QUELAIR_PAGE") or RACINE / "index.html")
 CHROME = os.environ.get("CHROME") or None
@@ -91,3 +92,19 @@ def calculs(navigateur, site):
     assert p.attendre(PRET), "carte non calculée après 60 s : " + str(p.erreurs)
     yield p
     p.ctx.close()
+
+
+@pytest.fixture(scope="session")
+def calcul(navigateur):
+    """Calculs isolés (morceaux src/js/calcul/), sans ouvrir la page : ils sont exécutés seuls, dans un onglet vide.
+    Ils sont pris dans index.html, qui les contient, et non dans src/, que GitHub ne refait qu'après le dépôt de la page."""
+    morceaux = {n: o.decode() for n, o in assembler.decouper(PAGE.read_bytes()) if n.startswith("js/calcul/")}
+    assert morceaux, "Aucun morceau js/calcul/ dans index.html : page d'avant le 27 décembre 2026 ?"
+    ctx = navigateur.new_context(timezone_id="Pacific/Auckland"); pg = ctx.new_page()   # fuseau étranger : le résultat ne doit pas en dépendre
+    pg.add_script_tag(content='"use strict";\n' + "".join(morceaux.values()))
+    class Calcul:
+        textes = morceaux
+        @staticmethod
+        def js(code): return pg.evaluate(code)
+    yield Calcul
+    ctx.close()

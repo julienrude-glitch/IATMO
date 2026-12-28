@@ -1,5 +1,5 @@
-# Quel Air : tests unitaires des calculs sensibles de la page (index.html) : indice, dates et heures, données manquantes, krigeage.
-# Les fonctions sont appelées dans la page elle-même. Les résultats attendus sont écrits ici, ou recalculés autrement en Python :
+# Quel Air : tests des calculs sensibles de la page (index.html) : indice, jour affiché, données manquantes, krigeage.
+# Les fonctions sont appelées dans la page elle-même ; les calculs déjà isolés (src/js/calcul/) sont testés sans elle, dans test_calcul_isole.py. Les résultats attendus sont écrits ici, ou recalculés autrement en Python :
 # ne pas les recopier depuis la page.
 import datetime as dt, json, math, random
 import pytest
@@ -43,35 +43,7 @@ def test_probabilites_des_classes(calculs):
             assert P.index(max(P)) + 1 == calculs.js("classeG(%d,%s)" % (p, v))
 
 
-# ---------------------------------------------------------------- dates et heures
-def test_heure_du_fichier_en_heure_de_paris(calculs):
-    """Toutes les heures de deux ans, changements d'heure compris : TU en métropole, heure locale outre-mer."""
-    for dec, pas in ((0, 1), (-4, 7), (-3, 7), (4, 7), (3, 7)):
-        t0 = dt.datetime(2026, 1, 1); loc = [t0 + dt.timedelta(hours=k) for k in range(0, 2 * 8760, pas)]
-        att = [(t - dt.timedelta(hours=dec)).replace(tzinfo=DF.UTC).astimezone(DF.PARIS).strftime("%Y/%m/%d %H") for t in loc]
-        lu = calculs.js("%s.map(function(d){ return cleParis(d,%d); })" % ([t.strftime("%Y/%m/%d %H:00:00") for t in loc], dec))
-        assert lu == att
-
-
-@pytest.mark.parametrize("org, dec", [("ATMO GRAND EST", 0), ("AIRPARIF", 0), ("MADININAIR", -4), ("GWAD'AIR", -4), ("ATMO GUYANE", -3),
-                                      ("ATMO RÉUNION", 4), ("ATMO REUNION", 4), ("HAWA MAYOTTE", 3), ("", 0)])
-def test_decalage_des_territoires(calculs, org, dec): assert calculs.js('decalageOrg("%s")' % org) == dec
-
-
-def test_heure_de_paris_en_instant(calculs):
-    """Conversion inverse. L'heure qui n'existe pas (mars) est exclue ; l'heure double (octobre) peut donner l'un ou l'autre instant."""
-    t0 = dt.datetime(2026, 1, 1, tzinfo=DF.UTC); T = [t0 + dt.timedelta(hours=k) for k in range(2 * 8760)]
-    cles = [t.astimezone(DF.PARIS).strftime("%Y/%m/%d %H") for t in T]; bons = {}
-    for c, t in zip(cles, T): bons.setdefault(c, []).append(t.timestamp() * 1000)
-    for c, r in zip(cles, calculs.js("%s.map(cleTU)" % cles)): assert r in bons[c], c
-
-
-def test_decalages_de_dates(calculs):
-    for d, n, r in (("2026-12-31", 1, "2027-01-01"), ("2027-01-01", -1, "2026-12-31"), ("2028-02-28", 1, "2028-02-29"), ("2026-03-29", 1, "2026-03-30"), ("2026-10-25", -1, "2026-10-24")):
-        assert calculs.js('plusJours("%s",%d)' % (d, n)) == r
-    assert calculs.js('hkDecale("2026/12/31 23",1)') == "2027/01/01 00" and calculs.js('hkDecale("2027/01/01 00",-1)') == "2026/12/31 23"
-
-
+# ---------------------------------------------------------------- jour affiché
 @pytest.mark.parametrize("instant, jour", [("2026-12-25T22:59:00Z", "2026-12-25"), ("2026-12-25T23:01:00Z", "2026-12-26"), ("2026-12-31T23:30:00Z", "2027-01-01"),
                                            ("2026-07-14T21:59:00Z", "2026-07-14"), ("2026-07-14T22:01:00Z", "2026-07-15")])
 @pytest.mark.parametrize("fuseau", ["Europe/Paris", "America/Martinique", "Pacific/Auckland"])
