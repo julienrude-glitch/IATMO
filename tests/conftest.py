@@ -102,6 +102,7 @@ def calcul(navigateur):
     assert morceaux, "Aucun morceau js/calcul/ dans index.html : page d'avant le 27 décembre 2026 ?"
     ctx = navigateur.new_context(timezone_id="Pacific/Auckland"); pg = ctx.new_page()   # fuseau étranger : le résultat ne doit pas en dépendre
     pg.add_script_tag(content='"use strict";\n' + "".join(morceaux.values()))
+    pg.evaluate("Object.assign(globalThis, calculKrigeage())")                         # solve, variogramme, krigeModel0, krigePredict…
     class Calcul:
         textes = morceaux
         @staticmethod

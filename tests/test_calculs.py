@@ -1,7 +1,7 @@
-# Quel Air : tests des calculs sensibles de la page (index.html) : indice, jour affiché, données manquantes, krigeage.
+# Quel Air : tests des calculs sensibles de la page (index.html) : indice, jour affiché, données manquantes, carte et fils de calcul.
 # Les fonctions sont appelées dans la page elle-même ; les calculs déjà isolés (src/js/calcul/) sont testés sans elle, dans test_calcul_isole.py. Les résultats attendus sont écrits ici, ou recalculés autrement en Python :
 # ne pas les recopier depuis la page.
-import datetime as dt, json, math, random
+import datetime as dt, json
 import pytest
 import donnees_fictives as DF
 
@@ -106,74 +106,7 @@ def test_valeurs_aberrantes(calculs):
     assert P(100, 20, 25) and not P(100, 20, 90) and P(100, "null", 25) is None              # une heure voisine manquante : pas de décision
 
 
-# ---------------------------------------------------------------- krigeage
-HAS = random.Random(1)
-XS = [round(HAS.uniform(-300, 300), 1) for _ in range(40)]; YS = [round(HAS.uniform(-300, 300), 1) for _ in range(40)]
-ZS = [round(40 + 12 * math.sin(x / 90) + 8 * math.cos(y / 70) + HAS.gauss(0, 3), 2) for x, y in zip(XS, YS)]
-VG = {"nug": 9, "sill": 90, "range": 100, "v": 100}
-
-
-def modele(xs, ys, zs, opt="{}"): return "krigeModel0(%s,%s,%s,%s)" % (xs, ys, zs, opt)
-def vg(**o): return str({**VG, **o})
-
-
-def krigeage_reference(xs, ys, zs, x, y, v):
-    """Krigeage ordinaire recalculé en Python, par le système direct (poids des stations) : (estimation, variance)."""
-    import numpy as np
-    X, Y = np.array(xs), np.array(ys); n = len(xs); C = lambda d: v["sill"] * np.exp(-3 * d / v["range"])
-    A = np.ones((n + 1, n + 1)); A[n, n] = 0; A[:n, :n] = C(np.hypot(X[:, None] - X, Y[:, None] - Y)) + v["nug"] * np.eye(n)
-    b = np.append(C(np.hypot(X - x, Y - y)), 1.0); w = np.linalg.solve(A, b)
-    assert w[:n].sum() == pytest.approx(1)
-    return float(w[:n] @ np.array(zs)), float(v["sill"] + v["nug"] - w @ b)
-
-
-def test_krigeage_identique_au_calcul_direct(calculs):
-    for x, y in ((0, 0), (120, -80), (XS[3], YS[3]), (900, 900)):
-        z, s2 = krigeage_reference(XS, YS, ZS, x, y, VG)
-        for opt in ("{vg:%s}" % vg(), "{vg:%s,valider:true}" % vg()):
-            assert calculs.js("krigePredict(%s,%s,%s)" % (modele(XS, YS, ZS, opt), x, y)) == pytest.approx(z, abs=1e-6)
-        assert calculs.js("krigeSigma(%s,%s,%s)" % (modele(XS, YS, ZS, "{vg:%s,valider:true}" % vg()), x, y)) == pytest.approx(math.sqrt(s2), abs=1e-6)
-
-
-def test_station_retiree(calculs):
-    """La validation croisée rapide de la page donne les mêmes erreurs qu'un krigeage refait sans chaque station."""
-    r = calculs.js("(function(){ var m = %s; return {e:Array.from(m.e), rmse:m.cv.rmse}; })()" % modele(XS, YS, ZS, "{vg:%s,valider:true}" % vg()))
-    sans = lambda L, i: L[:i] + L[i + 1:]
-    att = [ZS[i] - krigeage_reference(sans(XS, i), sans(YS, i), sans(ZS, i), XS[i], YS[i], VG)[0] for i in range(len(ZS))]
-    assert r["e"] == pytest.approx(att, abs=1e-6) and r["rmse"] == pytest.approx(math.sqrt(sum(e * e for e in att) / len(att)), abs=1e-6)
-
-
-def test_krigeage_passe_par_les_stations_sans_pepite(calculs):
-    v = calculs.js("(function(){ var X=%s, Y=%s, m = %s; return X.map(function(x,i){ return krigePredict(m,x,Y[i]); }); })()" % (XS, YS, modele(XS, YS, ZS, "{vg:%s}" % vg(nug=0))))
-    assert v == pytest.approx(ZS, abs=1e-6)
-
-
-def test_krigeage_cas_limites(calculs):
-    K = lambda xs, ys, zs, x=10, y=10: calculs.js("krigePredict(%s,%s,%s)" % (modele(xs, ys, zs, "{valider:true}"), x, y))
-    assert calculs.js(modele([], [], [])) is None and calculs.js("krigePredict(null,0,0)") is None        # aucune station : pas de valeur, et non zéro
-    assert K([0], [0], [17]) == pytest.approx(17) and 10 <= K([0, 50], [0, 0], [10, 20]) <= 20               # une ou deux stations
-    assert K(XS, YS, [25] * 40) == pytest.approx(25)                                                         # même valeur partout
-    assert K([0, 0, 50, 90, 10], [0, 0, 10, 40, 80], [10, 12, 14, 9, 11]) is not None                        # deux stations au même endroit
-
-
-def test_jamais_de_concentration_negative(calculs):
-    """À côté d'une station basse et d'une station haute, l'estimation brute passe sous zéro : la page doit rendre 0."""
-    m = modele([0, 10, 80, -90, 5], [0, 0, 60, 40, -90], [0, 300, 0, 0, 0], "{vg:%s}" % vg(nug=0, range=300)); X = list(range(-60, 0, 3))
-    brut, rendu = calculs.js("(function(){ var m = %s, X = %s; return [true,false].map(function(b){ return X.map(function(x){ return krigePredict(m,x,0,0,b); }); }); })()" % (m, X))
-    assert min(brut) < -0.1 and rendu == [max(0, v) for v in brut]
-
-
-def test_portee_plafonnee(calculs):
-    """Portée du variogramme : 120 km au plus, même pour un champ très étendu."""
-    zs = [round(30 + x / 20, 2) for x in XS]
-    assert 0 < calculs.js("variogramme(%s,%s,%s).range" % (XS, YS, zs)) <= 120
-
-
-def test_racine_carree_aller_retour(calculs):
-    for v in (0, 0.3, 12, 250): assert calculs.js("racInv(racT(%s),0)" % v) == pytest.approx(v, abs=1e-9)
-    assert calculs.js("racInv(-1,0)") == 0
-
-
+# ---------------------------------------------------------------- carte et fils de calcul
 def test_carte_plausible_et_fils_identiques_a_la_page(calculs):
     """Toute la grille : valeurs finies, dans l'étendue des mesures à une marge près ; calcul des fils (Web Workers) identique à celui de la page."""
     assert calculs.attendre("!KW.file.length && KW.fils.every(function(f){ return f.libre; })")

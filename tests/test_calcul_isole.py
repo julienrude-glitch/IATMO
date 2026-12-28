@@ -1,4 +1,4 @@
-# Quel Air : tests des calculs isolés (src/js/calcul/ : indice, classes, dates, valeurs atypiques), sans ouvrir la page.
+# Quel Air : tests des calculs isolés (src/js/calcul/ : indice, classes, dates, valeurs atypiques, krigeage), sans ouvrir la page.
 # Résultats attendus écrits ici ou recalculés autrement en Python : ne pas les recopier depuis la page.
 import datetime as dt, json, math, random, re, statistics
 import pytest
@@ -156,3 +156,110 @@ def test_marquage_d_une_journee(calcul):
     assert lu == att and n == len(att) > 30 and any("pic" in x for s in apres for l in s.get("at", {}).values() for x in l if x)
     for i, s in enumerate(st):
         for hk, l in s["h"].items(): assert apres[i]["h"][hk] == [None if (i, hk, p) in att else v for p, v in enumerate(l)]
+
+
+# ---------------------------------------------------------------- krigeage
+HAS = random.Random(1)
+XS = [round(HAS.uniform(-300, 300), 1) for _ in range(40)]; YS = [round(HAS.uniform(-300, 300), 1) for _ in range(40)]
+ZS = [round(40 + 12 * math.sin(x / 90) + 8 * math.cos(y / 70) + HAS.gauss(0, 3), 2) for x, y in zip(XS, YS)]
+VG = {"nug": 9, "sill": 90, "range": 100, "v": 100}
+
+
+def modele(xs, ys, zs, opt="{}"): return "krigeModel0(%s,%s,%s,%s)" % (xs, ys, zs, opt)
+def vg(**o): return str({**VG, **o})
+
+
+def krigeage_reference(xs, ys, zs, x, y, v, zc=None, z=0, pep=None):
+    """Krigeage ordinaire recalculé en Python, par le système direct (poids des stations) : (estimation, variance).
+    zc, z : troisième coordonnée des stations et du point ; pep : pépite propre à chaque station."""
+    import numpy as np
+    P = np.column_stack([xs, ys, zc or [0] * len(xs)]); n = len(xs); C = lambda d: v["sill"] * np.exp(-3 * d / v["range"])
+    A = np.ones((n + 1, n + 1)); A[n, n] = 0; A[:n, :n] = C(np.linalg.norm(P[:, None] - P, axis=2)) + np.diag(v["nug"] + np.array(pep or [0] * n))
+    b = np.append(C(np.linalg.norm(P - [x, y, z], axis=1)), 1.0); w = np.linalg.solve(A, b)
+    assert w[:n].sum() == pytest.approx(1)
+    return float(w[:n] @ np.array(zs)), float(v["sill"] + v["nug"] - w @ b)
+
+
+def test_krigeage_identique_au_calcul_direct(calcul):
+    for x, y in ((0, 0), (120, -80), (XS[3], YS[3]), (900, 900)):
+        z, s2 = krigeage_reference(XS, YS, ZS, x, y, VG)
+        for opt in ("{vg:%s}" % vg(), "{vg:%s,valider:true}" % vg()):
+            assert calcul.js("krigePredict(%s,%s,%s)" % (modele(XS, YS, ZS, opt), x, y)) == pytest.approx(z, abs=1e-6)
+        assert calcul.js("krigeSigma(%s,%s,%s)" % (modele(XS, YS, ZS, "{vg:%s,valider:true}" % vg()), x, y)) == pytest.approx(math.sqrt(s2), abs=1e-6)
+
+
+def test_station_retiree(calcul):
+    """La validation croisée rapide donne les mêmes erreurs qu'un krigeage refait sans chaque station."""
+    r = calcul.js("(function(){ var m = %s; return {e:Array.from(m.e), rmse:m.cv.rmse}; })()" % modele(XS, YS, ZS, "{vg:%s,valider:true}" % vg()))
+    sans = lambda L, i: L[:i] + L[i + 1:]
+    att = [ZS[i] - krigeage_reference(sans(XS, i), sans(YS, i), sans(ZS, i), XS[i], YS[i], VG)[0] for i in range(len(ZS))]
+    assert r["e"] == pytest.approx(att, abs=1e-6) and r["rmse"] == pytest.approx(math.sqrt(sum(e * e for e in att) / len(att)), abs=1e-6)
+
+
+def test_krigeage_passe_par_les_stations_sans_pepite(calcul):
+    v = calcul.js("(function(){ var X=%s, Y=%s, m = %s; return X.map(function(x,i){ return krigePredict(m,x,Y[i]); }); })()" % (XS, YS, modele(XS, YS, ZS, "{vg:%s}" % vg(nug=0))))
+    assert v == pytest.approx(ZS, abs=1e-6)
+
+
+def test_krigeage_cas_limites(calcul):
+    K = lambda xs, ys, zs, x=10, y=10: calcul.js("krigePredict(%s,%s,%s)" % (modele(xs, ys, zs, "{valider:true}"), x, y))
+    assert calcul.js(modele([], [], [])) is None and calcul.js("krigePredict(null,0,0)") is None        # aucune station : pas de valeur, et non zéro
+    assert K([0], [0], [17]) == pytest.approx(17) and 10 <= K([0, 50], [0, 0], [10, 20]) <= 20               # une ou deux stations
+    assert K(XS, YS, [25] * 40) == pytest.approx(25)                                                         # même valeur partout
+    assert K([0, 0, 50, 90, 10], [0, 0, 10, 40, 80], [10, 12, 14, 9, 11]) is not None                        # deux stations au même endroit
+
+
+def test_jamais_de_concentration_negative(calcul):
+    """À côté d'une station basse et d'une station haute, l'estimation brute passe sous zéro : le calcul doit rendre 0."""
+    m = modele([0, 10, 80, -90, 5], [0, 0, 60, 40, -90], [0, 300, 0, 0, 0], "{vg:%s}" % vg(nug=0, range=300)); X = list(range(-60, 0, 3))
+    brut, rendu = calcul.js("(function(){ var m = %s, X = %s; return [true,false].map(function(b){ return X.map(function(x){ return krigePredict(m,x,0,0,b); }); }); })()" % (m, X))
+    assert min(brut) < -0.1 and rendu == [max(0, v) for v in brut]
+
+
+def test_portee_plafonnee(calcul):
+    """Portée du variogramme : 120 km au plus, même pour un champ très étendu."""
+    zs = [round(30 + x / 20, 2) for x in XS]
+    assert 0 < calcul.js("variogramme(%s,%s,%s).range" % (XS, YS, zs)) <= 120
+
+
+def test_racine_carree_aller_retour(calcul):
+    for v in (0, 0.3, 12, 250): assert calcul.js("racInv(racT(%s),0)" % v) == pytest.approx(v, abs=1e-9)
+    assert calcul.js("racInv(-1,0)") == 0
+
+
+def test_altitude_et_pepite_propre(calcul):
+    """Troisième coordonnée (altitude, ozone et PM₁₀) et pépite propre à une station (trafic, particules), avec et sans validation croisée."""
+    a = random.Random(2); zc = [round(a.uniform(0, 80), 1) for _ in XS]; pep = [100 if i % 7 == 0 else 0 for i in range(len(XS))]
+    for x, y, z in ((0, 0, 0), (50, -120, 60), (XS[7], YS[7], zc[7])):
+        att, s2 = krigeage_reference(XS, YS, ZS, x, y, VG, zc, z, pep)
+        for valider in ("false", "true"):
+            m = modele(XS, YS, ZS, "{vg:%s,zc:%s,pep:%s,valider:%s}" % (vg(), zc, pep, valider))
+            assert calcul.js("krigePredict(%s,%s,%s,%s)" % (m, x, y, z)) == pytest.approx(att, abs=1e-6)
+
+
+def test_variance_pour_la_racine_carree(calcul):
+    """racSig2 : variance de krigeage avec les 12 stations les plus proches, comparée au calcul direct sur ces mêmes stations."""
+    for x, y in ((0, 0), (120, -80), (250, 250)):
+        pr = sorted(range(len(XS)), key=lambda i: math.hypot(XS[i] - x, YS[i] - y))[:12]; p = lambda L: [L[i] for i in pr]
+        s2 = krigeage_reference(p(XS), p(YS), p(ZS), x, y, VG)[1]
+        assert calcul.js("racSig2(%s,null,%s,%s,0)" % (modele(XS, YS, ZS, "{vg:%s}" % vg()), x, y)) == pytest.approx(s2, abs=1e-3)      # covariances gardées en réels simples
+    for v in (0, 3, 40): assert calcul.js("racD2(%s)" % v) == pytest.approx(((math.sqrt(v + 0.5005) - math.sqrt(v + 0.4995)) / 0.001) ** 2, rel=1e-3)
+
+
+def test_variogramme_retrouve(calcul):
+    """Champ simulé à portée et pépite connues (moyenne de 30 tirages) : le palier est retrouvé, et la pépite reste minoritaire."""
+    import numpy as np
+    g = np.random.default_rng(5); r = []
+    for _ in range(30):
+        X, Y = g.uniform(-300, 300, (2, 150)); C = 90 * np.exp(-3 * np.hypot(X[:, None] - X, Y[:, None] - Y) / 80) + 10 * np.eye(150)
+        r.append(calcul.js("(function(){ var v = variogramme(%s,%s,%s); return [v.nug,v.sill,v.range]; })()" % (X.tolist(), Y.tolist(), (np.linalg.cholesky(C) @ g.normal(size=150)).tolist())))
+    nug, sill, portee = np.mean(r, axis=0); assert nug + sill == pytest.approx(100, rel=0.15) and nug < 30 and 50 < portee < 110
+
+
+def test_meme_resultat_dans_un_fil(calcul):
+    """Le texte de calculKrigeage suffit à lui seul, comme dans un fil de calcul : aucune fonction ni variable extérieure."""
+    code = "%s" % modele(XS, YS, ZS, "{valider:true}")
+    seul = calcul.js("""new Promise(function(ok,rej){
+      var w = new Worker(URL.createObjectURL(new Blob(['"use strict"; var K = ('+String(calculKrigeage)+')(), krigeModel0 = K.krigeModel0; var m = %s; postMessage([m.cv.rmse,K.krigePredict(m,20,30),K.krigeSigma(m,20,30)]);'])));
+      w.onmessage = function(e){ ok(e.data); }; w.onerror = function(e){ rej(new Error(e.message)); }; })""" % code)
+    assert seul == calcul.js("(function(){ var m = %s; return [m.cv.rmse,krigePredict(m,20,30),krigeSigma(m,20,30)]; })()" % code)
