@@ -137,9 +137,9 @@ Elles sont dans `.github/workflows/`.
 
 Le fichier compte environ 9 400 lignes : les styles d'abord, puis la page et ses volets, puis un seul script. Les grandes parties du script sont annoncées par des commentaires de la forme `/* ===== Titre ===== */`, faciles à rechercher. Le code est en français, dans une seule fonction englobante, sans module.
 
-Le dossier `src/` contient la même page en 40 morceaux, à lire de préférence : styles, textes, et un fichier par partie du script (`src/js/krigeage.js`, `src/js/rendu.js`…). Dans `index.html`, un repère comme `/* src/js/krigeage.js */` marque le début de chaque morceau. **Ne pas retirer ces repères.** Tous les morceaux du script partagent la même fonction englobante : ce ne sont pas des modules.
+Le dossier `src/` contient la même page en 41 morceaux, à lire de préférence : styles, textes, et un fichier par partie du script (`src/js/krigeage.js`, `src/js/rendu.js`…). Dans `index.html`, un repère comme `/* src/js/krigeage.js */` marque le début de chaque morceau. **Ne pas retirer ces repères.** Tous les morceaux du script partagent la même fonction englobante : ce ne sont pas des modules.
 
-Les calculs isolés sont dans `src/js/calcul/` : `indice.js` (classes, pire polluant, probabilités), `dates.js` (jours et heures de Paris, heure des DROM), `atypiques.js` (valeurs atypiques et pics isolés) et `krigeage.js` (variogramme, krigeage, validation croisée, racine carrée). Ils ne lisent ni l'écran, ni le réseau, ni l'état de la page : tout arrive en paramètre, et `tests/test_calcul_isole.py` les essaie sans ouvrir la page. Un nouveau calcul se range là, si possible.
+Les calculs isolés sont dans `src/js/calcul/` : `indice.js` (classes, pire polluant, probabilités), `dates.js` (jours et heures de Paris, heure des DROM), `atypiques.js` (valeurs atypiques et pics isolés), `krigeage.js` (variogramme, krigeage, validation croisée, racine carrée) et `derives.js` (Prev'air, population, relief et vent, valeur de fond en un point). Ils ne lisent ni l'écran, ni le réseau, ni l'état de la page : tout arrive en paramètre, et `tests/test_calcul_isole.py` les essaie sans ouvrir la page. Un nouveau calcul se range là, si possible.
 
 Le chemin d'une carte :
 
@@ -162,7 +162,7 @@ Options d'adresse utiles : `?vue=mobile` ou `?vue=ordinateur` force l'affichage 
 
 ### Les pièges
 
-- **Les fils de calcul reçoivent le texte des fonctions.** `kwDispo` envoie au Web Worker `js/calcul/krigeage.js` en entier, puis six fonctions de dérive, dont `geoVal`. Une fonction ajoutée au krigeage y arrive toute seule, si elle est rendue à la fin de `calculKrigeage`. En revanche, si une fonction de dérive utilise une nouvelle variable de la page, le calcul en arrière-plan échoue : la page se rabat sur le calcul direct, sans erreur visible. L'ajouter aussi dans `kwDispo`.
+- **Les fils de calcul reçoivent le texte des fonctions.** `kwDispo` envoie au Web Worker `js/calcul/krigeage.js` et `js/calcul/derives.js`, en entier. Une fonction ajoutée dans l'un d'eux y arrive toute seule, si elle est rendue à la fin de `calculKrigeage` ou de `calculDerives`. En revanche, si un de ces calculs lit une variable de la page, le calcul en arrière-plan échoue : la page se rabat sur le calcul direct, sans erreur visible. Une nouvelle donnée se passe en paramètre : dans la page par `deriveSources`, dans les fils par `SRC` (`kwFil`).
 - **Cinq données de la page viennent de fichiers JSON.** Dans `src/`, elles s'écrivent `DONNEE("stations_ref.json")` ; `assembler.py` les remplace par le contenu du fichier. Dans `index.html`, garder leurs noms (`STATIONS_REF`, `FICHES`, `REGLAGES`, `DROM_CLIM`, `POPU`) et un JSON strict : guillemets autour des noms, pas de virgule finale.
 - **Le krigeage est écrit deux fois.** `historique.py` le reproduit en Python. Les réglages sont communs (`src/donnees/reglages.json`), mais une formule changée dans la page doit l'être aussi dans ce script.
 - **`historique.py` s'arrête s'il ne peut pas lire `reglages.json`.** Le calage de la veille reste alors en place, et la tâche de copie réessaie dix minutes plus tard.

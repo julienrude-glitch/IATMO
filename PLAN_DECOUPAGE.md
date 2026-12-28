@@ -1,6 +1,6 @@
 # Plan de découpage de index.html
 
-**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : les trois premiers groupes sont faits, il reste les dérives. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
+**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 faite le 28 décembre 2026. Les étapes 4 et 5 restent à faire.
 
 `index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
@@ -83,11 +83,11 @@ Plusieurs données et réglages existaient en deux exemplaires. Chacun n'a plus 
 
 Reste en double : les seuils et les bornes recopiés dans `prevision.py`, surveillés par un test. Les y supprimer demande de revoir la copie de ce script par la tâche GitHub.
 
-## Étape 3 : isoler le calcul (commencée)
+## Étape 3 : isoler le calcul (faite)
 
 Sortir les calculs qui ne touchent ni à l'écran ni au réseau : indice et classes, dates, valeurs atypiques, krigeage, dérives. Ces fonctions reçoivent leurs données en paramètres au lieu de lire `GEO`, `PREV` ou `RELIEF`.
 
-La page et les fils reçoivent le même fichier de calcul : `krigeage.js` tient dans une seule fonction, `calculKrigeage`, envoyée en entier aux fils. Il n'y a plus de liste de fonctions à tenir pour le krigeage ; il en reste une pour les dérives.
+La page et les fils reçoivent les mêmes fichiers de calcul : `krigeage.js` et `derives.js` tiennent chacun dans une seule fonction, `calculKrigeage` et `calculDerives`, envoyée en entier aux fils. Il n'y a plus de liste de fonctions à tenir.
 
 **C'est fini quand** les tests de calcul tournent sans ouvrir la page, et que la carte est identique avant et après, à la même heure et avec les mêmes données (tableau de comparaison de la recette).
 
@@ -99,9 +99,9 @@ C'est l'étape la plus utile pour un repreneur, et la plus délicate. Avancer fo
 | Dates et heures | `js/calcul/dates.js` | Fait |
 | Valeurs atypiques et pics isolés | `js/calcul/atypiques.js` | Fait |
 | Krigeage et variogramme, avec les fils | `js/calcul/krigeage.js` | Fait |
-| Dérives | | À faire |
+| Dérives et valeur de fond en un point | `js/calcul/derives.js` | Fait |
 
-Les fonctions d'origine qui lisent l'état de la page (`classeG`, `probClasse`, `parisDate`…) restent : elles passent cet état au calcul isolé. Un test refuse tout calcul isolé qui lirait la page.
+Les fonctions d'origine qui lisent l'état de la page (`classeG`, `probClasse`, `parisDate`, `geoVal`…) restent : elles passent cet état au calcul isolé. `geoModel` reste aussi dans la page : il choisit les stations et enchaîne les calculs. Un test refuse tout calcul isolé qui lirait la page.
 
 ## Étape 4 : clarifier les états partagés
 
