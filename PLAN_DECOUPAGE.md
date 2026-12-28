@@ -1,6 +1,6 @@
 # Plan de découpage de index.html
 
-**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : les deux premiers groupes sont faits. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
+**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : les trois premiers groupes sont faits, il reste les dérives. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
 
 `index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
@@ -87,7 +87,7 @@ Reste en double : les seuils et les bornes recopiés dans `prevision.py`, survei
 
 Sortir les calculs qui ne touchent ni à l'écran ni au réseau : indice et classes, dates, valeurs atypiques, krigeage, dérives. Ces fonctions reçoivent leurs données en paramètres au lieu de lire `GEO`, `PREV` ou `RELIEF`.
 
-`assembler.py` insère alors le même fichier de calcul dans la page et dans les fils, ce qui supprime la recopie par `String(fonction)`.
+La page et les fils reçoivent le même fichier de calcul : `krigeage.js` tient dans une seule fonction, `calculKrigeage`, envoyée en entier aux fils. Il n'y a plus de liste de fonctions à tenir pour le krigeage ; il en reste une pour les dérives.
 
 **C'est fini quand** les tests de calcul tournent sans ouvrir la page, et que la carte est identique avant et après, à la même heure et avec les mêmes données (tableau de comparaison de la recette).
 
@@ -98,7 +98,7 @@ C'est l'étape la plus utile pour un repreneur, et la plus délicate. Avancer fo
 | Indice, classes, probabilités | `js/calcul/indice.js` | Fait |
 | Dates et heures | `js/calcul/dates.js` | Fait |
 | Valeurs atypiques et pics isolés | `js/calcul/atypiques.js` | Fait |
-| Krigeage et variogramme, avec les fils | | À faire |
+| Krigeage et variogramme, avec les fils | `js/calcul/krigeage.js` | Fait |
 | Dérives | | À faire |
 
 Les fonctions d'origine qui lisent l'état de la page (`classeG`, `probClasse`, `parisDate`…) restent : elles passent cet état au calcul isolé. Un test refuse tout calcul isolé qui lirait la page.
