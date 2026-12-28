@@ -443,16 +443,6 @@ function relanceCarte(modeles,complet){
   if(RELANCE.t) return;
   RELANCE.t = setTimeout(function(){ var c = RELANCE.complet; RELANCE.t = 0; RELANCE.complet = false; if(c) refresh(); else updateGeo(true); },80);
 }
-/* ---------- Valeurs atypiques : test des voisins, à chaque heure ----------
-   Une mesure de fond est écartée de la carte (krigeage, population exposée, prévision affichée) quand elle dépasse nettement
-   celles des stations de fond voisines du même polluant : au moins 3 voisines ayant une valeur à cette heure, à moins de 150 km
-   et sur le même territoire (les 20 plus proches au plus), écart à leur médiane supérieur à D et rapport
-   (valeur + 5) / (médiane + 5) supérieur à F. Moins de 3 voisines : seul un plafond de vraisemblance s'applique.
-   Seuils calés sur l'archive temps réel du 21 octobre au 8 décembre 2026 (40 valeurs écartées sur 914 000, dont les PM₁₀
-   de Bastia Montesoro à 2 748 µg/m³ et l'ozone de Robert Bourg à 318 µg/m³), puis vérifiés sur 2023-2025 : aucune valeur
-   d'ozone écartée en trois ans, 0,000 4 à 0,005 % des valeurs horaires pour les autres polluants. Le test ne juge pas la
-   mesure fausse : une source très locale (feu, chantier, panache industriel) peut aussi l'expliquer ; elle n'est simplement
-   pas représentative du fond. La valeur reste dans la fiche de la station, signalée comme écartée. */
 /* ---------- Stations écartées du krigeage d'un polluant (classement des stations de fond, 8 décembre 2026) ----------
    Mesures horaires 2023-2026 au comportement de station trafic (deux méthodes de classement), niveau de NO₂ au-dessus de 90 % des
    stations urbaines de fond à la pointe du matin et environnement routier (BD TOPO et orthophotographie de l'IGN). La mesure reste
@@ -460,48 +450,11 @@ function relanceCarte(modeles,complet){
 var ECART_KRIG = {};
 Object.keys(REGLAGES.ecart_krigeage).forEach(function(c){ var e = REGLAGES.ecart_krigeage[c]; ECART_KRIG[c] = {p:regNumeros(e.polluants), motif:e.motif}; });
 function ecarteKrig(s,p){ var e = s && ECART_KRIG[s.code]; return !!(e && e.p.indexOf(p)>=0); }
-var ATYP = (function(a){ return {R:a.rayon_km, K:a.voisines_max, NMIN:a.voisines_min, C:a.constante, D:regListe(a.ecart), F:regListe(a.rapport), PLAF:regListe(a.plafond)}; })(REGLAGES.atypiques);   // NO₂, O₃, PM₁₀, PM₂,₅, SO₂
-function atypMed(a){ a.sort(function(x,y){ return x-y; }); var n = a.length, m = n>>1; return n%2 ? a[m] : (a[m-1]+a[m])/2; }
-function atypTest(p,v,vals){                       // {med, n} si la valeur est atypique, sinon null
-  if(vals.length>=ATYP.NMIN){ var med = atypMed(vals); return v-med>ATYP.D[p] && (v+ATYP.C)/(med+ATYP.C)>ATYP.F[p] ? {v:v,med:med,n:vals.length} : null; }
-  return v>ATYP.PLAF[p] ? {v:v,med:null,n:vals.length} : null;
-}
-/* Pic isolé d'une heure : mesure de fond au moins 3 fois plus forte que l'heure d'avant et l'heure d'après (les deux connues) et au moins
-   2 fois la médiane des stations voisines, avec un écart d'au moins PIC.T µg/m³ aux deux (NO₂, O₃, PM₁₀ : 40 ; PM₂,₅ : 25 ; SO₂ non testé).
-   Archive temps réel du 21 octobre au 23 décembre 2026 : 56 valeurs (0,9 par jour, surtout des PM₁₀) que le test des voisins laissait
-   passer ; à moins de 50 km, elles relevaient la carte de 7 µg/m³ en moyenne (41 au plus) pendant l'heure du pic, et leur retrait divise
-   par deux l'erreur aux stations voisines à cette heure (14 → 7 µg/m³). La dernière heure n'est pas testée, faute d'heure suivante : sans
-   elle, deux valeurs signalées sur trois ne sont pas des pics d'une heure. */
+// Réglages du test des valeurs atypiques (NO₂, O₃, PM₁₀, PM₂,₅, SO₂) ; calcul et explications : js/calcul/atypiques.js
 var PIC = {T:regListe(REGLAGES.pic_isole.ecart), F:REGLAGES.pic_isole.rapport_heures, FV:REGLAGES.pic_isole.rapport_voisines};
-function picTest(p,v,vp,vn,vals){                  // {v, med, n, pic} si la valeur est un pic isolé, sinon null
-  if(!PIC.T[p] || vp==null || vn==null || vals.length<ATYP.NMIN) return null;
-  var b = Math.max(vp,vn); if(!(v-b>PIC.T[p] && v>PIC.F*b)) return null;
-  var med = atypMed(vals); return v-med>PIC.T[p] && v>PIC.FV*med ? {v:v,med:med,n:vals.length,pic:b} : null;
-}
-function atypVoisins(list,s){                      // indices des voisines de s dans list (même territoire, 150 km, 20 au plus)
-  var d = [];
-  for(var j=0;j<list.length;j++){ var t = list[j]; if(t===s || t.code===s.code || t.dom!==s.dom) continue; var dx = s.x-t.x, dy = s.y-t.y, dd = Math.sqrt(dx*dx+dy*dy); if(dd<=ATYP.R) d.push([dd,j]); }
-  d.sort(function(a,b){ return a[0]-b[0]; }); return d.slice(0,ATYP.K).map(function(x){ return x[1]; });
-}
-// Marque les valeurs atypiques de list aux heures données : retirées de s.h, gardées dans s.at[heure][polluant] ; renvoie leur nombre
-function atypMarquer(list,hours){
-  var N = list.length, vois = list.map(function(s){ return atypVoisins(list,s); }), n = 0;
-  hours.forEach(function(hk){
-    var hkA = hkDecale(hk,-1), hkS = hkDecale(hk,1);
-    for(var p=0;p<5;p++){
-      var marques = [];                             // décisions prises sur les valeurs d'origine, puis appliquées
-      for(var i=0;i<N;i++){
-        var o = list[i].h[hk]; if(!o || o[p]==null) continue;
-        var vals = []; vois[i].forEach(function(k){ var q = list[k].h[hk]; if(q && q[p]!=null) vals.push(q[p]); });
-        var r = atypTest(p,o[p],vals);
-        if(!r && list[i].dom==="metro"){ var oa = list[i].h[hkA], os = list[i].h[hkS]; r = picTest(p,o[p],oa ? oa[p] : null,os ? os[p] : null,vals); }   // pic isolé d'une heure
-        if(r) marques.push([i,r]);
-      }
-      marques.forEach(function(m){ var s = list[m[0]], at = s.at || (s.at = {}); (at[hk] || (at[hk] = []))[p] = m[1]; s.h[hk][p] = null; n++; });
-    }
-  });
-  return n;
-}
+var ATYP = (function(a){ return {R:a.rayon_km, K:a.voisines_max, NMIN:a.voisines_min, C:a.constante, D:regListe(a.ecart), F:regListe(a.rapport), PLAF:regListe(a.plafond), PIC:PIC}; })(REGLAGES.atypiques);
+function atypTest(p,v,vals){ return valeurAtypique(ATYP,p,v,vals); }             // les mêmes tests avec les réglages de la page (tests/test_calculs.py)
+function picTest(p,v,vp,vn,vals){ return picIsole(ATYP,p,v,vp,vn,vals); }
 function atypDe(s,hk,p){ var a = s && s.at && s.at[hk]; return a && a[p] || null; }
 function atypListe(hk){                            // valeurs écartées du jour (ou de l'heure hk), dans l'ordre des heures
   var out = [];
@@ -512,7 +465,7 @@ function atypTxt(a,p){ return POL[p][1]+" : "+fr0(a.v)+" µg/m³"+(a.pic!=null 
 // Jours archivés (veille, avant-veille) : même test, les voisines étant lues dans les mêmes fichiers d'archive
 function atypArchive(s,out,ms,garde){
   if(GEO.sim || !GEO.stations) return;
-  var vo = atypVoisins(GEO.stations,s).map(function(k){ return GEO.stations[k]; }), idx = vo.map(function(t){
+  var vo = voisines(ATYP,GEO.stations,s).map(function(k){ return GEO.stations[k]; }), idx = vo.map(function(t){
     var mm = new Map(), dec = decalageOrg(t.org);
     ms.forEach(function(m){ if(!m || m.err) return; (m.get(t.code)||[]).forEach(function(r){ var hk = cleParis(r[0],dec); if(garde[hk.slice(0,10)]) mm.set(hk,r[1]); }); });
     return mm;
@@ -522,8 +475,7 @@ function atypArchive(s,out,ms,garde){
     for(var p=0;p<5;p++){
       var c = ARCH_POL[p], x = v[c]; if(x==null) continue;
       var vals = []; idx.forEach(function(mm){ var w = mm.get(hk); if(w && w[c]!=null) vals.push(w[c]); });
-      var r = atypTest(p,x,vals);
-      if(!r && s.dom==="metro"){ var va = out.get(hkDecale(hk,-1)), vs = out.get(hkDecale(hk,1)); r = picTest(p,x,va ? va[c] : null,vs ? vs[c] : null,vals); }
+      var va = out.get(hkDecale(hk,-1)), vs = out.get(hkDecale(hk,1)), r = valeurEcartee(ATYP,p,x,s.dom,va ? va[c] : null,vs ? vs[c] : null,vals);
       if(r){ (out.at[hk] || (out.at[hk] = []))[p] = r; v[c] = null; }
     }
   });
@@ -551,9 +503,9 @@ function geoPrepare(){
     list.push({code:code,nom:st.nom,org:st.org,type:[st.impl,st.infl].filter(Boolean).join(" · "),lon:c[0],lat:c[1],dom:dom,x:kmX(dom,c[0]),y:kmY(dom,c[1]),h:st.h,at:st.at || (st.at = {})});
   });
   if(!GEO.sim && GEO.exclus) Object.keys(GEO.exclus).forEach(function(c){ if(!src.meas[c]) ecart++; });
-  if(!GEO.sim) atypMarquer(list,src.hours);                                         // valeurs atypiques (test des voisins) retirées avant tout calcul
+  if(!GEO.sim) marquerAtypiques(ATYP,list,src.hours);                                         // valeurs atypiques (test des voisins) retirées avant tout calcul
   var pv = geoPrevAjout(src,list);                                                  // prévision jusqu'à minuit, après la dernière heure bien mesurée
-  if(!GEO.sim && GEO.prevSt) atypMarquer(GEO.prevSt,Object.keys(GEO.prevSet));     // même test sur les valeurs prévues aux stations
+  if(!GEO.sim && GEO.prevSt) marquerAtypiques(ATYP,GEO.prevSt,Object.keys(GEO.prevSet));     // même test sur les valeurs prévues aux stations
   var nuit = nuitActive(), hMes = nuit ? src.hours.filter(function(h){ return h<=GEO.nuit.fin; }) : src.hours;   // nuit sans prévision : dernières heures mesurées, la veille
   GEO.stations = list; GEO.sans = sans; GEO.ecart = ecart; GEO.hoursUse = pv ? pv.hours : hMes; GEO.countsUse = src.counts;
   GEO.hoursMes = nuit ? [] : src.hours; GEO.hoursHier = nuit ? src.hours : null;    // hoursMes : heures mesurées du jour ; hoursHier : soirée de la veille, la nuit
