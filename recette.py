@@ -142,6 +142,16 @@ def fermer(srv, br):
     srv.shutdown()
 
 
+def capture(pg, nom, info):
+    """Capture d'écran, pour information : le rendu sans carte graphique dépasse parfois 30 s chez GitHub (échec du 28/12/2026). Deux essais
+    d'une minute, puis une simple remarque : les contrôles, eux, continuent."""
+    for _ in range(2):
+        try: pg.screenshot(path=str(SORTIE / nom), timeout=60000); return
+        except Exception as e: err = str(e).split("\n")[0][:200]
+        pg.wait_for_timeout(2000)
+    info.append("Capture « %s » impossible : %s" % (nom, err))
+
+
 def heure(pg, hk):
     pg.evaluate("(function(){ var G=__t.GEO(), i=G.hoursUse.indexOf(%s); if(i<0) return; var e=document.getElementById('hour'); e.value=i; e.dispatchEvent(new Event('input')); })()" % json.dumps(hk))
     pg.wait_for_timeout(1500); attendre(pg, J_CALME, 40); pg.wait_for_timeout(1500)
@@ -185,7 +195,7 @@ def main():
             for p, x in enumerate(F["pol"]):
                 if x and x["ecart"] > 0.01: ko("Fils de calcul et page différents : écart de %.3f µg/m³ (polluant %d)." % (x["ecart"], p))
             res["loo"] = pg.evaluate(J_LOO)
-            pg.screenshot(path=str(SORTIE / "carte_ordinateur.png"))
+            capture(pg, "carte_ordinateur.png", info)
             res["fiches"] = {"Paris": fiche(pg, 2.35, 48.85), "Fort-de-France": fiche(pg, -61.07, 14.61)}
             for k, v in res["fiches"].items():
                 if not v: ko("Fiche d'une commune non ouverte (%s)." % k)
@@ -201,7 +211,7 @@ def main():
                 ok = attendre(pg, "(function(){ var G=__t.GEO(); return !!(G.%s && G.grid && G.stations && !G.busy); })()" % cle, 90)
                 res[nom] = ok
                 if not ok: ko("« %s » : carte non calculée après 90 s." % nom)
-                else: pg.screenshot(path=str(SORTIE / ("carte_" + ("demain" if v == "1" else "apres_demain") + ".png")))
+                else: capture(pg, "carte_" + ("demain" if v == "1" else "apres_demain") + ".png", info)
             pg.evaluate("document.querySelector('#segDay [data-v=\"0\"]').click()"); attendre(pg, J_PRET, 90)
             for onglet in ("Méthodologie", "Évaluation"):
                 pg.evaluate("(function(){ var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){ return x.textContent.trim()===%s; })[0]; if(b) b.click(); })()" % json.dumps(onglet))
@@ -215,7 +225,7 @@ def main():
         # ---------- smartphone ----------
         srv, br, pg, errs_m, pret_m, dt_m = ouvrir(pw, TRAVAIL / "actuelle", mobile=True)
         res["mobile"] = {"pret": pret_m, "s": round(dt_m)}
-        if pret_m: pg.wait_for_timeout(4000); pg.screenshot(path=str(SORTIE / "carte_smartphone.png"))
+        if pret_m: pg.wait_for_timeout(4000); capture(pg, "carte_smartphone.png", info)
         else: ko("Smartphone : carte non calculée après 150 s.")
         for e in errs_m: ko("Erreur JavaScript (smartphone) : " + e)
         fermer(srv, br)

@@ -8,7 +8,7 @@ Quel Air est un projet personnel, qui n'engage aucune administration ni aucun de
 
 Ce guide s'adresse à un développeur qui découvre le dépôt. La méthode scientifique est décrite dans l'onglet Méthodologie de la page et dans `note_methodologique.pdf`.
 
-**Sommaire** : [Démarrer](#démarrer-en-dix-minutes) · [Fonctionnement](#comment-ça-marche) · [Fichiers](#les-fichiers) · [Tâches GitHub](#les-tâches-github) · [Se repérer dans index.html](#se-repérer-dans-indexhtml) · [Modifier et publier](#modifier-et-publier) · [Pannes](#en-cas-de-panne) · [Reprendre le projet ailleurs](#reprendre-le-projet-dans-un-autre-dépôt) · [Ce qui manque](#ce-que-le-dépôt-ne-contient-pas) · [Licences](#licences)
+**Sommaire** : [Démarrer](#démarrer-en-dix-minutes) · [Fonctionnement](#comment-ça-marche) · [Fichiers](#les-fichiers) · [Tâches GitHub](#les-tâches-github) · [Se repérer dans index.html](#se-repérer-dans-indexhtml) · [Modifier et publier](#modifier-et-publier) · [Réapprendre les modèles](#réapprendre-les-modèles-de-prévision) · [Pannes](#en-cas-de-panne) · [Reprendre le projet ailleurs](#reprendre-le-projet-dans-un-autre-dépôt) · [Ce qui manque](#ce-que-le-dépôt-ne-contient-pas) · [Licences](#licences)
 
 ## Démarrer en dix minutes
 
@@ -91,6 +91,7 @@ La page ne lit que `donnees` et `analyses`. Ne rien modifier à la main sur `don
 | `CNAME` | Nom de domaine pour GitHub Pages |
 | `prevision.py` | Prévision aux stations : jusqu'à minuit, demain, après-demain (PM₁₀ avec CAMS Europe) ; PM₁₀ de demain et d'après-demain en Guadeloupe, Martinique et Guyane (clé `outremer`) |
 | `prevision_modeles.npz` | Modèles appris, lus par `prevision.py` |
+| `apprentissage.py`, `compacter_geodair.py` | Apprentissage de ces modèles pour la métropole, lancé à la main (voir [Réapprendre les modèles](#réapprendre-les-modèles-de-prévision)) |
 | `historique.py` | Calage de l'effet des routes et performances quotidiennes |
 | `arome025.py` | Hauteur de couche limite et rayonnement d'AROME |
 | `morpho_stations.py`, `stations_fond_ign.py` | Bâti et voirie autour des stations |
@@ -194,6 +195,31 @@ Pour revenir en arrière, redéposer la version précédente de `index.html` (`g
 
 Après un changement de version de MapLibre, renommer les deux fichiers avec le nouveau numéro : `sw.js` les garde en cache d'après leur nom.
 
+## Réapprendre les modèles de prévision
+
+À faire une fois par an environ, ou quand le réseau de stations a beaucoup changé. Compter une demi-heure sur un ordinateur ordinaire (4 cœurs, 6 Go de mémoire libre). Aucune tâche GitHub ne le fait.
+
+1. Exporter de Geod'air les moyennes horaires de NO₂, O₃, PM₁₀ et PM₂,₅, un fichier par polluant et par année, puis les compacter. Garder les années déjà compactées dans le même dossier ; l'année en cours remplace sa version précédente.
+2. Copier la branche `historique` (météo), et la branche `donnees` pour la comparaison.
+3. Apprendre, puis comparer aux modèles en ligne sur des jours que ni les uns ni les autres n'ont vus.
+
+```
+pip install numpy pandas pyarrow scikit-learn omfiles
+python3 compacter_geodair.py ../compact ../exports/*.zip
+git clone --depth 1 -b historique https://github.com/julienrude-glitch/IATMO.git ../historique
+git clone --depth 1 -b donnees https://github.com/julienrude-glitch/IATMO.git ../donnees
+python3 apprentissage.py apprendre --mesures ../compact --meteo ../historique --cams ../cams.npz --actuel prevision_modeles.npz --sortie ../nouveaux.npz
+python3 apprentissage.py comparer --meteo ../historique --cams ../cams_recent.npz --donnees ../donnees --apres 2026-11-25 --actuel prevision_modeles.npz --nouveau ../nouveaux.npz
+```
+
+`--apres` est le premier jour jugé : le lendemain des dernières mesures apprises par les deux fichiers. `comparer` demande que les deux fichiers aient les mêmes stations. `apprentissage.py tester --annee 2026` apprend sur les années précédentes et juge 2026.
+
+Si les nouveaux modèles sont au moins aussi justes, les déposer sous le nom `prevision_modeles.npz`. Les modèles d'outre-mer (clés `om_*`) sont recopiés du fichier en ligne : ce programme ne les réapprend pas.
+
+`cams.npz` et `cams_recent.npz` sont créés par le programme : PM₁₀ et poussières de CAMS Europe aux stations, lus dans l'archive publique d'Open-Meteo (quelques minutes).
+
+La météo `meteo_arome025` de la branche `historique` n'est pas prolongée automatiquement : relancer d'abord la tâche `meteo_historique.yml` avec la source `arome025`.
+
 ## En cas de panne
 
 | Ce qu'on voit | Où regarder |
@@ -223,7 +249,8 @@ Open-Meteo, utilisé en secours et pour la prévision, réserve son accès gratu
 
 ## Ce que le dépôt ne contient pas
 
-- **Le programme d'apprentissage de `prevision_modeles.npz`** et les exports Geod'air qui l'ont nourri. La prévision fonctionne, mais ses modèles ne peuvent pas être réappris à partir du seul dépôt.
+- **Les exports Geod'air** qui ont servi à apprendre `prevision_modeles.npz` : ils sont à redemander à Geod'air. Le programme, lui, est dans le dépôt (`apprentissage.py`).
+- **Le programme d'apprentissage des modèles d'outre-mer** (clés `om_*` de `prevision_modeles.npz`).
 - **Le script qui a préparé la grille de population** (`POPU`, population INSEE et contours IGN).
 - **Les scripts d'essai** qui ont servi à choisir les réglages. Leurs résultats sont résumés dans la Méthodologie et dans les commentaires.
 
