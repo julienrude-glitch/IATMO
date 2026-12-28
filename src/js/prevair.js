@@ -86,15 +86,7 @@ function lirePrevair(buf,nom,dest){
     return p;
   });
 }
-// Valeur Prev'air au point (interpolation bilinéaire) ; null hors de la grille ou sans donnée
-function prevVal(p,lon,lat){
-  var g = PREV[p]; if(!g) return null;
-  var fx = (lon-g.lon0)/g.dlon, fy = (lat-g.lat0)/g.dlat; if(fx<0 || fy<0 || fx>g.nx-1 || fy>g.ny-1) return null;
-  var i = Math.min(g.nx-2,Math.floor(fx)), j = Math.min(g.ny-2,Math.floor(fy)), u = fx-i, v = fy-j, d = g.data;
-  var a = d[j*g.nx+i], b = d[j*g.nx+i+1], c = d[(j+1)*g.nx+i], e = d[(j+1)*g.nx+i+1];
-  if(a!==a || b!==b || c!==c || e!==e) return null;
-  return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+e*u)*v;
-}
+function prevVal(p,lon,lat){ return DERIV.prevairAu(PREV[p],lon,lat); }          // Prev'air au point : calcul dans js/calcul/derives.js
 
 var PREV_OCC = false;
 function prevCles(){ return Object.keys(PREV); }

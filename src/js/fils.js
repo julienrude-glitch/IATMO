@@ -2,7 +2,7 @@
 /* ================= Calcul en arrière-plan (Web Workers, depuis le 14 décembre 2026) =================
    Les deux calculs lourds du krigeage partent dans des fils d'exécution séparés, pour que la page ne se fige pas : l'ajustement des
    modèles (variogramme et validation croisée de Dubrule) et les valeurs aux nœuds de la grille ou aux mailles de population. Les fils
-   reçoivent le code même de la page (js/calcul/krigeage.js en entier, puis les fonctions de dérive et geoVal) : les résultats sont
+   reçoivent le code même de la page (js/calcul/krigeage.js et js/calcul/derives.js, en entier) : les résultats sont
    identiques au bit près. geoModel reste le chef d'orchestre : appelé en mode « collecte », il note l'ajustement qui lui manque au lieu
    de le faire ; les ajustements notés sont calculés en parallèle et gardés, puis geoModel est rejoué (trois tours au plus : stations qui
    mesurent, stations fictives ajoutées, dérive Prev'air). Sans Web Worker (ou avec ?fils=0 dans l'adresse), ou en cas d'erreur d'un
@@ -37,10 +37,10 @@ function kwFil(){                                                               
     var m = ev.data, p, k;
     if(m.type==="res"){ RES[m.genre].set(m.id,m.d); return; }
     if(m.type==="oublie"){ RES[m.genre].delete(m.id); return; }
-    if(m.type==="relief"){ RELIEF = m.d; return; }
+    if(m.type==="relief"){ SRC.relief = m.d; return; }
     try{
       if(m.type==="km"){
-        var r = krigeModel0(m.xs,m.ys,m.zs,m.opt), tr = [];
+        var r = KRIG.krigeModel0(m.xs,m.ys,m.zs,m.opt), tr = [];
         if(r){ r.xs = null; r.ys = null; if(r.simple) r.zs = null;
           ["w","L","u","e","Q","q"].forEach(function(c){ var b = r[c] && r[c].buffer; if(b && tr.indexOf(b)<0) tr.push(b); }); }
         self.postMessage({id:m.id, r:r}, tr); return;
@@ -48,13 +48,13 @@ function kwFil(){                                                               
       if(m.type==="val"){
         var cad = RES.cad.get(m.cad), sp = RES.spec.get(m.spec), n = m.o1-m.o0, out = [null,null,null,null,null], has = [false,false,false,false,false], tr2 = [];
         if(!cad || !sp) throw new Error("ressource absente");
-        PREV = {}; for(p in m.prev) PREV[p] = RES.prev.get(m.prev[p]);
         for(var o=m.o0;o<m.o1;o++){
           var d = cad.dc[o]; if(d<0) continue; var dm = cad.noms[d];
           for(k=0;k<m.pl.length;k++){
             p = m.pl[k]; var gm = sp[p] && sp[p][dm]; if(!gm) continue;
             if(!out[p]) out[p] = m.f64 ? new Float64Array(n).fill(NaN) : new Float32Array(n);
-            var v = geoVal(gm,p,cad.X[o],cad.Y[o],cad.LO[o],cad.LA[o]);
+            SRC.prev = p in m.prev ? RES.prev.get(m.prev[p]) : null;
+            var v = DERIV.fondAu(gm,cad.X[o],cad.Y[o],cad.LO[o],cad.LA[o],SRC);
             out[p][o-m.o0] = (m.f64 && v==null) ? NaN : v; has[p] = true;
           }
         }
@@ -70,9 +70,8 @@ function kwDispo(){
   KW.ok = false;
   try{
     if(typeof Worker==="undefined" || typeof Blob==="undefined" || typeof URL==="undefined" || /[?&]fils=0(&|$)/.test(location.search)) return false;
-    var src = '"use strict";\nvar KRIG = ('+String(calculKrigeage)+")(), "+Object.keys(KRIG).map(function(k){ return k+" = KRIG."+k; }).join(", ")+";\n"+   // krigeage : le même texte que la page
-      [prevVal,urbVal,reliefVal,ventLog,driftExt,geoVal].map(String).join("\n")+                                                                      // dérives
-      "\nvar RES = {cad:new Map(), spec:new Map(), prev:new Map()}, PREV = {}, URB_SIG = "+URB_SIG+", URB_IX = null, URB_MEMO = new Map(), URB_PTS = "+JSON.stringify(urbPts())+", RELIEF = {ok:false}, REL_V = [0,0];\n("+String(kwFil)+")();\n";
+    var src = '"use strict";\nvar KRIG = ('+String(calculKrigeage)+")(), DERIV = ("+String(calculDerives)+")(KRIG);\n"+   // le même texte que la page
+      "var RES = {cad:new Map(), spec:new Map(), prev:new Map()}, SRC = {prev:null, urb:DERIV.urbPrepare("+JSON.stringify(urbDonnees().pts)+","+URB_SIG+"), relief:{ok:false}};\n("+String(kwFil)+")();\n";
     var url = URL.createObjectURL(new Blob([src],{type:"text/javascript"})), n = Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
     for(var i=0;i<n;i++){
       var f = {w:new Worker(url), libre:true, t:null, res:{cad:[], spec:[], prev:[]}};

@@ -190,53 +190,8 @@ function traficKrig(p,hk,dv,ex,rac){
   });
   return out;
 }
-// Coefficients de la dérive. Prev'air : pente positive et R² ≥ 0,05 (sinon pas de dérive Prev'air). O₃ et PM₁₀ : urbanisation ajoutée
-// (régression à deux variables, gardée si la pente de Prev'air y reste positive). NO₂, O₃, PM₁₀ et PM₂,₅ : urbanisation seule quand
-// Prev'air manque ou ne convient pas (URB_SEC).
-function deriveMco(q,avecP,nx,sansU){                                           // moindres carrés z = a (+ b·P) (+ c·U) (+ relief, vent : nx variables) ; null si mal posé
-  nx = nx||0; var ks = (avecP ? ["P"] : []).concat(sansU ? [] : ["U"],["A","R","W"].slice(0,nx)), k = ks.length+1, A = new Array(k*k).fill(0), B = new Array(k).fill(0), i, j, n = q.length, sz = 0, szz = 0;
-  var vec = function(a){ return [1].concat(ks.map(function(c){ return a[c]; })); };
-  q.forEach(function(a){ var v = vec(a); for(i=0;i<k;i++){ B[i] += v[i]*a.z; for(j=0;j<k;j++) A[i*k+j] += v[i]*v[j]; } sz += a.z; szz += a.z*a.z; });
-  var co = solve(A,B); if(!co) return null; for(i=0;i<k;i++) if(!isFinite(co[i])) return null;
-  var sse = 0; q.forEach(function(a){ var v = vec(a), e = a.z; for(i=0;i<k;i++) e -= co[i]*v[i]; sse += e*e; });
-  var st = szz-sz*sz/n; if(!(st>1e-6)) return null;
-  var o = avecP ? 1 : 0, u = sansU ? 0 : 1, r = {a:co[0], b:avecP ? co[1] : 0, c:sansU ? 0 : co[1+o], r2:1-sse/st};
-  if(nx===3) r.e = [co[1+o+u], co[2+o+u], co[3+o+u]];
-  return r;
-}
-// Relief et vent de l'heure aux points de la régression (O₃, métropole) ; null si les grilles ou le vent de l'heure manquent
 var REL_POL = regVrai(REGLAGES.derive.relief_vent);                                          // O₃ (22/12 matin), PM₁₀ et PM₂,₅ (22/12 après-midi) ; NO₂ : gain faible et irrégulier, non retenu
-function deriveRelief(p,q,hk){
-  if(!REL_POL[p] || !RELIEF.ok) return null;
-  var V = ventHeure(hk); if(!V) return null;
-  var ok = q.filter(function(a){ if(!reliefVal(a.lon,a.lat)) return false; var w = ventLog(V,a.lon,a.lat); if(w==null) return false; a.A = REL_V[0]; a.R = REL_V[1]; a.W = w; return true; });
-  return ok.length>=10 ? {q:ok, V:V} : null;
-}
-function deriveAjuster(p,pts,hk,rac){                                         // rac : valeurs et Prev'air sur la racine carrée
-  var urb = !!URB_POL[p], dP = null, q, pv = function(a){ var v = prevVal(p,a.lon,a.lat); return v==null ? null : rac ? racT(v) : v; };
-  if(PREV[p]){
-    q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,z0:a.z0,P:pv(a),U:urb ? urbVal(a.lon,a.lat) : 0,reel:a.reel,code:a.code,lon:a.lon,lat:a.lat}; }).filter(function(a){ return a.P!=null; });
-    var n = q.length;
-    if(n>=10){
-      var sP = 0, sz = 0, sPP = 0, sPz = 0, szz = 0; q.forEach(function(a){ sP += a.P; sz += a.z; sPP += a.P*a.P; sPz += a.P*a.z; szz += a.z*a.z; });
-      var vP = sPP/n-(sP/n)*(sP/n), cv = sPz/n-(sP/n)*(sz/n), vz = szz/n-(sz/n)*(sz/n);
-      if(vP>1e-6 && vz>1e-6){
-        var bb = cv/vP, aa = sz/n-bb*sP/n, r2 = cv*cv/(vP*vz);
-        if(bb>0 && r2>=0.05) dP = {a:aa,b:bb,c:0,r2:r2,q:q};
-      }
-    }
-  }
-  if(dP){
-    var xr = deriveRelief(p,dP.q,hk);                                            // O₃, PM₁₀ : Prev'air + population + relief + vent ; PM₂,₅ : Prev'air + relief + vent (gardée si la pente de Prev'air reste positive)
-    if(xr){ var m3 = deriveMco(xr.q,true,3,!urb); if(m3 && m3.b>0) return {a:m3.a,b:m3.b,c:m3.c,e:m3.e,V:xr.V,r2:m3.r2,q:xr.q}; }
-    if(!urb) return dP;
-    var m = deriveMco(dP.q,true); return m && m.b>0 ? {a:m.a,b:m.b,c:m.c,r2:m.r2,q:dP.q} : dP;
-  }
-  if(!URB_SEC[p]) return null;
-  q = pts.map(function(a){ return {x:a.x,y:a.y,z:a.z,z0:a.z0,P:0,U:urbVal(a.lon,a.lat),reel:a.reel,code:a.code,lon:a.lon,lat:a.lat}; });
-  if(q.length<10) return null;
-  var xs = deriveRelief(p,q,hk);                                                 // O₃, PM₁₀, PM₂,₅ sans Prev'air : population + relief + vent
-  if(xs){ var m4 = deriveMco(xs.q,false,3); if(m4) return {a:m4.a,b:0,c:m4.c,e:m4.e,V:xs.V,r2:m4.r2,q:xs.q}; }
-  var m2 = deriveMco(q,false); return m2 ? {a:m2.a,b:0,c:m2.c,r2:m2.r2,q:q} : null;
+function deriveAjuster(p,pts,hk,rac){                                         // calcul : js/calcul/derives.js ; rac : valeurs et Prev'air sur la racine carrée
+  return DERIV.ajusterDerive(pts,deriveSources(p),{urb:URB_POL[p], sec:URB_SEC[p], rac:rac, V:REL_POL[p] && RELIEF.ok ? ventHeure(hk) : null});
 }
 var RATIO_TRAFIC = [1.9,1,1.3,1.3,1];        // proximité du trafic / fond urbain, moyennes annuelles (bilan de la qualité de l'air extérieur en France 2024)
