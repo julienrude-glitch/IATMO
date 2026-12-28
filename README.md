@@ -137,9 +137,9 @@ Elles sont dans `.github/workflows/`.
 
 Le fichier compte environ 9 400 lignes : les styles d'abord, puis la page et ses volets, puis un seul script. Les grandes parties du script sont annoncées par des commentaires de la forme `/* ===== Titre ===== */`, faciles à rechercher. Le code est en français, dans une seule fonction englobante, sans module.
 
-Le dossier `src/` contient la même page en 38 morceaux, à lire de préférence : styles, textes, et un fichier par partie du script (`src/js/krigeage.js`, `src/js/rendu.js`…). Dans `index.html`, un repère comme `/* src/js/krigeage.js */` marque le début de chaque morceau. **Ne pas retirer ces repères.** Tous les morceaux du script partagent la même fonction englobante : ce ne sont pas des modules.
+Le dossier `src/` contient la même page en 39 morceaux, à lire de préférence : styles, textes, et un fichier par partie du script (`src/js/krigeage.js`, `src/js/rendu.js`…). Dans `index.html`, un repère comme `/* src/js/krigeage.js */` marque le début de chaque morceau. **Ne pas retirer ces repères.** Tous les morceaux du script partagent la même fonction englobante : ce ne sont pas des modules.
 
-Les calculs isolés sont dans `src/js/calcul/` : `indice.js` (classes, pire polluant, probabilités) et `dates.js` (jours et heures de Paris, heure des DROM). Ils ne lisent ni l'écran, ni le réseau, ni l'état de la page : tout arrive en paramètre, et `tests/test_calcul_isole.py` les essaie sans ouvrir la page. Un nouveau calcul se range là, si possible.
+Les calculs isolés sont dans `src/js/calcul/` : `indice.js` (classes, pire polluant, probabilités), `dates.js` (jours et heures de Paris, heure des DROM) et `atypiques.js` (valeurs atypiques et pics isolés). Ils ne lisent ni l'écran, ni le réseau, ni l'état de la page : tout arrive en paramètre, et `tests/test_calcul_isole.py` les essaie sans ouvrir la page. Un nouveau calcul se range là, si possible.
 
 Le chemin d'une carte :
 

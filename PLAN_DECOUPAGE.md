@@ -1,6 +1,6 @@
 # Plan de découpage de index.html
 
-**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : le premier groupe est fait. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
+**Avancement :** étapes 1 et 2 faites les 26 et 27 décembre 2026. Étape 3 commencée : les deux premiers groupes sont faits. Le reste de l'étape 3 et les étapes 4 et 5 restent à faire.
 
 `index.html` réunit dans un seul fichier de plus de 9 400 lignes les styles, les textes, les données et le code. Ce plan le découpe en cinq étapes. Chacune laisse la page en état de marche, et on peut s'arrêter après n'importe laquelle.
 
@@ -97,7 +97,7 @@ C'est l'étape la plus utile pour un repreneur, et la plus délicate. Avancer fo
 |---|---|---|
 | Indice, classes, probabilités | `js/calcul/indice.js` | Fait |
 | Dates et heures | `js/calcul/dates.js` | Fait |
-| Valeurs atypiques et pics isolés | | À faire |
+| Valeurs atypiques et pics isolés | `js/calcul/atypiques.js` | Fait |
 | Krigeage et variogramme, avec les fils | | À faire |
 | Dérives | | À faire |
 
