@@ -8,6 +8,7 @@ Ils vérifient la page (`index.html`) et la prévision (`prevision.py`) sur des 
 | `test_calcul_isole.py` | Calculs isolés (`src/js/calcul/`), sans ouvrir la page : indice, classes, dates et heures, valeurs atypiques, krigeage, dérives |
 | `test_calculs.py` | Dans la page : indice au point, jour affiché, données manquantes, réglages des valeurs aberrantes, carte et fils de calcul |
 | `test_prevision.py` | Calendrier et données manquantes de `prevision.py`, mêmes seuils que la page |
+| `test_copie.py` | Tâche de copie (`copie_*.py`), avec de faux sites (`copie_fictive.py`) : archive des mesures, versions allégées, trafic, AROME, Prev'air, journal, ordre des étapes |
 | `test_apprentissage.py` | Apprentissage des modèles de prévision : choix des stations, heures, entrées, fichier produit |
 | `test_outremer.py` | PM₁₀ de Demain et d'Après-demain outre-mer : calcul, heures locales, affichage et absence de prévision |
 | `test_cams_metropole.py` | PM₁₀ de Demain et d'Après-demain en métropole avec CAMS Europe : calcul retenu, entrées, secours sans CAMS |
