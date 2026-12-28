@@ -440,12 +440,6 @@ function geoPoser(g){                                                           
   map.setLayoutProperty("geo","visibility",ANIM.canvas || CMP.vis ? "none" : "visible");      // pendant la lecture ou la comparaison, c'est le canevas « geoA » qui s'affiche
   if(CMP.on && !g.jour) cmpApres();
 }
-// Heure locale d'un territoire d'outre-mer pour une clé horaire de Paris (« AAAA/MM/JJ HH ») : passage par le temps universel
-function heureLocaleTxt(hk,dom){
-  var dec = DEC_DROM[dom], m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2})/.exec(hk||""); if(dec==null || !m) return "";
-  var t = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]); for(var k=0;k<2;k++){ var c = cleParis(new Date(t).toISOString().slice(0,13).replace("T"," "),0); var d = Date.UTC(+c.slice(0,4),+c.slice(5,7)-1,+c.slice(8,10),+c.slice(11,13))-Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]); t -= d; }
-  var l = new Date(t+dec*36e5); return l.getUTCHours()+" h"+(l.getUTCDate()!==+m[3] ? " le "+String(l.getUTCDate()).padStart(2,"0")+"/"+String(l.getUTCMonth()+1).padStart(2,"0") : "");
-}
 /* Journal de la tâche GitHub (suivi/journal.json) : lu au plus toutes les 10 minutes, seulement quand la copie des mesures a plus de 3 h */
 var JOURNAL_COPIE = null, JOURNAL_LU = 0;
 function journalCopie(){

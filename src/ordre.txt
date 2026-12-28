@@ -6,6 +6,8 @@ textes/methodologie.html
 textes/volets.html
 textes/assistant.html
 js/socle.js
+js/calcul/indice.js
+js/calcul/dates.js
 js/adresse.js
 js/lieux_trajet_grille.js
 js/panneau.js

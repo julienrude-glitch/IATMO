@@ -142,14 +142,7 @@ function cholSolve(L,n,b){                  // résout L·Lᵀ·x = b (b = 1 si 
   for(i=n-1;i>=0;i--){ var t2 = y[i]; for(k=i+1;k<n;k++) t2 -= L[k*n+i]*x[k]; x[i] = t2/L[i*n+i]; }
   return x;
 }
-// Probabilité que la vraie valeur soit dans la classe q, pour une estimation v d'écart-type σ (erreur supposée gaussienne)
-function phi(x){ var t = 1/(1+0.2316419*Math.abs(x)), d = 0.3989423*Math.exp(-x*x/2), pr = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return x>0 ? 1-pr : pr; }
-function lapl(x){ return x<0 ? 0.5*Math.exp(Math.SQRT2*x) : 1-0.5*Math.exp(-Math.SQRT2*x); }   // loi de Laplace d'écart-type 1
-function probClasse(p,q,v,sg,loi){                 // loi : "L" (Laplace, queues plus épaisses) ou gaussienne par défaut
-  if(!(sg>0)) return 1;
-  var g = grilleIATMO()[p], lo = q>1 ? g[q-2] : null, hi = q<6 ? g[q-1] : null, F = loi==="L" ? lapl : phi;
-  return (hi==null ? 1 : F((hi-v)/sg))-(lo==null ? 0 : F((lo-v)/sg));
-}
+function probClasse(p,q,v,sg,loi){ return probSelon(grilleIATMO()[p],q,v,sg,loi); }   // calcul : js/calcul/indice.js
 /* ---------- Incertitude recalée (méthodologie § 5.6 et § 5.9) ----------
    σ de krigeage ordinaire des stations qui mesurent : juste pour ce krigeage (NO₂ : erreur 7,4 contre σ 7,8 µg/m³ sur 30 jours, station retirée),
    trop large pour la carte, que la dérive et la racine carrée rendent plus juste. Métropole, heures mesurées :

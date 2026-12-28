@@ -45,9 +45,9 @@ function integrerCode(){
   document.getElementById("integrerCode").value = '<iframe src="'+url.replace(/&/g,"&amp;")+'" width="100%" height="480" style="border:0;border-radius:8px;max-width:100%" loading="lazy" title="Quel Air : qualité de l\'air" allow="web-share; clipboard-write"></iframe>';
   document.getElementById("integrerVoir").href = url;
 }
-function classe2020(p,v){ var c=1, g=GRILLE_2020[p]; while(c<6 && v>g[c-1]) c++; return c; }
-function classeAEE(p,v){ var c=1, g=GRILLE_AEE[p]; while(c<6 && v>g[c-1]) c++; return c; }
 /* Grille de Quel Air : grille européenne de l'AEE de 2020 par défaut ; grille révisée en 2025 avec l'option « Bornes 2025 de l'AEE » */
 function grilleIATMO(){ return state.g25 ? GRILLE_AEE : GRILLE_2020; }
-function classeG(p,v){ var c=1, g=grilleIATMO()[p]; while(c<6 && v>g[c-1]) c++; return c; }
+function classe2020(p,v){ return classeSelon(GRILLE_2020[p],v); }                 // calcul : js/calcul/indice.js
+function classeAEE(p,v){ return classeSelon(GRILLE_AEE[p],v); }
+function classeG(p,v){ return classeSelon(grilleIATMO()[p],v); }
 

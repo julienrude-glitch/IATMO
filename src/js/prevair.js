@@ -103,7 +103,6 @@ function prevEchTxt(P){                                  // « J+1 émis le 02/1
   var g = P[k[0]], n = g.date && g.emis ? Math.round((Date.parse(g.date)-Date.parse(g.emis))/864e5) : 0;
   return "J"+(n>0 ? "+"+n : "0")+(g.emis ? " émis le "+frDate(g.emis) : "");
 }
-function plusJours(iso,n){ var a = iso.split("-"); return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10); }
 function prevTxt(){
   var k = prevCles(); if(!k.length) return "";
   var g = PREV[k[0]], d = g.date||parisDate(0);

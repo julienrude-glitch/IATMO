@@ -10,7 +10,6 @@ var REJEU_DEBUT = "2026-10-21", ARCH_STA = null;                 // REJEU : déc
 // Première journée rejouable : début de l'archive (21/10/2026), ou 178 jours en arrière, l'archive du LCSQA ne gardant que 180 jours
 // (la veille de la journée doit encore y être, pour 0 h)
 function rejeuMin(){ var j = parisDate(-178); return j>REJEU_DEBUT ? j : REJEU_DEBUT; }
-function jourLong(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}); }
 function archStations(){                                     // promesse : Map code → {nom, org, impl, infl} (archive/lcsqa/stations.csv)
   if(ARCH_STA) return ARCH_STA;
   ARCH_STA = fetch(ARCH_URL+"stations.csv").then(function(r){ if(!r.ok) throw new Error("liste des stations : HTTP "+r.status); return r.text(); }).then(function(t){
@@ -66,7 +65,7 @@ function rejeuLire(jour){
   REJEU.busy = true; GEO.busy = true; if(dI) dI.value = jour;
   if(typeof animActif==="function" && animActif()) animStop(false);
   rejeuInfo("Lecture de l'archive du "+frDate(jour)+"…");
-  var cle = jour.replace(/-/g,"/"), fichiers = [jourDecale(jour,-1),jour,jourDecale(jour,1)].filter(function(f){ return f<=parisDate(0); });
+  var cle = jour.replace(/-/g,"/"), fichiers = [plusJours(jour,-1),jour,plusJours(jour,1)].filter(function(f){ return f<=parisDate(0); });
   return Promise.all([archStations()].concat(fichiers.map(function(f){ return archJour(f).catch(function(e){ return {err:e}; }); }))).then(function(r){
     var meta = r[0], ms = r.slice(1);
     if(!ms[1] || ms[1].err) throw new Error("archive du "+frDate(jour)+" introuvable");
@@ -158,7 +157,7 @@ function rejeuInfo(msg){
 })();
 function staArchive(s,jours){                               // promesse : Map clé de Paris « AAAA/MM/JJ HH » → mesures des jours de Paris demandés
   var fs = {}, garde = {}, dec = decalageOrg(s.org);
-  jours.forEach(function(j){ garde[j.replace(/-/g,"/")] = 1; [-1,0,1].forEach(function(k){ fs[jourDecale(j,k)] = 1; }); });
+  jours.forEach(function(j){ garde[j.replace(/-/g,"/")] = 1; [-1,0,1].forEach(function(k){ fs[plusJours(j,k)] = 1; }); });
   var noms = Object.keys(fs).filter(function(f){ return f<=parisDate(0); });
   return Promise.all(noms.map(function(f){ return archJour(f).then(function(m){ return m; },function(e){ return {err:e}; }); })).then(function(ms){
     var out = new Map(), lus = 0, err = null;
@@ -200,7 +199,7 @@ function staCourbeLancer(id,s,p){
 }
 function staDessiner(el){                                   // courbe sur 1 à 3 jours, à la largeur de la fiche
   var D = el && el.__sta; if(!D) return;
-  var nj = STA.nj||1, jour = staJourAff(), jours = []; for(var k=nj-1;k>=0;k--) jours.push(jourDecale(jour,-k));
+  var nj = STA.nj||1, jour = staJourAff(), jours = []; for(var k=nj-1;k>=0;k--) jours.push(plusJours(jour,-k));
   var c = el.querySelector(".c24c"), fin = function(passe){
     if(!el.isConnected || el.__sta!==D) return;
     c.innerHTML = staCourbeSvg(D.res,D.p,D.tok,{jours:jours, passe:passe, W:Math.max(260,Math.round(c.clientWidth||300)), Hc:el.__hc||0});

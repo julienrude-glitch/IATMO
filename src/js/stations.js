@@ -152,8 +152,6 @@ function staFiche(code,ll){
 var ARCH_URL = "https://raw.githubusercontent.com/julienrude-glitch/IATMO/donnees/archive/lcsqa/", ARCH = {};
 var ARCH_COLS = ["NO","NO2","NOX","O3","PM10","PM25","SO2"], ARCH_POL = [1,3,4,5,6];     // colonne de l'archive pour NO₂, O₃, PM₁₀, PM₂,₅, SO₂
 STA.nj = 1;
-function jourDecale(j,k){ return new Date(Date.UTC(+j.slice(0,4),+j.slice(5,7)-1,+j.slice(8,10)+k)).toISOString().slice(0,10); }
-function jourCourt(j){ return new Date(j+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"}); }
 function staJourAff(){ var h = GEO.hoursUse && GEO.hoursUse[0]; return h ? h.slice(0,10).replace(/\//g,"-") : parisDate(0); }
 function staPasseDispo(){ return !GEO.sim && !!((GEO.hoursMes && GEO.hoursMes.length) || nuitActive()) && !(GEO.prevDemain && state.day===1); }
 function staTitreCourbe(p){ return (STA.nj===3 ? "Depuis avant-hier" : STA.nj===2 ? "Depuis hier" : "La journée")+" en ce point de mesure · "+POL[p][1]+" (µg/m³)"; }

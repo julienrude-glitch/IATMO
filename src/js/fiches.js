@@ -57,7 +57,6 @@ function geoPopup(e){
 /* Courbe de la journée dans la fiche au clic (depuis le 5 décembre) : pour chaque heure lue, le même calcul que la carte (krigeage,
    effet routier avec les facteurs de l'heure) au point cliqué, par tranches de 12 ms ; puis les heures les plus favorables. */
 var C24 = {n:0, tok:0};
-function heureParis(){ var h = parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10); return isNaN(h) ? 0 : h%24; }
 function courbeLancer(id,lon,lat,T,geom,p){
   var tok = ++C24.tok, hs = GEO.hoursUse || [], res = [], i = 0, ver = GEO.version, pol = state.pol, g25 = state.g25, dm = domaine(lon,lat), l = [];
   if(dm) hs.forEach(function(hk){ for(var q=0;q<5;q++) l.push([q,hk,dm]); });

@@ -86,7 +86,7 @@ function telechargerBlob(blob,nom){
 function staExporter(el,s,p,btn){
   var D = el.__sta; if(!D || btn.disabled) return;
   var t0 = btn.textContent, nj = STA.nj||1, jour = staJourAff(), jours = [], pm = staPolsMesures(s), hs = GEO.hoursUse||[];
-  for(var k=nj-1;k>=0;k--) jours.push(jourDecale(jour,-k));
+  for(var k=nj-1;k>=0;k--) jours.push(plusJours(jour,-k));
   btn.disabled = true; btn.textContent = "Export…";
   (GEO.sim ? Promise.resolve(new Map()) : staArchive(s,jours).catch(function(){ return new Map(); })).then(function(arch){
     var pv = {}, i = 0, pols = [0,1,2,3,4].filter(function(q){ return pm[q]; });

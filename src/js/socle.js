@@ -89,11 +89,8 @@ function chronoP(nom,f){ return function(){ var t0 = performance.now(), r = f.ap
   if(r && r.then) r.then(function(v){ tLoad(nom,t0,v!==false); },function(){ tLoad(nom,t0,false); }); else tLoad(nom,t0,true); return r; }; }
 function chronoF(nom,f,si){ return function(){ var t0 = performance.now(), r = f.apply(this,arguments), ms = performance.now()-t0; if(!si || si(ms)) tCalc(nom,ms); return r; }; }
 /* ================= Utilitaires ================= */
-function parisDate(offset){
-  var p = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
-  return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+offset)).toISOString().slice(0,10);
-}
-function frDate(iso){ var a = iso.split("-"); return a[2]+"/"+a[1]+"/"+a[0]; }
+function parisDate(offset){ return jourParis(new Date(),offset); }                // jour de Paris, maintenant (js/calcul/dates.js)
+function heureParis(){ return heureDeParis(new Date()); }                        // heure de Paris, maintenant
 function mx(lon){ return R*lon*Math.PI/180; }
 function my(lat){ return R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)); }
 function lonOf(x){ return x/R*180/Math.PI; }
@@ -117,8 +114,8 @@ function profil(p,h){
   if(p===4) return 0.85+0.15*gauss(h,11,4);
   return 0.8+0.45*Math.max(gauss(h,8,2.5),gauss(h,20,3));
 }
-/* Décalage horaire des DROM (heure locale des fiches Geod'air) ; dernière heure bien renseignée des mesures du jour */
-var MESFIN = {v:-1, der:null}, DEC_DROM = {"971":-4,"972":-4,"973":-3,"974":4,"976":3};
+/* Dernière heure bien renseignée des mesures du jour */
+var MESFIN = {v:-1, der:null};
 function mesuresFin(){                         // dernière heure suffisamment renseignée des mesures du jour (clé « AAAA/MM/JJ HH », heure de Paris)
   if(MESFIN.v!==GEO.version){
     MESFIN = {v:GEO.version, der:null};

@@ -667,8 +667,7 @@ function geoPoint(lon,lat,T,geom){
   }
   var rt = routier(fond,th,K), inc = rt.inc;
   for(p=0;p<5;p++){ if(fond[p]==null) continue; val[p] = rt.val[p]; subs[p] = classeG(p,val[p]); }
-  var q = 0, domp = -1;
-  if(state.pol==="idx"){ for(p=0;p<5;p++) if(subs[p]>q){ q = subs[p]; domp = p; } } else { q = subs[+state.pol]; domp = +state.pol; }
-  return {dom:dom,x:x,y:y,fond:fond,val:val,subs:subs,q:q,domp:domp,th:th,inc:inc,K:K,derive:derive};
+  var pire = state.pol==="idx" ? indicePire(subs) : {q:subs[+state.pol], domp:+state.pol};
+  return {dom:dom,x:x,y:y,fond:fond,val:val,subs:subs,q:pire.q,domp:pire.domp,th:th,inc:inc,K:K,derive:derive};
 }
 

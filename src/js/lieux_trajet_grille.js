@@ -26,7 +26,7 @@ function lieuEval(l,hk){                                       // classe et vale
   var dom = domaine(l.lon,l.lat); if(!dom || !hk) return null;
   var x = kmX(dom,l.lon), y = kmY(dom,l.lat), subs = [0,0,0,0,0], val = [null,null,null,null,null], q = 0, domp = -1, p;
   for(p=0;p<5;p++){ if(state.pol!=="idx" && p!==+state.pol) continue; var gm = geoModel(p,hk,dom); if(!gm) continue; val[p] = geoVal(gm,p,x,y,l.lon,l.lat); subs[p] = classeG(p,val[p]); }
-  if(state.pol==="idx"){ for(p=0;p<5;p++) if(subs[p]>q){ q = subs[p]; domp = p; } } else { q = subs[+state.pol]; domp = +state.pol; }
+  var pire = state.pol==="idx" ? indicePire(subs) : {q:subs[+state.pol], domp:+state.pol}; q = pire.q; domp = pire.domp;
   return {q:q, domp:domp, v:domp>=0 ? val[domp] : null, dom:dom};
 }
 function lieuxMaj(vite){ if(!LIEUX_TRAJET) return; clearTimeout(LIEUX.t); LIEUX.t = setTimeout(lieuxRendre,vite ? 0 : 250); }

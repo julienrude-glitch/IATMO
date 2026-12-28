@@ -20,20 +20,6 @@ function norm(v){ return String(v==null?"":v).toLowerCase().normalize("NFD").rep
 // Fichier de mesures (export « moyenne horaire » de l'API Geod'air, ou fichier temps réel du LCSQA) :
 // une ligne par station, polluant et heure ; séparateur point-virgule ; champs éventuellement entre guillemets.
 // Seules les lignes d'influence « fond » sont retenues. fusion = true : ajoute aux mesures déjà lues (un fichier par polluant).
-/* Heures des fichiers du LCSQA (confirmé par le LCSQA le 18/11/2026) : temps universel en métropole, heure locale dans les DROM
-   (sans heure d'été). Toutes les heures sont converties à la lecture en heure de Paris, clé « AAAA/MM/JJ HH ». */
-var FMT_PARIS = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}), CLES_PARIS = new Map();
-function decalageOrg(org){
-  var o = String(org||"").toUpperCase();
-  return /MADININAIR|GWAD/.test(o) ? -4 : /GUYANE/.test(o) ? -3 : /R[EÉ]UNION/.test(o) ? 4 : /MAYOTTE|HAWA/.test(o) ? 3 : 0;
-}
-function cleParis(deb,dec){
-  var k = deb.slice(0,13)+"|"+dec, c = CLES_PARIS.get(k); if(c) return c;
-  var m = /^(\d{4})[\/-](\d{2})[\/-](\d{2})[ T](\d{2})/.exec(deb); if(!m) return deb.slice(0,13);
-  var t = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4])-dec*36e5, pa = {};
-  FMT_PARIS.formatToParts(new Date(t)).forEach(function(x){ pa[x.type] = x.value; });
-  c = pa.year+"/"+pa.month+"/"+pa.day+" "+pa.hour; CLES_PARIS.set(k,c); return c;
-}
 function parseE2(text,fusion,garder){                                         // garder(hk) : filtre facultatif sur l'heure de Paris
   var lines = text.split(/\r?\n/), head = lines[0].replace(/^﻿/,"").split(";").map(function(c){ return norm(c.replace(/"/g,"")); });
   function col(test){ for(var i=0;i<head.length;i++) if(test(head[i])) return i; return -1; }
@@ -365,12 +351,6 @@ var DROM_PREV = {on:!/[?&]prevom=0(&|$)/.test(location.search), K:24};
 var DROM_CLIM = DONNEE("src/donnees/climatologie_drom.json");   // station → NO₂, O₃, PM₁₀, PM₂,₅ : 48 médianes (semaine 0 à 23 h, puis week-end 0 à 23 h, heure locale), null si non mesuré
 var DROM_ALPHA = [[0.81,0.66,0.58,0.52,0.48,0.45,0.43,0.42,0.42,0.42,0.42,0.42,0.41,0.4,0.39,0.39,0.4,0.4,0.41,0.43,0.46,0.49,0.54,0.56],[0.94,0.9,0.85,0.82,0.79,0.76,0.74,0.72,0.71,0.7,0.69,0.69,0.68,0.68,0.68,0.68,0.69,0.69,0.7,0.71,0.72,0.73,0.74,0.75],[0.95,0.91,0.88,0.85,0.83,0.8,0.78,0.76,0.74,0.72,0.7,0.69,0.68,0.66,0.65,0.64,0.63,0.62,0.61,0.6,0.59,0.58,0.57,0.56],[0.92,0.86,0.83,0.8,0.78,0.75,0.73,0.71,0.69,0.67,0.66,0.64,0.62,0.61,0.59,0.58,0.57,0.56,0.54,0.53,0.52,0.52,0.51,0.5]];   // α(k), k = 1 à 24 h
 var DROM_ERR = [[2.6,3.3,3.6,3.8,3.9,4.0,4.0,4.0,4.1,4.0,4.0,4.0,4.1,4.1,4.1,4.1,4.1,4.1,4.1,4.0,4.0,3.9,3.7,3.6],[5.1,6.8,7.9,8.6,9.1,9.6,9.9,10.2,10.4,10.5,10.6,10.7,10.7,10.8,10.8,10.7,10.6,10.6,10.5,10.3,10.1,10.0,9.8,9.7],[5.3,7.0,8.2,9.1,9.8,10.4,10.9,11.4,11.7,12.1,12.4,12.6,12.9,13.2,13.4,13.6,13.8,13.9,14.1,14.2,14.3,14.4,14.6,14.7],[2.5,3.1,3.5,3.8,4.0,4.2,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.3,5.4,5.4,5.5,5.5,5.6,5.6,5.7]];   // écart quadratique aux stations à k h d'échéance (appris sur 2025, test 2026, µg/m³)
-function cleTU(hk){                                // clé de Paris « AAAA/MM/JJ HH » → instant TU (ms)
-  var m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2})/.exec(hk||""); if(!m) return NaN;
-  var b = Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]), t = b;
-  for(var k=0;k<2;k++){ var c = cleParis(new Date(t).toISOString().slice(0,13).replace("T"," "),0); t -= Date.UTC(+c.slice(0,4),+c.slice(5,7)-1,+c.slice(8,10),+c.slice(11,13))-b; }
-  return t;
-}
 function prevDom(dom,hk){ var d = GEO.domPrev && GEO.domPrev[dom]; return !!(d && hk && d.set[hk]); }
 function estPrevD(dom,hk){ return !dom || dom==="metro" ? estPrev(hk) : prevDom(dom,hk); }   // heure prévue sur ce territoire
 function domClim(code,p,t,dom){                    // climatologie de la station à l'instant t (TU), en heure locale
@@ -470,10 +450,6 @@ function picTest(p,v,vp,vn,vals){                  // {v, med, n, pic} si la val
   if(!PIC.T[p] || vp==null || vn==null || vals.length<ATYP.NMIN) return null;
   var b = Math.max(vp,vn); if(!(v-b>PIC.T[p] && v>PIC.F*b)) return null;
   var med = atypMed(vals); return v-med>PIC.T[p] && v>PIC.FV*med ? {v:v,med:med,n:vals.length,pic:b} : null;
-}
-function hkDecale(hk,d){                           // clé d'heure « AAAA/MM/JJ HH » décalée de d heures
-  var x = new Date(Date.UTC(+hk.slice(0,4),+hk.slice(5,7)-1,+hk.slice(8,10),+hk.slice(11,13)+d)), z = function(n){ return (n<10 ? "0" : "")+n; };
-  return x.getUTCFullYear()+hk.charAt(4)+z(x.getUTCMonth()+1)+hk.charAt(4)+z(x.getUTCDate())+" "+z(x.getUTCHours());
 }
 function atypVoisins(list,s){                      // indices des voisines de s dans list (même territoire, 150 km, 20 au plus)
   var d = [];
