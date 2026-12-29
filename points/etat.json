@@ -4,13 +4,13 @@
  "points": 1696,
  "version_points": "f1bd5eabfa62",
  "dernier_passage": {
-  "lancement_utc": "2026-12-29T14:45:54Z",
+  "lancement_utc": "2026-12-29T15:45:29Z",
   "points": 1696,
   "version_points": "f1bd5eabfa62",
   "heures": [
    {
-    "heure_utc": "2026-12-29T13:00Z",
-    "heure_paris": "2026-12-29T14:00",
+    "heure_utc": "2026-12-29T14:00Z",
+    "heure_paris": "2026-12-29T15:00",
     "valeurs": {
      "no2": 1693,
      "o3": 1693,
@@ -19,53 +19,22 @@
      "indice": 1693
     },
     "dates_rendues": [
-     "2026-12-29T14:00:00+01:00"
+     "2026-12-29T15:00:00+01:00"
     ],
     "resultat": "archivée",
-    "octets": 6969,
+    "octets": 7199,
     "no2_min_mediane_max": [
-     0.1,
-     10.8,
-     44.2
+     1.5,
+     13.2,
+     51.7
     ]
    }
   ],
   "requetes": [
-   "itineraire 2026-12-29T14:00:00 1696 points 200 2.5 s"
+   "itineraire 2026-12-29T15:00:00 1696 points 200 2.2 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-27T14:45:29Z",
-   "points": 1696,
-   "version_points": "f1bd5eabfa62",
-   "heures": [
-    {
-     "heure_utc": "2026-12-27T13:00Z",
-     "heure_paris": "2026-12-27T14:00",
-     "valeurs": {
-      "no2": 1693,
-      "o3": 1693,
-      "pm10": 1693,
-      "pm25": 1693,
-      "indice": 1693
-     },
-     "dates_rendues": [
-      "2026-12-27T14:00:00+01:00"
-     ],
-     "resultat": "archivée",
-     "octets": 6626,
-     "no2_min_mediane_max": [
-      0.9,
-      11.3,
-      42.1
-     ]
-    }
-   ],
-   "requetes": [
-    "itineraire 2026-12-27T14:00:00 1696 points 200 2.5 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-27T15:45:30Z",
    "points": 1696,
@@ -1602,9 +1571,40 @@
    "requetes": [
     "itineraire 2026-12-29T14:00:00 1696 points 200 2.5 s"
    ]
+  },
+  {
+   "lancement_utc": "2026-12-29T15:45:29Z",
+   "points": 1696,
+   "version_points": "f1bd5eabfa62",
+   "heures": [
+    {
+     "heure_utc": "2026-12-29T14:00Z",
+     "heure_paris": "2026-12-29T15:00",
+     "valeurs": {
+      "no2": 1693,
+      "o3": 1693,
+      "pm10": 1693,
+      "pm25": 1693,
+      "indice": 1693
+     },
+     "dates_rendues": [
+      "2026-12-29T15:00:00+01:00"
+     ],
+     "resultat": "archivée",
+     "octets": 7199,
+     "no2_min_mediane_max": [
+      1.5,
+      13.2,
+      51.7
+     ]
+    }
+   ],
+   "requetes": [
+    "itineraire 2026-12-29T15:00:00 1696 points 200 2.2 s"
+   ]
   }
  ],
- "heures_archivees": 156,
+ "heures_archivees": 157,
  "premiere_heure": "2026-12-23T02",
- "derniere_heure": "2026-12-29T13"
+ "derniere_heure": "2026-12-29T14"
 }
