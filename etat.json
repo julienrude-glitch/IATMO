@@ -2,25 +2,20 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-29T09:01:00Z",
-  "heure_utc": "2026-12-29T08:00Z",
+  "lancement_utc": "2026-12-29T09:15:28Z",
+  "heure_utc": "2026-12-29T09:00Z",
   "fenetre": [
-   "2026-12-29T08:00Z",
-   "2026-12-29T14:00Z",
+   "2026-12-29T09:00Z",
+   "2026-12-29T15:00Z",
    7
   ],
   "heures": [
    {
-    "heure_utc": "2026-12-29T08:00Z",
-    "echeance_h": 0,
-    "resultat": "déjà archivée"
-   },
-   {
     "heure_utc": "2026-12-29T09:00Z",
-    "echeance_h": 1,
-    "resultat": "archivée",
+    "echeance_h": 0,
+    "resultat": "remplacée",
     "fichier": "grille/2026-12-29/09.bin.gz",
-    "octets": 19703,
+    "octets": 19607,
     "mailles_valides": {
      "no2_moy": 12172,
      "no2_max": 12172,
@@ -29,44 +24,24 @@
      "pm25_moy": 12172
     },
     "moyennes": {
-     "no2_moy": 9.3,
-     "no2_max": 10.4,
+     "no2_moy": 9.1,
+     "no2_max": 10.1,
      "o3_moy": 46.2,
-     "pm10_moy": 11.2,
-     "pm25_moy": 7.1
+     "pm10_moy": 11.3,
+     "pm25_moy": 6.9
     }
    }
   ],
-  "resultat": "08 h déjà archivée, 09 h archivée",
+  "resultat": "09 h remplacée",
   "requetes": [
-   "GetCapabilities  200 200165 o 0.9 s",
-   "GetCoverage prev_horair:NO2 200 5751236 o 2.1 s",
-   "GetCoverage prev_horair:O3 200 5751236 o 3.3 s",
-   "GetCoverage prev_horair:PM10 200 5751236 o 2.0 s",
-   "GetCoverage prev_horair:PM25 200 5751236 o 1.5 s"
+   "GetCapabilities  200 200165 o 1.1 s",
+   "GetCoverage prev_horair:NO2 200 5751236 o 1.8 s",
+   "GetCoverage prev_horair:O3 200 5751236 o 1.8 s",
+   "GetCoverage prev_horair:PM10 200 5751236 o 3.6 s",
+   "GetCoverage prev_horair:PM25 200 5751236 o 2.3 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-28T21:30:35Z",
-   "heure_utc": "2026-12-28T21:00Z",
-   "fenetre": [
-    "2026-12-28T21:00Z",
-    "2026-12-29T03:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-28T21:00Z",
-     "echeance_h": 0,
-     "resultat": "déjà archivée"
-    }
-   ],
-   "resultat": "21 h déjà archivée",
-   "requetes": [
-    "GetCapabilities  200 200165 o 1.1 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-28T21:45:52Z",
    "heure_utc": "2026-12-28T21:00Z",
@@ -1525,6 +1500,46 @@
     "GetCoverage prev_horair:O3 200 5751236 o 3.3 s",
     "GetCoverage prev_horair:PM10 200 5751236 o 2.0 s",
     "GetCoverage prev_horair:PM25 200 5751236 o 1.5 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-29T09:15:28Z",
+   "heure_utc": "2026-12-29T09:00Z",
+   "fenetre": [
+    "2026-12-29T09:00Z",
+    "2026-12-29T15:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-29T09:00Z",
+     "echeance_h": 0,
+     "resultat": "remplacée",
+     "fichier": "grille/2026-12-29/09.bin.gz",
+     "octets": 19607,
+     "mailles_valides": {
+      "no2_moy": 12172,
+      "no2_max": 12172,
+      "o3_moy": 12172,
+      "pm10_moy": 12172,
+      "pm25_moy": 12172
+     },
+     "moyennes": {
+      "no2_moy": 9.1,
+      "no2_max": 10.1,
+      "o3_moy": 46.2,
+      "pm10_moy": 11.3,
+      "pm25_moy": 6.9
+     }
+    }
+   ],
+   "resultat": "09 h remplacée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.1 s",
+    "GetCoverage prev_horair:NO2 200 5751236 o 1.8 s",
+    "GetCoverage prev_horair:O3 200 5751236 o 1.8 s",
+    "GetCoverage prev_horair:PM10 200 5751236 o 3.6 s",
+    "GetCoverage prev_horair:PM25 200 5751236 o 2.3 s"
    ]
   }
  ],
