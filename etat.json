@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-30T12:15:28Z",
+  "lancement_utc": "2026-12-30T12:30:40Z",
   "heure_utc": "2026-12-30T12:00Z",
   "fenetre": [
    "2026-12-30T12:00Z",
@@ -13,55 +13,15 @@
    {
     "heure_utc": "2026-12-30T12:00Z",
     "echeance_h": 0,
-    "resultat": "remplacée",
-    "fichier": "grille/2026-12-30/12.bin.gz",
-    "octets": 11654,
-    "mailles_valides": {
-     "no2_moy": 12172,
-     "no2_max": 12172,
-     "o3_moy": 12172,
-     "pm10_moy": 12172,
-     "pm25_moy": 12172
-    },
-    "moyennes": {
-     "no2_moy": 3.4,
-     "no2_max": 4.0,
-     "o3_moy": 68.7,
-     "pm10_moy": 2.5,
-     "pm25_moy": 1.4
-    }
+    "resultat": "déjà archivée"
    }
   ],
-  "resultat": "12 h remplacée",
+  "resultat": "12 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 1.5 s",
-   "GetCoverage prev_horair:NO2 200 5751236 o 2.9 s",
-   "GetCoverage prev_horair:O3 200 5751236 o 2.7 s",
-   "GetCoverage prev_horair:PM10 200 5751236 o 2.5 s",
-   "GetCoverage prev_horair:PM25 200 5751236 o 2.5 s"
+   "GetCapabilities  200 200165 o 0.9 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-30T00:45:31Z",
-   "heure_utc": "2026-12-30T00:00Z",
-   "fenetre": [
-    "2026-12-30T00:00Z",
-    "2026-12-30T06:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-30T00:00Z",
-     "echeance_h": 0,
-     "resultat": "déjà archivée"
-    }
-   ],
-   "resultat": "00 h déjà archivée",
-   "requetes": [
-    "GetCapabilities  200 200165 o 1.1 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-30T01:00:51Z",
    "heure_utc": "2026-12-30T00:00Z",
@@ -1540,6 +1500,26 @@
     "GetCoverage prev_horair:O3 200 5751236 o 2.7 s",
     "GetCoverage prev_horair:PM10 200 5751236 o 2.5 s",
     "GetCoverage prev_horair:PM25 200 5751236 o 2.5 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-30T12:30:40Z",
+   "heure_utc": "2026-12-30T12:00Z",
+   "fenetre": [
+    "2026-12-30T12:00Z",
+    "2026-12-30T18:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-30T12:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "12 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 0.9 s"
    ]
   }
  ],
