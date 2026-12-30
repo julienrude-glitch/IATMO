@@ -17,6 +17,7 @@ Le détail de chaque dépôt est dans l'historique git. La méthode en vigueur e
 - **Corrigé** : à La Réunion et à Mayotte, la fiche de Demain et d'Après-demain parlait de « mesures » d'un jour à venir. Elle indique maintenant qu'il n'y a pas de prévision.
 - **Corrigé** : la fiche d'une station en vue journée ne dépend plus de l'heure laissée sur le curseur.
 - **Corrigé** : l'onglet Évaluation explique pourquoi il est vide avant les premières mesures du jour, et se recalcule si le relief, la météo ou le calage arrivent après son ouverture.
+- **Modifié** : les vignettes outre-mer sont un peu plus larges, pour que « Guadeloupe · prév. PM₁₀ » tienne sur une ligne.
 
 ## 28 décembre 2026
 
