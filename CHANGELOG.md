@@ -13,6 +13,10 @@ Le détail de chaque dépôt est dans l'historique git. La méthode en vigueur e
 ## 30 décembre 2026
 
 - **Corrigé** : l'onglet Évaluation était vide (« 0 stations ») quand la carte montrait Demain ou Après-demain. Il porte maintenant toujours sur les mesures du jour.
+- **Corrigé** : en vue journée, les stations de fond disparaissaient sur Demain et juste après minuit. Elles restent affichées, et leur fiche donne le maximum prévu.
+- **Corrigé** : à La Réunion et à Mayotte, la fiche de Demain et d'Après-demain parlait de « mesures » d'un jour à venir. Elle indique maintenant qu'il n'y a pas de prévision.
+- **Corrigé** : la fiche d'une station en vue journée ne dépend plus de l'heure laissée sur le curseur.
+- **Corrigé** : l'onglet Évaluation explique pourquoi il est vide avant les premières mesures du jour, et se recalcule si le relief, la météo ou le calage arrivent après son ouverture.
 
 ## 28 décembre 2026
 
