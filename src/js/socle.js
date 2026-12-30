@@ -71,7 +71,7 @@ var GRILLE_TELE = false;    // « Télécharger la grille » masqué et désacti
 var REJEU_ON = false;       // « Rejouer une journée » masqué et désactivé (24/12/2026), liens r= compris ; le code reste, true le rétablit
 var LARG_PAN = (function(){ var w = 480; try{ var v = parseInt(localStorage.getItem("qa_largeur_panneau"),10); if(v>=360 && v<=720) w = v; }catch(e){} return w; })();   // largeur du panneau réglée par l'utilisateur (12/12/2026)
 if(!MOBILE) document.documentElement.style.setProperty("--sideW", LARG_PAN+"px");
-var PAD = INTEGRE ? {top:12,bottom:70,left:12,right:12} : MOBILE ? {top:160,bottom:110,left:10,right:10} : {top:68,bottom:20,left:LARG_PAN-6,right:170};   // panneau à gauche (480 px par défaut, réglable), vignettes des DROM à droite ; en haut, marge sous le bandeau « Quel Air — fond krigé… » (bas à 47 px sur ordinateur, 149 px sur smartphone), pour que le nord de la métropole ne soit pas masqué (23/12/2026)
+var PAD = INTEGRE ? {top:12,bottom:70,left:12,right:12} : MOBILE ? {top:160,bottom:110,left:10,right:10} : {top:68,bottom:20,left:LARG_PAN-6,right:188};   // panneau à gauche (480 px par défaut, réglable), vignettes des DROM à droite ; en haut, marge sous le bandeau « Quel Air — fond krigé… » (bas à 47 px sur ordinateur, 149 px sur smartphone), pour que le nord de la métropole ne soit pas masqué (23/12/2026)
 var DROM = [["972","Martinique",[-61.25,14.37,-60.78,14.9]],["971","Guadeloupe",[-61.85,15.8,-60.95,16.55]],
   ["974","La Réunion",[55.2,-21.42,55.85,-20.85]],["973","Guyane",[-54.7,2.1,-51.5,5.8]],["976","Mayotte",[44.98,-13.03,45.32,-12.62]]];
 

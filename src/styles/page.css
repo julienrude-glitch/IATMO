@@ -245,12 +245,12 @@
   #frise .frLeg{flex:none;display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted)}
   #frise .frLeg span{display:flex;align-items:center;gap:5px} #frise .frLeg i{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--accent)}
   #frise .frLeg i.prv{background:repeating-linear-gradient(135deg,#ffb469 0 3px,rgba(255,180,105,.55) 3px 6px)}
-  .inset{position:relative;width:138px;padding:5px;cursor:pointer}
+  .inset{position:relative;width:156px;padding:5px;cursor:pointer}
   .inset:hover{border-color:var(--accent)}
-  .inset .mm{height:clamp(50px,calc(20vh - 78px),96px);border-radius:6px;overflow:hidden;position:relative;background:#0d1b24}
+  .inset .mm{height:clamp(50px,calc(20vh - 78px),108px);border-radius:6px;overflow:hidden;position:relative;background:#0d1b24}
   .inset .mm .nodata{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;
     font-size:11px;padding:6px;background:rgba(13,27,36,.72);z-index:2}
-  .inset .nm{font-size:12px;padding:4px 2px 0;text-align:center}
+  .inset .nm{font-size:12px;padding:4px 0 0;text-align:center;white-space:nowrap}
   .pp a,a.lnk{color:var(--accent)}
   a.lnk{font-size:12.5px;align-self:center}
   #geoBox{margin:0 0 4px} #geoBox .hint{margin:0 0 8px}
