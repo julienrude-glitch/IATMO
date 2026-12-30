@@ -10,6 +10,10 @@ Le détail de chaque dépôt est dans l'historique git. La méthode en vigueur e
 - **Retiré** : une fonction supprimée ou désactivée ;
 - **Interne** : du code, des tests ou des tâches, sans effet sur ce que voit le visiteur.
 
+## 30 décembre 2026
+
+- **Corrigé** : l'onglet Évaluation était vide (« 0 stations ») quand la carte montrait Demain ou Après-demain. Il porte maintenant toujours sur les mesures du jour.
+
 ## 28 décembre 2026
 
 - **Ajouté** : PM₁₀ de Demain et d'Après-demain en Guadeloupe, Martinique et Guyane.
