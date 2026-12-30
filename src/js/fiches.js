@@ -2,10 +2,21 @@
 /* Concentrations et incertitudes affichées à l'entier (depuis le 2 décembre) */
 function fr0(v){ var r = Math.round(v); return (r===0 ? 0 : r).toLocaleString("fr-FR"); }
 function frSig(v){ var r = Math.round(v); return r<1 ? "< 1" : r.toLocaleString("fr-FR"); }
+// Demain et Après-demain, territoire sans prévision (La Réunion, Mayotte ; Antilles et Guyane si les poussières de CAMS manquent) : le dire, sans parler de mesures
+function ficheSansPrevision(e){
+  var dm = domaine(e.lngLat.lng,e.lngLat.lat); if(!(GEO.prevDemain || GEO.prevApres) || !dm || dm==="metro" || domHour(dm,geoHour())) return false;
+  var fs = map.queryRenderedFeatures(e.point,{layers:["commune-fill"]}); if(!fs.length) return true;
+  var nom = fs[0].properties.nom_officiel||"Commune", jj = frDate(geoHour().slice(0,10).replace(/\//g,"-")), d = DROM.filter(function(x){ return x[0]===dm; })[0];
+  ficheMontrer(e.lngLat,'<div class="pp"><h3>'+esc(nom)+'</h3><div class="src">Quel Air · journée du '+jj+"</div>"+badge(0,"Pas de prévision")+
+    '<p class="muted">Pas de prévision pour ce territoire'+(d ? " ("+esc(d[1])+")" : "")+" ce jour-là. Les valeurs du jour sont dans « Aujourd'hui ».</p>"+ficheBoutonPartage()+"</div>","340px");
+  ficheBrancherPartage(e.lngLat,{texte:nom+", journée du "+jj+" : pas de prévision"});
+  return true;
+}
 function geoPopup(e){
   var g = GEO.grid, T = 0;
   if(g && g.trafic){ var gx = mx(e.lngLat.lng)/g.s-g.X0, gy = my(e.lngLat.lat)/g.s-g.Y0; if(gx>=0 && gy>=0 && gx<=g.nx-1 && gy<=g.ny-1) T = bilin(g.T,g.nx,g.ny,gx,gy); }
   var geom = null; if(g && g.trafic && g.G){ var oi = Math.min(g.ny-1,Math.max(0,Math.round(my(e.lngLat.lat)/g.s-g.Y0)))*g.nx+Math.min(g.nx-1,Math.max(0,Math.round(mx(e.lngLat.lng)/g.s-g.X0))); geom = g.G.subarray(4*oi,4*oi+4); geom.tr = g.G.tr ? [g.G.tr[oi]] : null; }
+  if(ficheSansPrevision(e)) return;
   if(jourActif() && !domJour(domaine(e.lngLat.lng,e.lngLat.lat),geoHour())){ jourFiche(e,T,geom); return; }                               // vue journée : pire heure en ce point
   var r = geoPoint(e.lngLat.lng,e.lngLat.lat,T,geom), fs = map.queryRenderedFeatures(e.point,{layers:["commune-fill"]});
   if(!r || !fs.length) return;

@@ -6,7 +6,7 @@ function legPtsMaj(){
   if(vu){ var b = map.getBounds(); TRAF.pts.forEach(function(q){ if(b.contains([q.lon,q.lat])){ if(q.paris) np++; else nb++; } }); }
   var h = (nb||np) ? "<li class='leg-t'>Points de comptage du trafic (pas de mesure de l'air)</li>" : "";
   var st = staVisible();
-  if(st) h = "<li class='leg-t'>Stations de fond</li><li><span class='pt' style='background:#c9d6dc;border:1.5px solid #fff'></span>"+(jourActif() ? "Couleur : pire classe mesurée de la journée ; étiquette (zoom 8 et plus) : maximum horaire mesuré et son heure" : "Couleur : classe mesurée ; étiquette (zoom 8 et plus) : mesure, puis valeur krigée")+"</li>"+
+  if(st) h = "<li class='leg-t'>Stations de fond</li><li><span class='pt' style='background:#c9d6dc;border:1.5px solid #fff'></span>"+(jourActif() && !jourHeures().mes ? "Gris : pas encore de mesure ce jour-là ; clic sur une pastille : maximum horaire prévu" : jourActif() ? "Couleur : pire classe mesurée de la journée ; étiquette (zoom 8 et plus) : maximum horaire mesuré et son heure" : "Couleur : classe mesurée ; étiquette (zoom 8 et plus) : mesure, puis valeur krigée")+"</li>"+
     (state.pol==="idx" && !jourActif() ? "<li class='leg-n'>En mode Indice, chaque station est comparée sur les seuls polluants qu'elle mesure : choisissez un polluant pour comparer directement à la carte.</li>" : "")+h;
   if(nb) h += "<li><span class='pt' style='background:#ffffff'></span>Bison Futé, réseau national</li>";
   if(np) h += "<li><span class='pt' style='background:#ffd166'></span>Capteurs de la Ville de Paris</li>";

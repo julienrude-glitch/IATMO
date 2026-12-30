@@ -441,7 +441,7 @@ function relanceCarte(modeles,complet){
   if(modeles){ GEO.models = {}; GEO.version++; GEO.key = ""; }
   if(complet) RELANCE.complet = true;
   if(RELANCE.t) return;
-  RELANCE.t = setTimeout(function(){ var c = RELANCE.complet; RELANCE.t = 0; RELANCE.complet = false; if(c) refresh(); else updateGeo(true); },80);
+  RELANCE.t = setTimeout(function(){ var c = RELANCE.complet; RELANCE.t = 0; RELANCE.complet = false; if(c) refresh(); else updateGeo(true); if(!GEO.sim && GEO.stations && perfOuvert()) perfOuvrir(); },80);       // onglet Évaluation ouvert : refait si ses krigeages ont changé
 }
 /* ---------- Stations écartées du krigeage d'un polluant (classement des stations de fond, 8 décembre 2026) ----------
    Mesures horaires 2023-2026 au comportement de station trafic (deux méthodes de classement), niveau de NO₂ au-dessus de 90 % des

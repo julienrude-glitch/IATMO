@@ -26,7 +26,7 @@ function perfHeures(){
   hs.forEach(function(h){ var n = 0; st.forEach(function(s){ var v = s.h[h]; if(v && v.some(function(a){ return a!=null; })) n++; }); c[h] = n; if(n>mx) mx = n; });
   return hs.filter(function(h){ return c[h]>=Math.max(20,0.4*mx); });
 }
-function perfCle(){ return (GEO.hoursKey||"")+"|"+(GEO.stations ? GEO.stations.length : 0)+"|"+[0,1,2,3].map(function(p){ return (GEO.prevDemain || GEO.prevApres ? PREVJ[0] : PREV)[p] ? 1 : 0; }).join(""); }
+function perfCle(){ return (GEO.hoursKey||"")+"|"+(GEO.stations ? GEO.stations.length : 0)+"|"+[0,1,2,3].map(function(p){ return (GEO.prevDemain || GEO.prevApres ? PREVJ[0] : PREV)[p] ? 1 : 0; }).join("")+"|"+[RELIEF.ok ? 1 : 0,AROME.version,CALH ? CALH.nj : ""].join("|"); }   // relief, météo et calage changent aussi les krigeages
 function perfOuvrir(){
   perfSuivi();
   if(!GEO.stations || GEO.sim){ PERF.res = null; perfAfficher(); return; }
@@ -162,10 +162,11 @@ function perfAfficher(){
     ["Fraîcheur des mesures", dern!=null ? dern+" h" : "—", (copie ? "copie de "+hm(copie) : "copie non lue")+(ok24!=null ? " · "+ok24+" copies sur 24 h"+(debutJ && Date.now()-debutJ<864e5 ? " (suivi depuis "+hm(debutJ)+")" : "") : ""), ""]];
   var tp = perfTuilePrev(); tuiles.splice(3,0,tp.tuile);
   document.getElementById("perfKpi").innerHTML = tuiles.map(function(t){ return '<div class="kpi"><div class="kl">'+t[0]+'</div><div class="kv '+t[3]+'">'+t[1]+'</div><div class="ks">'+t[2]+'</div></div>'; }).join("");
+  var nuit = "Pas encore de mesures "+perfAuj()+" : les indicateurs arrivent avec les premières heures de la journée. Les périodes de 7 et 30 jours restent disponibles.";
   var c20 = P ? P[state.g25 ? "classe25" : "classe20"] : null;
   perfSynthese(P && P.rmse!=null ? {quand:perfAuj()+" ("+R.n+" heure"+(R.n>1?"s":"")+", "+P.nst+" stations)", rmse:P.rmse, classe:c20, mqi:PERF.pol===0 ? P.mqi90 : null} : null,tp,
-    !GEO.stations || GEO.sim ? "Mesures du jour non lues : pas d'évaluation possible." : PERF.busy ? "Calcul des indicateurs en cours…" : "");
-  var vide = !GEO.stations || GEO.sim ? "Mesures du jour non lues : les indicateurs portent sur les mesures réelles du jour." : !P ? (PERF.busy ? "Calcul en cours…" : "") : null;
+    !GEO.stations || GEO.sim ? "Mesures du jour non lues : pas d'évaluation possible." : PERF.busy ? "Calcul des indicateurs en cours…" : R && !R.n ? nuit : "");
+  var vide = !GEO.stations || GEO.sim ? "Mesures du jour non lues : les indicateurs portent sur les mesures réelles du jour." : !P ? (PERF.busy ? "Calcul en cours…" : "") : !R.n ? nuit : null;
   ["perfCible","perfHeuresG","perfTypes"].forEach(function(id){ if(vide!=null) document.getElementById(id).innerHTML = '<p class="muted">'+vide+'</p>'; });
   if(vide==null){ perfCible(P,nom); perfHeuresG(P,nom); perfTypes(P,nom); }
   perfRouteG(); perfCalageG();
