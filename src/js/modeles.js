@@ -78,6 +78,8 @@ function kwAvant(l,prio,groupe,f){
 }
 /* Modèle d'un polluant, d'une heure et d'un domaine. Une station de fond active qui ne mesure pas le polluant reçoit une
    valeur fictive : rapport PM2,5/PM10 médian des autres stations si l'autre fraction est mesurée, sinon krigeage des stations qui mesurent. */
+// Heure mesurée aujourd'hui, alors que la carte montre Demain ou Après-demain : l'onglet Évaluation porte toujours sur les mesures du jour
+function heureDuJour(hk){ return !!((GEO.prevDemain || GEO.prevApres) && !GEO.rejeu && GEO.hoursMes && GEO.hoursMes.indexOf(hk)>=0 && (GEO.hoursUse||[]).indexOf(hk)<0); }
 // Heure utilisée pour un territoire : l'heure demandée, sinon la dernière heure antérieure où une station de fond y mesure
 // (outre-mer, les mesures arrivent avec plusieurs heures de décalage) ; outre-mer, les heures suivantes sont prévues (geoDomPrev)
 function domHour(dom,hk){
@@ -85,12 +87,17 @@ function domHour(dom,hk){
   var key = dom+"|"+hk; if(GEO.domH[key]!==undefined) return GEO.domH[key];
   if(dom==="metro" && estPrev(hk)){ GEO.domH[key] = GEO.prevSt.some(function(s){ return s.h[hk]; }) ? hk : null; return GEO.domH[key]; }
   if(dom!=="metro" && prevDom(dom,hk)){ GEO.domH[key] = hk; return hk; }        // outre-mer : heure prévue (geoDomPrev)
-  var hs = GEO.hoursUse||[], i = hs.indexOf(hk), st = GEO.stations.filter(function(s){ return s.dom===dom; }), res = null;
+  var hs = heureDuJour(hk) ? GEO.hoursMes : GEO.hoursUse||[], i = hs.indexOf(hk), st = GEO.stations.filter(function(s){ return s.dom===dom; }), res = null;
   for(var n=0;i>=0 && n<24 && !res;i--,n++){ var h = hs[i]; if(st.some(function(s){ var v = s.h[h]; return v && v.some(function(a){ return a!=null; }); })) res = h; }
   GEO.domH[key] = res; return res;
 }
 function geoModel(p,hk0,dom){
   var key = hk0+"|"+p+"|"+dom; if(GEO.models[key]!==undefined) return GEO.models[key];
+  if(PREV===PREVJ[0] || !heureDuJour(hk0)) return geoModelCalc(p,hk0,dom,key);
+  var affiche = PREV; PREV = PREVJ[0];                                            // heure du jour, carte sur Demain ou Après-demain : dérive avec le Prev'air du jour
+  try{ return geoModelCalc(p,hk0,dom,key); }finally{ PREV = affiche; }
+}
+function geoModelCalc(p,hk0,dom,key){
   var hk = domHour(dom,hk0); if(!hk){ GEO.models[key] = null; return null; }
   var LST = dom==="metro" && estPrev(hk) ? GEO.prevSt : dom!=="metro" && prevDom(dom,hk) ? GEO.domPrev[dom].st : GEO.stations;   // heure de prévision : valeurs prévues aux stations (métropole : mesure gardée si déjà arrivée)
   var act = LST.filter(function(s){ var v = s.h[hk]; return s.dom===dom && v && v.some(function(a){ return a!=null; }); });

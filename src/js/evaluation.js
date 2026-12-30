@@ -26,7 +26,7 @@ function perfHeures(){
   hs.forEach(function(h){ var n = 0; st.forEach(function(s){ var v = s.h[h]; if(v && v.some(function(a){ return a!=null; })) n++; }); c[h] = n; if(n>mx) mx = n; });
   return hs.filter(function(h){ return c[h]>=Math.max(20,0.4*mx); });
 }
-function perfCle(){ return (GEO.hoursKey||"")+"|"+(GEO.stations ? GEO.stations.length : 0)+"|"+[0,1,2,3].map(function(p){ return PREV[p] ? 1 : 0; }).join(""); }
+function perfCle(){ return (GEO.hoursKey||"")+"|"+(GEO.stations ? GEO.stations.length : 0)+"|"+[0,1,2,3].map(function(p){ return (GEO.prevDemain || GEO.prevApres ? PREVJ[0] : PREV)[p] ? 1 : 0; }).join(""); }
 function perfOuvrir(){
   perfSuivi();
   if(!GEO.stations || GEO.sim){ PERF.res = null; perfAfficher(); return; }
@@ -1047,7 +1047,7 @@ function perfTemps(){
     var a = e.target.closest && e.target.closest("[data-st],[data-hk]"); if(!a) return;
     var code = a.getAttribute("data-st"), hk = a.getAttribute("data-hk");
     box.classList.remove("on"); tip.style.display = "none";
-    if(hk){ var i = (GEO.hoursUse||[]).indexOf(hk); if(i>=0) state.geoI = i; }
+    if(hk){ if(heureDuJour(hk)) selectDay(0); var i = (GEO.hoursUse||[]).indexOf(hk); if(i>=0) state.geoI = i; }
     updateScale(); updateGeo(true); majAdresse();
     var pv = String(PERF.pol); if(state.pol!==pv) document.querySelector("#segPol button[data-v='"+pv+"']").click();
     if(code){ var s = (GEO.stations||[]).filter(function(x){ return x.code===code; })[0] || (GEO.traf && GEO.traf[code]); if(s) map.jumpTo({center:[s.lon,s.lat],zoom:Math.max(map.getZoom(),10.5)}); }
