@@ -16,6 +16,8 @@ D = os.path.join(OUT, "capteurs")
 URL = "https://data.sensor.community/static/v2/data.1h.json"
 PAYS = {"FR", "RE", "GP", "MQ", "GF", "YT"}          # métropole et DROM
 GARDE = 60                                           # jours gardés
+PAUSES = [30, 90, 180, 180]                          # secondes entre deux lectures si la source est en panne ou vide (8 minutes en tout)
+LIMITE = 600                                         # plus de nouvelle lecture après 10 minutes (la tâche s'arrête à 15)
 COLS = ["emplacement", "capteur", "lat", "lon", "alt", "modele", "pm10", "pm25", "hum", "temp", "pays"]
 
 
@@ -23,14 +25,19 @@ def lire():
     f = os.environ.get("CAPTEURS_FICHIER")
     if f:
         with open(f, "rb") as fi: return json.loads(fi.read())
-    err = None
-    for essai in range(3):
+    fin = time.monotonic() + LIMITE; err = None
+    for essai, pause in enumerate(PAUSES + [None], 1):
         try:
             req = urllib.request.Request(URL, headers={"User-Agent": "QuelAir-archive/1.0 (github.com/julienrude-glitch/IATMO)"})
-            with urllib.request.urlopen(req, timeout=180) as r: return json.loads(r.read())
-        except Exception as e:
-            err = e; print("essai", essai + 1, ":", str(e)[:200]); time.sleep(20)
-    raise SystemExit("Lecture de Sensor.Community impossible : %s" % err)
+            with urllib.request.urlopen(req, timeout=120) as r: recs = json.loads(r.read())
+            if isinstance(recs, list) and recs: return recs
+            err = "réponse vide ou inattendue (%s)" % json.dumps(recs)[:80]        # panne du 30/12/2026 : « null » avec le code 200
+        except Exception as e: err = str(e)[:200]
+        print("essai", essai, ":", err, flush=True)
+        if pause is None or time.monotonic() + pause > fin: break
+        time.sleep(pause)
+    print("::error::Sensor.Community ne fournit pas de mesures : %s. Heure non archivée ; quelair.fr n'est pas concerné." % err)
+    raise SystemExit(1)
 
 
 def nombre(x, lo, hi):
@@ -40,9 +47,9 @@ def nombre(x, lo, hi):
 
 
 def main():
+    recs = lire()                                    # avant l'heure de lecture : les essais peuvent durer quelques minutes
     m = os.environ.get("CAPTEURS_MAINTENANT")
     now = dt.datetime.strptime(m, "%Y-%m-%dT%H:%M").replace(tzinfo=dt.timezone.utc) if m else dt.datetime.now(dt.timezone.utc)
-    recs = lire()
     locs = {}; ts = []
     for r in recs:
         L = r.get("location") or {}
