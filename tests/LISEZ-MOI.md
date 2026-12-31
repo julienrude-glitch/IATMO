@@ -12,6 +12,7 @@ Ils vérifient la page (`index.html`) et la prévision (`prevision.py`) sur des 
 | `test_vignettes.py` | Vignettes outre-mer : nom sur une ligne, sans toucher l'assistant ni la métropole (30/12/2026) |
 | `test_prevision.py` | Calendrier et données manquantes de `prevision.py`, mêmes seuils que la page |
 | `test_copie.py` | Tâche de copie (`copie_*.py`), avec de faux sites (`copie_fictive.py`) : archive des mesures, versions allégées, trafic, AROME, Prev'air, journal, ordre des étapes |
+| `test_capteurs.py` | Archive des microcapteurs (`capteurs.py`) : réponse vide ou site en panne, nouveaux essais, message d'erreur (panne du 30/12/2026) |
 | `test_apprentissage.py` | Apprentissage des modèles de prévision : choix des stations, heures, entrées, fichier produit |
 | `test_outremer.py` | PM₁₀ de Demain et d'Après-demain outre-mer : calcul, heures locales, affichage et absence de prévision |
 | `test_cams_metropole.py` | PM₁₀ de Demain et d'Après-demain en métropole avec CAMS Europe : calcul retenu, entrées, secours sans CAMS |
