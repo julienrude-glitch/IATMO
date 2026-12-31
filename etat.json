@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-31T02:30:37Z",
+  "lancement_utc": "2026-12-31T02:44:18Z",
   "heure_utc": "2026-12-31T02:00Z",
   "fenetre": [
    "2026-12-31T02:00Z",
@@ -18,50 +18,10 @@
   ],
   "resultat": "02 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 1.4 s"
+   "GetCapabilities  200 200165 o 1.1 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-30T15:13:33Z",
-   "heure_utc": "2026-12-30T15:00Z",
-   "fenetre": [
-    "2026-12-30T15:00Z",
-    "2026-12-30T21:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-30T15:00Z",
-     "echeance_h": 0,
-     "resultat": "remplacée",
-     "fichier": "grille/2026-12-30/15.bin.gz",
-     "octets": 12443,
-     "mailles_valides": {
-      "no2_moy": 12172,
-      "no2_max": 12172,
-      "o3_moy": 12172,
-      "pm10_moy": 12172,
-      "pm25_moy": 12172
-     },
-     "moyennes": {
-      "no2_moy": 4.4,
-      "no2_max": 5.1,
-      "o3_moy": 69.8,
-      "pm10_moy": 2.0,
-      "pm25_moy": 1.4
-     }
-    }
-   ],
-   "resultat": "15 h remplacée",
-   "requetes": [
-    "GetCapabilities  200 200240 o 1.1 s",
-    "GetCoverage prev_horair:NO2 200 5751236 o 2.4 s",
-    "GetCoverage prev_horair:O3 200 5751236 o 2.3 s",
-    "GetCoverage prev_horair:PM10 200 5751236 o 2.5 s",
-    "GetCoverage prev_horair:PM25 200 5751236 o 2.3 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-30T15:15:30Z",
    "heure_utc": "2026-12-30T15:00Z",
@@ -1495,6 +1455,26 @@
    "resultat": "02 h déjà archivée",
    "requetes": [
     "GetCapabilities  200 200165 o 1.4 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-31T02:44:18Z",
+   "heure_utc": "2026-12-31T02:00Z",
+   "fenetre": [
+    "2026-12-31T02:00Z",
+    "2026-12-31T08:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-31T02:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "02 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.1 s"
    ]
   }
  ],
