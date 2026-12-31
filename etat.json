@@ -2,7 +2,7 @@
  "source": "Données AIRPARIF – horAIR PREVI (cartes temps réel haute définition) – Licence ODbL",
  "licence": "ODbL 1.0",
  "dernier_passage": {
-  "lancement_utc": "2026-12-31T02:44:18Z",
+  "lancement_utc": "2026-12-31T02:45:50Z",
   "heure_utc": "2026-12-31T02:00Z",
   "fenetre": [
    "2026-12-31T02:00Z",
@@ -18,30 +18,10 @@
   ],
   "resultat": "02 h déjà archivée",
   "requetes": [
-   "GetCapabilities  200 200165 o 1.1 s"
+   "GetCapabilities  200 200165 o 1.2 s"
   ]
  },
  "passages": [
-  {
-   "lancement_utc": "2026-12-30T15:15:30Z",
-   "heure_utc": "2026-12-30T15:00Z",
-   "fenetre": [
-    "2026-12-30T15:00Z",
-    "2026-12-30T21:00Z",
-    7
-   ],
-   "heures": [
-    {
-     "heure_utc": "2026-12-30T15:00Z",
-     "echeance_h": 0,
-     "resultat": "déjà archivée"
-    }
-   ],
-   "resultat": "15 h déjà archivée",
-   "requetes": [
-    "GetCapabilities  200 200165 o 0.9 s"
-   ]
-  },
   {
    "lancement_utc": "2026-12-30T15:30:44Z",
    "heure_utc": "2026-12-30T15:00Z",
@@ -1475,6 +1455,26 @@
    "resultat": "02 h déjà archivée",
    "requetes": [
     "GetCapabilities  200 200165 o 1.1 s"
+   ]
+  },
+  {
+   "lancement_utc": "2026-12-31T02:45:50Z",
+   "heure_utc": "2026-12-31T02:00Z",
+   "fenetre": [
+    "2026-12-31T02:00Z",
+    "2026-12-31T08:00Z",
+    7
+   ],
+   "heures": [
+    {
+     "heure_utc": "2026-12-31T02:00Z",
+     "echeance_h": 0,
+     "resultat": "déjà archivée"
+    }
+   ],
+   "resultat": "02 h déjà archivée",
+   "requetes": [
+    "GetCapabilities  200 200165 o 1.2 s"
    ]
   }
  ],
