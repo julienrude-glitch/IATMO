@@ -1,0 +1,17 @@
+{
+ "maj": "2027-01-02T11:29Z",
+ "archives_ce_passage": 1,
+ "echecs": [],
+ "europe": {
+  "stations": 470,
+  "calculs": 102,
+  "premier": "2026-09-22-00",
+  "dernier": "2027-01-01-00"
+ },
+ "monde": {
+  "stations": 42,
+  "calculs": 205,
+  "premier": "2026-09-22-00",
+  "dernier": "2027-01-02-00"
+ }
+}
