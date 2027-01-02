@@ -1,0 +1,25 @@
+{
+ "maj": "2027-01-02T12:07Z",
+ "heure": "2027-01-02 11",
+ "capteurs": 252,
+ "avec_humidite": 168,
+ "par_pays": {
+  "FR": 251,
+  "GP": 1
+ },
+ "par_modele": {
+  "SDS011": 206,
+  "PMS7003": 29,
+  "PMS5003": 5,
+  "SPS30": 4,
+  "PMS3003": 2,
+  "PMS1003": 2,
+  "HPM": 1,
+  "PMS6003": 1,
+  "NextPM": 1,
+  "SEN5x": 1
+ },
+ "heures_archivees": 193,
+ "premiere": "2026-12-24 21",
+ "derniere": "2027-01-02 11"
+}

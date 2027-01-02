@@ -1,0 +1,10 @@
+Quel Air : archive horaire des microcapteurs Sensor.Community, France métropolitaine et DROM (capteurs extérieurs).
+Source : https://data.sensor.community/static/v2/data.1h.json (moyenne de la dernière heure de chaque capteur).
+Licence : ODbL (Open Database License). Mention : « Données Sensor.Community ».
+
+Fichiers : AAAA-MM-JJ/HH.json.gz, HH = heure TU majoritaire de la fenêtre de la moyenne (lecture − 1 h, lecture).
+Champs : lu (heure de lecture), fenetre, horodatages (premier et dernier horodatage des capteurs), colonnes, l (une ligne par emplacement).
+Colonnes : emplacement, capteur, lat, lon, alt, modele, pm10, pm25, hum, temp, pays.
+pm10, pm25 : µg/m³, mesures optiques brutes, non corrigées de l'humidité ; hum : % ; temp : °C ; alt : m.
+Ces capteurs ne sont pas des appareils de référence : à corriger et à pondérer avant tout usage cartographique.
+Rétention : 60 jours. État du dernier passage : etat.json.
